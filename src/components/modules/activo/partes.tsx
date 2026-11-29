@@ -47,9 +47,13 @@ const etiquetas = (anio: string): [keyof Rendimientos, string][] => [
   ["cincoAnios", "5 años"],
 ];
 
-/** Rendimiento por período, una fila por moneda. */
+/**
+ * Rendimiento por período, una fila por moneda. Un período sin dato en ninguna fila no se muestra (por ejemplo, 5 años
+ * de una stablecoin, que solo tiene historia desde 2023); si no hay ninguno, no hay tabla.
+ */
 export function TablaRendimiento({ filas, anio, nota }: { filas: [string, Rendimientos][]; anio: string; nota: ReactNode }) {
-  const columnas = etiquetas(anio);
+  const columnas = etiquetas(anio).filter(([k]) => filas.some(([, valores]) => valores[k] !== null));
+  if (columnas.length === 0) return null;
   return (
     <section aria-labelledby="rendimiento" className="mt-12 lg:mt-16">
       <h2 id="rendimiento" className="mb-4 text-h3">

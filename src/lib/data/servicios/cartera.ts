@@ -1,5 +1,6 @@
 import { z } from "zod";
 import * as ad from "../adapters/argentinadatos";
+import { API_BINANCE } from "../adapters/binance";
 import * as d912 from "../adapters/data912";
 import { traerJson } from "../http";
 import { revalidar } from "../freshness";
@@ -63,7 +64,7 @@ async function historico912(clase: "stocks" | "cedears" | "bonds", ticker: strin
 
 async function historicoBinance(simbolo: "BTC" | "ETH"): Promise<[string, number][]> {
   try {
-    const k = await traerJson(`https://api.binance.com/api/v3/klines?symbol=${simbolo}USDT&interval=1w&limit=110`, binanceSchema, { fuente: "Binance", revalidate: revalidar("historico"), timeoutMs: 8000 });
+    const k = await traerJson(`${API_BINANCE}/klines?symbol=${simbolo}USDT&interval=1w&limit=110`, binanceSchema, { fuente: "Binance", revalidate: revalidar("historico"), timeoutMs: 8000 });
     return k.map((r) => [new Date(r[0]).toISOString().slice(0, 10), Number(r[4])]);
   } catch {
     return [];

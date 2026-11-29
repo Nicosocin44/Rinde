@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: jueves 27/11/2026, importar: títulos con errores de tipeo, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`).
+> Escrito para los fundadores. Última actualización: domingo 29/11/2026, las cuatro fichas de cripto completas: los datos de Binance vuelven a llegar en producción, BTC y ETH con historia desde 2017 y USDC con su día (rama `binance-datos`).
 
 ## Cómo verlo
 
@@ -11,6 +11,29 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## Las cuatro fichas de cripto, completas (rama `binance-datos`, 29/11/2026)
+
+> Benja: "En la ficha de bitcoin faltan datos" y después "Hazlo con todas las criptos".
+
+- **Qué pasaba:** en www.donderinde.com.ar, la ficha de BTC (y la de ETH) no tenía gráfico, y el rango de 52 semanas, la volatilidad, la máxima caída y toda la tabla de rendimiento estaban en "—". En local andaba bien.
+- **Por qué:** todo eso sale de Binance, y `api.binance.com` le contesta 451 (bloqueado) a los servidores de EE.UU., donde corre el sitio en Vercel. En producción no llegaba ningún dato de Binance. El precio que decía "US$ 63.049 en Binance" en realidad era el promedio de los exchanges argentinos en dólares, el de respaldo (Binance estaba en US$ 60.028).
+- **Arreglo:** todos los pedidos van a `data-api.binance.vision`, el dominio de Binance solo para datos de mercado públicos. Contesta lo mismo y no bloquea por país. Está en una sola constante, `API_BINANCE` en `src/lib/data/adapters/binance.ts`, que también usa el histórico semanal de la cartera.
+- **Lo que vuelve con esto**, además de la ficha:
+  - el precio en dólares de BTC y ETH en Mercados (sin el sobreprecio);
+  - la variación de 24 h de las cripto en las listas;
+  - BTC y ETH en Comparar y en "¿Qué hubiera pasado?";
+  - la valuación de BTC y ETH en Mi cartera.
+- **BTC y ETH, con toda su historia en dólares (desde agosto de 2017):** antes llegaba a unos 2 años y 9 meses, porque Binance da hasta 1000 días por pedido. Ahora se pide en tramos de 1000 días en paralelo (`historiaDiaria`); cada tramo pisa 10 días del siguiente para no dejar huecos, y si uno falla la historia se corta ahí, sin agujeros en el medio. Con esto:
+  - el rendimiento a 5 años en dólares tiene número (BTC +3,9 %, ETH −62,5 % al 29/11);
+  - "Máx" en el gráfico arranca en 2017;
+  - en Comparar, BTC y ETH llegan a los 5 años como los demás.
+  - Los tramos viejos tienen caché larga, porque no cambian. La ficha de BTC pasa a pesar unos 600 KB, como la de Apple (730 KB).
+- **En pesos no hay 5 años:** el dólar cripto diario (ArgentinaDatos) empieza en febrero de 2023. La nota de la tabla lo explica.
+- **USDC, con su día:** el botón "1D" y la variación en 24 h salen del par USDC/ARS de Binance. Mueve unos $ 316 millones por día, contra $ 930 millones de USDT. Antes solo los tenía USDT.
+- **La tabla de rendimiento no muestra un período sin ningún dato:** en USDT y USDC desaparece la columna de 5 años, que era toda "—". Si no hay ninguno, no hay tabla. Vale para todas las fichas (`TablaRendimiento`).
+- Tests: `tests/binance.test.ts` (los tramos cubren desde 2017, se pisan, piden lo mismo todo el día y se unen sin repetidos ni agujeros).
+- **Para revisar:** si Binance no responde, la ficha igual dice "en Binance" junto al precio de respaldo. Con el arreglo debería pasar muy rara vez, pero habría que distinguirlo.
 
 ## Importar: títulos con errores, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`, 27/11/2026)
 

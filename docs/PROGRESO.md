@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: jueves 27/11/2026, importar: títulos con errores de tipeo, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`).
+> Escrito para los fundadores. Última actualización: domingo 29/11/2026, la calculadora de interés compuesto en dólares y sin "inicio o fin del mes" (rama `calculadora-dolares`).
 
 ## Cómo verlo
 
@@ -11,6 +11,20 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## Interés compuesto: también en dólares, y sin "inicio o fin del mes" (rama `calculadora-dolares`, 29/11/2026)
+
+> Benja: "poné para que se pueda hacer en dólares también" y "sacaría la opción de principio o fin del mes".
+
+- **"En pesos / En dólares"** arriba de todo en "¿Cuánto junto si ahorro todos los meses?", el mismo selector que usa Metas. En dólares, los montos van con US$ (los campos, el resultado, el gráfico y el texto para compartir), los campos dicen "Tasa anual en dólares" e "Inflación anual en dólares", y el resultado se explica "en dólares de hoy".
+- **Cada moneda guarda lo suyo:** si pasás a dólares y volvés, tus números en pesos siguen ahí (y al revés). El plazo es el mismo para las dos.
+- **En dólares no hay una tasa del día para sugerir:** arranca con un ejemplo, 4 % anual y 2,5 % de inflación, y una nota lo dice para que cada uno ponga los suyos. En pesos sigue sugiriendo la mejor TEA sin plazo de hoy y la inflación del REM.
+- **Se sacó "Aportás al inicio / fin del mes":** cambiaba muy poco el resultado y era una decisión más. Los aportes van siempre a fin de mes (lo que ya venía elegido), así que los resultados en pesos no cambian. La fórmula de Metodología sigue con la `k` porque Jubilación aporta al inicio.
+- **Probado** en la compu y a 375 px: US$ 1.000 iniciales y US$ 100 por mes al 4 % durante 10 años dan US$ 16.150 (revisado a mano: 1.000 × 1,04¹⁰ + 100 × ((1 + i)¹²⁰ − 1) / i, con i = 1,04^(1/12) − 1), y en dólares de hoy, US$ 12.616.
+
+### Para revisar
+
+- **Un resultado muy largo se sale de su columna** en pantallas medianas (una notebook de 1024 px): pasa con $ 115.559.965, en pesos, desde antes de este cambio, y en dólares solo con montos muy grandes. Afecta a todas las calculadoras (el resultado tiene un tamaño fijo). Falta achicar la cifra cuando es larga.
 
 ## Importar: títulos con errores, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`, 27/11/2026)
 

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: jueves 27/11/2026, importar: títulos con errores de tipeo, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`).
+> Escrito para los fundadores. Última actualización: miércoles 03/12/2026, logos de las gestoras de fondos money market que faltaban (rama `logos-fondos`).
 
 ## Cómo verlo
 
@@ -9,6 +9,17 @@
 3. Abrir **http://localhost:3000**.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Logos de las gestoras de fondos money market (rama `logos-fondos`, 03/12/2026)
+
+> Benja: "Vinci Compass Liquidez tiene logo y no lo subiste". En Pesos → Fondos varios fondos salían con las iniciales.
+
+- **Cinco gestoras nuevas** en `data/ar/proveedores.ts` (tipo `fondo`, no aparecen en el buscador): Vinci Compass, Toronto Trust, Delta Asset Management, MEGAQM y Consultatio, con su logo en `public/logos/proveedores/` y su dominio en `scripts/logos.py`.
+- **Una gestora, dos marcas:** Investis administra Vinci Compass Liquidez y Toronto Trust Ahorro, y cada uno tiene su propia marca. Por eso `FAMILIAS` (en `src/lib/data/servicios/pesos.ts`) ahora prueba el patrón con la administradora **y** con el nombre del fondo.
+- De los 18 fondos que se muestran hoy, solo **Ciclo Nova Ahorro** sigue con las iniciales: su sitio (ciclonova.com.ar) está sin uso y no hay de dónde sacar el logo.
+- Test nuevo en `tests/validacion.test.ts`: cada fondo queda con el logo de su marca, aunque una misma gestora administre dos.
 
 ---
 

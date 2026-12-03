@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: jueves 27/11/2026, importar: títulos con errores de tipeo, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`).
+> Escrito para los fundadores. Última actualización: miércoles 03/12/2026, Instagram en el pie de página (punto 35, rama `instagram-pie`).
 
 ## Cómo verlo
 
@@ -9,6 +9,16 @@
 3. Abrir **http://localhost:3000**.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Instagram en el pie de página (punto 35, rama `instagram-pie`, 03/12/2026)
+
+> Lista, punto 35: el link a la cuenta de Instagram en la web. La cuenta es **@donde.rinde** (antes se había anotado @donderinde.ar).
+
+- **En el pie, en todas las páginas:** el ícono de Instagram y "@donde.rinde" debajo de la descripción, en la columna del logo. Abre el perfil en otra pestaña.
+- **El usuario vive en `site.redes.instagram`** (`src/config/site.ts`), sin la @. El pie muestra solo las redes que tienen usuario: para sumar X o TikTok, su usuario ahí y una línea en `REDES` (`src/components/shell/footer.tsx`), con su ícono.
+- El ícono está dibujado en el mismo archivo: la versión de lucide que usamos ya no trae logos de marcas.
 
 ---
 

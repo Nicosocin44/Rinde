@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: jueves 27/11/2026, importar: títulos con errores de tipeo, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`).
+> Escrito para los fundadores. Última actualización: miércoles 03/12/2026, el ticker de las noticias con el logo del activo, en vez de letra de código (rama `noticias-ticker`).
 
 ## Cómo verlo
 
@@ -11,6 +11,15 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## El ticker de las noticias, con el logo del activo (rama `noticias-ticker`, 03/12/2026)
+
+> Benja, con una captura de la etiqueta "NVDA": "parece IA las letras de las noticias".
+
+- **Antes:** el ticker iba en letra monoespaciada (de código), chiquita y gris, adentro de una píldora con borde fino. Es el estilo típico de las pantallas armadas con IA.
+- **Ahora:** el logo del activo (si lo tenemos), el ticker en la letra del sitio, en negrita, sobre un fondo suave. Así lo muestran las apps de inversión, como Yahoo Finance o Robinhood. Sigue llevando a la ficha del activo.
+- Está en la sección Noticias y en "Noticias de lo que tenés" de Mi cartera. Es un componente nuevo, `TickerTag` (`src/components/ui/ticker-tag.tsx`), que reusa los logos de `ProviderMark`.
+- Sin tocar: los tickers de las tablas (Mercados, Bonos, LECAPs, Comparar), que siguen en letra monoespaciada.
 
 ## Importar: títulos con errores, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`, 27/11/2026)
 

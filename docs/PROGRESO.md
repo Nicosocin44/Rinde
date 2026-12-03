@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: jueves 27/11/2026, importar: títulos con errores de tipeo, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`).
+> Escrito para los fundadores. Última actualización: jueves 03/12/2026, Mercados → Cripto sin la cantidad de exchanges en el título (rama `cripto-sin-cantidad`).
 
 ## Cómo verlo
 
@@ -11,6 +11,10 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## Cripto: el título de dónde comprar, sin la cantidad de exchanges (rama `cripto-sin-cantidad`, 03/12/2026)
+
+- En Mercados → Cripto, el título "Dónde comprar Bitcoin con pesos (16 exchanges)" pasa a "Dónde comprar Bitcoin con pesos" (pedido de Benja). Lo mismo para Ether, USDT y USDC.
 
 ## Importar: títulos con errores, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`, 27/11/2026)
 

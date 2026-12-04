@@ -2,6 +2,7 @@ import { bonoPorTicker } from "@data/ar/bonos-usd";
 import { LECAPS } from "@data/ar/lecaps";
 import { WIKIPEDIA } from "@data/ar/wikipedia";
 import { cortarEnSalto, hoyAR, inflacionEsperadaHasta, resumenBono, type ResumenBono, type Vela } from "@/lib/calculos";
+import { CRIPTOS } from "@/lib/fichas-del-sitio";
 import type { Noticia } from "@/lib/noticias";
 import * as ad from "../adapters/argentinadatos";
 import * as binance from "../adapters/binance";
@@ -24,7 +25,6 @@ import { cargarPesos } from "./pesos";
 
 export type ClaseFicha = "bono" | "lecap" | "cripto";
 
-const CRIPTOS = ["BTC", "ETH", "USDT", "USDC"] as const;
 type SimboloCripto = (typeof CRIPTOS)[number];
 
 /** ¿Qué tipo de ficha es este ticker? null = CEDEAR, acción o desconocido (lo resuelve ./activo). */

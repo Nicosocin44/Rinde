@@ -25,7 +25,7 @@ export const WIKIPEDIA: Record<string, string> = {
   UBER: "Uber",
   SHOP: "Shopify",
   SPOT: "Spotify",
-  DIS: "The_Walt_Disney_Company",
+  DISN: "The_Walt_Disney_Company",
   MELI: "MercadoLibre",
   GLOB: "Globant",
   NU: "Nubank",
@@ -55,7 +55,7 @@ export const WIKIPEDIA: Record<string, string> = {
   VIST: "Vista_Energy",
   PBR: "Petrobras",
   VALE: "Vale_S.A.",
-  GOLD: "Barrick_Gold",
+  B: "Barrick_Gold",
   BA: "Boeing",
   CAT: "Caterpillar_Inc.",
   // Cripto (Tether a secas es una canción: el artículo de la moneda es "Tether (criptomoneda)")

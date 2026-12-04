@@ -23,4 +23,5 @@ export const ADR_DE_ACCION: Record<string, string> = {
 export const TICKER_EEUU_DE_CEDEAR: Record<string, string> = {
   BRKB: "BRK-B",
   "BRK.B": "BRK-B",
+  DISN: "DIS",
 };

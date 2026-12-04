@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: jueves 27/11/2026, importar: títulos con errores de tipeo, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`).
+> Escrito para los fundadores. Última actualización: viernes 04/12/2026, las fichas de los activos en el mapa del sitio (punto 36, rama `sitemap-fichas`).
 
 ## Cómo verlo
 
@@ -11,6 +11,17 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## Las fichas de los activos, en el mapa del sitio para Google (punto 36, rama `sitemap-fichas`, 04/12/2026)
+
+- **El mapa del sitio (`/sitemap.xml`) pasó de 60 a 199 páginas:** suma 139 fichas de `/activo`: 61 CEDEARs, 22 acciones del panel líder, 33 del panel general, 11 bonos en dólares, 4 cripto y las LECAPs/BONCAPs que no vencieron.
+- **Se arma solo** con las mismas listas que usa la web (`fichasDelSitio` en `src/lib/fichas-del-sitio.ts`): un activo que se suma a `data/ar/mercados.ts`, a los bonos o a las cripto entra solo. Las letras salen de la tabla de `data/ar/lecaps.ts` y de la curva del día, así que una licitación nueva entra aunque no esté en la tabla (el 04/12 entraron S16F7 y S16L7). Las vencidas quedan afuera. El mapa se rearma con las tasas, cada 15 minutos como mucho; si no responden, quedan las letras de la tabla.
+- **Una sola dirección por ficha:** cada ficha le avisa a Google cuál es la oficial (`<link rel="canonical">`), en mayúsculas: `/activo/ggal` dice que la oficial es `/activo/GGAL`.
+- **BRK.B abre la ficha de Berkshire:** antes daba "Página no encontrada", porque en BYMA se llama BRKB. Ahora abre la de BRKB y le dice a Google que esa es la oficial (`tickerOficial`).
+- **Disney y Barrick no abrían:** la lista tenía DIS y GOLD, pero en BYMA (y en data912) son DISN y B; sus fichas salían sin nombre y las de DIS y GOLD, en "Página no encontrada". Quedaron DISN ("Disney") y B ("Barrick Mining"), con su artículo de Wikipedia, y DISN busca su historia en EE.UU. como DIS.
+- **Probado contra el servidor:** las 139 direcciones del mapa abren una ficha real y cada una avisa su dirección oficial.
+- Tests: `tests/sitemap.test.ts` (están todas las listas, ninguna repetida, cada una abre una ficha que la web conoce, Berkshire una sola vez, las LECAPs vencidas afuera y las nuevas de la curva adentro, y las direcciones oficiales en mayúsculas).
+- **Falta (Benja o Nico):** dar de alta la web en Google Search Console y entregarle `https://www.donderinde.com.ar/sitemap.xml`.
 
 ## Importar: títulos con errores, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`, 27/11/2026)
 

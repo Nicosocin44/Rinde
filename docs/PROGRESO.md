@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: jueves 27/11/2026, importar: títulos con errores de tipeo, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`).
+> Escrito para los fundadores. Última actualización: viernes 04/12/2026, la web dada de alta en Google Search Console (rama `search-console`).
 
 ## Cómo verlo
 
@@ -11,6 +11,13 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## La web, en Google Search Console (rama `search-console`, 04/12/2026)
+
+- La portada lleva la etiqueta que pide Google para probar que la web es nuestra (`verification.google` en `src/app/layout.tsx`). Benja dio de alta la propiedad `https://www.donderinde.com.ar/` con el método "Etiqueta HTML".
+- **No hay que sacarla:** si se borra, Search Console deja de mostrar los datos. No es secreta: cualquiera la ve en el código de la página.
+- Probado con la versión de producción: la etiqueta sale dentro del `<head>` de la portada, también para el verificador de Google.
+- **Después de unirlo:** tocar "Verificar" en Search Console y, en "Sitemaps", enviar `sitemap.xml` (las fichas de los activos entran con el punto 36, rama `sitemap-fichas`). En unos días aparecen las búsquedas con las que llega la gente.
 
 ## Importar: títulos con errores, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`, 27/11/2026)
 

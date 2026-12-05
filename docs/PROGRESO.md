@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: viernes 05/12/2026, ramas de Benja: La web, en Google Search Console (rama `search-console`); Cripto: el título de dónde comprar, sin la cantidad de exchanges (rama `cripto-sin-cantidad`); Instagram en el pie de página (rama `instagram-pie`); El ticker de las noticias, con el logo del activo (rama `noticias-ticker`); Logos de las gestoras de fondos money market (rama `logos-fondos`); Las cuatro fichas de cripto, completas (rama `binance-datos`); Las fichas de los activos, en el mapa del sitio para Google (rama `sitemap-fichas`).
+> Escrito para los fundadores. Última actualización: sábado 05/12/2026, contamos las visitas con Vercel Web Analytics (rama `visitas`).
 
 ## Cómo verlo
 
@@ -11,6 +11,17 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## Contamos las visitas, con Vercel Web Analytics (rama `visitas`, 05/12/2026)
+
+> Search Console dice con qué búsquedas aparecemos en Google; esto dice cuánta gente entra, a qué páginas y de dónde llega (Google, Instagram, un link directo).
+
+- **Vercel Web Analytics** (`@vercel/analytics`, componente `Visitas` en `src/components/shell/visitas.tsx`, en el layout de toda la web). Según Vercel, no usa cookies y anota cada visita sin atarla a una persona ni a su IP: no hace falta un cartel de cookies.
+- **Solo la página:** antes de mandar cada visita se le saca lo que va después de "?" o "#" (`limpiarVisita` en `src/lib/visitas.ts`), y las páginas internas (`/sistema`) no se cuentan. Hoy ninguna dirección lleva datos de la persona, pero así queda asegurado.
+- **En la compu no manda nada:** solo cuenta en la web publicada.
+- **Política de privacidad:** `/legal` suma un párrafo que dice qué se cuenta y qué no.
+- Tests: `tests/visitas.test.ts`.
+- **Falta (quien tenga el proyecto en Vercel):** activarlo en Vercel → el proyecto → **Analytics** → **Enable**. Hasta que se active, la web no manda nada y no se rompe nada. Los números se ven en esa misma solapa.
 
 ## Las fichas de los activos, en el mapa del sitio para Google (punto 36, rama `sitemap-fichas`, 04/12/2026)
 

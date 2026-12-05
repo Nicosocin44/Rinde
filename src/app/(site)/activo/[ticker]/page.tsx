@@ -8,6 +8,7 @@ import { ErrorState } from "@/components/ui/estados";
 import { obtenerActivo, obtenerCotizaciones, obtenerFichaBono, obtenerFichaCripto, obtenerFichaLetra } from "@/lib/data";
 import { normalizarTicker } from "@/lib/data/servicios/activo";
 import { claseDeFicha, esCripto } from "@/lib/data/servicios/fichas";
+import { tickerOficial } from "@/lib/fichas-del-sitio";
 
 export const revalidate = 15;
 
@@ -18,20 +19,27 @@ type Props = { params: Promise<{ ticker: string }> };
  * Primero se resuelve qué tipo de activo es (cripto, bono, letra o, si no, CEDEAR/acción) y se carga su ficha.
  */
 async function cargar(params: Props["params"]) {
-  const ticker = normalizarTicker((await params).ticker);
-  if (!ticker) return null;
+  const escrito = normalizarTicker((await params).ticker);
+  if (!escrito) return null;
+  // Con el ticker de Estados Unidos (BRK.B) se abre la ficha del de BYMA (BRKB).
+  const ticker = tickerOficial(escrito);
   const clase = claseDeFicha(ticker);
-  if (clase === "cripto" && esCripto(ticker)) return { clase, r: await obtenerFichaCripto(ticker) } as const;
-  if (clase === "bono") return { clase, r: await obtenerFichaBono(ticker) } as const;
-  if (clase === "lecap") return { clase, r: await obtenerFichaLetra(ticker) } as const;
+  if (clase === "cripto" && esCripto(ticker)) return { ticker, clase, r: await obtenerFichaCripto(ticker) } as const;
+  if (clase === "bono") return { ticker, clase, r: await obtenerFichaBono(ticker) } as const;
+  if (clase === "lecap") return { ticker, clase, r: await obtenerFichaLetra(ticker) } as const;
   const r = await obtenerActivo(ticker);
-  return r ? ({ clase: "accion", r } as const) : null;
+  return r ? ({ ticker, clase: "accion", r } as const) : null;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await cargar(params);
   // Un ticker que no existe corta acá (si la página todavía no empezó a mandarse, responde 404).
   if (!c) notFound();
+  // Una sola dirección por ficha: /activo/ggal y /activo/BRK.B le avisan a Google que la oficial es /activo/GGAL y /activo/BRKB.
+  return { ...titulos(c), alternates: { canonical: `/activo/${c.ticker}` } };
+}
+
+function titulos(c: NonNullable<Awaited<ReturnType<typeof cargar>>>): Metadata {
   if (!c.r.ok) return { title: "Activo" };
   switch (c.clase) {
     case "cripto": {

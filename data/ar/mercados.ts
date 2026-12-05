@@ -1,6 +1,8 @@
 /**
  * Metadatos de CEDEARs y acciones locales (nombre y sector). data912 trae solo el ticker.
  * Lista curada de los más operados (16/11/2026). Los que no estén acá se muestran con el ticker solo.
+ * Cada clave es el ticker de BYMA, el mismo de data912 (Disney es DISN y Barrick, B): con otro, la ficha no existe.
+ * De esta lista sale también el mapa del sitio (src/app/sitemap.ts).
  */
 
 export const CEDEARS: Record<string, { nombre: string; sector: string }> = {
@@ -24,7 +26,7 @@ export const CEDEARS: Record<string, { nombre: string; sector: string }> = {
   UBER: { nombre: "Uber", sector: "Tecnología" },
   SHOP: { nombre: "Shopify", sector: "Tecnología" },
   SPOT: { nombre: "Spotify", sector: "Comunicación" },
-  DIS: { nombre: "Disney", sector: "Comunicación" },
+  DISN: { nombre: "Disney", sector: "Comunicación" },
   MELI: { nombre: "Mercado Libre", sector: "Consumo" },
   NU: { nombre: "Nu Holdings (Nubank)", sector: "Finanzas" },
   GLOB: { nombre: "Globant", sector: "Tecnología" },
@@ -54,7 +56,7 @@ export const CEDEARS: Record<string, { nombre: string; sector: string }> = {
   VIST: { nombre: "Vista Energy", sector: "Energía" },
   PBR: { nombre: "Petrobras", sector: "Energía" },
   VALE: { nombre: "Vale", sector: "Materiales" },
-  GOLD: { nombre: "Barrick Gold", sector: "Materiales" },
+  B: { nombre: "Barrick Mining", sector: "Materiales" },
   SPY: { nombre: "ETF S&P 500", sector: "ETF" },
   QQQ: { nombre: "ETF Nasdaq 100", sector: "ETF" },
   DIA: { nombre: "ETF Dow Jones", sector: "ETF" },

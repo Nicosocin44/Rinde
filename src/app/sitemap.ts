@@ -1,5 +1,8 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/config/site";
+import { hoyAR } from "@/lib/calculos";
+import { obtenerPesos } from "@/lib/data";
+import { fichasDelSitio } from "@/lib/fichas-del-sitio";
 import { inversores } from "@/lib/inversores/datos";
 
 const RUTAS = [
@@ -41,6 +44,15 @@ const RUTAS = [
   "/legal",
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [...RUTAS, ...inversores().map((i) => `/mercados/inversores/${i.slug}`)].map((r) => ({ url: `${site.url}${r}`, changeFrequency: r.startsWith("/dolar") || r === "/" ? "hourly" : "daily", priority: r === "/" ? 1 : 0.7 }));
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Las letras de la curva de hoy suman las licitaciones nuevas. Si las tasas no responden, quedan las de la tabla.
+  // El mapa se rearma con las tasas (cada 15 minutos como mucho): una LECAP que vence sale sola y una nueva entra.
+  const pesos = await obtenerPesos().catch(() => null);
+  const letrasDelDia = pesos?.ok ? pesos.data.curva.letras : [];
+  const fichas = fichasDelSitio(hoyAR(), letrasDelDia).map((t) => `/activo/${t}`);
+  return [...RUTAS, ...inversores().map((i) => `/mercados/inversores/${i.slug}`), ...fichas].map((r) => ({
+    url: `${site.url}${r}`,
+    changeFrequency: r.startsWith("/dolar") || r === "/" ? "hourly" : "daily",
+    priority: r === "/" ? 1 : r.startsWith("/activo/") ? 0.6 : 0.7,
+  }));
 }

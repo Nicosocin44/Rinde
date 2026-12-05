@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: viernes 05/12/2026, ramas de Benja: La web, en Google Search Console (rama `search-console`).
+> Escrito para los fundadores. Última actualización: viernes 05/12/2026, ramas de Benja: La web, en Google Search Console (rama `search-console`); Cripto: el título de dónde comprar, sin la cantidad de exchanges (rama `cripto-sin-cantidad`); Instagram en el pie de página (rama `instagram-pie`); El ticker de las noticias, con el logo del activo (rama `noticias-ticker`); Logos de las gestoras de fondos money market (rama `logos-fondos`); Las cuatro fichas de cripto, completas (rama `binance-datos`); Las fichas de los activos, en el mapa del sitio para Google (rama `sitemap-fichas`).
 
 ## Cómo verlo
 
@@ -11,6 +11,74 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## Las fichas de los activos, en el mapa del sitio para Google (punto 36, rama `sitemap-fichas`, 04/12/2026)
+
+- **El mapa del sitio (`/sitemap.xml`) pasó de 60 a 199 páginas:** suma 139 fichas de `/activo`: 61 CEDEARs, 22 acciones del panel líder, 33 del panel general, 11 bonos en dólares, 4 cripto y las LECAPs/BONCAPs que no vencieron.
+- **Se arma solo** con las mismas listas que usa la web (`fichasDelSitio` en `src/lib/fichas-del-sitio.ts`): un activo que se suma a `data/ar/mercados.ts`, a los bonos o a las cripto entra solo. Las letras salen de la tabla de `data/ar/lecaps.ts` y de la curva del día, así que una licitación nueva entra aunque no esté en la tabla (el 04/12 entraron S16F7 y S16L7). Las vencidas quedan afuera. El mapa se rearma con las tasas, cada 15 minutos como mucho; si no responden, quedan las letras de la tabla.
+- **Una sola dirección por ficha:** cada ficha le avisa a Google cuál es la oficial (`<link rel="canonical">`), en mayúsculas: `/activo/ggal` dice que la oficial es `/activo/GGAL`.
+- **BRK.B abre la ficha de Berkshire:** antes daba "Página no encontrada", porque en BYMA se llama BRKB. Ahora abre la de BRKB y le dice a Google que esa es la oficial (`tickerOficial`).
+- **Disney y Barrick no abrían:** la lista tenía DIS y GOLD, pero en BYMA (y en data912) son DISN y B; sus fichas salían sin nombre y las de DIS y GOLD, en "Página no encontrada". Quedaron DISN ("Disney") y B ("Barrick Mining"), con su artículo de Wikipedia, y DISN busca su historia en EE.UU. como DIS.
+- **Probado contra el servidor:** las 139 direcciones del mapa abren una ficha real y cada una avisa su dirección oficial.
+- Tests: `tests/sitemap.test.ts` (están todas las listas, ninguna repetida, cada una abre una ficha que la web conoce, Berkshire una sola vez, las LECAPs vencidas afuera y las nuevas de la curva adentro, y las direcciones oficiales en mayúsculas).
+- **Falta (Benja o Nico):** dar de alta la web en Google Search Console y entregarle `https://www.donderinde.com.ar/sitemap.xml`.
+
+## Las cuatro fichas de cripto, completas (rama `binance-datos`, 29/11/2026)
+
+> Benja: "En la ficha de bitcoin faltan datos" y después "Hazlo con todas las criptos".
+
+- **Qué pasaba:** en www.donderinde.com.ar, la ficha de BTC (y la de ETH) no tenía gráfico, y el rango de 52 semanas, la volatilidad, la máxima caída y toda la tabla de rendimiento estaban en "—". En local andaba bien.
+- **Por qué:** todo eso sale de Binance, y `api.binance.com` le contesta 451 (bloqueado) a los servidores de EE.UU., donde corre el sitio en Vercel. En producción no llegaba ningún dato de Binance. El precio que decía "US$ 63.049 en Binance" en realidad era el promedio de los exchanges argentinos en dólares, el de respaldo (Binance estaba en US$ 60.028).
+- **Arreglo:** todos los pedidos van a `data-api.binance.vision`, el dominio de Binance solo para datos de mercado públicos. Contesta lo mismo y no bloquea por país. Está en una sola constante, `API_BINANCE` en `src/lib/data/adapters/binance.ts`, que también usa el histórico semanal de la cartera.
+- **Lo que vuelve con esto**, además de la ficha:
+  - el precio en dólares de BTC y ETH en Mercados (sin el sobreprecio);
+  - la variación de 24 h de las cripto en las listas;
+  - BTC y ETH en Comparar y en "¿Qué hubiera pasado?";
+  - la valuación de BTC y ETH en Mi cartera.
+- **BTC y ETH, con toda su historia en dólares (desde agosto de 2017):** antes llegaba a unos 2 años y 9 meses, porque Binance da hasta 1000 días por pedido. Ahora se pide en tramos de 1000 días en paralelo (`historiaDiaria`); cada tramo pisa 10 días del siguiente para no dejar huecos, y si uno falla la historia se corta ahí, sin agujeros en el medio. Con esto:
+  - el rendimiento a 5 años en dólares tiene número (BTC +3,9 %, ETH −62,5 % al 29/11);
+  - "Máx" en el gráfico arranca en 2017;
+  - en Comparar, BTC y ETH llegan a los 5 años como los demás.
+  - Los tramos viejos tienen caché larga, porque no cambian. La ficha de BTC pasa a pesar unos 600 KB, como la de Apple (730 KB).
+- **En pesos no hay 5 años:** el dólar cripto diario (ArgentinaDatos) empieza en febrero de 2023. La nota de la tabla lo explica.
+- **USDC, con su día:** el botón "1D" y la variación en 24 h salen del par USDC/ARS de Binance. Mueve unos $ 316 millones por día, contra $ 930 millones de USDT. Antes solo los tenía USDT.
+- **La tabla de rendimiento no muestra un período sin ningún dato:** en USDT y USDC desaparece la columna de 5 años, que era toda "—". Si no hay ninguno, no hay tabla. Vale para todas las fichas (`TablaRendimiento`).
+- Tests: `tests/binance.test.ts` (los tramos cubren desde 2017, se pisan, piden lo mismo todo el día y se unen sin repetidos ni agujeros).
+- **Para revisar:** si Binance no responde, la ficha igual dice "en Binance" junto al precio de respaldo. Con el arreglo debería pasar muy rara vez, pero habría que distinguirlo.
+
+## Logos de las gestoras de fondos money market (rama `logos-fondos`, 03/12/2026)
+
+> Benja: "Vinci Compass Liquidez tiene logo y no lo subiste". En Pesos → Fondos varios fondos salían con las iniciales.
+
+- **Cinco gestoras nuevas** en `data/ar/proveedores.ts` (tipo `fondo`, no aparecen en el buscador): Vinci Compass, Toronto Trust, Delta Asset Management, MEGAQM y Consultatio, con su logo en `public/logos/proveedores/` y su dominio en `scripts/logos.py`.
+- **Una gestora, dos marcas:** Investis administra Vinci Compass Liquidez y Toronto Trust Ahorro, y cada uno tiene su propia marca. Por eso `FAMILIAS` (en `src/lib/data/servicios/pesos.ts`) ahora prueba el patrón con la administradora **y** con el nombre del fondo.
+- De los 18 fondos que se muestran hoy, solo **Ciclo Nova Ahorro** sigue con las iniciales: su sitio (ciclonova.com.ar) está sin uso y no hay de dónde sacar el logo.
+- Test nuevo en `tests/validacion.test.ts`: cada fondo queda con el logo de su marca, aunque una misma gestora administre dos.
+
+---
+
+## El ticker de las noticias, con el logo del activo (rama `noticias-ticker`, 03/12/2026)
+
+> Benja, con una captura de la etiqueta "NVDA": "parece IA las letras de las noticias".
+
+- **Antes:** el ticker iba en letra monoespaciada (de código), chiquita y gris, adentro de una píldora con borde fino. Es el estilo típico de las pantallas armadas con IA.
+- **Ahora:** el logo del activo (si lo tenemos), el ticker en la letra del sitio, en negrita, sobre un fondo suave. Así lo muestran las apps de inversión, como Yahoo Finance o Robinhood. Sigue llevando a la ficha del activo.
+- Está en la sección Noticias y en "Noticias de lo que tenés" de Mi cartera. Es un componente nuevo, `TickerTag` (`src/components/ui/ticker-tag.tsx`), que reusa los logos de `ProviderMark`.
+- Sin tocar: los tickers de las tablas (Mercados, Bonos, LECAPs, Comparar), que siguen en letra monoespaciada.
+
+## Instagram en el pie de página (punto 35, rama `instagram-pie`, 03/12/2026)
+
+> Lista, punto 35: el link a la cuenta de Instagram en la web. La cuenta es **@donde.rinde** (antes se había anotado @donderinde.ar).
+
+- **En el pie, en todas las páginas:** el ícono de Instagram y "@donde.rinde" debajo de la descripción, en la columna del logo. Abre el perfil en otra pestaña.
+- **El usuario vive en `site.redes.instagram`** (`src/config/site.ts`), sin la @. El pie muestra solo las redes que tienen usuario: para sumar X o TikTok, su usuario ahí y una línea en `REDES` (`src/components/shell/footer.tsx`), con su ícono.
+- El ícono está dibujado en el mismo archivo: la versión de lucide que usamos ya no trae logos de marcas.
+
+---
+
+## Cripto: el título de dónde comprar, sin la cantidad de exchanges (rama `cripto-sin-cantidad`, 03/12/2026)
+
+- En Mercados → Cripto, el título "Dónde comprar Bitcoin con pesos (16 exchanges)" pasa a "Dónde comprar Bitcoin con pesos" (pedido de Benja). Lo mismo para Ether, USDT y USDC.
 
 ## La web, en Google Search Console (rama `search-console`, 04/12/2026)
 

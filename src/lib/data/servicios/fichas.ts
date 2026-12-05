@@ -2,6 +2,7 @@ import { bonoPorTicker } from "@data/ar/bonos-usd";
 import { LECAPS } from "@data/ar/lecaps";
 import { WIKIPEDIA } from "@data/ar/wikipedia";
 import { cortarEnSalto, hoyAR, inflacionEsperadaHasta, resumenBono, type ResumenBono, type Vela } from "@/lib/calculos";
+import { CRIPTOS } from "@/lib/fichas-del-sitio";
 import type { Noticia } from "@/lib/noticias";
 import * as ad from "../adapters/argentinadatos";
 import * as binance from "../adapters/binance";
@@ -24,7 +25,6 @@ import { cargarPesos } from "./pesos";
 
 export type ClaseFicha = "bono" | "lecap" | "cripto";
 
-const CRIPTOS = ["BTC", "ETH", "USDT", "USDC"] as const;
 type SimboloCripto = (typeof CRIPTOS)[number];
 
 /** ¿Qué tipo de ficha es este ticker? null = CEDEAR, acción o desconocido (lo resuelve ./activo). */
@@ -161,11 +161,13 @@ const PALABRAS_CRIPTO: Record<SimboloCripto, RegExp> = {
 
 export type FichaCripto = {
   cripto: Cripto;
-  /** BTC y ETH: velas diarias en dólares (Binance). */
+  /** BTC y ETH: velas diarias en dólares (Binance), desde agosto de 2017. */
   velasUsd: Vela[];
   /** Últimas 24 horas en velas de 5 minutos (Binance): BTC/ETH en dólares, y USDT en pesos (para USDT y para pasar a pesos). */
   intradiaUsd: Vela[];
   intradiaUsdtArs: Vela[];
+  /** Solo USDC: sus últimas 24 horas en pesos (par USDC/ARS de Binance). */
+  intradiaUsdcArs: Vela[];
   /** Dólar cripto (pesos por USDT), diario: para pasar a pesos y para la ficha de USDT y USDC. */
   dolarCripto: PuntoSerie[];
   mep: number | null;
@@ -175,11 +177,12 @@ export type FichaCripto = {
 
 export async function cargarFichaCripto(simbolo: SimboloCripto) {
   return conRespaldo<FichaCripto>(`ficha:cripto:${simbolo}`, [FUENTES.criptoya, FUENTES.binance, FUENTES.argentinadatos], async () => {
-    const [criptos, velasUsd, intradiaUsd, intradiaUsdtArs, dolarCripto, cotizaciones, acerca, noticias] = await Promise.all([
+    const [criptos, velasUsd, intradiaUsd, intradiaUsdtArs, intradiaUsdcArs, dolarCripto, cotizaciones, acerca, noticias] = await Promise.all([
       cargarCripto(),
-      simbolo === "BTC" || simbolo === "ETH" ? binance.velasDiarias(simbolo).catch(() => [] as Vela[]) : Promise.resolve([] as Vela[]),
+      simbolo === "BTC" || simbolo === "ETH" ? binance.historiaDiaria(simbolo).catch(() => [] as Vela[]) : Promise.resolve([] as Vela[]),
       simbolo === "BTC" || simbolo === "ETH" ? binance.velasDelDia(`${simbolo}USDT`).catch(() => [] as Vela[]) : Promise.resolve([] as Vela[]),
       binance.velasDelDia("USDTARS").catch(() => [] as Vela[]),
+      simbolo === "USDC" ? binance.velasDelDia("USDCARS").catch(() => [] as Vela[]) : Promise.resolve([] as Vela[]),
       ad.historicoDolar("cripto").catch(() => []),
       cargarCotizaciones(),
       wiki(simbolo),
@@ -203,6 +206,7 @@ export async function cargarFichaCripto(simbolo: SimboloCripto) {
         velasUsd,
         intradiaUsd,
         intradiaUsdtArs,
+        intradiaUsdcArs,
         dolarCripto: dolarCripto.map((p) => ({ fecha: p.fecha.slice(0, 10), valor: p.venta })).sort((a, b) => a.fecha.localeCompare(b.fecha)),
         mep: cotizaciones.ok ? (cotizaciones.data.find((c) => c.id === "mep")?.venta ?? null) : null,
         acerca: acerca ? { texto: acerca.texto, url: acerca.url } : null,

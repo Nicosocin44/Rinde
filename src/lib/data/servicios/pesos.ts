@@ -99,8 +99,16 @@ export function normalizarCuentas(filas: z.infer<typeof adCuentasSchema>, hoy: s
 
 // ───────────────────────── FCI money market ─────────────────────────
 
-/** Administradoras conocidas → proveedor y app por la que se accede. */
+/**
+ * Administradoras (o marcas de fondos) conocidas → proveedor y app por la que se accede. El patrón se prueba con la
+ * administradora y con el nombre del fondo: Investis administra Toronto Trust y Vinci Compass, cada uno con su marca.
+ */
 const FAMILIAS: { patron: RegExp; proveedorId: string; accesoPor?: string }[] = [
+  { patron: /vinci compass/i, proveedorId: "vincicompass" },
+  { patron: /toronto trust/i, proveedorId: "torontotrust" },
+  { patron: /delta asset/i, proveedorId: "deltaam" },
+  { patron: /mega ?qm/i, proveedorId: "megaqm" },
+  { patron: /consultatio/i, proveedorId: "consultatio" },
   { patron: /mercado pago/i, proveedorId: "mercadopago", accesoPor: "Mercado Pago" },
   { patron: /ual[aá] fondos/i, proveedorId: "uala", accesoPor: "Ualá" },
   { patron: /cocos/i, proveedorId: "cocos", accesoPor: "Cocos" },
@@ -150,7 +158,7 @@ export function normalizarFondos(fondos: FondoComparaTasas[], hoy: string): { fo
       excluidas.push({ id: f.nombre, reason: "Rendimiento fuera del rango plausible" });
       continue;
     }
-    const familia = FAMILIAS.find((x) => x.patron.test(f.administradora));
+    const familia = FAMILIAS.find((x) => x.patron.test(f.administradora) || x.patron.test(fondo));
     const proveedorId = familia?.proveedorId ?? resolverProveedor(fondo.split(" ")[0] ?? fondo, "fondo").id;
     validos.push({
       id: `fci:${fondo.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,

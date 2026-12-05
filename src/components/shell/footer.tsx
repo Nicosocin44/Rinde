@@ -6,6 +6,19 @@ import { Wordmark } from "./wordmark";
 /** Las fuentes de datos, en un solo lugar (desde el 18/11/2026 no se escriben en cada pantalla). */
 const FUENTES_PIE = [FUENTES.dolarapi, FUENTES.argentinadatos, FUENTES.bcra, FUENTES.cnv, FUENTES.byma, FUENTES.data912, FUENTES.criptoya, FUENTES.comparadolar, FUENTES.binance, FUENTES.sec, FUENTES.yahoo, FUENTES.nasdaq, FUENTES.indec, FUENTES.fed].map((f) => ({ nombre: f.name, url: f.url }));
 
+function IconoInstagram({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <rect x="2" y="2" width="20" height="20" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="M17.5 6.5h.01" />
+    </svg>
+  );
+}
+
+/** Las redes con usuario en `site.redes`. Para sumar otra (X, TikTok): su usuario en `site.ts` y una línea acá, con su ícono. */
+const REDES = [{ red: "Instagram", usuario: site.redes.instagram, url: `https://www.instagram.com/${site.redes.instagram}/`, Icono: IconoInstagram }].filter((r) => r.usuario);
+
 /** Footer con el disclaimer siempre visible y las fuentes de los datos. */
 export function Footer() {
   return (
@@ -16,6 +29,17 @@ export function Footer() {
           <p className="max-w-sm text-chico text-text-2">
             Comparadores neutrales del dólar, las tasas y los instrumentos argentinos, con tu cartera contra la inflación. El orden de los rankings nunca depende de acuerdos comerciales.
           </p>
+          {REDES.length > 0 && (
+            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+              {REDES.map(({ red, usuario, url, Icono }) => (
+                <li key={red}>
+                  <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${site.name} en ${red}: @${usuario}`} className="inline-flex items-center gap-2 text-chico text-text-2 transition-colors hover:text-text">
+                    <Icono className="size-[18px]" />@{usuario}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <nav aria-label="Secciones" className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
           <ListaLinks titulo="Mercado" items={navPrincipal.slice(1)} />

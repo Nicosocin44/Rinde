@@ -63,6 +63,10 @@ const secciones: Seccion[] = [
           (Brasil). Cada cuenta ve solo su cartera: lo controla la base de datos, no solo la web. No la compartimos con nadie, no la vendemos y no la usamos para otra cosa.
         </p>
         <p>
+          <strong>Contamos las visitas</strong> con Vercel Web Analytics, del mismo proveedor que publica la web: qué páginas se visitan, desde qué sitio se llega, el país y el tipo de dispositivo. No usa cookies ni anota quién
+          sos, y solo recibe la página visitada: nunca lo que cargás en la web ni lo que va en la dirección después del “?”.
+        </p>
+        <p>
           Podés pedirnos ver, corregir o borrar tus datos cuando quieras, según la Ley 25.326 de Protección de Datos Personales. Escribinos a{" "}
           <a href={`mailto:${site.contacto}`} className="underline underline-offset-2">
             {site.contacto}

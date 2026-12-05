@@ -142,6 +142,12 @@ export const PROVEEDORES: Proveedor[] = [
   P({ id: "allaria", nombre: "Allaria", sigla: "AL", tipo: "broker", regulador: "CNV", sitio: "https://allaria.com.ar" }),
   P({ id: "adcap", nombre: "Adcap", sigla: "AD", tipo: "broker", regulador: "CNV", sitio: "https://www.ad-cap.com.ar" }),
   P({ id: "sbs", nombre: "SBS", sigla: "SB", tipo: "broker", regulador: "CNV", sitio: "https://www.gruposbs.com" }),
+  // Gestoras de fondos money market que no son un banco, broker o billetera de esta lista (para su logo en Pesos).
+  P({ id: "vincicompass", nombre: "Vinci Compass", sigla: "VC", tipo: "fondo", regulador: "CNV", sitio: "https://vincicompass.com" }),
+  P({ id: "torontotrust", nombre: "Toronto Trust", sigla: "TT", tipo: "fondo", regulador: "CNV", sitio: "https://www.torontotrust.com.ar" }),
+  P({ id: "deltaam", nombre: "Delta Asset Management", sigla: "DA", tipo: "fondo", regulador: "CNV", sitio: "https://deltaam.com.ar" }),
+  P({ id: "megaqm", nombre: "MEGAQM", sigla: "MQ", tipo: "fondo", regulador: "CNV", sitio: "https://megaqm.com.ar" }),
+  P({ id: "consultatio", nombre: "Consultatio", sigla: "CO", tipo: "fondo", regulador: "CNV", sitio: "https://www.consultatio.com.ar" }),
   P({ id: "tesoro", nombre: "Tesoro Nacional", sigla: "TN", tipo: "fondo" }),
   P({ id: "byma", nombre: "Mercado (BYMA)", sigla: "BY", tipo: "fondo", regulador: "CNV" }),
 ];

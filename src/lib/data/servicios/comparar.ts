@@ -56,7 +56,7 @@ const NOMBRES_CRIPTO = { BTC: "Bitcoin", ETH: "Ether" } as const;
 async function activoComparable(ticker: string, hoy: string): Promise<ActivoComparable | null> {
   const base = { ticker, historiaEeuu: false, sector: null as string | null };
   if (ticker === "BTC" || ticker === "ETH") {
-    const v = await binance.velasDiarias(ticker).catch(() => []);
+    const v = await binance.historiaDiaria(ticker).catch(() => []);
     return v.length > 1 ? { ...base, nombre: NOMBRES_CRIPTO[ticker], clase: "cripto", moneda: "USD", serie: compactar(v.map((x) => ({ fecha: x.fecha, valor: x.cierre })), hoy) } : null;
   }
   const clase = claseDeFicha(ticker);

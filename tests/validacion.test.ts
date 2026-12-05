@@ -79,6 +79,34 @@ describe("11. validación de sanidad", () => {
     expect(fondos[0]!.tna).toBeCloseTo((0.002352 * 365) / 5, 10);
   });
 
+  it("FCI: cada fondo lleva el logo de su marca, aunque una misma gestora administre dos", () => {
+    const fondo = (nombre: string, administradora: string) => ({
+      nombre,
+      administradora,
+      tipoRenta: "Mercado de Dinero",
+      moneda: "Peso Argentino",
+      fecha: "2026-11-16",
+      plazoLiquidacionDias: 0,
+      patrimonio: 1e11,
+      rendimientos: { valorCuotaparte: 100, ultimos7Dias: 0.25, diasUltimos7Dias: 5 },
+    });
+    const { fondos } = normalizarFondos(
+      [
+        fondo("Vinci Compass Liquidez - Clase A", "Investis Asset Management S.A."),
+        fondo("Toronto Trust Ahorro - Clase A", "Investis Asset Management S.A."),
+        fondo("Delta Pesos - Clase A", "Delta Asset Management S.A."),
+        fondo("MEGAQM Pesos - Clase A", "MEGA QM S.A."),
+      ],
+      "2026-11-17",
+    );
+    expect(Object.fromEntries(fondos.map((f) => [f.fondo, f.proveedorId]))).toEqual({
+      "Vinci Compass Liquidez": "vincicompass",
+      "Toronto Trust Ahorro": "torontotrust",
+      "Delta Pesos": "deltaam",
+      "MEGAQM Pesos": "megaqm",
+    });
+  });
+
   it("cuentas: excluye tasas viejas y en cero, separa las que tienen condiciones y deja un tramo por producto", () => {
     const { opciones, excluidas } = normalizarCuentas(
       [

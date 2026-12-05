@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { ProviderMark } from "@/components/ui/provider-mark";
+import { TickerTag } from "@/components/ui/ticker-tag";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { EmptyState } from "@/components/ui/estados";
 import { MERCADOS, type Mercado, type Noticia } from "@/lib/noticias";
@@ -32,9 +32,7 @@ function Mercados({ mercados, tickers }: { mercados: Mercado[]; tickers: string[
       ))}
       {tickers.map((t) => (
         <li key={t}>
-          <Link href={`/activo/${encodeURIComponent(t)}`} className="inline-block rounded-full border border-border px-2 py-0.5 font-mono text-[11px] text-text-2 hover:border-text-3 hover:text-text">
-            {t}
-          </Link>
+          <TickerTag ticker={t} />
         </li>
       ))}
     </ul>

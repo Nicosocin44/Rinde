@@ -48,7 +48,7 @@ export function FichaCriptoVista({ f, asOf, estado }: { f: FichaCripto; asOf: st
   // Últimas 24 h (Binance, velas de 5 min). En pesos: dólares × USDT/ARS del mismo momento.
   const dolarCriptoDia = f.intradiaUsdtArs.map((v) => ({ fecha: v.fecha, valor: v.cierre }));
   const diaUsd = f.intradiaUsd;
-  const diaArs = estable ? (c.simbolo === "USDT" ? f.intradiaUsdtArs : []) : velasEnOtraMoneda(diaUsd, dolarCriptoDia, "multiplicar");
+  const diaArs = estable ? (c.simbolo === "USDT" ? f.intradiaUsdtArs : f.intradiaUsdcArs) : velasEnOtraMoneda(diaUsd, dolarCriptoDia, "multiplicar");
   const enDia = { etiquetaDia: "en 24 h" };
   const series: SerieGrafico[] = estable
     ? [
@@ -186,7 +186,7 @@ export function FichaCriptoVista({ f, asOf, estado }: { f: FichaCripto; asOf: st
         nota={
           estable
             ? "Variación de su precio en pesos (el dólar cripto). En dólares, una stablecoin no sube ni baja."
-            : "En pesos, cada precio en dólares se multiplica por el dólar cripto de ese día. La historia en dólares llega hasta unos 2 años y 9 meses."
+            : "En pesos, cada precio en dólares se multiplica por el dólar cripto de ese día. La historia en dólares arranca en agosto de 2017 (Binance); en pesos, en febrero de 2023, cuando empieza el dólar cripto diario: por eso no hay 5 años en pesos."
         }
       />
 

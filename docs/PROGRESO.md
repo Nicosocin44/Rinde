@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 29/11/2026, la calculadora de interés compuesto en dólares y sin "inicio o fin del mes" (rama `calculadora-dolares`).
+> Escrito para los fundadores. Última actualización: viernes 05/12/2026, ramas de Benja: La web, en Google Search Console (rama `search-console`).
 
 ## Cómo verlo
 
@@ -11,6 +11,13 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## La web, en Google Search Console (rama `search-console`, 04/12/2026)
+
+- La portada lleva la etiqueta que pide Google para probar que la web es nuestra (`verification.google` en `src/app/layout.tsx`). Benja dio de alta la propiedad `https://www.donderinde.com.ar/` con el método "Etiqueta HTML".
+- **No hay que sacarla:** si se borra, Search Console deja de mostrar los datos. No es secreta: cualquiera la ve en el código de la página.
+- Probado con la versión de producción: la etiqueta sale dentro del `<head>` de la portada, también para el verificador de Google.
+- **Después de unirlo:** tocar "Verificar" en Search Console y, en "Sitemaps", enviar `sitemap.xml` (las fichas de los activos entran con el punto 36, rama `sitemap-fichas`). En unos días aparecen las búsquedas con las que llega la gente.
 
 ## Interés compuesto: también en dólares, y sin "inicio o fin del mes" (rama `calculadora-dolares`, 29/11/2026)
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { proveedorPorId } from "@data/ar/proveedores";
 import { ProviderMark } from "@/components/ui/provider-mark";
+import { TickerTag } from "@/components/ui/ticker-tag";
 import type { Activo, PosicionValuada } from "@/lib/calculos/cartera";
 import type { ResumenCobros, ResumenComisiones } from "@/lib/cartera/resumenes";
 import type { NoticiaDeCartera } from "@/lib/data/servicios/noticias-activo";
@@ -160,7 +161,7 @@ export function NoticiasCartera({ ids }: { ids: string[] }) {
         </p>
       ) : (
         <ol className="border-t border-border lg:grid lg:grid-cols-2 lg:gap-x-16">
-          {/* Como en la sección Noticias: el medio y la hora arriba, el título grande y el ticker con borde, que lleva a su ficha. */}
+          {/* Como en la sección Noticias: el medio y la hora arriba, el título grande y el ticker con su logo, que lleva a su ficha. */}
           {noticias.map((n) => (
             <li key={n.id} className="flex flex-col gap-2 border-b border-border py-5">
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-text-2">
@@ -175,12 +176,7 @@ export function NoticiasCartera({ ids }: { ids: string[] }) {
                   {n.titulo}
                 </a>
               </h3>
-              <Link
-                href={`/activo/${encodeURIComponent(n.ticker)}`}
-                className="self-start rounded-full border border-border px-2 py-0.5 font-mono text-[11px] text-text-2 hover:border-text-3 hover:text-text"
-              >
-                {n.ticker}
-              </Link>
+              <TickerTag ticker={n.ticker} className="self-start" />
             </li>
           ))}
         </ol>

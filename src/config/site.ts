@@ -10,9 +10,10 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   locale: "es-AR",
   contacto: "info@donderinde.com.ar",
+  /** El usuario de cada red, sin la @. Las que tienen usuario aparecen en el pie. */
   redes: {
     x: "",
-    instagram: "",
+    instagram: "donde.rinde",
   },
 } as const;
 

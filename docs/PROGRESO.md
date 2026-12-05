@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 03/12/2026, el ticker de las noticias con el logo del activo, en vez de letra de código (rama `noticias-ticker`).
+> Escrito para los fundadores. Última actualización: viernes 05/12/2026, ramas de Benja: La web, en Google Search Console (rama `search-console`); Cripto: el título de dónde comprar, sin la cantidad de exchanges (rama `cripto-sin-cantidad`); Instagram en el pie de página (rama `instagram-pie`); El ticker de las noticias, con el logo del activo (rama `noticias-ticker`).
 
 ## Cómo verlo
 
@@ -20,6 +20,41 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **Ahora:** el logo del activo (si lo tenemos), el ticker en la letra del sitio, en negrita, sobre un fondo suave. Así lo muestran las apps de inversión, como Yahoo Finance o Robinhood. Sigue llevando a la ficha del activo.
 - Está en la sección Noticias y en "Noticias de lo que tenés" de Mi cartera. Es un componente nuevo, `TickerTag` (`src/components/ui/ticker-tag.tsx`), que reusa los logos de `ProviderMark`.
 - Sin tocar: los tickers de las tablas (Mercados, Bonos, LECAPs, Comparar), que siguen en letra monoespaciada.
+
+## Instagram en el pie de página (punto 35, rama `instagram-pie`, 03/12/2026)
+
+> Lista, punto 35: el link a la cuenta de Instagram en la web. La cuenta es **@donde.rinde** (antes se había anotado @donderinde.ar).
+
+- **En el pie, en todas las páginas:** el ícono de Instagram y "@donde.rinde" debajo de la descripción, en la columna del logo. Abre el perfil en otra pestaña.
+- **El usuario vive en `site.redes.instagram`** (`src/config/site.ts`), sin la @. El pie muestra solo las redes que tienen usuario: para sumar X o TikTok, su usuario ahí y una línea en `REDES` (`src/components/shell/footer.tsx`), con su ícono.
+- El ícono está dibujado en el mismo archivo: la versión de lucide que usamos ya no trae logos de marcas.
+
+---
+
+## Cripto: el título de dónde comprar, sin la cantidad de exchanges (rama `cripto-sin-cantidad`, 03/12/2026)
+
+- En Mercados → Cripto, el título "Dónde comprar Bitcoin con pesos (16 exchanges)" pasa a "Dónde comprar Bitcoin con pesos" (pedido de Benja). Lo mismo para Ether, USDT y USDC.
+
+## La web, en Google Search Console (rama `search-console`, 04/12/2026)
+
+- La portada lleva la etiqueta que pide Google para probar que la web es nuestra (`verification.google` en `src/app/layout.tsx`). Benja dio de alta la propiedad `https://www.donderinde.com.ar/` con el método "Etiqueta HTML".
+- **No hay que sacarla:** si se borra, Search Console deja de mostrar los datos. No es secreta: cualquiera la ve en el código de la página.
+- Probado con la versión de producción: la etiqueta sale dentro del `<head>` de la portada, también para el verificador de Google.
+- **Después de unirlo:** tocar "Verificar" en Search Console y, en "Sitemaps", enviar `sitemap.xml` (las fichas de los activos entran con el punto 36, rama `sitemap-fichas`). En unos días aparecen las búsquedas con las que llega la gente.
+
+## Interés compuesto: también en dólares, y sin "inicio o fin del mes" (rama `calculadora-dolares`, 29/11/2026)
+
+> Benja: "poné para que se pueda hacer en dólares también" y "sacaría la opción de principio o fin del mes".
+
+- **"En pesos / En dólares"** arriba de todo en "¿Cuánto junto si ahorro todos los meses?", el mismo selector que usa Metas. En dólares, los montos van con US$ (los campos, el resultado, el gráfico y el texto para compartir), los campos dicen "Tasa anual en dólares" e "Inflación anual en dólares", y el resultado se explica "en dólares de hoy".
+- **Cada moneda guarda lo suyo:** si pasás a dólares y volvés, tus números en pesos siguen ahí (y al revés). El plazo es el mismo para las dos.
+- **En dólares no hay una tasa del día para sugerir:** arranca con un ejemplo, 4 % anual y 2,5 % de inflación, y una nota lo dice para que cada uno ponga los suyos. En pesos sigue sugiriendo la mejor TEA sin plazo de hoy y la inflación del REM.
+- **Se sacó "Aportás al inicio / fin del mes":** cambiaba muy poco el resultado y era una decisión más. Los aportes van siempre a fin de mes (lo que ya venía elegido), así que los resultados en pesos no cambian. La fórmula de Metodología sigue con la `k` porque Jubilación aporta al inicio.
+- **Probado** en la compu y a 375 px: US$ 1.000 iniciales y US$ 100 por mes al 4 % durante 10 años dan US$ 16.150 (revisado a mano: 1.000 × 1,04¹⁰ + 100 × ((1 + i)¹²⁰ − 1) / i, con i = 1,04^(1/12) − 1), y en dólares de hoy, US$ 12.616.
+
+### Para revisar
+
+- **Un resultado muy largo se sale de su columna** en pantallas medianas (una notebook de 1024 px): pasa con $ 115.559.965, en pesos, desde antes de este cambio, y en dólares solo con montos muy grandes. Afecta a todas las calculadoras (el resultado tiene un tamaño fijo). Falta achicar la cifra cuando es larga.
 
 ## Importar: títulos con errores, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`, 27/11/2026)
 

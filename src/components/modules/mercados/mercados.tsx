@@ -190,7 +190,7 @@ export function VistaCripto({ criptos }: { criptos: Cripto[] }) {
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
           <h2 className="text-h3">
-            Dónde comprar {c.nombre} con pesos <span className="text-text-3">({c.exchanges.length} exchanges)</span>
+            Dónde comprar {c.nombre} con pesos
           </h2>
           <Link href={`/activo/${c.simbolo}`} className="text-chico font-medium text-accent hover:underline">
             Ver la ficha de {c.nombre}: gráfico, rendimiento y noticias

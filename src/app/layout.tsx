@@ -21,6 +21,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: site.name, statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
+  // Google Search Console (https://www.donderinde.com.ar/): prueba que la web es nuestra. No es secreto, y si se
+  // saca, Search Console deja de mostrar los datos de búsqueda.
+  verification: { google: "GYVft0zvGcFWbTsvr21WUbEFZ8xDvgCiOX8TkscxaKE" },
 };
 
 export const viewport: Viewport = {

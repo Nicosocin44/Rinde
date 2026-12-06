@@ -9,7 +9,7 @@ import { fechaCorta, numero, pesos, pesosCompacto, porcentaje } from "@/lib/form
 import { teaDesdeTna } from "@/lib/calculos";
 import { MetricExplainer } from "@/components/ui/metric-explainer";
 import { cn } from "@/lib/cn";
-import { DetalleOpcion } from "./comparador";
+import { DetalleOpcion } from "./detalle-opcion";
 import { LIQUIDEZ_OPCION, TIPO_OPCION } from "./etiquetas";
 
 const SIN = <span className="text-text-3">—</span>;

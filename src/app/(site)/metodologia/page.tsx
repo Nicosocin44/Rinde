@@ -241,7 +241,8 @@ Cajas disponibles = la menor cantidad entre las cuatro puntas que usás`}</Formu
     titulo: "Simulador",
     contenido: (
       <p>
-        Para cada tipo de inversión tomamos la mejor opción disponible para el plazo elegido y calculamos la ganancia en pesos. El resultado real descuenta la inflación del escenario elegido: REM (la mediana del Relevamiento de
+        Para cada tipo de inversión tomamos la mejor opción disponible para el plazo elegido y calculamos la ganancia en pesos. También se puede sumar cualquier otra opción (una billetera, un banco a un plazo, un
+        fondo, una caución o una letra), incluso las que piden condiciones: se calcula igual, con su TEA y su tope, y se aclara si dura más que el plazo elegido, si se renueva o cuándo vence. El resultado real descuenta la inflación del escenario elegido: REM (la mediana del Relevamiento de
         Expectativas de Mercado del BCRA), baja (REM − 0,5 pp por mes) o alta (REM + 1 pp por mes).
       </p>
     ),

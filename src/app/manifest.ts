@@ -20,7 +20,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "Dólar hoy", url: "/dolar" },
-      { name: "¿Dónde rinde más?", url: "/pesos" },
+      { name: "¿Dónde rinde más?", url: "/#donde-rinde" },
       { name: "Mi cartera", url: "/cartera" },
       { name: "Mis metas", url: "/calculadoras/metas" },
     ],

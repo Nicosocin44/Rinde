@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/bonos", destination: "/mercados/bonos", permanent: true },
       { source: "/metas", destination: "/calculadoras/metas", permanent: true },
+      // La solapa "Comparador" de Pesos se sacó (05/12/2026): Pesos arranca en Billeteras. Temporal, por si vuelve.
+      { source: "/pesos", destination: "/pesos/billeteras", permanent: false },
     ];
   },
   // View Transitions: desde Next 16.3 funcionan sin flag (componente <ViewTransition> de React 19.3).

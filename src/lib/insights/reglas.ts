@@ -102,7 +102,7 @@ export function generarIdeas(e: EntradaIdeas): Idea[] {
       regla: "perdida_real",
       titulo: "Tu cartera rindió menos que la inflación",
       cuenta: `En los últimos ${e.mesesPeriodo} meses rindió ${porcentaje(e.rendimientoArs, 1)} en pesos y la inflación fue ${porcentaje(e.inflacionPeriodo, 1)}.`,
-      enlace: { etiqueta: "Ver dónde rinde más", href: "/pesos" },
+      enlace: { etiqueta: "Ver dónde rinde más", href: "/#donde-rinde" },
     });
   }
 

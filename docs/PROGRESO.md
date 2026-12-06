@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: viernes 05/12/2026, ramas de Benja: La web, en Google Search Console (rama `search-console`); Cripto: el título de dónde comprar, sin la cantidad de exchanges (rama `cripto-sin-cantidad`); Instagram en el pie de página (rama `instagram-pie`); El ticker de las noticias, con el logo del activo (rama `noticias-ticker`); Logos de las gestoras de fondos money market (rama `logos-fondos`); Las cuatro fichas de cripto, completas (rama `binance-datos`); Las fichas de los activos, en el mapa del sitio para Google (rama `sitemap-fichas`).
+> Escrito para los fundadores. Última actualización: sábado 05/12/2026, Pesos sin Comparador, con Billeteras primero (rama `pesos-sin-comparador`).
 
 ## Cómo verlo
 
@@ -11,6 +11,28 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## Pesos sin la solapa Comparador, y Billeteras primero (punto 33, rama `pesos-sin-comparador`, 05/12/2026)
+
+- **Qué pasaba:** en Pesos → Comparador había dos filas casi iguales.
+  - Arriba, las solapas de la sección.
+  - Abajo, otra fila (Billeteras y cuentas, Fondos, Plazo fijo, Letras) que filtraba "Todas las opciones, en TEA" en el lugar.
+
+  Se veían iguales, hacían cosas distintas y no coincidían.
+- **Primero se probó sacar solo la fila de abajo, y Benja prefirió sacar la solapa "Comparador" entera** (hecho el 26/11, guardado en su compu hasta el 05/12).
+- **Billeteras primero (05/12, pedido de Benja):** Pesos arranca directo en **Billeteras**, que pasa a ser la primera solapa: `/pesos` lleva a `/pesos/billeteras` con una redirección temporal en `next.config.ts`, por si un día vuelve el Comparador. Las solapas quedan Billeteras, Plazo fijo, Fondos, Caución, LECAPs y Simulador.
+- **Para comparar todo junto está "¿Dónde rinde más?" en la portada** (con monto, plazo y liquidez). Los links que llevaban al comparador ahora van ahí (`/#donde-rinde`):
+  - en la portada, "Ver las tasas" y la tarjeta "La mejor tasa";
+  - la idea "Ver dónde rinde más" de Mi cartera;
+  - el buscador (⌘K);
+  - el acceso directo del celular;
+  - la página de "no encontrado";
+  - el concepto TEA del glosario.
+- **Se fueron con la página:** "La mejor tasa sin plazo, hoy", la tabla de todas las opciones y las listas de tasas con condiciones especiales y de excluidas. Cada solapa sigue teniendo su propia "mejor tasa" arriba.
+- **El panel de detalle de cada opción** (el que se abre al tocar una fila en Billeteras, Fondos…) vivía en el archivo del comparador: pasó a `src/components/modules/pesos/detalle-opcion.tsx`. También se sacó `LinkComparador`, que no se usaba.
+- **Las solapas quedan solo con tasas.** Con el Comparador se fue su columna "Con $1M ganás". Se probó sumar un "¿Cuánto ponés?" con una columna "Ganás" en cada solapa (punto 34) y Benja prefirió no agregarlo. Para calcular cuánto ganás quedan "¿Dónde rinde más?" en la portada y el Simulador.
+- **Probado el 05/12 en el navegador:** `/pesos` lleva a Billeteras, las seis solapas abren sin "¿Cuánto ponés?" y con las mismas columnas que antes, y los links nuevos llevan a "¿Dónde rinde más?".
+- **La Lista:** el 33 queda hecho y el 34, descartado; el 32 (dónde comprar LECAPs y dónde colocar en caución) está hecho en la compu de Benja, sin subir. También se marcó hecho el paso de Search Console del 36.
 
 ## Las fichas de los activos, en el mapa del sitio para Google (punto 36, rama `sitemap-fichas`, 04/12/2026)
 

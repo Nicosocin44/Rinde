@@ -1,7 +1,6 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { resolverProveedor } from "@data/ar/proveedores";
 import { MetricExplainer } from "@/components/ui/metric-explainer";
@@ -202,13 +201,5 @@ function FilaResultado({ r, posicion, mejor, textoPeriodo, compacto }: { r: Retu
         Ganás <span className="font-medium text-text">{pesos(r.ganancia)}</span> {textoPeriodo}
       </p>
     </div>
-  );
-}
-
-export function LinkComparador() {
-  return (
-    <Link href="/pesos" className="text-chico font-medium text-accent hover:underline">
-      Ver todas las opciones
-    </Link>
   );
 }

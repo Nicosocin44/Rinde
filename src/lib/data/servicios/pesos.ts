@@ -348,7 +348,7 @@ function opcionesCaucion(cauciones: Caucion[], fuente: FuenteCaucion): OpcionPes
   const elegidas = [...new Set([elegir(7), elegir(30)].filter((c): c is Caucion => c !== null))];
   return elegidas.map((c) => ({
     id: `caucion:${c.plazoDias}`,
-    nombre: `Caución a ${c.plazoDias} días`,
+    nombre: `Caución a ${c.plazoDias} ${c.plazoDias === 1 ? "día" : "días"}`,
     detalle: "Colocadora, en un broker",
     proveedorId: "byma",
     tipo: "caucion",

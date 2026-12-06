@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: viernes 05/12/2026, ramas de Benja: La web, en Google Search Console (rama `search-console`); Cripto: el título de dónde comprar, sin la cantidad de exchanges (rama `cripto-sin-cantidad`); Instagram en el pie de página (rama `instagram-pie`); El ticker de las noticias, con el logo del activo (rama `noticias-ticker`); Logos de las gestoras de fondos money market (rama `logos-fondos`); Las cuatro fichas de cripto, completas (rama `binance-datos`); Las fichas de los activos, en el mapa del sitio para Google (rama `sitemap-fichas`).
+> Escrito para los fundadores. Última actualización: sábado 05/12/2026, ramas de Benja: Simulador: calculá cualquier opción (rama `simulador-opciones`); La web, en Google Search Console (rama `search-console`); Cripto: el título de dónde comprar, sin la cantidad de exchanges (rama `cripto-sin-cantidad`); Instagram en el pie de página (rama `instagram-pie`); El ticker de las noticias, con el logo del activo (rama `noticias-ticker`); Logos de las gestoras de fondos money market (rama `logos-fondos`); Las cuatro fichas de cripto, completas (rama `binance-datos`); Las fichas de los activos, en el mapa del sitio para Google (rama `sitemap-fichas`).
 
 ## Cómo verlo
 
@@ -9,6 +9,20 @@
 3. Abrir **http://localhost:3000**.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Simulador: calculá cualquier opción (rama `simulador-opciones`, 05/12/2026)
+
+> Benja: "En simulador pon para que se pueda calcular cualquier opcion".
+
+- **Qué cambió:** en Pesos → Simulador, además de la mejor de cada tipo, hay un desplegable nuevo, "Calculá cualquier opción", con **todas** las opciones del día agrupadas: billeteras y cuentas, fondos de dinero, plazo fijo (cada banco a cada plazo), caución y LECAPs/BONCAPs (el sábado 05/12: 20 billeteras y cuentas, 18 fondos, 89 plazos fijos y 8 letras; caución no hay en fin de semana). La que elegís se suma a la lista con la misma cuenta (monto, días, inflación) y queda ordenada por lo que ganás, marcada "Elegida". Se pueden sumar varias y sacarlas con "Quitar".
+- **Mercado Pago, Ualá, Cocos y Balanz, como billeteras:** lo que pagan sale de un fondo (Mercado Fondo, Ualintec Ahorro Pesos, Cocos Ahorro, Balanz Capital Money Market), y en Billeteras ya se mostraban como billeteras con la tasa de ese fondo. Esa regla quedó en un solo lugar (`billeterasDeApps` en `src/lib/rankings/pesos.ts`), y la usan Billeteras y el Simulador.
+- **Cada elegida dice lo que hay que saber para ese plazo:** un plazo fijo más corto que lo simulado, "renovándolo al mismo plazo"; uno más largo, "dura 90 días: no se puede sacar antes"; una letra, cuándo vence y si antes se vende a precio de mercado o después se reinvierte; una tasa con condiciones (por ejemplo, con haberes acreditados), cuáles son. El tope de cada cuenta se respeta igual que en las demás filas.
+- **Ejemplo con $ 1.000.000 a 90 días (05/12):** la LECAP S16F7 elegida gana $ 66.508 y queda primera; Mercado Pago gana $ 47.877, apenas arriba de Fiwind ($ 47.671), que paga más tasa pero solo hasta $ 750.000.
+- **Arreglo de paso:** la caución a 1 día decía "Caución a 1 días"; ahora dice "a 1 día".
+- La metodología (sección del simulador) explica lo nuevo.
+- Tests: `tests/simulador.test.ts` (los grupos y su orden, cómo se lee cada opción, las notas de plazo fijo, letras y condiciones, y Mercado Pago como billetera).
 
 ---
 

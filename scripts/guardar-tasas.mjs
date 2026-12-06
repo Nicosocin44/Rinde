@@ -5,17 +5,16 @@
  * y se puede correr a mano: `node scripts/guardar-tasas.mjs`.
  *
  * Escribe data/historico/tasas/AAAA-MM.json ({ "AAAA-MM-DD": { plazoFijo, cuentas, letras } }) y regenera el índice.
- * Si se corre dos veces el mismo día, reemplaza la foto de ese día. Sin dependencias: solo Node 20+.
+ * La fecha es la de la rueda de la que salen los datos, no la del momento en que corre (ver scripts/rueda.mjs). Una
+ * foto ya guardada solo la reemplaza otra tomada el mismo día. Sin dependencias: solo Node 20+.
  * Fuente: ArgentinaDatos (verificada el 18/11/2026).
  */
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { cargarFeriados, debeGuardarFoto, fechaDeLaRueda } from "./rueda.mjs";
 
 const BASE = "https://api.argentinadatos.com/v1";
 const CARPETA = join(process.cwd(), "data", "historico", "tasas");
-
-/** Fecha de hoy en Argentina (UTC−3). */
-const hoy = new Date(Date.now() - 3 * 3_600_000).toISOString().slice(0, 10);
 
 async function traer(ruta) {
   const r = await fetch(`${BASE}/${ruta}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(20_000) });
@@ -62,20 +61,26 @@ async function letras() {
 }
 
 async function main() {
+  const ahora = new Date();
+  const rueda = fechaDeLaRueda(ahora, await cargarFeriados());
   const partes = await Promise.allSettled([plazoFijo(), cuentas(), letras()]);
   const [pf, cu, le] = partes.map((p) => (p.status === "fulfilled" ? p.value : null));
   partes.forEach((p, i) => p.status === "rejected" && console.warn(`No se pudo guardar ${["plazo fijo", "cuentas", "letras"][i]}: ${p.reason?.message}`));
   if (!pf && !cu && !le) throw new Error("Ninguna fuente respondió: no se guarda nada hoy");
 
   await mkdir(CARPETA, { recursive: true });
-  const archivo = join(CARPETA, `${hoy.slice(0, 7)}.json`);
+  const archivo = join(CARPETA, `${rueda.slice(0, 7)}.json`);
   let mes = {};
   try {
     mes = JSON.parse(await readFile(archivo, "utf8"));
   } catch {
     // Primer día del mes.
   }
-  mes[hoy] = { plazoFijo: pf ?? {}, cuentas: cu ?? {}, letras: le ?? {} };
+  if (!debeGuardarFoto(rueda in mes, ahora, rueda)) {
+    console.log(`Ya hay foto de la rueda del ${rueda}: una tomada después de ese día no la pisa.`);
+    return;
+  }
+  mes[rueda] = { plazoFijo: pf ?? {}, cuentas: cu ?? {}, letras: le ?? {} };
   const ordenado = Object.fromEntries(Object.entries(mes).sort(([a], [b]) => a.localeCompare(b)));
   await writeFile(archivo, `${JSON.stringify(ordenado, null, 1)}\n`);
 
@@ -91,7 +96,7 @@ async function main() {
     "",
   ].join("\n");
   await writeFile(join(CARPETA, "index.ts"), indice);
-  console.log(`Guardadas las tasas del ${hoy}: ${Object.keys(pf ?? {}).length} bancos, ${Object.keys(cu ?? {}).length} cuentas, ${Object.keys(le ?? {}).length} letras.`);
+  console.log(`Guardadas las tasas de la rueda del ${rueda}: ${Object.keys(pf ?? {}).length} bancos, ${Object.keys(cu ?? {}).length} cuentas, ${Object.keys(le ?? {}).length} letras.`);
 }
 
 main().catch((e) => {

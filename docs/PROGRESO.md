@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: sábado 05/12/2026, Pesos sin Comparador, con Billeteras primero (rama `pesos-sin-comparador`).
+> Escrito para los fundadores. Última actualización: domingo 06/12/2026, ramas de Benja: Pesos sin la solapa Comparador, y Billeteras primero (rama `pesos-sin-comparador`); Contamos las visitas, con Vercel Web Analytics (rama `visitas`); El historial de tasas y opciones, con la fecha de la rueda (rama `historial-fechas`); La web, en Google Search Console (rama `search-console`); Cripto: el título de dónde comprar, sin la cantidad de exchanges (rama `cripto-sin-cantidad`); Instagram en el pie de página (rama `instagram-pie`); El ticker de las noticias, con el logo del activo (rama `noticias-ticker`); Logos de las gestoras de fondos money market (rama `logos-fondos`); Las cuatro fichas de cripto, completas (rama `binance-datos`); Las fichas de los activos, en el mapa del sitio para Google (rama `sitemap-fichas`).
 
 ## Cómo verlo
 
@@ -33,6 +33,40 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **Las solapas quedan solo con tasas.** Con el Comparador se fue su columna "Con $1M ganás". Se probó sumar un "¿Cuánto ponés?" con una columna "Ganás" en cada solapa (punto 34) y Benja prefirió no agregarlo. Para calcular cuánto ganás quedan "¿Dónde rinde más?" en la portada y el Simulador.
 - **Probado el 05/12 en el navegador:** `/pesos` lleva a Billeteras, las seis solapas abren sin "¿Cuánto ponés?" y con las mismas columnas que antes, y los links nuevos llevan a "¿Dónde rinde más?".
 - **La Lista:** el 33 queda hecho y el 34, descartado; el 32 (dónde comprar LECAPs y dónde colocar en caución) está hecho en la compu de Benja, sin subir. También se marcó hecho el paso de Search Console del 36.
+
+## Contamos las visitas, con Vercel Web Analytics (rama `visitas`, 05/12/2026)
+
+> Search Console dice con qué búsquedas aparecemos en Google; esto dice cuánta gente entra, a qué páginas y de dónde llega (Google, Instagram, un link directo).
+
+- **Vercel Web Analytics** (`@vercel/analytics`, componente `Visitas` en `src/components/shell/visitas.tsx`, en el layout de toda la web). Según Vercel, no usa cookies y anota cada visita sin atarla a una persona ni a su IP: no hace falta un cartel de cookies.
+- **Solo la página:** antes de mandar cada visita se le saca lo que va después de "?" o "#" (`limpiarVisita` en `src/lib/visitas.ts`), y las páginas internas (`/sistema`) no se cuentan. Hoy ninguna dirección lleva datos de la persona, pero así queda asegurado.
+- **En la compu no manda nada:** solo cuenta en la web publicada.
+- **Política de privacidad:** `/legal` suma un párrafo que dice qué se cuenta y qué no.
+- Tests: `tests/visitas.test.ts`.
+- **Falta (quien tenga el proyecto en Vercel):** activarlo en Vercel → el proyecto → **Analytics** → **Enable**. Hasta que se active, la web no manda nada y no se rompe nada. Los números se ven en esa misma solapa.
+
+## El historial de tasas y opciones, con la fecha de la rueda (rama `historial-fechas`, 06/12/2026)
+
+> Benja: "Arreglá lo de las fechas del historial". Apareció arreglando la caución (rama `caucion-fin-de-semana`).
+
+- **Qué pasaba:** el trabajo de GitHub que guarda las tasas y las opciones está programado a las 19:00, pero GitHub lo larga con horas de demora: desde el 20/11 casi siempre corrió pasada la medianoche (una vez, 19 horas tarde). Cada foto se guardaba con la fecha del momento en que corría, así que:
+  - el cierre de cada día quedaba con la fecha del día siguiente (la foto "25/11" era el cierre del 24);
+  - las opciones de los viernes no se guardaban nunca: el sábado el script decía "hoy no hay rueda" (faltaban el 20/11, el 27/11 y el 04/12);
+  - una corrida de las 14:19 guardó como cierre del 02/12 las opciones con la rueda abierta (GGAL a $4.550; cerró en $4.690).
+- **Cómo lo comprobamos:** el precio de GGAL de cada foto de opciones contra los cierres de data912: casi todas coincidían con el cierre del día anterior a su fecha.
+- **Arreglo en los scripts** (`scripts/rueda.mjs`, que usan `guardar-tasas.mjs` y `guardar-opciones.mjs`):
+  - **La foto lleva la fecha de la rueda de la que salen los datos:** desde las 11:00, la de hoy; antes, la del día anterior; y si ese día no hubo rueda (fin de semana o feriado, con la lista de ArgentinaDatos), la última que hubo. Si GitHub lo larga el sábado, guarda el cierre del viernes.
+  - **Una foto ya guardada solo la pisa otra tomada el mismo día.** Una de la mañana siguiente solo llena el hueco: para entonces las billeteras ya publican la tasa del día nuevo (pasó el 03/12: 20 de las 21 cuentas habían cambiado).
+  - **Las opciones no se guardan con la rueda abierta** (de 11:00 a 17:30 de un día hábil): todavía no es el cierre.
+  - **El commit dice la fecha de la rueda** ("Tasas y opciones del 04/12/2026"), no la del día en que corre.
+  - **El trabajo corre a las 17:41** (antes 19:00 en punto), después del cierre y a un minuto no redondo, que GitHub demora menos.
+- **El historial que ya teníamos, con la fecha corregida:** cada foto se volvió a fechar con la hora de la corrida que la guardó (la del commit automático) y la misma regla.
+  - Tasas: quedan 11 fotos, del 18/11 al 04/12, todas de días con rueda. Salen 2 que repetían una rueda: la del martes 24/11 de madrugada (con el lunes 23 feriado, repetía el viernes 20) y la del viernes 04/12 a la mañana (repetía el jueves 03).
+  - Opciones: quedan 8 fotos y cada una tiene el cierre de GGAL de su fecha. Sale la de la rueda abierta del 02/12 y la que repetía el jueves 03/12. **Se recuperó el cierre del viernes 04/12:** el domingo 06/12 data912 todavía lo tenía.
+  - Siguen faltando (no hay de dónde sacarlos): las opciones del 20/11, 27/11, 01/12 y 02/12, y las tasas del 01/12. Las tasas del 02/12 se tomaron a las 14:19; para las tasas no importa la hora.
+- **Tests:** `tests/historial-rueda.test.ts`: la fecha de la rueda con las horas de corridas reales (después del cierre, de madrugada, el sábado, con feriados, sin la lista de feriados), cuándo la rueda está abierta, cuándo una foto pisa a otra, que el historial solo tenga días con rueda y que cada foto de opciones tenga el cierre de GGAL de su fecha.
+- **Probado:** `node scripts/guardar-opciones.mjs` el domingo guardó el cierre del viernes 04/12 y una segunda corrida no lo pisó; `guardar-tasas.mjs`, en una carpeta aparte, guardó la foto como del 04/12. `/pesos/plazo-fijo` y `/mercados/opciones` muestran el historial con las fechas nuevas.
+- **Ojo:** esta rama y la de la caución (#74) tocan `tasas-diarias.yml` y el principio de este archivo; la que se una segunda puede necesitar un retoque.
 
 ## Las fichas de los activos, en el mapa del sitio para Google (punto 36, rama `sitemap-fichas`, 04/12/2026)
 

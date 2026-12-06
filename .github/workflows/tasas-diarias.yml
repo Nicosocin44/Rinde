@@ -1,12 +1,15 @@
 # Guarda una foto diaria de las tasas (plazo fijo por banco, billeteras y LECAPs) en data/historico/tasas/
 # y el cierre de las opciones de GGAL en data/historico/opciones/.
 # Nadie publica el historial de la tasa de cada banco: cada día que no se guarda se pierde.
-# Corre de lunes a viernes a las 19:00 de Argentina (22:00 UTC) y se puede disparar a mano desde la pestaña Actions.
+# Corre de lunes a viernes a las 17:41 de Argentina (20:41 UTC), después del cierre, y se puede disparar a mano desde
+# la pestaña Actions. GitHub lo larga con demora (a las 19:00 en punto, muchas veces pasada la medianoche): por eso cada
+# foto lleva la fecha de la rueda de la que salen los datos (scripts/rueda.mjs) y no la del día en que corre, y por eso
+# corre a un minuto no redondo, que GitHub demora menos.
 name: Tasas del día
 
 on:
   schedule:
-    - cron: "0 22 * * 1-5"
+    - cron: "41 20 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -40,6 +43,6 @@ jobs:
           git config user.name "rinde-datos"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/historico
-          git commit -m "Tasas y opciones del $(TZ=America/Argentina/Buenos_Aires date +%d/%m/%Y) (automático)"
+          git commit -m "Tasas y opciones del $(node scripts/rueda.mjs) (automático)"
           git pull --rebase --autostash
           git push

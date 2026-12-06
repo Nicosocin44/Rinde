@@ -41,7 +41,7 @@ export function Hero({
     ...(mejorLiquida
       ? [
           { texto: mep ? "y tu plata rinde hasta" : "tu plata rinde hasta" },
-          { dato: porcentaje(mejorLiquida.tna, 1), color: "celeste" as const, href: "/pesos", etiqueta: "Ver las tasas" },
+          { dato: porcentaje(mejorLiquida.tna, 1), color: "celeste" as const, href: "#donde-rinde", etiqueta: "Ver las tasas" },
           { texto: "sin plazo." },
         ]
       : [{ texto: "mirá dónde rinde más tu plata." }]),
@@ -108,7 +108,7 @@ export function Hero({
           </div>
           {mep && <Sparkline valores={mep.serie} ancho={88} alto={36} grosor={2} className="mt-1 shrink-0" />}
         </Link>
-        <Link href="/pesos" className="llegar group" style={{ "--i": 1 } as React.CSSProperties}>
+        <Link href="#donde-rinde" className="llegar group" style={{ "--i": 1 } as React.CSSProperties}>
           <p className="font-display text-[19px] font-bold tracking-[-0.02em]">La mejor tasa</p>
           {mejorLiquida ? (
             <p className="mt-1.5 text-[15px] leading-[22px] text-text-2">

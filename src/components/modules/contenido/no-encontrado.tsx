@@ -14,7 +14,7 @@ export default function NoEncontrado() {
         <ButtonLink href="/dolar" tamano="lg">
           Dólar hoy
         </ButtonLink>
-        <ButtonLink href="/pesos" tamano="lg">
+        <ButtonLink href="/#donde-rinde" tamano="lg">
           ¿Dónde rinde más?
         </ButtonLink>
       </div>

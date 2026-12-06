@@ -23,7 +23,7 @@ const BASE: ItemBusqueda[] = [
   { id: "s-inicio", titulo: "Inicio", detalle: "La foto de hoy", grupo: "Secciones", href: "/" },
   { id: "s-dolar", titulo: "Dólar hoy", detalle: "Cotizaciones, dónde comprar e histórico", grupo: "Secciones", href: "/dolar", claves: "mep blue oficial ccl cripto tarjeta" },
   { id: "s-dolar-comprar", titulo: "Dónde comprar dólares", detalle: "Ranking por app y banco", grupo: "Secciones", href: "/dolar/comprar", claves: "usdt usdc ranking" },
-  { id: "s-pesos", titulo: "¿Dónde rinde más tu plata?", detalle: "Comparador de tasas en pesos", grupo: "Secciones", href: "/pesos", claves: "tasas billeteras" },
+  { id: "s-pesos", titulo: "¿Dónde rinde más tu plata?", detalle: "Billeteras, plazos fijos, fondos y letras, comparados", grupo: "Secciones", href: "/#donde-rinde", claves: "tasas billeteras comparador" },
   { id: "s-pf", titulo: "Plazo fijo por banco", grupo: "Secciones", href: "/pesos/plazo-fijo" },
   { id: "s-billeteras", titulo: "Billeteras y cuentas remuneradas", grupo: "Secciones", href: "/pesos/billeteras", claves: "mercado pago uala naranja" },
   { id: "s-fci", titulo: "Fondos money market", grupo: "Secciones", href: "/pesos/fci", claves: "fci cuotaparte" },

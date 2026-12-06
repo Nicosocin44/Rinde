@@ -1,5 +1,6 @@
 # Guarda una foto diaria de las tasas (plazo fijo por banco, billeteras y LECAPs) en data/historico/tasas/
-# y el cierre de las opciones de GGAL en data/historico/opciones/.
+# y el cierre de las opciones de GGAL en data/historico/opciones/. También la última rueda de caución de BYMA en
+# data/historico/caucion/ (la guarda antes caucion-diaria.yml; esta es una segunda oportunidad).
 # Nadie publica el historial de la tasa de cada banco: cada día que no se guarda se pierde.
 # Corre de lunes a viernes a las 17:41 de Argentina (20:41 UTC), después del cierre, y se puede disparar a mano desde
 # la pestaña Actions. GitHub lo larga con demora (a las 19:00 en punto, muchas veces pasada la medianoche): por eso cada
@@ -34,6 +35,10 @@ jobs:
         # Si falla, igual se suben las tasas.
         continue-on-error: true
         run: node scripts/guardar-opciones.mjs
+      - name: Guardar la caución de hoy
+        # La guarda también caucion-diaria.yml, en horario de rueda; esta es la segunda oportunidad. Si falla, igual se suben las tasas.
+        continue-on-error: true
+        run: node scripts/guardar-caucion.mjs
       - name: Subir el archivo si cambió
         run: |
           if [ -z "$(git status --porcelain -- data/historico)" ]; then

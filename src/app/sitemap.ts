@@ -11,7 +11,6 @@ const RUTAS = [
   "/dolar/comprar",
   "/dolar/historico",
   "/dolar/conversor",
-  "/pesos",
   "/pesos/plazo-fijo",
   "/pesos/billeteras",
   "/pesos/fci",

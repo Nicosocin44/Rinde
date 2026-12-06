@@ -8,8 +8,12 @@ import { d } from "./decimal";
  * así que no cambian el orden. Se muestran aparte, como nota.
  */
 
-/** Qué se opera. Acciones y CEDEARs van juntos: en todos los brokers relevados tienen la misma comisión. */
-export type ClaseOperacion = "acciones" | "bonos" | "letras" | "opciones";
+/**
+ * Qué se opera. Acciones y CEDEARs van juntos: en todos los brokers relevados tienen la misma comisión. "caucion" es la
+ * caución colocadora en pesos (prestar a plazo con garantía del mercado): en todos los brokers es una tasa anual,
+ * proporcional a los días.
+ */
+export type ClaseOperacion = "acciones" | "bonos" | "letras" | "opciones" | "caucion";
 
 /** IVA sobre la comisión. No se cobra en títulos públicos, letras ni obligaciones negociables (están exentos). */
 export const IVA = 0.21;
@@ -23,6 +27,11 @@ export type Comision = {
   anual?: boolean;
   /** El tarifario dice "hasta": es la comisión máxima que puede cobrar. */
   hasta?: boolean;
+  /**
+   * Cómo la publica el tarifario, si no es un porcentaje simple ("0,083 % mensual + IVA", "hasta 0,50 % cada 90 días").
+   * Se muestra eso; `tasa` guarda el equivalente anual, que es lo que se usa para ordenar.
+   */
+  texto?: string;
 };
 
 export type TarifarioBroker = {
@@ -61,4 +70,21 @@ export function rankingBrokers(tarifarios: TarifarioBroker[], clase: ClaseOperac
       return [{ tarifario: t, comision, costo, efectiva: monto > 0 ? costo / monto : 0 }];
     })
     .sort((a, b) => a.costo - b.costo || a.tarifario.proveedorId.localeCompare(b.tarifario.proveedorId));
+}
+
+/**
+ * Derechos de mercado de BYMA en la caución: 0,045 % + IVA, prorrateado cada 90 días (tarifario de IOL; Bull Market y
+ * los demás remiten a BYMA). Iguales en todos los brokers. Como tasa anual: 0,045 % × 365 ÷ 90.
+ */
+export const DERECHOS_CAUCION_ANUAL = (0.00045 * 365) / 90;
+
+/**
+ * Lo que te queda de una caución colocadora después de la comisión del broker y los derechos de BYMA, con su IVA, como
+ * TNA. Todo es proporcional a los días, así que se resta de la TNA directamente: una caución al 20 % TNA en un broker
+ * que cobra 2 % anual + IVA rinde, neta, 20 % − 2,42 % − 0,22 % ≈ 17,36 %.
+ */
+export function tnaNetaCaucion(tna: number, comision: Comision): number {
+  const comisionAnual = d(comision.tasa).mul(comision.iva ? 1 + IVA : 1);
+  const derechos = d(DERECHOS_CAUCION_ANUAL).mul(1 + IVA);
+  return d(tna).minus(comisionAnual).minus(derechos).toNumber();
 }

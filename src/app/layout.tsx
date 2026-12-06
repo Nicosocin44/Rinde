@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist_Mono, Instrument_Sans } from "next/font/google";
 import { MotionProvider } from "@/components/motion-provider";
 import { RegistroSW } from "@/components/shell/registro-sw";
+import { Visitas } from "@/components/shell/visitas";
 import { site } from "@/config/site";
 import { SCRIPT_PREFERENCIAS } from "@/lib/preferencias";
 import "./globals.css";
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh">
         <MotionProvider>{children}</MotionProvider>
         <RegistroSW />
+        <Visitas />
       </body>
     </html>
   );

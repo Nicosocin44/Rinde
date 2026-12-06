@@ -18,7 +18,7 @@ export type Termino = {
 export const GLOSARIO: Termino[] = [
   // ───── Pesos ─────
   { id: "tna", t: "TNA", corto: "Tasa nominal anual.", largo: "La que publican los bancos. No incluye la reinversión de intereses, así que sirve para calcular, no para comparar.", ver: { href: "/calculadoras/tasas", etiqueta: "Conversor de tasas" } },
-  { id: "tea", t: "TEA", corto: "Tasa efectiva anual.", largo: "Lo que rinde tu plata en un año si reinvertís los intereses. Es la forma justa de comparar opciones distintas.", ver: { href: "/pesos", etiqueta: "Comparador en TEA" } },
+  { id: "tea", t: "TEA", corto: "Tasa efectiva anual.", largo: "Lo que rinde tu plata en un año si reinvertís los intereses. Es la forma justa de comparar opciones distintas.", ver: { href: "/#donde-rinde", etiqueta: "¿Dónde rinde más? (en TEA)" } },
   { id: "tem", t: "TEM", corto: "Tasa efectiva mensual.", largo: "Lo que rinde en un mes. Las letras del Tesoro se suelen licitar por TEM." },
   { id: "plazo-fijo", t: "Plazo fijo", corto: "Prestás pesos a un banco por un plazo fijo.", largo: "Cobrás intereses al vencimiento. Garantizado por SEDESA hasta un tope. No podés sacar la plata antes (salvo el precancelable).", ver: { href: "/pesos/plazo-fijo", etiqueta: "Tasas por banco" } },
   { id: "cuenta-remunerada", t: "Cuenta remunerada", corto: "Una cuenta que paga intereses todos los días.", largo: "La plata está disponible siempre. Muchas tienen un tope: arriba de cierto monto, el resto no rinde.", ver: { href: "/pesos/billeteras", etiqueta: "Billeteras y cuentas" } },

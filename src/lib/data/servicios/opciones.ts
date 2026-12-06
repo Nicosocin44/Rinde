@@ -146,7 +146,7 @@ const masCercano = <T,>(lista: T[], valor: (x: T) => number, objetivo: number): 
 export function tasaParaPlazo(pesos: DatosPesos | null, dias: number): Tasa | null {
   if (!pesos) return null;
   const c = pesos.cauciones.vigente ? masCercano(pesos.cauciones.lista, (x) => x.plazoDias, dias) : null;
-  if (c) return { nombre: `Caución a ${c.plazoDias} días`, tna: c.tna, tea: teaDesdeTna(c.tna, c.plazoDias).toNumber() };
+  if (c) return { nombre: `Caución a ${c.plazoDias} ${c.plazoDias === 1 ? "día" : "días"}`, tna: c.tna, tea: teaDesdeTna(c.tna, c.plazoDias).toNumber() };
   const l = masCercano(
     pesos.curva.letras.filter((x) => x.enCurva),
     (x) => x.dias,

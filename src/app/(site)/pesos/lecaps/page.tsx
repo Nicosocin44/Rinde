@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { RefrescoEnVivo } from "@/components/shell/refresco-en-vivo";
 import { Suspense } from "react";
+import { RankingBrokers } from "@/components/modules/brokers/ranking-brokers";
 import { Lecaps } from "@/components/modules/pesos/lecaps";
 import { Excluidos } from "@/components/modules/pesos/excluidos";
 import { Respuesta } from "@/components/modules/pesos/respuesta";
@@ -47,6 +48,8 @@ export default async function LecapsPage() {
         <span aria-hidden>·</span>
         <span>Días contados desde la liquidación en 24 h</span>
       </SourceNote>
+      {/* Cuánto cobra cada broker por comprar letras (punto 32). Cocos y SBS las cobran anual: el orden cambia con el plazo. */}
+      <RankingBrokers clase="letras" titulo="Dónde comprar LECAPs" />
       <div className="mt-10">
         <Excluidos excluidos={excluidas} que="letras" />
       </div>

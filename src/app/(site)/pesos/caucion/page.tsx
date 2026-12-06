@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RankingBrokers } from "@/components/modules/brokers/ranking-brokers";
 import { Respuesta } from "@/components/modules/pesos/respuesta";
 import { TablaCauciones } from "@/components/modules/pesos/tablas";
 import { ErrorState } from "@/components/ui/estados";
@@ -34,6 +35,8 @@ export default async function CaucionPage() {
       />
       <TablaCauciones cauciones={lista} />
       <SourceNote className="mt-6" fuentes={[FUENTES[fuente ?? "argentinadatos"]]} actualizado={ultimaRueda} estado={vigente ? "close" : "stale"} metodologia="/metodologia#caucion" />
+      {/* Cuánto cobra cada broker por colocar en caución (punto 32). */}
+      <RankingBrokers clase="caucion" titulo="Dónde colocar en caución" />
     </>
   );
 }

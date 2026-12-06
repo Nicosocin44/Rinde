@@ -4,6 +4,7 @@ import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { obtenerMacro, obtenerPesos } from "@/lib/data";
 import { FUENTES } from "@/lib/data/types";
+import { billeterasDeApps } from "@/lib/rankings/pesos";
 
 export const revalidate = 300;
 export const metadata: Metadata = { title: "Simulador: ¿cuánto gano con mi plata a N días?", description: "Compará billeteras, fondos, plazo fijo, caución y LECAPs para tu monto y plazo, con escenarios de inflación." };
@@ -18,9 +19,10 @@ export default async function SimuladorPage() {
     <>
       <div className="mb-10 flex flex-col gap-2">
         <h2 className="text-h2">Ponés tu plata a un plazo. Te mostramos cada alternativa.</h2>
-        <p className="max-w-2xl text-text-2">Nominal (en pesos) y real (descontando la inflación supuesta). El orden es por ganancia.</p>
+        <p className="max-w-2xl text-text-2">La mejor de cada tipo, y podés sumar cualquier otra. Nominal (en pesos) y real (descontando la inflación supuesta), ordenadas por ganancia.</p>
       </div>
-      <Simulador opciones={p.data.opciones} inflacionRem={inflacionRem} />
+      {/* Las apps que pagan con un fondo (Mercado Pago, Ualá…), para poder elegirlas como billetera: id propio, así no se pisan con el fondo. */}
+      <Simulador opciones={p.data.opciones} deApps={billeterasDeApps(p.data.fondos, p.data.opciones).map((o) => ({ ...o, id: `app:${o.id}` }))} inflacionRem={inflacionRem} />
       <SourceNote className="mt-8" fuentes={[FUENTES.argentinadatos, FUENTES.cnv, FUENTES.data912, FUENTES.bcra]} actualizado={p.asOf} estado={p.status} metodologia="/metodologia#simulador">
         {rem && (
           <>

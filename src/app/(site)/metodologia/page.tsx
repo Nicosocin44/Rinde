@@ -143,7 +143,17 @@ TEA = (cuotaparte hoy / cuotaparte hace n días)^(365 / n) − 1`}</Formula>
   {
     id: "caucion",
     titulo: "Caución",
-    contenido: <p>Tasa de la caución colocadora en pesos por plazo, de la última rueda informada. Sale de BYMA Data (la web pública de BYMA): para cada plazo que operó, la tasa promedio del día ponderada por monto; antes de que abra el mercado, el cierre de la rueda anterior. Los fines de semana y feriados BYMA no publica cauciones: mostramos la última rueda de BYMA que guardamos (la guardamos cada día hábil, en la última hora de la rueda y otra vez a la noche). Si BYMA no responde, usamos ArgentinaDatos; de todas, vale la rueda más reciente. Si esa rueda tiene más de {pais.frescura.caucionMaxHabiles} días hábiles de atraso (sábados, domingos y feriados no cuentan), la marcamos como desactualizada y la sacamos del comparador.</p>,
+    contenido: (
+      <>
+        <p>Tasa de la caución colocadora en pesos por plazo, de la última rueda informada. Sale de BYMA Data (la web pública de BYMA): para cada plazo que operó, la tasa promedio del día ponderada por monto; antes de que abra el mercado, el cierre de la rueda anterior. Los fines de semana y feriados BYMA no publica cauciones: mostramos la última rueda de BYMA que guardamos (la guardamos cada día hábil, en la última hora de la rueda y otra vez a la noche). Si BYMA no responde, usamos ArgentinaDatos; de todas, vale la rueda más reciente. Si esa rueda tiene más de {pais.frescura.caucionMaxHabiles} días hábiles de atraso (sábados, domingos y feriados no cuentan), la marcamos como desactualizada y la sacamos del comparador.</p>
+        <p className="mt-3">
+          La <strong>TNA neta</strong> de la tabla es lo que queda después de la comisión del broker más barato para caución y de los derechos de BYMA, los dos con IVA. Como los dos
+          son anuales y proporcionales a los días, se restan de la TNA directamente.
+        </p>
+        <Formula>{`TNA neta = TNA − comisión anual × 1,21 − 0,045 % × 365 / 90 × 1,21
+Con $1M ganás = 1.000.000 × TNA neta × días / 365`}</Formula>
+      </>
+    ),
   },
   {
     id: "lecaps",
@@ -231,7 +241,8 @@ Cajas disponibles = la menor cantidad entre las cuatro puntas que usás`}</Formu
     titulo: "Simulador",
     contenido: (
       <p>
-        Para cada tipo de inversión tomamos la mejor opción disponible para el plazo elegido y calculamos la ganancia en pesos. El resultado real descuenta la inflación del escenario elegido: REM (la mediana del Relevamiento de
+        Para cada tipo de inversión tomamos la mejor opción disponible para el plazo elegido y calculamos la ganancia en pesos. También se puede sumar cualquier otra opción (una billetera, un banco a un plazo, un
+        fondo, una caución o una letra), incluso las que piden condiciones: se calcula igual, con su TEA y su tope, y se aclara si dura más que el plazo elegido, si se renueva o cuándo vence. El resultado real descuenta la inflación del escenario elegido: REM (la mediana del Relevamiento de
         Expectativas de Mercado del BCRA), baja (REM − 0,5 pp por mes) o alta (REM + 1 pp por mes).
       </p>
     ),
@@ -480,17 +491,19 @@ Bonos, rendimiento total: el día de corte (hábil anterior al pago), cantidad �
     contenido: (
       <>
         <p>
-          De los tarifarios oficiales que publica cada broker (Cocos, IOL, Balanz, Bull Market, PPI, Allaria, SBS y Adcap), con la fecha en que los leímos. Se toma lo que
+          De los tarifarios oficiales que publica cada broker (Cocos, IOL, Balanz, Bull Market, PPI, Allaria, SBS y Adcap), con la fecha en que los leímos, para acciones, CEDEARs,
+          bonos, letras, opciones y caución. Se toma lo que
           paga una persona que opera online y recién abre la cuenta: con más volumen, algunos cobran menos. Si el tarifario dice &quot;hasta&quot;, se usa ese máximo. Adcap
           publica solo comisiones máximas, sin una tarifa aparte para la app: se muestran esas, aclarado.
         </p>
         <Formula>{`Comisión con IVA = comisión × (1 + IVA si corresponde)
 IVA = 21 % sobre la comisión, en acciones, CEDEARs y opciones (los títulos públicos y las letras están exentos)
 Letras con comisión anual (Cocos y SBS): comisión × días que le quedan / 365
+Caución: todos la cobran anual, con IVA. La que se publica por mes o cada 30 o 90 días se pasa a un año (0,15 % mensual = 1,8 % anual)
 Orden: de la comisión con IVA más baja a la más alta; si son iguales, por nombre (no depende del monto)`}</Formula>
         <p className="mt-3">
           Los derechos de mercado de BYMA se suman aparte y son iguales en todos los brokers, así que no cambian el orden: alrededor de 0,05 % a 0,07 % en acciones y CEDEARs, 0,01 % en
-          bonos, 0,001 % en letras y 0,2 % en opciones. Nadie paga por estar arriba.
+          bonos, 0,001 % en letras, 0,2 % en opciones y 0,045 % + IVA cada 90 días en caución. Nadie paga por estar arriba.
         </p>
       </>
     ),

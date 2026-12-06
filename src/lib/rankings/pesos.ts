@@ -1,5 +1,5 @@
 import { d, gananciaConTope, teaEfectivaConTope } from "@/lib/calculos";
-import type { OpcionPesos, TipoOpcionPesos } from "@/lib/data/types";
+import type { FondoMM, OpcionPesos, TipoOpcionPesos } from "@/lib/data/types";
 
 /**
  * "¿Dónde rinde más tu plata?": ranking de opciones en pesos para un monto y un plazo.
@@ -126,4 +126,16 @@ export function mejoresDelDia(opciones: OpcionPesos[]): { liquida: OpcionPesos |
     liquida: mejor(comparables.filter((o) => o.liquidez === "inmediata" && (o.tope === null || o.tope >= 1_000_000))),
     a30: mejor(comparables.filter((o) => o.liquidez !== "inmediata" && o.plazoDias !== null && o.plazoDias >= 20 && o.plazoDias <= 45)),
   };
+}
+
+/**
+ * Las billeteras que pagan con un fondo de dinero (Mercado Pago, Ualá, Cocos…): la opción del fondo, con el nombre de
+ * la app, porque así se buscan (nadie busca "Mercado Fondo": busca Mercado Pago). La usan la solapa Billeteras y el
+ * Simulador. Mismo id que el fondo; si el fondo no está entre las opciones, no aparece.
+ */
+export function billeterasDeApps(fondos: Pick<FondoMM, "id" | "fondo" | "accesoPor">[], opciones: OpcionPesos[]): OpcionPesos[] {
+  return fondos.flatMap((f) => {
+    const o = f.accesoPor ? opciones.find((x) => x.id === f.id) : undefined;
+    return o ? [{ ...o, nombre: f.accesoPor!, detalle: `Rinde con el fondo ${f.fondo}`, tipo: "billetera" as const }] : [];
+  });
 }

@@ -5,7 +5,8 @@ import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { gananciaPeriodo } from "@/lib/calculos";
 import { obtenerPesos } from "@/lib/data";
-import { FUENTES, type OpcionPesos } from "@/lib/data/types";
+import { FUENTES } from "@/lib/data/types";
+import { billeterasDeApps } from "@/lib/rankings/pesos";
 import { pesos, pesosCompacto } from "@/lib/format";
 
 export const revalidate = 3600;
@@ -15,13 +16,7 @@ export default async function Billeteras() {
   const r = await obtenerPesos();
   if (!r.ok) return <ErrorState titulo="No pudimos traer las tasas." detalle={r.error} />;
   // Billeteras y cuentas, más los fondos que pagan las apps (Mercado Pago, Ualá…): así rinde la plata ahí adentro.
-  const deApps: OpcionPesos[] = r.data.fondos
-    .filter((f) => f.accesoPor)
-    .map((f) => {
-      const o = r.data.opciones.find((x) => x.id === f.id)!;
-      return { ...o, nombre: f.accesoPor!, detalle: `Rinde con el fondo ${f.fondo}`, tipo: "billetera" as const };
-    })
-    .filter(Boolean);
+  const deApps = billeterasDeApps(r.data.fondos, r.data.opciones);
   const opciones = [...r.data.opciones.filter((o) => (o.tipo === "billetera" || o.tipo === "cuenta") && !o.condicionEspecial), ...deApps].sort((a, b) => b.tna - a.tna);
   const mejor = opciones[0];
   return (

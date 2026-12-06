@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: viernes 05/12/2026, ramas de Benja: La web, en Google Search Console (rama `search-console`); Cripto: el título de dónde comprar, sin la cantidad de exchanges (rama `cripto-sin-cantidad`); Instagram en el pie de página (rama `instagram-pie`); El ticker de las noticias, con el logo del activo (rama `noticias-ticker`); Logos de las gestoras de fondos money market (rama `logos-fondos`); Las cuatro fichas de cripto, completas (rama `binance-datos`); Las fichas de los activos, en el mapa del sitio para Google (rama `sitemap-fichas`).
+> Escrito para los fundadores. Última actualización: domingo 06/12/2026, ramas de Benja: La caución, los fines de semana y feriados con la última rueda de BYMA (rama `caucion-fin-de-semana`); La web, en Google Search Console (rama `search-console`); Cripto: el título de dónde comprar, sin la cantidad de exchanges (rama `cripto-sin-cantidad`); Instagram en el pie de página (rama `instagram-pie`); El ticker de las noticias, con el logo del activo (rama `noticias-ticker`); Logos de las gestoras de fondos money market (rama `logos-fondos`); Las cuatro fichas de cripto, completas (rama `binance-datos`); Las fichas de los activos, en el mapa del sitio para Google (rama `sitemap-fichas`).
 
 ## Cómo verlo
 
@@ -11,6 +11,24 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## La caución, los fines de semana y feriados con la última rueda de BYMA (rama `caucion-fin-de-semana`, 06/12/2026)
+
+> El domingo 06/12, `/pesos/caucion` (en www.donderinde.com.ar y en local) decía "Datos desactualizados — La última rueda que informa la fuente es del 26 nov 2026", con un solo plazo (18 días).
+
+- **Qué pasaba:** los fines de semana BYMA Data contesta bien (HTTP 200), pero con una lista vacía (probado el domingo 06/12). Quedaba ArgentinaDatos, que tiene la caución trabada en la rueda del 26/11, y la página se marcaba desactualizada. Además la caución salía del comparador y del Simulador todo el fin de semana, aunque el viernes 04/12 hubo rueda. Lo mismo pasa los feriados.
+- **Arreglo:** guardamos en el repo la última rueda de BYMA, en `data/historico/caucion/byma.json` (las filas en pesos, tal como las da BYMA). Cuando BYMA no trae nada, la web usa ese archivo y lo lee con la misma función que la respuesta en vivo (`caucionesGuardadas` en `src/lib/data/servicios/pesos.ts`). Entre BYMA en vivo, la rueda guardada y ArgentinaDatos vale la rueda más reciente; a igual rueda, BYMA en vivo.
+- **Frescura:** se sigue contando en días hábiles (`caucionMaxHabiles`, 3). La rueda del viernes sigue al día el sábado, el domingo y un lunes feriado. Con más de 3 hábiles de atraso, la página se marca desactualizada como antes.
+- **Quién guarda la rueda:** `scripts/guardar-caucion.mjs` (sin dependencias, como los otros), en dos momentos:
+  - un trabajo nuevo de GitHub, `.github/workflows/caucion-diaria.yml`, de lunes a viernes a las 16:17 (en la última hora de la rueda). Sube "Caución del dd/mm (automático)" solo si algo cambió;
+  - y otra vez con las tasas de la noche (`tasas-diarias.yml`), como segunda oportunidad, en el mismo commit de siempre.
+  - Nunca pisa lo guardado con una respuesta vacía, igual o de una rueda más vieja. En la misma rueda, la que ya operó le gana al cierre anterior (el de antes de que abra el mercado), y no al revés.
+- **Por qué no alcanzaba con el trabajo de las tasas:** está programado a las 19:00, pero GitHub lo larga con horas de demora: desde noviembre casi siempre terminó pasada la medianoche (el del viernes 04/12 subió el sábado a las 00:28). A esa hora la rueda del viernes puede ya no estar en BYMA. El trabajo nuevo corre en horario de rueda y a un minuto no redondo, que GitHub demora menos.
+- **Un detalle de BYMA:** si BYMA cuenta los días desde un sábado y todavía no hay operaciones, el cierre anterior ahora es el del viernes (antes decía jueves).
+- **Metodología** (sección Caución) explica qué se muestra los fines de semana y feriados, y que la frescura se cuenta en días hábiles.
+- **Tests:** `tests/caucion-guardada.test.ts`: el domingo vale la rueda guardada del viernes (vigente) y no ArgentinaDatos; sin rueda guardada, ArgentinaDatos como antes; 3 hábiles de atraso sí y 4 no; un feriado no cuenta; el martes 08/12 (con el lunes 07 puente) vale la rueda del viernes 04/12; a igual rueda gana BYMA en vivo; el sábado sin operaciones; y qué guarda el script (solo pesos, nunca vacío ni más viejo).
+- **Probado en local** el domingo 06/12, con BYMA devolviendo la lista vacía de verdad: con un `byma.json` de prueba (las filas reales del 27/11 corridas una semana, como si fuera la rueda del viernes 04/12), `/pesos/caucion` muestra 4 plazos (3, 7, 31 y 38 días), "Cierre del 4 dic" y ningún aviso de desactualizado; "Caución a 7 días" y "a 31 días" vuelven al comparador (filtro Letras) y la de 31 días al Simulador. Con el archivo vacío vuelve el aviso del 26/11. El script, corrido el domingo, deja el archivo como estaba.
+- **Ojo:** el archivo arranca vacío, porque la rueda del viernes 04/12 ya no se puede bajar de BYMA. El lunes 07 (puente) y el martes 08 (feriado) no hay rueda, así que la primera rueda guardada va a ser la del miércoles 09/12, y el primer fin de semana con el arreglo andando, el del 12 y 13/12. Hasta entonces se sigue viendo el aviso del 26/11.
 
 ## Las fichas de los activos, en el mapa del sitio para Google (punto 36, rama `sitemap-fichas`, 04/12/2026)
 

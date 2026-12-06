@@ -143,7 +143,7 @@ TEA = (cuotaparte hoy / cuotaparte hace n días)^(365 / n) − 1`}</Formula>
   {
     id: "caucion",
     titulo: "Caución",
-    contenido: <p>Tasa de la caución colocadora en pesos por plazo, de la última rueda informada. Sale de BYMA Data (la web pública de BYMA): para cada plazo que operó, la tasa promedio del día ponderada por monto; antes de que abra el mercado, el cierre de la rueda anterior. Si BYMA no responde, usamos ArgentinaDatos; de las dos, vale la rueda más reciente. Si la fuente no tiene ruedas de los últimos {pais.frescura.caucionMaxHabiles} días hábiles, la marcamos como desactualizada y la sacamos del comparador.</p>,
+    contenido: <p>Tasa de la caución colocadora en pesos por plazo, de la última rueda informada. Sale de BYMA Data (la web pública de BYMA): para cada plazo que operó, la tasa promedio del día ponderada por monto; antes de que abra el mercado, el cierre de la rueda anterior. Los fines de semana y feriados BYMA no publica cauciones: mostramos la última rueda de BYMA que guardamos (la guardamos cada día hábil, en la última hora de la rueda y otra vez a la noche). Si BYMA no responde, usamos ArgentinaDatos; de todas, vale la rueda más reciente. Si esa rueda tiene más de {pais.frescura.caucionMaxHabiles} días hábiles de atraso (sábados, domingos y feriados no cuentan), la marcamos como desactualizada y la sacamos del comparador.</p>,
   },
   {
     id: "lecaps",

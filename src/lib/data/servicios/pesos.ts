@@ -1,5 +1,6 @@
 import { pais } from "@/config/countries/ar";
 import { LECAPS, PATRON_LECAP, tipoPorTicker } from "@data/ar/lecaps";
+import caucionGuardada from "@data/historico/caucion/byma.json";
 import { resolverProveedor, type Proveedor } from "@data/ar/proveedores";
 import {
   diasEntre,
@@ -23,6 +24,7 @@ import { FUENTES, type Caucion, type CurvaLecaps, type Excluido, type FondoMM, t
 import { ajusteCuadratico, ajusteNelsonSiegel, deduplicar, enBanda } from "../validacion";
 import { cargarFeriados } from "./feriados";
 import type { z } from "zod";
+import { bymaCaucionGuardadaSchema } from "../schemas";
 import type { adCaucionesSchema, adCuentasSchema, adLetrasSchema, adPlazoFijoSchema, bymaCaucionesSchema, d912PanelSchema } from "../schemas";
 
 const banda = pais.bandas.teaPesos;
@@ -303,13 +305,15 @@ function habilHasta(fecha: string, feriados: ReadonlySet<string>): string {
  * cuenta siempre desde la rueda.
  *
  * - Con operaciones en la rueda: la tasa promedio del día, ponderada por monto (si falta, la última), y el monto operado.
- * - Sin ninguna operación todavía (antes de que abra el mercado): el cierre de la rueda anterior, sin monto.
+ * - Sin ninguna operación todavía (antes de que abra el mercado): el cierre de la rueda anterior al día desde el que
+ *   cuenta BYMA, sin monto. Si cuenta desde un sábado, ese cierre es el del viernes.
  */
 export function normalizarCaucionesByma(filas: z.infer<typeof bymaCaucionesSchema>, feriados: ReadonlySet<string>): CaucionesDeFuente {
   const pesos = filas.filter((f) => f.underlyingSymbol === "PESOS" && /^\d{4}-\d{2}-\d{2}/.test(f.maturityDate));
   if (pesos.length === 0) return { cauciones: [], ultimaRueda: null };
   const vencimiento = (f: (typeof pesos)[number]) => f.maturityDate.slice(0, 10);
-  const rueda = habilHasta(pesos.map((f) => sumarDias(vencimiento(f), -f.daysToMaturity)).sort().at(-1)!, feriados);
+  const base = pesos.map((f) => sumarDias(vencimiento(f), -f.daysToMaturity)).sort().at(-1)!;
+  const rueda = habilHasta(base, feriados);
   const caucion = (vto: string, tna: number, monto: number | null, fecha: string): Caucion => {
     const plazo = diasEntre(fecha, vto);
     return { plazoDias: plazo, tna, tea: tasas(tna, plazo).tea, monto, fecha };
@@ -319,8 +323,20 @@ export function normalizarCaucionesByma(filas: z.infer<typeof bymaCaucionesSchem
   if (operadas.length > 0) {
     return ordenar(operadas.map((f) => caucion(vencimiento(f), comoFraccion((f.vwap ?? 0) > 0 ? f.vwap! : f.trade!), f.volumeAmount!, rueda)));
   }
-  const anterior = habilHasta(sumarDias(rueda, -1), feriados);
+  const anterior = habilHasta(sumarDias(base, -1), feriados);
   return ordenar(pesos.filter((f) => (f.previousSettlementPrice ?? 0) > 0).map((f) => caucion(vencimiento(f), comoFraccion(f.previousSettlementPrice!), null, anterior)));
+}
+
+/**
+ * La última rueda de BYMA que guarda el job diario (scripts/guardar-caucion.mjs). Los fines de semana y feriados BYMA
+ * contesta una lista vacía: sin esto, quedaba ArgentinaDatos, atrasado, y la caución salía del comparador. Se lee igual
+ * que la respuesta en vivo; si el archivo está vacío o no tiene la forma esperada, no cuenta.
+ */
+export function caucionesGuardadas(archivo: unknown, feriados: ReadonlySet<string>): CaucionesDeFuente | null {
+  const r = bymaCaucionGuardadaSchema.safeParse(archivo);
+  if (!r.success) return null;
+  const datos = normalizarCaucionesByma(r.data.filas, feriados);
+  return datos.cauciones.length > 0 ? datos : null;
 }
 
 /**
@@ -539,10 +555,12 @@ export async function cargarPesos() {
     const cuentas = ok(cuentasR) ? normalizarCuentas(ok(cuentasR)!, hoy) : null;
     const fondos = ok(fondosR) ? normalizarFondos(ok(fondosR)!, hoy) : null;
     const pf = ok(pfR) ? normalizarPlazosFijos(ok(pfR)!) : null;
-    // Caución: BYMA Data (la fuente original, con la rueda del día) y ArgentinaDatos de respaldo; vale la rueda más reciente.
+    // Caución: BYMA Data (la fuente original, con la rueda del día); si no trae nada (fin de semana o feriado), la última
+    // rueda de BYMA que guardamos; y ArgentinaDatos de respaldo. Vale la rueda más reciente; a igual rueda, la de BYMA en vivo.
     const cau = elegirCauciones(
       [
         { fuente: "byma", datos: ok(caucionesBymaR) ? normalizarCaucionesByma(ok(caucionesBymaR)!, feriados) : null },
+        { fuente: "byma", datos: caucionesGuardadas(caucionGuardada, feriados) },
         { fuente: "argentinadatos", datos: ok(caucionesR) ? normalizarCauciones(ok(caucionesR)!) : null },
       ],
       hoy,

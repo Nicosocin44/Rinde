@@ -90,6 +90,12 @@ export const bymaCaucionesSchema = z.array(
   }),
 );
 
+/** La última rueda de BYMA que guarda scripts/guardar-caucion.mjs en data/historico/caucion/byma.json. */
+export const bymaCaucionGuardadaSchema = z.object({
+  guardado: z.string().nullable(),
+  filas: bymaCaucionesSchema,
+});
+
 export const adLetrasSchema = z.object({
   fechaActualizacion: z.string(),
   letras: z.array(

@@ -16,6 +16,7 @@ const CLASES: { valor: ClaseOperacion; etiqueta: string }[] = [
   { valor: "bonos", etiqueta: "Bonos" },
   { valor: "letras", etiqueta: "Letras" },
   { valor: "opciones", etiqueta: "Opciones" },
+  { valor: "caucion", etiqueta: "Caución" },
 ];
 
 /** Los derechos de mercado de BYMA, iguales en todos los brokers (según los tarifarios relevados). */
@@ -24,14 +25,15 @@ const DERECHOS: Record<ClaseOperacion, string> = {
   bonos: "0,01 %",
   letras: "0,001 %",
   opciones: "0,2 %",
+  caucion: "0,045 % cada 90 días",
 };
 
 /** Plazos de letra para comparar (Cocos y SBS cobran las letras como tasa anual, prorrateada). */
 const PLAZOS = ["30", "90", "180"] as const;
 
-/** "0,45 % + IVA", "hasta 0,50 %", "1,5 % anual" */
-function textoComision(c: Comision): string {
-  return `${c.hasta ? "hasta " : ""}${porcentaje(c.tasa, 2)}${c.anual ? " anual" : ""}${c.iva ? " + IVA" : ""}`;
+/** "0,45 % + IVA", "hasta 0,50 %", "1,5 % anual", o como lo publica el tarifario ("0,083 % mensual + IVA"). */
+export function textoComision(c: Comision): string {
+  return c.texto ?? `${c.hasta ? "hasta " : ""}${porcentaje(c.tasa, 2)}${c.anual ? " anual" : ""}${c.iva ? " + IVA" : ""}`;
 }
 
 const nombreDe = (id: string) => proveedorPorId(id)?.nombre ?? id;
@@ -57,10 +59,13 @@ export function RankingBrokers({ clase: claseFija, dias: diasFijos, titulo, comp
   const [claseElegida, setClase] = useState<ClaseOperacion>(claseFija ?? "acciones");
   const [plazo, setPlazo] = useState<(typeof PLAZOS)[number]>("90");
   const clase = claseFija ?? claseElegida;
-  const dias = clase === "letras" ? (diasFijos ?? Number(plazo)) : undefined;
+  // La caución es siempre una tasa anual proporcional a los días, en todos los brokers: el orden no depende del plazo,
+  // así que se compara a un año.
+  const dias = clase === "letras" ? (diasFijos ?? Number(plazo)) : clase === "caucion" ? 365 : undefined;
   // El orden no depende del monto (todas las comisiones son un porcentaje): se calcula sobre $ 1.
   const filas = rankingBrokers(TARIFARIOS_BROKERS, clase, 1, dias);
   const conPlazo = clase === "letras" && diasFijos === undefined;
+  const caucion = clase === "caucion";
   const anuales = filas.filter((f) => f.comision.anual).map((f) => nombreDe(f.tarifario.proveedorId));
 
   const columnas: Columna<FilaRanking>[] = [
@@ -81,7 +86,11 @@ export function RankingBrokers({ clase: claseFija, dias: diasFijos, titulo, comp
         </span>
       ),
     },
-    { id: "comision", encabezado: "Comisión", alineacion: "derecha", celda: (f) => <span className="tabular font-medium">{textoComision(f.comision)}</span> },
+    { id: "comision", encabezado: "Comisión", alineacion: "derecha", celda: (f) => <span className={cn("tabular", caucion ? "text-text-2" : "font-medium")}>{textoComision(f.comision)}</span> },
+    // En caución cada broker la publica en otra unidad (mensual, cada 30 o 90 días, anual): se iguala a un año con IVA.
+    ...(caucion
+      ? [{ id: "anual", encabezado: "Por año, con IVA", alineacion: "derecha" as const, celda: (f: FilaRanking) => <span className="tabular font-medium">{f.comision.hasta ? "hasta " : ""}{porcentaje(f.efectiva, 2)}</span> }]
+      : []),
     ...(completo
       ? [
           { id: "custodia", encabezado: "Custodia", solo: "desktop" as const, celda: (f: FilaRanking) => <span className="text-chico text-text-2">{f.tarifario.custodia}</span> },
@@ -106,7 +115,10 @@ export function RankingBrokers({ clase: claseFija, dias: diasFijos, titulo, comp
         <h2 id="donde-comprar" className="text-h3">
           {titulo ?? "Cuánto cobra cada broker"}
         </h2>
-        <p className="max-w-2xl text-chico text-text-2">La comisión de cada broker por comprar o vender, de la más barata a la más cara, con el IVA en la cuenta. Nadie paga por estar arriba.</p>
+        <p className="max-w-2xl text-chico text-text-2">
+          {caucion ? "La comisión de cada broker por colocar en caución" : "La comisión de cada broker por comprar o vender"}, de la más barata a la más cara, con el IVA en la
+          cuenta. Nadie paga por estar arriba.
+        </p>
       </div>
 
       {(!claseFija || conPlazo) && (
@@ -127,25 +139,36 @@ export function RankingBrokers({ clase: claseFija, dias: diasFijos, titulo, comp
         columnas={columnas}
         clave={(f) => f.tarifario.proveedorId}
         esMejor={(_, i) => i === 0}
-       
         filaMovil={(f, i) => (
           <span className="flex items-center gap-3">
             <span className={cn("tabular w-4 text-chico", i === 0 ? "font-semibold text-accent" : "text-text-3")}>{i + 1}</span>
             <ProviderMark proveedorId={f.tarifario.proveedorId} />
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-2 text-[15px] font-medium">
+              {/* Si el nombre y "Mejor" no entran en una línea (Bull Market en el celular), "Mejor" baja: el nombre no se corta. */}
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[15px] font-medium">
                 <span className="truncate">{nombreDe(f.tarifario.proveedorId)}</span>
                 {i === 0 && <EtiquetaMejor />}
               </span>
             </span>
-            <span className="tabular text-right text-[15px] font-medium">{textoComision(f.comision)}</span>
+            {caucion ? (
+              <span className="text-right">
+                <span className="tabular block text-[15px] font-medium">{f.comision.hasta ? "hasta " : ""}{porcentaje(f.efectiva, 2)} por año</span>
+                <span className="tabular block text-micro">{textoComision(f.comision)}</span>
+              </span>
+            ) : (
+              <span className="tabular text-right text-[15px] font-medium">{textoComision(f.comision)}</span>
+            )}
           </span>
         )}
       />
 
       <div className="flex max-w-3xl flex-col gap-1 text-micro text-text-3">
         <p>
-          Además, BYMA cobra los derechos de mercado ({DERECHOS[clase]} de lo que operás{clase === "acciones" || clase === "opciones" ? ", más IVA" : ""}), iguales en todos los brokers. Son las comisiones de quien opera online y recién empieza; con más volumen, algunos cobran menos.
+          Además, BYMA cobra los derechos de mercado ({DERECHOS[clase]} de lo que {caucion ? "colocás" : "operás"}{clase === "acciones" || clase === "opciones" || clase === "caucion" ? ", más IVA" : ""}), iguales en todos los brokers.{" "}
+          {clase === "caucion"
+            ? "La comisión de caución es anual y se cobra proporcional a los días: en una caución a 7 días, un 2 % anual cuesta 2 % × 7 ÷ 365 de lo que colocás. "
+            : ""}
+          Son las comisiones de quien opera online y recién empieza; con más volumen, algunos cobran menos.
           {clase === "letras" &&
             dias !== undefined &&
             anuales.length > 0 &&

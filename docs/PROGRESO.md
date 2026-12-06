@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: viernes 05/12/2026, ramas de Benja: La web, en Google Search Console (rama `search-console`); Cripto: el título de dónde comprar, sin la cantidad de exchanges (rama `cripto-sin-cantidad`); Instagram en el pie de página (rama `instagram-pie`); El ticker de las noticias, con el logo del activo (rama `noticias-ticker`); Logos de las gestoras de fondos money market (rama `logos-fondos`); Las cuatro fichas de cripto, completas (rama `binance-datos`); Las fichas de los activos, en el mapa del sitio para Google (rama `sitemap-fichas`).
+> Escrito para los fundadores. Última actualización: domingo 06/12/2026, ramas de Benja: Dónde comprar LECAPs, dónde colocar en caución y la TNA neta (rama `pesos-donde-comprar`); La web, en Google Search Console (rama `search-console`); Cripto: el título de dónde comprar, sin la cantidad de exchanges (rama `cripto-sin-cantidad`); Instagram en el pie de página (rama `instagram-pie`); El ticker de las noticias, con el logo del activo (rama `noticias-ticker`); Logos de las gestoras de fondos money market (rama `logos-fondos`); Las cuatro fichas de cripto, completas (rama `binance-datos`); Las fichas de los activos, en el mapa del sitio para Google (rama `sitemap-fichas`).
 
 ## Cómo verlo
 
@@ -11,6 +11,23 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## Dónde comprar LECAPs, dónde colocar en caución y la TNA neta (punto 32, rama `pesos-donde-comprar`, hecho el 26/11/2026 y subido el 06/12/2026)
+
+> Benja: "¿No habría que poner dónde comprar las cauciones o LECAPs?". Como el bloque "Dónde operar opciones", con los brokers ordenados por lo que cobran.
+
+- **"Dónde comprar LECAPs"** al final de la solapa LECAPs, con las comisiones de letras de los 8 brokers y el selector de plazo (30, 90 o 180 días): Cocos y SBS cobran las letras como tasa anual, así que el orden cambia con el plazo.
+- **Comisión de caución de los 8 brokers,** de sus tarifarios oficiales, leídos el 26/11/2026. Todos la cobran anual y proporcional a los días, con IVA, pero cada uno la publica distinto: Cocos y PPI 2 % anual, SBS 1,5 % anual, IOL 0,15 % mensual, Bull Market 0,083 % mensual, Balanz hasta 0,50 % cada 90 días, Allaria hasta 0,20 % cada 30 días y Adcap hasta 8 % anual (su máximo). Se guarda el texto tal como lo publica cada uno y su equivalente anual, que es el que ordena.
+- **"Dónde colocar en caución"** al final de la solapa Caución. Como las unidades no se pueden comparar a simple vista, en caución hay una columna más: **"Por año, con IVA"** (Bull Market 1,21 %, SBS 1,82 %, IOL 2,18 %, Cocos y PPI 2,42 %, Balanz hasta 2,45 %, Allaria hasta 2,94 %, Adcap hasta 9,68 %). También está en el comparador de comisiones de Mercados, como una clase más.
+- **TNA neta en la tabla de caución:** lo que queda después de la comisión del broker más barato (hoy Bull Market) y de los derechos de BYMA (0,045 % + IVA cada 90 días). Con una TNA de 22 %, la neta da 20,6 %. "Con $1M ganás" ahora es neto. En el celular, la cifra grande es la neta y abajo va la TNA.
+- **Cómo está hecho:** la clase `caucion` en `src/lib/calculos/comisiones.ts`, con `tnaNetaCaucion` y `DERECHOS_CAUCION_ANUAL`; las tarifas en `data/ar/comisiones-brokers.ts` (con la cita de cada tarifario); el bloque es el mismo `RankingBrokers`. Tests nuevos en `tests/comisiones.test.ts` (orden de caución, costo proporcional a los días y la TNA neta). Explicado en Metodología (Caución y Comisiones de los brokers).
+- **Probado** el 26/11 y de nuevo el 06/12, ya sobre main (con la caución de BYMA Data), en compu y en celular: nada se sale del ancho y no hay errores en la consola. El orden de las letras cambia con el plazo (a 30 días Cocos y SBS pasan adelante de IOL). En el celular, si "Mejor" no entra al lado del nombre del broker, baja a la línea de abajo (antes cortaba "Bull Market").
+- También: "1 día" en singular en la tabla de caución (decía "1 días").
+
+### Para revisar
+
+- **¿"¿Dónde rinde más?" tiene que ordenar por la tasa neta?** Hoy compara la caución y las LECAPs por la bruta. Si se cambia, conviene hacerlo con las dos a la vez.
+- La neta usa el broker más barato. En otro broker te queda menos, y la nota de la tabla lo dice.
 
 ## Las fichas de los activos, en el mapa del sitio para Google (punto 36, rama `sitemap-fichas`, 04/12/2026)
 

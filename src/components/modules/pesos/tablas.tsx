@@ -7,6 +7,10 @@ import { Sheet } from "@/components/ui/sheet";
 import type { Caucion, FondoMM, OpcionPesos, PlazoFijoBanco } from "@/lib/data/types";
 import { fechaCorta, numero, pesos, pesosCompacto, porcentaje } from "@/lib/format";
 import { teaDesdeTna } from "@/lib/calculos";
+import { rankingBrokers, tnaNetaCaucion } from "@/lib/calculos/comisiones";
+import { textoComision } from "@/components/modules/brokers/ranking-brokers";
+import { TARIFARIOS_BROKERS } from "@data/ar/comisiones-brokers";
+import { proveedorPorId } from "@data/ar/proveedores";
 import { MetricExplainer } from "@/components/ui/metric-explainer";
 import { cn } from "@/lib/cn";
 import { DetalleOpcion } from "./comparador";
@@ -210,33 +214,50 @@ export function TablaFondos({ fondos }: { fondos: FondoMM[] }) {
   );
 }
 
+/** El broker más barato para colocar en caución (la comisión es anual y proporcional a los días: el orden no cambia con el plazo). */
+const MEJOR_CAUCION = rankingBrokers(TARIFARIOS_BROKERS, "caucion", 1, 365)[0];
+
+/** Lo que ganás con $ 1 millón en ese plazo, con la TNA que le pases (bruta o neta). */
+const ganancia1M = (tna: number, dias: number) => (1_000_000 * tna * dias) / 365;
+
 export function TablaCauciones({ cauciones }: { cauciones: Caucion[] }) {
+  const neta = (c: Caucion) => (MEJOR_CAUCION ? tnaNetaCaucion(c.tna, MEJOR_CAUCION.comision) : c.tna);
+  const broker = MEJOR_CAUCION ? (proveedorPorId(MEJOR_CAUCION.tarifario.proveedorId)?.nombre ?? MEJOR_CAUCION.tarifario.proveedorId) : null;
   const columnas: Columna<Caucion>[] = [
-    { id: "plazo", encabezado: "Plazo", valorOrden: (c) => c.plazoDias, ordenInicial: "asc", celda: (c) => <span className="font-medium">{c.plazoDias} días</span> },
+    { id: "plazo", encabezado: "Plazo", valorOrden: (c) => c.plazoDias, ordenInicial: "asc", celda: (c) => <span className="font-medium">{c.plazoDias} {c.plazoDias === 1 ? "día" : "días"}</span> },
     { id: "tna", encabezado: "TNA", alineacion: "derecha", valorOrden: (c) => c.tna, celda: (c) => <span className="font-medium">{porcentaje(c.tna, 2)}</span> },
     { id: "tea", encabezado: "TEA", alineacion: "derecha", valorOrden: (c) => c.tea, celda: (c) => <span className="text-text-2">{porcentaje(c.tea, 2)}</span> },
+    { id: "neta", encabezado: "TNA neta", alineacion: "derecha", valorOrden: neta, celda: (c) => <span className="font-medium">{porcentaje(neta(c), 2)}</span> },
     { id: "monto", encabezado: "Monto operado", alineacion: "derecha", solo: "desktop", valorOrden: (c) => c.monto ?? 0, celda: (c) => <span className="text-text-2">{c.monto === null ? "—" : pesosCompacto(c.monto)}</span> },
-    { id: "ganancia", encabezado: "Con $1M ganás", alineacion: "derecha", celda: (c) => <span className="text-text-2">{pesos((1_000_000 * c.tna * c.plazoDias) / 365)}</span> },
+    { id: "ganancia", encabezado: "Con $1M ganás", alineacion: "derecha", celda: (c) => <span className="text-text-2">{pesos(ganancia1M(neta(c), c.plazoDias))}</span> },
   ];
   return (
-    <DataTable
-      etiqueta="Tasas de caución"
-      filas={cauciones}
-      columnas={columnas}
-      clave={(c) => String(c.plazoDias)}
-      ordenPorDefecto={{ columna: "plazo", direccion: "asc" }}
-      filaMovil={(c) => (
-        <span className="flex items-center justify-between gap-3">
-          <span>
-            <span className="block text-[15px] font-medium">{c.plazoDias} días</span>
-            <span className="block text-chico text-text-3">Con $1M ganás {pesos((1_000_000 * c.tna * c.plazoDias) / 365)}</span>
+    <div className="flex flex-col gap-3">
+      <DataTable
+        etiqueta="Tasas de caución"
+        filas={cauciones}
+        columnas={columnas}
+        clave={(c) => String(c.plazoDias)}
+        ordenPorDefecto={{ columna: "plazo", direccion: "asc" }}
+        filaMovil={(c) => (
+          <span className="flex items-center justify-between gap-3">
+            <span>
+              <span className="block text-[15px] font-medium">{c.plazoDias} {c.plazoDias === 1 ? "día" : "días"}</span>
+              <span className="block text-chico text-text-3">Con $1M ganás {pesos(ganancia1M(neta(c), c.plazoDias))}</span>
+            </span>
+            <span className="text-right">
+              <span className="tabular block text-[15px] font-medium">{porcentaje(neta(c), 1)}</span>
+              <span className="block text-micro tabular">neta · TNA {porcentaje(c.tna, 1)}</span>
+            </span>
           </span>
-          <span className="text-right">
-            <span className="tabular block text-[15px] font-medium">{porcentaje(c.tna, 1)}</span>
-            <span className="block text-micro">TNA</span>
-          </span>
-        </span>
+        )}
+      />
+      {MEJOR_CAUCION && (
+        <p className="max-w-3xl text-micro text-text-3">
+          La TNA neta es lo que te queda después de pagar la comisión de {broker}, el broker más barato para caución ({textoComision(MEJOR_CAUCION.comision)}),
+          y los derechos de BYMA (0,045 % + IVA cada 90 días). La ganancia con $1M es neta. En otro broker te queda menos: abajo están todas las comisiones.
+        </p>
       )}
-    />
+    </div>
   );
 }

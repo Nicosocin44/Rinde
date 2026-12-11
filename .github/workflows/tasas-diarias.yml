@@ -36,7 +36,7 @@ jobs:
         continue-on-error: true
         run: node scripts/guardar-opciones.mjs
       - name: Guardar la caución de hoy
-        # La guarda también caucion-diaria.yml, en horario de rueda; esta es la segunda oportunidad. Si falla, igual se suben las tasas.
+        # La guarda también caucion-diaria.yml, que corre cada hora; esta es otra oportunidad más. Si falla, igual se suben las tasas.
         continue-on-error: true
         run: node scripts/guardar-caucion.mjs
       - name: Subir el archivo si cambió

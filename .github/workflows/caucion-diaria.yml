@@ -1,13 +1,16 @@
 # Guarda la última rueda de caución de BYMA en data/historico/caucion/byma.json, para mostrarla los fines de semana y
 # feriados, cuando BYMA contesta una lista vacía (ver scripts/guardar-caucion.mjs).
-# Corre de lunes a viernes a las 16:17 de Argentina (19:17 UTC), en la última hora de la rueda: el trabajo de las tasas
-# (tasas-diarias.yml) también la guarda, pero GitHub lo suele largar pasada la medianoche, cuando la rueda del viernes
-# puede ya no estar. A una hora sin minuto redondo, GitHub lo demora menos. Se puede disparar a mano desde Actions.
+# Corre cada hora, de lunes a viernes. Estaba programado una vez por día a las 16:17 de Argentina, en la última hora de
+# la rueda, pero GitHub larga los trabajos programados con muchas horas de demora: del 08/12 al 11/12 corrió entre las
+# 01:09 y las 06:46, con el mercado cerrado, y BYMA no informó nada (la rueda del 09/12 y la del 10/12 no se guardaron).
+# Corriendo cada hora, alguna cae con la rueda abierta y la guarda: con el mercado abierto, cada corrida que trae datos
+# más nuevos sube un commit. Las que caen con el mercado cerrado no cambian nada y no suben nada (el script nunca pisa lo
+# guardado con una respuesta vacía, igual o de una rueda más vieja). Se puede disparar a mano desde Actions.
 name: Caución del día
 
 on:
   schedule:
-    - cron: "17 19 * * 1-5"
+    - cron: "17 * * * 1-5"
   workflow_dispatch:
 
 permissions:

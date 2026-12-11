@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: sábado 06/12/2026, caución los fines de semana con la última rueda de BYMA (rama `caucion-fin-de-semana`), después de las ramas `visitas`, `pesos-sin-comparador`, `simulador-opciones` y `pesos-donde-comprar`.
+> Escrito para los fundadores. Última actualización: viernes 11/12/2026, la caución se busca cada hora (rama `caucion-cada-hora`); antes, caución los fines de semana con la última rueda de BYMA (rama `caucion-fin-de-semana`).
 
 ## Cómo verlo
 
@@ -9,6 +9,18 @@
 3. Abrir **http://localhost:3000**.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## La caución se busca cada hora (rama `caucion-cada-hora`, 11/12/2026)
+
+> Después del arreglo del 06/12, la caución tenía que guardarse sola cada día hábil a las 16:17. No se guardó ninguna rueda: `data/historico/caucion/byma.json` seguía vacío el viernes 11/12.
+
+- **Qué pasaba:** GitHub larga los trabajos programados con muchas horas de demora. El de la caución, programado a las 16:17, corrió el 08/12 a las 03:28, el 09/12 a la 01:09, el 10/12 a las 05:21 y el 11/12 a las 06:46: siempre con el mercado cerrado. BYMA no informa cauciones fuera de horario, así que no guardó nada y las ruedas del 09/12 y del 10/12 se perdieron (el 07/12 y el 08/12 fueron feriados). El trabajo de las tasas tiene la misma demora (corre entre las 2 y las 8 de la mañana).
+- **Arreglo:** `.github/workflows/caucion-diaria.yml` corre cada hora de lunes a viernes (`17 * * * 1-5`). Aunque GitHub las demore, alguna corrida cae con la rueda abierta (de 11 a 17) y la guarda. Las que caen con el mercado cerrado no cambian nada y no suben commits. Con el mercado abierto, cada corrida que trae datos más nuevos sube "Caución del dd/mm (automático)", así que en un día hábil puede haber varios; queda la última, la más cercana al cierre.
+- **La rueda de hoy, guardada a mano:** corrí `node scripts/guardar-caucion.mjs` el viernes 11/12 a las 15:08, con el mercado abierto: 51 cauciones en pesos de la rueda del 11/12, con operaciones. Va en esta rama, así que al mergearla el fin de semana ya muestra la rueda del viernes aunque las corridas de GitHub fallen.
+- **Metodología** (sección Caución) dice que la buscamos cada hora de los días hábiles.
+- Sin cambios de lógica: el script y sus tests son los mismos (nunca pisa lo guardado con una respuesta vacía, igual o de una rueda más vieja).
 
 ---
 

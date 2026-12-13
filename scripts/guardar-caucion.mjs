@@ -5,7 +5,8 @@
  * no trae nada, la web usa este archivo (`cargarPesos` en src/lib/data/servicios/pesos.ts) y lo lee igual que la
  * respuesta en vivo, con `normalizarCaucionesByma`.
  *
- * Lo corre GitHub Actions cada día hábil, en la última hora de la rueda (.github/workflows/caucion-diaria.yml) y otra vez
+ * Lo corre GitHub Actions cada hora de los días hábiles, para que alguna corrida caiga con la rueda abierta aunque GitHub
+ * las largue con horas de demora (.github/workflows/caucion-diaria.yml), y otra vez
  * con las tasas del día (.github/workflows/tasas-diarias.yml). Se puede correr a mano: `node scripts/guardar-caucion.mjs`.
  *
  * Escribe data/historico/caucion/byma.json: { "guardado": "<ISO>", "filas": [<las filas en pesos, como las da BYMA>] }.

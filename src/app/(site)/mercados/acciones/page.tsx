@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { RankingBrokers } from "@/components/modules/brokers/ranking-brokers";
+import { InversoresDestacados } from "@/components/modules/inversores/destacados";
 import { TablaAcciones } from "@/components/modules/mercados/mercados";
 import { MervalHoy } from "@/components/modules/mercados/indices";
 import { ErrorState } from "@/components/ui/estados";
@@ -20,6 +22,8 @@ export default async function Acciones() {
         <TablaAcciones acciones={r.data.acciones} />
       </Suspense>
       <SourceNote className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} />
+      <RankingBrokers clase="acciones" titulo="Dónde comprar acciones" />
+      <InversoresDestacados grupo="argentina" />
     </>
   );
 }

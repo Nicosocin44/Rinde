@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Bonos, TablaOns } from "@/components/modules/bonos/bonos";
+import { RankingBrokers } from "@/components/modules/brokers/ranking-brokers";
 import { Desplegable } from "@/components/modules/pesos/excluidos";
 import { Respuesta } from "@/components/modules/pesos/respuesta";
 import { ErrorState } from "@/components/ui/estados";
@@ -72,6 +73,8 @@ export default async function BonosPage() {
           </>
         )}
       </div>
+      {/* Los tarifarios son datos propios: la lista se ve aunque falle la fuente de los bonos. */}
+      <RankingBrokers clase="bonos" titulo="Dónde comprar bonos" />
     </>
   );
 }

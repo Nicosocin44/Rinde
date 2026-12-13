@@ -5,6 +5,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
+import { BOTON_ENCABEZADO } from "@/components/modules/mercados/boton-encabezado";
 import { Skeleton } from "@/components/ui/estados";
 import { ProviderMark } from "@/components/ui/provider-mark";
 import { SegmentedControl } from "@/components/ui/segmented";
@@ -198,7 +199,7 @@ export function CalendarioMes({ hoy, inicial }: { hoy: string; inicial: MesISO }
         onClick={abrir}
         onPointerEnter={() => void cargar(mes)}
         onFocus={() => void cargar(mes)}
-        className="inline-flex h-11 items-center gap-2 self-start rounded-full border border-border-strong bg-surface px-4 text-[15px] font-semibold transition-colors hover:bg-surface-2 lg:self-auto"
+        className={BOTON_ENCABEZADO}
       >
         <CalendarDays aria-hidden className="size-[18px]" />
         Calendario

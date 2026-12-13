@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: viernes 11/12/2026, la caución se busca cada hora (rama `caucion-cada-hora`); antes, caución los fines de semana con la última rueda de BYMA (rama `caucion-fin-de-semana`).
+> Escrito para los fundadores. Última actualización: viernes 11/12/2026, la caución se busca cada hora (rama `caucion-cada-hora`) y Mercados con 5 solapas (rama `mercados-cinco-solapas`).
 
 ## Cómo verlo
 
@@ -21,6 +21,22 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **La rueda de hoy, guardada a mano:** corrí `node scripts/guardar-caucion.mjs` el viernes 11/12 a las 15:08, con el mercado abierto: 51 cauciones en pesos de la rueda del 11/12, con operaciones. Va en esta rama, así que al mergearla el fin de semana ya muestra la rueda del viernes aunque las corridas de GitHub fallen.
 - **Metodología** (sección Caución) dice que la buscamos cada hora de los días hábiles.
 - Sin cambios de lógica: el script y sus tests son los mismos (nunca pisa lo guardado con una respuesta vacía, igual o de una rueda más vieja).
+
+## Mercados con 5 solapas (rama `mercados-cinco-solapas`, 11/12/2026)
+
+> Pedido de Benja: "Quedan muchas secciones". La barra de Mercados tenía 8 solapas y mezclaba lo que se compra con las herramientas. En el celular se veían 3 y el resto quedaba escondido a la derecha.
+
+- **Las solapas son solo lo que se compra:** CEDEARs, Acciones, Bonos, Cripto y Opciones. En la compu y la tablet entran enteras. En el celular (375 px) se ven tres y media y el resto se desliza, como en Pesos.
+- **Las herramientas van donde se usan:**
+  - **Comparar:** botón arriba, junto a Calendario y Siguiendo. Ya estaba también en la ficha de cada activo. Los tres botones comparten estilo (`BOTON_ENCABEZADO`): en la compu y la tablet son píldoras en fila; en el celular, tres mosaicos iguales con el ícono arriba, para que entren en una sola fila.
+  - **Brokers:** "Dónde comprar CEDEARs", "Dónde comprar acciones" y "Dónde comprar bonos" al pie de cada solapa. Es el mismo ranking de comisiones que ya estaba en Opciones, LECAPs, Caución y las fichas, con el link a la comparación completa. Cripto no lo lleva: ya tiene sus exchanges.
+  - **Inversores:** un bloque al pie de CEDEARs ("Qué tienen los grandes inversores": las 3 carteras más grandes del mundo) y de Acciones ("Los fondos con más acciones argentinas": los 3 primeros). Cada bloque lleva el link a los 24 inversores, la aclaración de que no es una recomendación y los créditos de las fotos que muestra. Las filas y tarjetas son las mismas de la página de Inversores (`src/components/modules/inversores/destacados.tsx`).
+- **Las tres páginas siguen en la misma dirección** (`/mercados/comparar`, `/mercados/inversores`, `/mercados/brokers`), así no se pierde lo que Google ya indexó. Ahí ninguna solapa queda marcada (`sinSolapa`, que ahora también cubre las páginas que cuelgan de ellas, como `/mercados/inversores/berkshire`). Cada una tiene un título grande que dice dónde estás: "Comparar activos", "Grandes inversores" y "Cuánto cobra cada broker".
+- Revisado en capturas a 1440 (oscuro), 768 (oscuro) y 375 (claro).
+
+### Para revisar
+1. **Nico había pedido dejar todas las solapas** (23/11, cuando Benja sacó Comparar). Esta rama vuelve a sacarla, junto con Inversores y Brokers: hay que decidirlo entre los dos.
+2. **Qué inversores se ven al pie:** los 3 más grandes del mundo en CEDEARs y los 3 con más acciones argentinas en Acciones. Se podría rotar o elegir otros.
 
 ---
 

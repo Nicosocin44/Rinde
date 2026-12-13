@@ -1,9 +1,17 @@
+import { ChartSpline } from "lucide-react";
+import Link from "next/link";
+import { BOTON_ENCABEZADO } from "@/components/modules/mercados/boton-encabezado";
 import { CalendarioMercados } from "@/components/modules/mercados/calendario";
 import { SiguiendoMercados } from "@/components/modules/mercados/siguiendo";
 import { PageHeader } from "@/components/shell/page-header";
 import { RefrescoEnVivo } from "@/components/shell/refresco-en-vivo";
 import { SectionTabs } from "@/components/shell/section-tabs";
 
+/**
+ * Las solapas son solo lo que se compra. Las herramientas no van en la barra: Comparar es un botón de arriba (y está en
+ * cada ficha), Brokers va al pie de cada solapa ("Dónde comprar…") e Inversores, al pie de CEDEARs y Acciones. Sus
+ * páginas siguen en la misma dirección; ahí no se marca ninguna solapa.
+ */
 export default function MercadosLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
@@ -11,10 +19,14 @@ export default function MercadosLayout({ children }: { children: React.ReactNode
         titulo="Mercados"
         bajada="CEDEARs, acciones argentinas, bonos en dólares, cripto, opciones de GGAL y las carteras de los grandes inversores."
         acciones={
-          // En la compu, "Siguiendo" debajo de "Calendario"; en el celular, uno al lado del otro.
-          <div className="flex flex-wrap gap-2 lg:flex-col lg:items-end">
+          // En el celular, tres mosaicos iguales en una fila; desde la tablet, píldoras en fila.
+          <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap">
             <CalendarioMercados />
             <SiguiendoMercados />
+            <Link href="/mercados/comparar" className={BOTON_ENCABEZADO}>
+              <ChartSpline aria-hidden className="size-[18px]" />
+              Comparar
+            </Link>
           </div>
         }
       />
@@ -26,10 +38,8 @@ export default function MercadosLayout({ children }: { children: React.ReactNode
           { href: "/mercados/bonos", label: "Bonos" },
           { href: "/mercados/cripto", label: "Cripto" },
           { href: "/mercados/opciones", label: "Opciones" },
-          { href: "/mercados/comparar", label: "Comparar" },
-          { href: "/mercados/inversores", label: "Inversores" },
-          { href: "/mercados/brokers", label: "Brokers" },
         ]}
+        sinSolapa={["/mercados/comparar", "/mercados/inversores", "/mercados/brokers"]}
       />
       <div className="pt-8 lg:pt-12">{children}</div>
       <RefrescoEnVivo />

@@ -26,9 +26,9 @@ function estanPegadas(barraEl: HTMLElement | null, marcaEl: HTMLElement | null):
  * Mientras se baja leyendo, ya pegadas arriba, se esconden junto con la barra superior; vuelven apenas se scrollea
  * para arriba (useEsconderAlBajar).
  */
-export function SectionTabs({ solapas, etiqueta, sinSolapa = [] }: { solapas: Solapa[]; etiqueta: string; /** Páginas de la sección que no son de ninguna solapa: ahí no se marca ninguna. */ sinSolapa?: string[] }) {
+export function SectionTabs({ solapas, etiqueta, sinSolapa = [] }: { solapas: Solapa[]; etiqueta: string; /** Páginas de la sección que no son de ninguna solapa (con las que cuelgan de ellas): ahí no se marca ninguna. */ sinSolapa?: string[] }) {
   const pathname = usePathname();
-  const activa = sinSolapa.includes(pathname)
+  const activa = sinSolapa.some((p) => pathname === p || pathname.startsWith(`${p}/`))
     ? undefined
     : ([...solapas].sort((a, b) => b.href.length - a.href.length).find((s) => pathname === s.href || pathname.startsWith(`${s.href}/`))?.href ?? solapas[0]?.href);
   const contenedor = useRef<HTMLDivElement>(null);

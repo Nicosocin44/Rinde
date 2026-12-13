@@ -4,6 +4,7 @@ import * as Popover from "@radix-ui/react-popover";
 import { Star, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { BOTON_ENCABEZADO } from "@/components/modules/mercados/boton-encabezado";
 import { Delta } from "@/components/ui/delta";
 import { ProviderMark } from "@/components/ui/provider-mark";
 import { Sheet } from "@/components/ui/sheet";
@@ -69,7 +70,7 @@ export function SiguiendoMercados() {
       type="button"
       onClick={esDesktop ? undefined : () => setAbierto(true)}
       onPointerEnter={traerPrecios}
-      className="inline-flex h-11 items-center gap-2 self-start rounded-full border border-border-strong bg-surface px-4 text-[15px] font-semibold transition-colors hover:bg-surface-2 lg:self-auto"
+      className={BOTON_ENCABEZADO}
     >
       <Star aria-hidden className="size-[18px] fill-current" />
       Siguiendo

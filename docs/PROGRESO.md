@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: viernes 11/12/2026, Mercados con 5 solapas (rama `mercados-cinco-solapas`).
+> Escrito para los fundadores. Última actualización: domingo 13/12/2026, Inversores vuelve a ser una solapa de Mercados (rama `mercados-solapa-inversores`).
 
 ## Cómo verlo
 
@@ -9,6 +9,17 @@
 3. Abrir **http://localhost:3000**.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Inversores vuelve a ser una solapa de Mercados (rama `mercados-solapa-inversores`, 13/12/2026)
+
+> Benja, después de ver la versión de 5 solapas: "Armá una nueva solapa de inversores y ahí agregá los más grandes y los que invierten en Argentina".
+
+- **Las solapas de Mercados quedan 6:** CEDEARs, Acciones, Bonos, Cripto, Opciones e Inversores. Comparar sigue como botón arriba y Brokers, al pie de cada solapa.
+- **Se sacan los bloques de inversores del pie de CEDEARs y de Acciones:** ahora están en su solapa. También se borra `src/components/modules/inversores/destacados.tsx`, y la página de Inversores vuelve a ser la de antes, sin título propio, porque ahora la solapa marcada dice dónde estás.
+- **Nuevo orden en Inversores:** arriba "Los grandes del mundo", ordenados por el tamaño de su cartera (con una bajada nueva que lo dice), y abajo "Con foco en Argentina". Antes era al revés. Benja los pidió en este orden, y así lo primero que se ve son los nombres que todos conocen (Buffett, Gates, Dalio).
+- Revisado en capturas a 1440 (oscuro) y 375 (claro).
 
 ---
 

@@ -26,11 +26,62 @@ type Opciones = {
   cuerpoPost?: string;
 };
 
+// ───────────────────────── Memoria del proceso ─────────────────────────
+
+/**
+ * Lo ya traído y validado, en la memoria del servidor, por el mismo tiempo que la caché de Next (`revalidate`). Las
+ * funciones de Vercel atienden muchos pedidos con la misma instancia: sin esto, cada página que se vuelve a armar
+ * descargaba de la caché, convertía y validaba con Zod otra vez los mismos datos (paneles de miles de filas), y eso
+ * era la mayor parte del consumo de CPU. Los datos no quedan más viejos que antes: vencen junto con la caché de Next.
+ * Pedidos simultáneos de lo mismo comparten una sola descarga. Un error no se guarda.
+ */
+type Entrada = { vence: number; valor: Promise<unknown> };
+const MAXIMO_ENTRADAS = 400;
+const globalConMemoria = globalThis as typeof globalThis & { __memoriaFuentes?: Map<string, Entrada> };
+const memoria = (globalConMemoria.__memoriaFuentes ??= new Map<string, Entrada>());
+/** Un id por schema: la misma URL validada con otro schema es otra entrada. */
+const idsDeSchema = new WeakMap<object, number>();
+let proximoId = 0;
+const idDe = (schema: object) => idsDeSchema.get(schema) ?? (idsDeSchema.set(schema, ++proximoId), proximoId);
+
+/** En desarrollo, lo guardado queda congelado: si algún código lo modificara (lo compartiría con otros pedidos), falla enseguida. */
+function congelar<T>(valor: T): T {
+  if (process.env.NODE_ENV === "production" || valor === null || typeof valor !== "object" || Object.isFrozen(valor)) return valor;
+  for (const v of Object.values(valor)) congelar(v);
+  return Object.freeze(valor);
+}
+
+export function recordar<T>(clave: string, segundos: number, cargar: () => Promise<T>, ahora = Date.now()): Promise<T> {
+  // En los tests cada caso trae sus propios datos falsos: no se recuerda nada.
+  if (segundos <= 0 || process.env.NODE_ENV === "test") return cargar();
+  const previa = memoria.get(clave);
+  if (previa && previa.vence > ahora) return previa.valor as Promise<T>;
+  const valor = cargar().then(congelar);
+  memoria.set(clave, { vence: ahora + segundos * 1000, valor });
+  valor.catch(() => {
+    if (memoria.get(clave)?.valor === valor) memoria.delete(clave);
+  });
+  // Tope de entradas: se van las más viejas (el Map recuerda el orden en que se agregaron).
+  while (memoria.size > MAXIMO_ENTRADAS) memoria.delete(memoria.keys().next().value!);
+  return valor;
+}
+
+/** Solo para tests. */
+export function vaciarMemoria(): void {
+  memoria.clear();
+}
+
 /**
  * Único punto de salida a Internet: fetch con timeout, un reintento, caché y validación Zod.
  * Si la respuesta no cumple el schema, falla: preferimos no mostrar nada a mostrar algo mal.
+ * Lo validado queda en memoria mientras dure su `revalidate` (ver `recordar`).
  */
-export async function traerJson<S extends z.ZodType>(url: string, schema: S, opciones: Opciones): Promise<z.infer<S>> {
+export function traerJson<S extends z.ZodType>(url: string, schema: S, opciones: Opciones): Promise<z.infer<S>> {
+  if (opciones.sinCache) return traerJsonSinMemoria(url, schema, opciones);
+  return recordar(`json ${idDe(schema)} ${url} ${opciones.cuerpoPost ?? ""}`, opciones.revalidate, () => traerJsonSinMemoria(url, schema, opciones));
+}
+
+async function traerJsonSinMemoria<S extends z.ZodType>(url: string, schema: S, opciones: Opciones): Promise<z.infer<S>> {
   const { fuente, revalidate, timeoutMs = 9000, reintentos = 1, headers = {}, sinCache = false, cuerpoPost } = opciones;
   let ultimoError: unknown;
   for (let intento = 0; intento <= reintentos; intento++) {
@@ -65,7 +116,12 @@ export async function traerJson<S extends z.ZodType>(url: string, schema: S, opc
 /**
  * Igual que `traerJson`, pero devuelve el texto crudo (RSS/XML). La validación la hace quien lo parsea.
  */
-export async function traerTexto(url: string, opciones: Opciones): Promise<string> {
+export function traerTexto(url: string, opciones: Opciones): Promise<string> {
+  if (opciones.sinCache) return traerTextoSinMemoria(url, opciones);
+  return recordar(`texto ${url}`, opciones.revalidate, () => traerTextoSinMemoria(url, opciones));
+}
+
+async function traerTextoSinMemoria(url: string, opciones: Opciones): Promise<string> {
   const { fuente, revalidate, timeoutMs = 9000, reintentos = 1, headers = {}, sinCache = false } = opciones;
   let ultimoError: unknown;
   for (let intento = 0; intento <= reintentos; intento++) {

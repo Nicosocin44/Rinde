@@ -11,7 +11,7 @@ import { FUENTES, type CotizacionDolar } from "@/lib/data/types";
 import { pesos, porcentaje } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-export const revalidate = 15;
+export const revalidate = 30;
 export const metadata: Metadata = {
   title: "Dólar hoy: MEP, blue, oficial, CCL y cripto",
   description: "Cotización del dólar hoy en Argentina: oficial, MEP, CCL, blue, cripto, tarjeta y mayorista, con variación y brecha.",

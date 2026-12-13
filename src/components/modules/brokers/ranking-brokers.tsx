@@ -112,10 +112,11 @@ export function RankingBrokers({ clase: claseFija, dias: diasFijos, titulo, comp
   return (
     <section aria-labelledby="donde-comprar" className={cn("flex flex-col gap-5", !completo && "mt-12 lg:mt-16")}>
       <div className="flex flex-col gap-1">
-        <h2 id="donde-comprar" className="text-h3">
+        {/* En /mercados/brokers es el título de la página (ahí no se marca ninguna solapa). */}
+        <h2 id="donde-comprar" className={completo ? "text-h2" : "text-h3"}>
           {titulo ?? "Cuánto cobra cada broker"}
         </h2>
-        <p className="max-w-2xl text-chico text-text-2">
+        <p className={cn("max-w-2xl text-text-2", !completo && "text-chico")}>
           {caucion ? "La comisión de cada broker por colocar en caución" : "La comisión de cada broker por comprar o vender"}, de la más barata a la más cara, con el IVA en la
           cuenta. Nadie paga por estar arriba.
         </p>

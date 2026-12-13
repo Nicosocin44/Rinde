@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Comparador } from "@/components/modules/comparar/comparador";
 import { NumerosEmpresas } from "@/components/modules/comparar/numeros-empresas";
+import { EncabezadoHerramienta } from "@/components/modules/mercados/encabezado-herramienta";
 import { Skeleton } from "@/components/ui/estados";
 import { hoyAR } from "@/lib/calculos";
 import { cargarComparacion, listaDeTickers } from "@/lib/data/servicios/comparar";
@@ -19,7 +20,10 @@ export default async function Comparar({ searchParams }: Props) {
   const datos = tickers.length ? await cargarComparacion(tickers) : null;
   return (
     <>
-      <Comparador tickers={tickers} datos={datos} hoy={hoyAR()} />
+      <EncabezadoHerramienta titulo="Comparar activos" bajada="Hasta cinco activos en el mismo gráfico, en pesos o en dólares, con su rendimiento, su caída máxima y su volatilidad." />
+      <div className="mt-8">
+        <Comparador tickers={tickers} datos={datos} hoy={hoyAR()} />
+      </div>
       {datos && datos.activos.length > 0 && (
         <Suspense fallback={<Skeleton className="mt-12 h-64" />}>
           <NumerosEmpresas activos={datos.activos} tickers={tickers} />

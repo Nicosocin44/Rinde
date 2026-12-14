@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 13/12/2026, menos consumo de CPU en Vercel (rama `menos-consumo`).
+> Escrito para los fundadores. Última actualización: lunes 14/12/2026, Mi cartera muestra cada compra de Balanz (rama `cartera-todas-las-compras`).
 
 ## Cómo verlo
 
@@ -9,6 +9,23 @@
 3. Abrir **http://localhost:3000**.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Mi cartera muestra cada compra de Balanz, no solo el promedio (rama `cartera-todas-las-compras`, 14/12/2026)
+
+Benja vio que en Mi cartera, Nvidia tenía un solo movimiento: una compra al precio promedio. Pasa porque el Excel «Mis Instrumentos» (la tenencia) de Balanz no trae cada compra: trae cuántos tenés, el precio promedio y los días promedio de tenencia. Con eso armábamos una sola compra, y del Excel «Movimientos» descartábamos todo lo anterior a la tenencia para no contarlo dos veces.
+
+- **Ahora**, si con la tenencia (la que subís o la que ya tenías guardada) viene el Excel «Movimientos» y en él están **todas** las compras y ventas de un activo, ese activo se carga con cada una. La regla: hasta el día de la tenencia, las compras menos las ventas tienen que dar justo los nominales, en la misma moneda y sin vender nunca más de lo comprado. Si falta alguna (el archivo arranca después de la primera compra, hubo una compra en dólares o un split), queda el promedio, como antes.
+- Si la tenencia ya estaba guardada, la vista previa lo avisa («En el archivo están todas las compras y ventas de NVDA…») y, al sumar, la compra al promedio se borra. Si destildás alguna de las compras que la reemplazan, no se borra nada.
+- En el detalle de un activo, la compra que sale de la tenencia ahora dice «Compra al precio promedio», con una línea que explica de dónde sale y cómo ver cada compra. Y dice «1 movimiento», no «1 movimientos».
+- El monto de cada movimiento ya no se parte en dos líneas en el celular.
+- Tests nuevos con archivos inventados: activo completo, falta una compra, venta de más, compra en dólares, boleto repetido entre archivos, y el reemplazo de una tenencia guardada.
+
+### Decisiones para revisar
+
+- Solo vale para Balanz (el único broker que leemos con su propio formato).
+- Si en el archivo no están todas las compras de un activo, no mezclamos: queda una sola compra al promedio.
 
 ---
 

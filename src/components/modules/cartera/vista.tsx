@@ -12,6 +12,7 @@ import { EstadoDiscreto } from "@/components/ui/estado-dato";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
+import { fechaDeTenencia } from "@/lib/cartera/brokers/balanz";
 import { movimientosACsv } from "@/lib/cartera/repositorio";
 import { cobros, comisionesPagadas } from "@/lib/cartera/resumenes";
 import type { PosicionValuada } from "@/lib/calculos";
@@ -273,17 +274,26 @@ export function CarteraVista() {
       </p>
 
       {formulario}
-      <Sheet abierto={detalle !== null} onCambio={(v) => !v && setDetalle(null)} titulo={detalle?.activo.nombre ?? ""} descripcion={detalle ? `${detalle.activo.ticker ?? ""} · ${movimientos.length} movimientos` : undefined}>
+      <Sheet abierto={detalle !== null} onCambio={(v) => !v && setDetalle(null)} titulo={detalle?.activo.nombre ?? ""} descripcion={detalle ? `${detalle.activo.ticker ?? ""} · ${movimientos.length} ${movimientos.length === 1 ? "movimiento" : "movimientos"}` : undefined}>
         {detalle && (
           <ul className="flex flex-col">
             {movimientos.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-0">
-                <div>
-                  <p className="text-[15px] font-medium">{MOV[m.tipo]}</p>
+                <div className="min-w-0">
+                  <p className="text-[15px] font-medium">
+                    {MOV[m.tipo]}
+                    {fechaDeTenencia(m.nota) && " al precio promedio"}
+                  </p>
                   <p className="text-chico text-text-3">{fechaCorta(m.fecha, true)}</p>
+                  {/* Una compra armada con "Mis Instrumentos" de Balanz: el total al precio promedio, no una compra real. */}
+                  {fechaDeTenencia(m.nota) && (
+                    <p className="mt-1 text-micro text-text-3">
+                      De la tenencia de Balanz al {fechaCorta(fechaDeTenencia(m.nota)!, true)}. Para ver cada compra, importá el Excel «Movimientos» de Balanz desde tu primera compra.
+                    </p>
+                  )}
                 </div>
-                <div className="text-right">
-                  <p className="tabular text-[15px]">
+                <div className="shrink-0 text-right">
+                  <p className="tabular whitespace-nowrap text-[15px]">
                     {["billetera", "plazo_fijo", "fci", "efectivo_usd"].includes(detalle.activo.tipo) || m.tipo === "cupon" || m.tipo === "dividendo"
                       ? dinero(Number(m.cantidad) * Number(m.precio), detalle.activo.moneda)
                       : `${numero(Number(m.cantidad), 6, 0)} a ${dinero(Number(m.precio), detalle.activo.moneda)}`}

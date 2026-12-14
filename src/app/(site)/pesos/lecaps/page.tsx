@@ -11,7 +11,7 @@ import { obtenerPesos } from "@/lib/data";
 import { FUENTES } from "@/lib/data/types";
 import { porcentaje } from "@/lib/format";
 
-export const revalidate = 15;
+export const revalidate = 30;
 export const metadata: Metadata = { title: "LECAPs y BONCAPs: curva de tasas y calculadora", description: "Curva de letras capitalizables del Tesoro con TNA, TEA y TEM, y calculadora de cobro al vencimiento." };
 
 export default async function LecapsPage() {

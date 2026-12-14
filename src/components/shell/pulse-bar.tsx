@@ -6,26 +6,31 @@ import { Delta } from "@/components/ui/delta";
 import { PuntoVivo } from "@/components/ui/frescura";
 import type { Pulso } from "@/lib/data/types";
 import { porcentaje } from "@/lib/format";
+import { segundosHastaRefrescar } from "./refresco-en-vivo";
 
 /**
  * Barra de pulso (desktop): MEP, oficial, riesgo país y la mejor tasa, con number ticker.
- * No es un marquee: son cuatro valores quietos que se actualizan cada 15 segundos.
+ * No es un marquee: son cuatro valores quietos que se actualizan cada 30 segundos (cada 5 minutos con el mercado cerrado).
  */
 export function PulseBar({ inicial }: { inicial: Pulso }) {
   const [pulso, setPulso] = useState(inicial);
 
   useEffect(() => {
+    let reloj: ReturnType<typeof setTimeout> | undefined;
     const actualizar = async () => {
-      if (document.hidden) return;
-      try {
-        const r = await fetch("/api/pulso", { cache: "no-store" });
-        if (r.ok) setPulso((await r.json()) as Pulso);
-      } catch {
-        // Sin conexión: quedan los últimos valores.
+      if (!document.hidden) {
+        try {
+          const r = await fetch("/api/pulso", { cache: "no-store" });
+          if (r.ok) setPulso((await r.json()) as Pulso);
+        } catch {
+          // Sin conexión: quedan los últimos valores.
+        }
       }
+      // Cada 30 segundos con el mercado abierto; fuera de horario estos valores no cambian: cada 5 minutos.
+      reloj = setTimeout(actualizar, segundosHastaRefrescar(30, 300) * 1000);
     };
-    const id = setInterval(actualizar, 15_000);
-    return () => clearInterval(id);
+    reloj = setTimeout(actualizar, segundosHastaRefrescar(30, 300) * 1000);
+    return () => clearTimeout(reloj);
   }, []);
 
   return (

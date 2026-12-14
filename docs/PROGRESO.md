@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 13/12/2026, Inversores vuelve a ser una solapa de Mercados (rama `mercados-solapa-inversores`).
+> Escrito para los fundadores. Última actualización: lunes 14/12/2026, Inversores vuelve a ser una solapa de Mercados (rama `mercados-solapa-inversores`), después de menos consumo de CPU en Vercel (rama `menos-consumo`).
 
 ## Cómo verlo
 
@@ -22,6 +22,21 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - Revisado en capturas a 1440 (oscuro) y 375 (claro).
 
 ---
+
+## Menos consumo de CPU en Vercel (rama `menos-consumo`, 13/12/2026)
+
+> Vercel avisó que el equipo gratis usó el 90 % de las 4 horas de CPU del mes (Fluid Active CPU). Rinde es el 99,5 % (3 h 45 min); Progrun, 1 minuto. Si llega al 100 %, Vercel pausa el sitio hasta el mes siguiente.
+
+- **Lo ya traído queda en memoria** (`recordar` en `src/lib/data/http.ts`). Cada vez que una página se volvía a armar, cada dato se descargaba de la caché de Next, se convertía y se validaba con Zod otra vez (los paneles de data912 tienen miles de filas). Ahora lo ya validado queda en la memoria del servidor por el mismo tiempo que la caché de Next: los datos no quedan más viejos que antes. Pedidos simultáneos de lo mismo comparten una sola descarga; un error no se guarda; hay un tope de 400 entradas. Lo mismo con las noticias (RSS de los medios y Google Noticias), que se guardan ya convertidas.
+- **En desarrollo, lo guardado queda congelado:** si algún código lo modificara (lo compartiría con otros pedidos), falla enseguida. Se recorrió el sitio entero dos veces (198 páginas del mapa del sitio y las rutas de la API) sin errores.
+- **Las páginas con precios se rearman cada 30 segundos, no cada 15** (`revalidate = 30` en Dólar, Mercados, fichas, LECAPs y Opciones): data912 renueva los precios de BYMA cada 30 segundos, así que cada 15 se armaba dos veces lo mismo.
+- **La actualización en vivo del navegador** (`RefrescoEnVivo` y la barra de arriba): cada 30 segundos con el mercado abierto y **cada 5 minutos con el mercado cerrado** (noches, fines de semana y feriados), cuando los precios de BYMA no cambian. Cripto sigue cada 30 segundos siempre; el dólar, cada minuto fuera de horario (el cripto y el blue se mueven igual). Antes pedía la página cada 15 segundos a cualquier hora.
+- /metodologia dice los tiempos nuevos.
+- Tests: `tests/memoria-fuentes.test.ts` (la memoria y el horario de la actualización en vivo).
+
+**Para revisar**
+- Los precios se actualizan cada 30 segundos en vez de 15 (la Lista, punto 20, decía 15). Con data912 renovando cada 30 no se pierde nada, pero el destello verde o rojo aparece la mitad de veces.
+- **Igual conviene pasar a Vercel Pro:** el sitio ya está cerca del tope de este mes y el consumo crece con las visitas. En Pro, si se pasa, se cobra la diferencia en vez de pausar el sitio.
 
 ## La caución se busca cada hora (rama `caucion-cada-hora`, 11/12/2026)
 

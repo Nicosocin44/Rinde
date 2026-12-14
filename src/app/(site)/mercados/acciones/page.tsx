@@ -8,7 +8,7 @@ import { SourceNote } from "@/components/ui/frescura";
 import { obtenerMercados, obtenerMerval } from "@/lib/data";
 import { FUENTES } from "@/lib/data/types";
 
-export const revalidate = 15;
+export const revalidate = 30;
 export const metadata: Metadata = { title: "Acciones argentinas: panel líder y general", description: "El Merval de hoy y los precios y la variación de las acciones argentinas." };
 
 export default async function Acciones() {

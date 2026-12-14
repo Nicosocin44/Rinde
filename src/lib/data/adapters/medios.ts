@@ -1,7 +1,7 @@
 import { XMLParser } from "fast-xml-parser";
 import { z } from "zod";
 import { revalidar } from "../freshness";
-import { traerTexto } from "../http";
+import { recordar, traerTexto } from "../http";
 import type { NoticiaCruda } from "@/lib/noticias";
 
 /**
@@ -31,9 +31,14 @@ const rssSchema = z.object({ rss: z.object({ channel: z.object({ item: z.union([
 
 const parser = new XMLParser({ ignoreAttributes: true, cdataPropName: false, trimValues: true, processEntities: true, htmlEntities: true });
 
-/** Baja y valida un feed RSS. Si cambia de forma, falla (y el servicio sigue con los demás medios). */
-export async function noticiasDeFeed(medioId: MedioId, url: string): Promise<NoticiaCruda[]> {
-  const xml = await traerTexto(url, { fuente: medioId, revalidate: revalidar("noticias"), timeoutMs: 8000 });
+/** Baja y valida un feed RSS. Si cambia de forma, falla (y el servicio sigue con los demás medios). El resultado ya leído queda en memoria lo mismo que la caché. */
+export function noticiasDeFeed(medioId: MedioId, url: string): Promise<NoticiaCruda[]> {
+  const segundos = revalidar("noticias");
+  return recordar(`rss ${url}`, segundos, () => leerFeed(medioId, url, segundos));
+}
+
+async function leerFeed(medioId: MedioId, url: string, segundos: number): Promise<NoticiaCruda[]> {
+  const xml = await traerTexto(url, { fuente: medioId, revalidate: segundos, timeoutMs: 8000 });
   const resultado = rssSchema.safeParse(parser.parse(xml));
   if (!resultado.success) throw new Error(`[${medioId}] el feed cambió de forma`);
   const items = resultado.data.rss.channel.item;

@@ -1,6 +1,6 @@
 import { XMLParser } from "fast-xml-parser";
 import { z } from "zod";
-import { traerTexto } from "../http";
+import { recordar, traerTexto } from "../http";
 
 /**
  * Google Noticias: búsqueda de noticias de un activo en cientos de medios a la vez (RSS público, sin autenticación).
@@ -61,9 +61,8 @@ export function leerBusqueda(xml: string, idioma: Idioma): NoticiaBuscada[] {
   });
 }
 
-/** Noticias de una búsqueda de los últimos `dias`. Caché de 30 minutos. */
-export async function buscar(consulta: string, idioma: Idioma, dias: number): Promise<NoticiaBuscada[]> {
-  const q = encodeURIComponent(`${consulta} when:${dias}d`);
-  const xml = await traerTexto(`https://news.google.com/rss/search?q=${q}&${EDICION[idioma]}`, { fuente: "google-noticias", revalidate: 1800, timeoutMs: 8000 });
-  return leerBusqueda(xml, idioma);
+/** Noticias de una búsqueda de los últimos `dias`. Caché de 30 minutos (también lo ya leído, en memoria). */
+export function buscar(consulta: string, idioma: Idioma, dias: number): Promise<NoticiaBuscada[]> {
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(`${consulta} when:${dias}d`)}&${EDICION[idioma]}`;
+  return recordar(`google ${url}`, 1800, async () => leerBusqueda(await traerTexto(url, { fuente: "google-noticias", revalidate: 1800, timeoutMs: 8000 }), idioma));
 }

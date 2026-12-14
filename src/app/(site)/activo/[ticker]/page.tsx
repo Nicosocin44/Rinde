@@ -10,7 +10,7 @@ import { normalizarTicker } from "@/lib/data/servicios/activo";
 import { claseDeFicha, esCripto } from "@/lib/data/servicios/fichas";
 import { tickerOficial } from "@/lib/fichas-del-sitio";
 
-export const revalidate = 15;
+export const revalidate = 30;
 
 type Props = { params: Promise<{ ticker: string }> };
 

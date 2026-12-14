@@ -16,7 +16,7 @@ export default function DolarLayout({ children }: { children: React.ReactNode })
         ]}
       />
       <div className="pt-8 lg:pt-12">{children}</div>
-      <RefrescoEnVivo />
+      <RefrescoEnVivo fueraDeHorario={60} />
     </>
   );
 }

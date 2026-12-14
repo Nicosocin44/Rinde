@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 13/12/2026, menos consumo de CPU en Vercel (rama `menos-consumo`).
+> Escrito para los fundadores. Última actualización: lunes 14/12/2026, Pellegrini con el logo del Banco Nación (rama `logo-pellegrini`).
 
 ## Cómo verlo
 
@@ -9,6 +9,17 @@
 3. Abrir **http://localhost:3000**.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Pellegrini con el logo del Banco Nación (rama `logo-pellegrini`, 14/12/2026)
+
+> Benja: "¿No tiene ícono?". En Pesos → Fondos, Pellegrini Liquidez Pesos (hoy el que más rindió) salía con las iniciales "PE".
+
+- Pellegrini S.A. es la gestora de fondos del Banco Nación. En `FAMILIAS` (`src/lib/data/servicios/pesos.ts`) ahora lleva el logo del Banco Nación, igual que los fondos de Galicia, Santander o ICBC llevan el de su banco. No hizo falta bajar ningún logo nuevo.
+- El ranking de "¿Dónde rinde más?" agrupa por tipo y banco, así que el fondo y el plazo fijo del Nación no se pisan.
+- Test: el caso de Pellegrini se suma al de `tests/validacion.test.ts`.
+- De los 18 fondos de hoy, solo Ciclo Nova Ahorro sigue con las iniciales (ver 03/12).
 
 ---
 

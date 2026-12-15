@@ -1,4 +1,4 @@
-/** Título de las páginas de Mercados que no son una solapa (Comparar, Inversores): ahí no se marca ninguna, así que el título dice dónde estás. */
+/** Título de las páginas de Mercados que no son una solapa (Comparar): ahí no se marca ninguna, así que el título dice dónde estás. */
 export function EncabezadoHerramienta({ titulo, bajada }: { titulo: string; bajada: string }) {
   return (
     <div className="flex flex-col gap-2">

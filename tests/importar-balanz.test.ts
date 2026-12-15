@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balanzMovimientos, balanzTenencia, fechaDelNombre, formatoBalanz, notaTenencia, tenenciaImportadaHasta } from "@/lib/cartera/brokers/balanz";
+import { balanzMovimientos, balanzTenencia, fechaDelNombre, formatoBalanz, notaTenencia, tenenciaImportadaHasta, tickersCompletos } from "@/lib/cartera/brokers/balanz";
 import { detectarFormato, interpretarArchivos } from "@/lib/cartera/brokers";
 import { COLUMNAS } from "@/lib/cartera/importar";
 
@@ -95,7 +95,7 @@ describe("Mis Instrumentos de Balanz", () => {
 });
 
 describe("importar archivos de Balanz", () => {
-  it("la tenencia y los movimientos juntos: la tenencia va primero y los movimientos ya contados se omiten", () => {
+  it("la tenencia y los movimientos juntos: la tenencia va primero, los movimientos ya contados se omiten y un activo con todas sus compras en el archivo va con cada una", () => {
     const r = interpretarArchivos(
       [
         { nombre: "movimientos (3).xlsx", filas: MOVIMIENTOS },
@@ -109,13 +109,19 @@ describe("importar archivos de Balanz", () => {
     expect(r.formatos.map((f) => f.formato)).toEqual(["balanz-movimientos", "balanz-tenencia"]);
     const tenencia = r.filas.filter((f) => f.archivo === NOMBRE_TENENCIA);
     expect(tenencia.map((f) => f.n)).toEqual([2, 3, 4]);
-    // NVDA e YPFD se suman (lista, o aviso si no están en nuestra lista de activos); el bono queda omitido.
-    expect(tenencia.slice(0, 2).every((f) => f.estado === "lista" || f.estado === "aviso")).toBe(true);
-    expect(tenencia[2]!.estado).toBe("omitida");
-    expect(tenencia.find((f) => f.n === 3)?.movimiento).toMatchObject({ fecha: "2026-09-09", tipo: "compra", cantidad: "2", precio: "41000", nota: "Tenencia de Balanz al 25/11/2026" });
+    // NVDA se suma al precio promedio (lista, o aviso si no está en nuestra lista de activos): en el archivo hay 1 de sus 12.
+    const nvda = tenencia.find((f) => f.n === 2)!;
+    expect(nvda.estado === "lista" || nvda.estado === "aviso").toBe(true);
+    expect(nvda.movimiento).toMatchObject({ tipo: "compra", cantidad: "12", precio: "9500.25", nota: "Tenencia de Balanz al 25/11/2026" });
+    // YPFD tiene sus 2 compradas en el archivo: va la compra real y la de la tenencia se omite. El bono, omitido.
+    expect(tenencia.find((f) => f.n === 3)).toMatchObject({ estado: "omitida", motivos: [expect.stringMatching(/Usamos cada compra y venta de YPFD/)] });
+    expect(tenencia.find((f) => f.n === 4)!.estado).toBe("omitida");
     const movimientos = r.filas.filter((f) => f.archivo === "movimientos (3).xlsx");
-    expect(movimientos.every((f) => f.estado === "omitida")).toBe(true);
+    expect(movimientos.filter((f) => f.estado !== "omitida").map((f) => f.n)).toEqual([10]);
+    expect(movimientos.find((f) => f.n === 10)?.movimiento).toMatchObject({ fecha: "2026-09-10", tipo: "compra", cantidad: "2", precio: "41000", nota: "Balanz · boleto 10000005" });
     expect(r.activos.map((a) => a.ticker).sort()).toEqual(["NVDA", "YPFD"]);
+    // Nada guardado que reemplazar.
+    expect(r.reemplazos).toEqual([]);
   });
 
   it("los movimientos solos: compras, ventas y comisión, con el número de fila del Excel", () => {
@@ -141,17 +147,98 @@ describe("importar archivos de Balanz", () => {
     expect(segunda.filas.filter((f) => f.estado !== "omitida").every((f) => f.estado === "repetida")).toBe(true);
   });
 
-  it("con una tenencia ya importada, los movimientos de hasta ese día se omiten; y una tenencia avisa si el activo ya tiene movimientos", () => {
+  it("con una tenencia ya importada, los movimientos de hasta ese día se omiten (salvo los de un activo completo); y una tenencia avisa si el activo ya tiene movimientos", () => {
     const tenencia = interpretarArchivos([{ nombre: NOMBRE_TENENCIA, filas: TENENCIA }], vacia, hoy, ids());
     if (!tenencia.ok) throw new Error(tenencia.error);
     const cartera = { activos: tenencia.activos, movimientos: tenencia.filas.filter((f) => f.movimiento).map((f) => f.movimiento!) };
 
     const movimientos = interpretarArchivos([{ nombre: "movimientos.xlsx", filas: MOVIMIENTOS }], cartera, hoy, ids());
     if (!movimientos.ok) throw new Error(movimientos.error);
-    expect(movimientos.filas.every((f) => f.estado === "omitida")).toBe(true);
+    // Solo entra la compra de YPFD (sus 2, todas en el archivo), que reemplaza la de la tenencia guardada.
+    expect(movimientos.filas.filter((f) => f.estado !== "omitida").map((f) => f.n)).toEqual([10]);
+    const ypfd = cartera.movimientos.find((m) => m.nota === "Tenencia de Balanz al 25/11/2026" && m.cantidad === "2")!;
+    expect(movimientos.reemplazos).toEqual([{ ticker: "YPFD", movimientos: [ypfd], filas: [{ archivo: "movimientos.xlsx", n: 10 }] }]);
 
     const otraVez = interpretarArchivos([{ nombre: NOMBRE_TENENCIA.replace("20261125", "20261127"), filas: TENENCIA }], cartera, hoy, ids());
     if (!otraVez.ok) throw new Error(otraVez.error);
     expect(otraVez.filas.find((f) => f.n === 2)?.motivos.join(" ")).toMatch(/Ya tenés movimientos de NVDA en tu cartera/);
+  });
+});
+
+describe("cada compra en vez del precio promedio", () => {
+  // NVDA: 12 en la tenencia del 25/11. En el archivo: 5 el 01/10, 2 vendidas el 15/10, 9 el 20/11 (= 12) y 1 el 26/11.
+  const fila = (boleto: string, operacion: "COMPRA" | "VENTA", fecha: string, cantidad: string, precio: string, moneda = "Pesos") => [
+    `Boleto / ${boleto} / ${operacion} / 1 / NVDA / $`,
+    "NVDA",
+    "Cedears",
+    fecha,
+    operacion === "VENTA" ? `-${cantidad}` : cantidad,
+    precio,
+    fecha,
+    moneda,
+    operacion === "VENTA" ? "1" : "-1",
+  ];
+  const NVDA = [
+    MOVIMIENTOS[0]!,
+    fila("40000001", "COMPRA", "2026-10-01", "5", "9000"),
+    fila("40000002", "VENTA", "2026-10-15", "2", "9800"),
+    fila("40000003", "COMPRA", "2026-11-20", "9", "10000"),
+    fila("40000004", "COMPRA", "2026-11-26", "1", "11000"),
+  ];
+  const boletos = (filas: string[][]) => balanzMovimientos(filas, null).filas.slice(1);
+  const tenencia = { ticker: "NVDA", moneda: "ARS", cantidad: "12", fecha: "2026-11-25" };
+
+  it("un activo está completo si sus compras menos sus ventas hasta la tenencia dan justo sus nominales", () => {
+    expect(tickersCompletos([tenencia], boletos(NVDA))).toEqual(new Set(["NVDA"]));
+    // Falta la primera compra: 9 − 2 no da 12.
+    expect(tickersCompletos([tenencia], boletos([NVDA[0]!, NVDA[2]!, NVDA[3]!]))).toEqual(new Set());
+    // Una venta antes de tener lo vendido (lo compró antes del archivo): no.
+    expect(tickersCompletos([{ ...tenencia, cantidad: "7" }], boletos([NVDA[0]!, NVDA[2]!, NVDA[3]!]))).toEqual(new Set());
+    // Una compra en dólares: no (la tenencia es en pesos).
+    expect(tickersCompletos([tenencia], boletos([...NVDA.slice(0, 3), fila("40000003", "COMPRA", "2026-11-20", "9", "8", "Dólares")]))).toEqual(new Set());
+    // El mismo boleto en dos archivos se cuenta una vez.
+    expect(tickersCompletos([tenencia], [...boletos(NVDA), ...boletos(NVDA)])).toEqual(new Set(["NVDA"]));
+    // Lo de después de la tenencia no cuenta: con la tenencia del 26/11 (13) también está completo.
+    expect(tickersCompletos([{ ...tenencia, cantidad: "13", fecha: "2026-11-26" }], boletos(NVDA))).toEqual(new Set(["NVDA"]));
+  });
+
+  it("con la tenencia ya guardada, el archivo de Movimientos la reemplaza por cada compra y venta", () => {
+    const guardada = interpretarArchivos([{ nombre: NOMBRE_TENENCIA, filas: TENENCIA }], vacia, hoy, ids());
+    if (!guardada.ok) throw new Error(guardada.error);
+    const cartera = { activos: guardada.activos, movimientos: guardada.filas.filter((f) => f.movimiento).map((f) => f.movimiento!) };
+    const promedio = cartera.movimientos.find((m) => m.cantidad === "12")!;
+
+    const r = interpretarArchivos([{ nombre: "movimientos.xlsx", filas: NVDA }], cartera, hoy, ids());
+    if (!r.ok) throw new Error(r.error);
+    // Las cuatro entran (la venta no avisa: la compra al promedio ya no cuenta) y la del promedio se borra al guardar.
+    expect(r.filas.map((f) => [f.n, f.estado === "lista" || f.estado === "aviso", f.movimiento?.tipo])).toEqual([
+      [2, true, "compra"],
+      [3, true, "venta"],
+      [4, true, "compra"],
+      [5, true, "compra"],
+    ]);
+    expect(r.filas.find((f) => f.n === 3)!.motivos.join(" ")).not.toMatch(/Vendés más/);
+    expect(r.reemplazos).toEqual([
+      {
+        ticker: "NVDA",
+        movimientos: [promedio],
+        filas: [
+          { archivo: "movimientos.xlsx", n: 2 },
+          { archivo: "movimientos.xlsx", n: 3 },
+          { archivo: "movimientos.xlsx", n: 4 },
+        ],
+      },
+    ]);
+  });
+
+  it("si el archivo no tiene todas las compras, queda el precio promedio como antes", () => {
+    const guardada = interpretarArchivos([{ nombre: NOMBRE_TENENCIA, filas: TENENCIA }], vacia, hoy, ids());
+    if (!guardada.ok) throw new Error(guardada.error);
+    const cartera = { activos: guardada.activos, movimientos: guardada.filas.filter((f) => f.movimiento).map((f) => f.movimiento!) };
+    const r = interpretarArchivos([{ nombre: "movimientos.xlsx", filas: [NVDA[0]!, NVDA[3]!, NVDA[4]!] }], cartera, hoy, ids());
+    if (!r.ok) throw new Error(r.error);
+    expect(r.reemplazos).toEqual([]);
+    expect(r.filas.find((f) => f.n === 2)?.estado).toBe("omitida");
+    expect(r.filas.find((f) => f.n === 3)?.estado).not.toBe("omitida");
   });
 });

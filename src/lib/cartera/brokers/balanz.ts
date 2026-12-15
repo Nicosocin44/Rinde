@@ -55,8 +55,7 @@ export const notaTenencia = (fecha: string) => `Tenencia de Balanz al ${fecha.sl
 /** La fecha más reciente de una tenencia de Balanz ya importada (por la nota), o null. */
 export function tenenciaImportadaHasta(notas: (string | undefined)[]): string | null {
   const fechas = notas.flatMap((n) => {
-    const m = /^Tenencia de Balanz al (\d{2}\/\d{2}\/\d{4})/.exec(n ?? "");
-    const f = m ? fechaDe(m[1]!) : null;
+    const f = fechaDeTenencia(n);
     return f ? [f] : [];
   });
   return fechas.sort().at(-1) ?? null;
@@ -65,9 +64,10 @@ export function tenenciaImportadaHasta(notas: (string | undefined)[]): string | 
 /**
  * "Mis Instrumentos": una compra por instrumento, por los nominales, al precio promedio de compra y con fecha = el día
  * de la tenencia menos los días promedio de tenencia. Es una aproximación (Balanz no da cada compra), y así se aclara
- * en la nota. `fecha` es el día de la tenencia.
+ * en la nota. `fecha` es el día de la tenencia. Los activos de `completos` no van: sus compras y ventas reales vienen
+ * del archivo de Movimientos (ver `tickersCompletos`).
  */
-export function balanzTenencia(filas: string[][], fecha: string): ArchivoConvertido {
+export function balanzTenencia(filas: string[][], fecha: string, completos: ReadonlySet<string> = new Set()): ArchivoConvertido {
   const col = columnas(filas[0] ?? []);
   const salida: ArchivoConvertido = { filas: [COLUMNAS], origen: [], omitidas: [] };
   filas.slice(1).forEach((f, k) => {
@@ -79,6 +79,9 @@ export function balanzTenencia(filas: string[][], fecha: string): ArchivoConvert
     const nominales = numeroDe(col(f, "nominales"));
     if (!tipo) return salida.omitidas.push({ n, texto, fecha: null, motivo: `Todavía no sabemos leer ${tipoTexto || "este tipo de instrumento"} de Balanz: cargalo con la planilla.` });
     if (!nominales || d(nominales).lte(0)) return salida.omitidas.push({ n, texto, fecha: null, motivo: "No tiene nominales." });
+    if (completos.has(ticker)) {
+      return salida.omitidas.push({ n, texto, fecha: null, motivo: `Usamos cada compra y venta de ${ticker} del archivo de Movimientos, en vez de una sola compra al precio promedio.` });
+    }
     const dias = Math.max(0, Math.round(Number(numeroDe(col(f, "dias promedio de tenencia")) ?? "0")));
     const compra = sumarDias(fecha, -dias);
     const moneda = monedaDe(col(f, "moneda")) ?? "ARS";
@@ -94,9 +97,10 @@ export function balanzTenencia(filas: string[][], fecha: string): ArchivoConvert
  * demás queda omitido, con el motivo:
  * - depósitos y retiros de la cuenta (la cartera suma lo que compraste, no el saldo en el broker);
  * - dividendos en dólares de CEDEARs (la cartera cuenta los CEDEARs en pesos) y los débitos en pesos que los acompañan;
- * - lo que ya está contado en una tenencia importada (`tenenciaHasta`: movimientos hasta ese día).
+ * - lo que ya está contado en una tenencia importada (`tenenciaHasta`: movimientos hasta ese día), salvo los activos de
+ *   `completos`, que se cargan con cada compra y venta en vez de la compra al precio promedio de la tenencia.
  */
-export function balanzMovimientos(filas: string[][], tenenciaHasta: string | null): ArchivoConvertido {
+export function balanzMovimientos(filas: string[][], tenenciaHasta: string | null, completos: ReadonlySet<string> = new Set()): ArchivoConvertido {
   const col = columnas(filas[0] ?? []);
   const salida: ArchivoConvertido = { filas: [COLUMNAS], origen: [], omitidas: [] };
   filas.slice(1).forEach((f, k) => {
@@ -114,7 +118,7 @@ export function balanzMovimientos(filas: string[][], tenenciaHasta: string | nul
     if (clase === "recibo de cobro" || clase === "comprobante de pago") {
       return omitir(`${clase === "recibo de cobro" ? "Plata que entró a" : "Plata que salió de"} tu cuenta de Balanz: la cartera suma lo que compraste con ella, no el saldo.`);
     }
-    if (fecha && tenenciaHasta && fecha <= tenenciaHasta) {
+    if (fecha && tenenciaHasta && fecha <= tenenciaHasta && !completos.has(ticker)) {
       return omitir(`Ya está contado en la tenencia de Balanz al ${tenenciaHasta.slice(8, 10)}/${tenenciaHasta.slice(5, 7)}.`);
     }
     if (clase.startsWith("dividendo")) {
@@ -156,4 +160,53 @@ export function balanzMovimientos(filas: string[][], tenenciaHasta: string | nul
     salida.origen.push(n);
   });
   return salida;
+}
+
+/** Lo que dice una tenencia de Balanz de un activo: cuántos nominales había el día `fecha`, y en qué moneda. */
+export type TenenciaActivo = { ticker: string; moneda: string; cantidad: string; fecha: string };
+
+/** La fecha de una compra que salió de "Mis Instrumentos" (por su nota), o null si es otra cosa. */
+export function fechaDeTenencia(nota: string | undefined): string | null {
+  const m = /^Tenencia de Balanz al (\d{2}\/\d{2}\/\d{4})/.exec(nota ?? "");
+  return m ? fechaDe(m[1]!) : null;
+}
+
+/**
+ * Los activos de una tenencia que se pueden cargar con cada compra y venta en vez de una sola compra al precio promedio:
+ * en `movimientos` (filas de nuestra planilla, como las deja `balanzMovimientos`) están todas. Hasta el día de la
+ * tenencia, las compras menos las ventas suman justo sus nominales, todas en la misma moneda, y nunca se vende más de lo
+ * comprado. Si falta alguna (el archivo no arranca desde la primera compra, se compró en dólares, hubo un split), el
+ * activo no entra y queda el promedio, como antes. Un boleto repetido en dos archivos se cuenta una vez.
+ */
+export function tickersCompletos(tenencias: TenenciaActivo[], movimientos: string[][]): Set<string> {
+  const ultima = new Map<string, TenenciaActivo>();
+  for (const t of tenencias) {
+    const previa = ultima.get(t.ticker);
+    if (!previa || t.fecha > previa.fecha) ultima.set(t.ticker, t);
+  }
+  const vistos = new Set<string>();
+  // [fecha, tipo_movimiento, activo, ticker, tipo_activo, moneda, cantidad, precio, comision, nota, …]
+  const boletos = movimientos.filter((f) => {
+    if (f[1] !== "compra" && f[1] !== "venta") return false;
+    const clave = [f[0], f[1], f[3], f[6], f[7], f[9]].join("|");
+    if (vistos.has(clave)) return false;
+    vistos.add(clave);
+    return true;
+  });
+  const completos = new Set<string>();
+  for (const t of ultima.values()) {
+    const propios = boletos
+      .filter((f) => f[3] === t.ticker && (f[0] ?? "") <= t.fecha)
+      .sort((x, y) => x[0]!.localeCompare(y[0]!) || Number(x[1] === "venta") - Number(y[1] === "venta"));
+    if (!propios.length || propios.some((f) => f[5] !== t.moneda)) continue;
+    let cantidad = d(0);
+    let vendioDeMas = false;
+    for (const f of propios) {
+      const q = d(numeroDe(f[6] ?? "") ?? "0");
+      cantidad = f[1] === "compra" ? cantidad.plus(q) : cantidad.minus(q);
+      if (cantidad.lt(0)) vendioDeMas = true;
+    }
+    if (!vendioDeMas && cantidad.eq(d(t.cantidad))) completos.add(t.ticker);
+  }
+  return completos;
 }

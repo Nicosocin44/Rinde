@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/shell/page-header";
 import { Delta } from "@/components/ui/delta";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
-import { compactar, d, hoyAR, maximaCaida, rango, rendimientos, sumarDias, volatilidadAnual } from "@/lib/calculos";
+import { compactar, conPrecioActual, d, hoyAR, maximaCaida, rango, rendimientos, sumarDias, volatilidadAnual } from "@/lib/calculos";
 import type { FichaBono } from "@/lib/data/servicios/fichas";
 import { FUENTES, type EstadoDato } from "@/lib/data/types";
 import { fechaCorta, numero, pesos, porcentaje } from "@/lib/format";
@@ -20,8 +20,10 @@ const PAGOS: Record<number, string> = { 1: "una vez por año", 2: "cada seis mes
 export function FichaBonoVista({ f, asOf, estado }: { f: FichaBono; asOf: string; estado: EstadoDato }) {
   const { bono: b, resumen: r } = f;
   const hoy = hoyAR();
-  const cierresUsd = f.velasUsd.map((v) => ({ fecha: v.fecha, cierre: v.cierre }));
-  const cierresArs = f.velasArs.map((v) => ({ fecha: v.fecha, cierre: v.cierre }));
+  // La historia llega hasta la rueda anterior: se le suma el precio en vivo, con el día de su rueda (`asOf`: sin rueda hoy, el último día hábil).
+  const diaDelPrecio = hoyAR(new Date(asOf));
+  const cierresUsd = conPrecioActual(f.velasUsd.map((v) => ({ fecha: v.fecha, cierre: v.cierre })), b.precioUsd, diaDelPrecio);
+  const cierresArs = conPrecioActual(f.velasArs.map((v) => ({ fecha: v.fecha, cierre: v.cierre })), b.precioArs, diaDelPrecio);
   const unAnioAtras = sumarDias(hoy, -365);
   const rango52 = rango(f.velasUsd, unAnioAtras);
   const vol = volatilidadAnual(f.velasUsd);

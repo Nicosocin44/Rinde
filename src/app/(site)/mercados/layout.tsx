@@ -8,9 +8,9 @@ import { RefrescoEnVivo } from "@/components/shell/refresco-en-vivo";
 import { SectionTabs } from "@/components/shell/section-tabs";
 
 /**
- * Las solapas son solo lo que se compra. Las herramientas no van en la barra: Comparar es un botón de arriba (y está en
- * cada ficha), Brokers va al pie de cada solapa ("Dónde comprar…") e Inversores, al pie de CEDEARs y Acciones. Sus
- * páginas siguen en la misma dirección; ahí no se marca ninguna solapa.
+ * Las solapas: lo que se compra y las carteras de los grandes inversores. Las herramientas no van en la barra: Comparar es
+ * un botón de arriba (y está en cada ficha) y Brokers va al pie de cada solapa ("Dónde comprar…"). Sus páginas siguen en
+ * la misma dirección; ahí no se marca ninguna solapa.
  */
 export default function MercadosLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -38,8 +38,9 @@ export default function MercadosLayout({ children }: { children: React.ReactNode
           { href: "/mercados/bonos", label: "Bonos" },
           { href: "/mercados/cripto", label: "Cripto" },
           { href: "/mercados/opciones", label: "Opciones" },
+          { href: "/mercados/inversores", label: "Inversores" },
         ]}
-        sinSolapa={["/mercados/comparar", "/mercados/inversores", "/mercados/brokers"]}
+        sinSolapa={["/mercados/comparar", "/mercados/brokers"]}
       />
       <div className="pt-8 lg:pt-12">{children}</div>
       <RefrescoEnVivo />

@@ -183,6 +183,9 @@ export function ImportarCartera({
         resultado.activos.filter((a) => usados.has(a.id)),
         elegidas.map((f) => f.movimiento!),
       );
+      // La compra al precio promedio de una tenencia guardada se borra solo si quedaron tildadas todas las que la reemplazan.
+      const reemplazados = resultado.reemplazos.filter((r) => r.filas.length > 0 && r.filas.every((f) => marcadas.has(`${f.archivo}#${f.n}`)));
+      for (const m of reemplazados.flatMap((r) => r.movimientos)) await repo.borrarMovimiento(m.id);
       cambiar(false);
       alTerminar(elegidas.length === 1 ? "Sumamos 1 movimiento a tu cartera" : `Sumamos ${elegidas.length} movimientos a tu cartera`);
     } catch {
@@ -401,6 +404,12 @@ function Revision({
         En <span className="font-medium text-text">{nombreArchivo}</span> hay {resultado.filas.length} {resultado.filas.length === 1 ? "fila" : "filas"}: {partes.join(", ")}.
         {cuenta("error") > 0 && " Las que tienen error no se suman: corregilas en el archivo y volvé a subirlo."}
       </p>
+      {resultado.reemplazos.length > 0 && (
+        <p role="note" className="border-l-2 border-accent pl-3 text-chico text-text-2" data-testid="reemplazos">
+          En el archivo están todas las compras y ventas de <span className="font-medium text-text">{resultado.reemplazos.map((r) => r.ticker).join(", ")}</span>.
+          Las sumamos una por una y sacamos la compra al precio promedio que habíamos armado con la tenencia de Balanz (si destildás alguna, la dejamos como estaba).
+        </p>
+      )}
       <ul className="flex flex-col border-t border-border" data-testid="filas-importadas">
         {resultado.filas.map((f) => (
           <FilaVista key={claveFila(f)} fila={f} marcada={marcadas.has(claveFila(f))} alAlternar={() => alternar(claveFila(f))} conArchivo={variosArchivos} />

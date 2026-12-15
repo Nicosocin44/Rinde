@@ -96,6 +96,7 @@ describe("11. validación de sanidad", () => {
         fondo("Toronto Trust Ahorro - Clase A", "Investis Asset Management S.A."),
         fondo("Delta Pesos - Clase A", "Delta Asset Management S.A."),
         fondo("MEGAQM Pesos - Clase A", "MEGA QM S.A."),
+        fondo("Pellegrini Liquidez Pesos - Clase C", "Pellegrini S.A.S.G.F.C.I."),
       ],
       "2026-11-17",
     );
@@ -104,6 +105,7 @@ describe("11. validación de sanidad", () => {
       "Toronto Trust Ahorro": "torontotrust",
       "Delta Pesos": "deltaam",
       "MEGAQM Pesos": "megaqm",
+      "Pellegrini Liquidez Pesos": "bna",
     });
   });
 

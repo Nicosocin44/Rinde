@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 13/12/2026, menos consumo de CPU en Vercel (rama `menos-consumo`).
+> Escrito para los fundadores. Última actualización: martes 15/12/2026, cada página le dice a Google cuál es su dirección (rama `google-una-direccion`).
 
 ## Cómo verlo
 
@@ -9,6 +9,18 @@
 3. Abrir **http://localhost:3000**.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Cada página le dice a Google cuál es su dirección (rama `google-una-direccion`, 15/12/2026)
+
+Revisamos el sitio como lo recorre Google: las 197 páginas del mapa abren bien y ningún link interno da error. Encontramos tres cosas para corregir:
+
+- **129 direcciones repetidas.** El botón «Comparar» de cada ficha lleva a `/mercados/comparar?t=AAPL`, `?t=MSFT` y así: para Google eran 129 páginas con el mismo título y ninguna decía cuál es la original. Ahora todas las páginas declaran su dirección sin los parámetros (`alternates.canonical` en `src/app/layout.tsx`); antes solo lo hacían las fichas de los activos. Compartir una comparación funciona igual.
+- **Noticias no tenía ningún link desde las páginas que abrimos**: solo se llegaba con el buscador. Se sumó al pie, en «Mercado».
+- **Dos descripciones para Google**: Legal usaba la del Inicio y la de Caución decía apenas «Tasas de caución colocadora en pesos por plazo».
+
+**Para revisar:** el link a Noticias en el pie. Sigue sin haber noticias en el Inicio, como decidieron.
 
 ---
 

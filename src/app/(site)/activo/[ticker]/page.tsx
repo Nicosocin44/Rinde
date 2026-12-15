@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { tituloAccion, tituloBono, tituloLetra } from "@/lib/activos/titulos";
 import { FichaAccion } from "@/components/modules/activo/ficha-accion";
 import { FichaBonoVista } from "@/components/modules/activo/ficha-bono";
 import { FichaCriptoVista } from "@/components/modules/activo/ficha-cripto";
@@ -49,20 +50,14 @@ function titulos(c: NonNullable<Awaited<ReturnType<typeof cargar>>>): Metadata {
     }
     case "bono": {
       const b = c.r.data.bono;
-      return { title: `${b.ticker} (${b.nombre}): precio, TIR y flujos`, description: `Bono ${b.ticker}: precio en dólares y pesos, TIR, duration, paridad, próximos pagos, calculadora de flujos y noticias.` };
+      return tituloBono(b);
     }
     case "lecap": {
       const l = c.r.data.letra;
-      return { title: `${l.tipo} ${l.ticker}: tasa, precio y cuánto cobrás`, description: `${l.tipo} ${l.ticker}: TNA, TEA, precio, valor final, calculadora de cobro y comparación con la inflación y el plazo fijo.` };
+      return tituloLetra(l);
     }
-    default: {
-      const { ticker, nombre, tipo } = c.r.data;
-      const titulo = nombre ? `${nombre} (${ticker})` : ticker;
-      return {
-        title: `${titulo}: precio, gráfico y noticias`,
-        description: `${tipo === "cedear" ? "CEDEAR" : "Acción"} ${titulo}: precio en pesos y en dólares, gráfico histórico, rendimiento, datos clave y las últimas noticias.`,
-      };
-    }
+    default:
+      return tituloAccion(c.r.data);
   }
 }
 

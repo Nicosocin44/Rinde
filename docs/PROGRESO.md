@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 13/12/2026, menos consumo de CPU en Vercel (rama `menos-consumo`).
+> Escrito para los fundadores. Última actualización: martes 15/12/2026, las fichas más fáciles de encontrar en Google (rama `fichas-en-google`).
 
 ## Cómo verlo
 
@@ -9,6 +9,21 @@
 3. Abrir **http://localhost:3000**.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Las fichas, más fáciles de encontrar en Google (rama `fichas-en-google`, 15/12/2026)
+
+Benja quiere que alguien busque un ticker y entre a la web. Punto de partida, del informe de Search Console al 10/12: 225 páginas indexadas y 949 apariciones por día. Sirve para comparar en unas semanas.
+
+- **Títulos y descripciones** con lo que la gente escribe al buscar (`src/lib/activos/titulos.ts`). Antes: «Nvidia (NVDA): precio, gráfico y noticias». Ahora: «CEDEAR NVDA (Nvidia) hoy: cotización en pesos y dólares». También acciones, bonos y LECAPs. No llevan el precio: Google los guarda por días y mostraría uno viejo.
+- **El ticker en el título grande** de la ficha, más suave que el nombre («Nvidia NVDA»). Si el nombre ya es el ticker (AMD, BYMA) no se repite.
+- **Las tablas de CEDEARs y Acciones vienen en la página.** Antes se armaban recién en el navegador y Google recibía la página sin ellas: `/mercados/acciones` pasó de 0 a 22 links a fichas, y `/mercados` de 3 a 40. La búsqueda por dirección (`?q=`) sigue igual.
+
+### Decisiones para revisar
+
+- El texto de los títulos. Cuando tengamos el informe «Rendimiento» (qué busca la gente y en qué puesto salimos) se ajusta con datos.
+- En la página vienen los 40 CEDEARs más operados y el panel líder. El resto aparece al tocar «Ver los…» o «Panel general», y Google los conoce por el mapa del sitio.
 
 ---
 

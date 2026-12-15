@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { BONOS_USD } from "@data/ar/bonos-usd";
+import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
+import { tituloAccion, tituloBono, tituloLetra } from "@/lib/activos/titulos";
+
+const nombreDe = (v: string | { nombre: string }) => (typeof v === "string" ? v : v.nombre);
+
+describe("Los títulos de las fichas para Google", () => {
+  it("arrancan con lo que se escribe al buscar: CEDEAR, el ticker, hoy y cotización", () => {
+    expect(tituloAccion({ ticker: "NVDA", nombre: "Nvidia", tipo: "cedear" }).title).toBe("CEDEAR NVDA (Nvidia) hoy: cotización en pesos y dólares");
+    expect(tituloAccion({ ticker: "GGAL", nombre: "Grupo Galicia", tipo: "accion" }).title).toBe("GGAL (Grupo Galicia) hoy: cotización en pesos y dólares");
+    expect(tituloBono({ ticker: "AL30", nombre: "Bonar 2030" }).title).toBe("Bono AL30 (Bonar 2030) hoy: cotización, TIR y pagos");
+    expect(tituloLetra({ ticker: "S29E7", tipo: "LECAP" }).title).toBe("LECAP S29E7 hoy: tasa, precio y cuánto cobrás");
+  });
+
+  it("sin nombre, o con un nombre igual al ticker, no se repite; y no quedan paréntesis dentro de paréntesis", () => {
+    expect(tituloAccion({ ticker: "NBIS", nombre: null, tipo: "cedear" }).title).toBe("CEDEAR NBIS hoy: cotización en pesos y dólares");
+    expect(tituloAccion({ ticker: "BYMA", nombre: "BYMA", tipo: "accion" }).title).toBe("BYMA hoy: cotización en pesos y dólares");
+    expect(tituloAccion({ ticker: "GOOGL", nombre: "Alphabet (Google)", tipo: "cedear" }).title).toBe("CEDEAR GOOGL (Alphabet, Google) hoy: cotización en pesos y dólares");
+  });
+
+  it("cada ficha tiene un título distinto, y lo importante entra en lo que Google muestra (60 letras)", () => {
+    const titulos = [
+      ...Object.entries(CEDEARS).map(([ticker, v]) => tituloAccion({ ticker, nombre: nombreDe(v), tipo: "cedear" })),
+      ...Object.entries({ ...PANEL_LIDER, ...ACCIONES_GENERAL }).map(([ticker, v]) => tituloAccion({ ticker, nombre: nombreDe(v), tipo: "accion" })),
+      ...BONOS_USD.map(tituloBono),
+    ];
+    expect(new Set(titulos.map((t) => t.title)).size).toBe(titulos.length);
+    for (const t of titulos) {
+      expect(t.title.indexOf("cotización") + "cotización".length, t.title).toBeLessThanOrEqual(60);
+      expect(t.description.length, t.description).toBeLessThanOrEqual(200);
+    }
+  });
+});

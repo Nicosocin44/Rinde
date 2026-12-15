@@ -105,6 +105,7 @@ export function FichaCriptoVista({ f, asOf, estado }: { f: FichaCripto; asOf: st
       <PageHeader
         eyebrow={<Ruta seccion="Cripto" href="/mercados/cripto" ticker={c.simbolo} />}
         titulo={c.nombre}
+        ticker={c.simbolo}
         acciones={
           <div className="flex flex-wrap gap-2">
             <SeguirActivo ticker={c.simbolo} nombre={c.nombre} moneda="ARS" />

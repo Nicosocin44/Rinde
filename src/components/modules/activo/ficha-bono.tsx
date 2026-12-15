@@ -49,6 +49,7 @@ export function FichaBonoVista({ f, asOf, estado }: { f: FichaBono; asOf: string
       <PageHeader
         eyebrow={<Ruta seccion="Bonos" href="/mercados/bonos" ticker={b.ticker} />}
         titulo={b.nombre}
+        ticker={b.ticker}
         acciones={
           <div className="flex flex-wrap gap-2">
             <SeguirActivo ticker={b.ticker} nombre={b.nombre} moneda="USD" />

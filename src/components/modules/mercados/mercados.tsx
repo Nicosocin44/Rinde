@@ -3,7 +3,7 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { DataTable, type Columna } from "@/components/ui/data-table";
 import { Cifra } from "@/components/ui/cifra";
 import { Delta } from "@/components/ui/delta";
@@ -24,9 +24,24 @@ function Buscador({ valor, onChange, placeholder }: { valor: string; onChange: (
   );
 }
 
+/**
+ * Las tablas leen lo que se busca de la dirección (?q=), y eso solo se sabe en el navegador. Mientras tanto va la misma
+ * tabla sin filtro: así los precios y los links a las fichas ya vienen en la página (Google los ve) y nada salta al cargar.
+ */
 export function TablaCedears({ cedears }: { cedears: Cedear[] }) {
-  const params = useSearchParams();
-  const [q, setQ] = useState(params.get("q") ?? "");
+  return (
+    <Suspense fallback={<Cedears cedears={cedears} busqueda="" />}>
+      <CedearsConBusqueda cedears={cedears} />
+    </Suspense>
+  );
+}
+
+function CedearsConBusqueda({ cedears }: { cedears: Cedear[] }) {
+  return <Cedears cedears={cedears} busqueda={useSearchParams().get("q") ?? ""} />;
+}
+
+function Cedears({ cedears, busqueda }: { cedears: Cedear[]; busqueda: string }) {
+  const [q, setQ] = useState(busqueda);
   const [sector, setSector] = useState("Todos");
   const [todos, setTodos] = useState(false);
   const sectores = useMemo(() => ["Todos", ...new Set(cedears.map((c) => c.sector).filter((s): s is string => !!s))].slice(0, 9), [cedears]);
@@ -102,10 +117,22 @@ export function TablaCedears({ cedears }: { cedears: Cedear[] }) {
   );
 }
 
+/** Igual que la de CEDEARs: la tabla sin filtro viene en la página. */
 export function TablaAcciones({ acciones }: { acciones: Accion[] }) {
-  const params = useSearchParams();
+  return (
+    <Suspense fallback={<Acciones acciones={acciones} busqueda="" />}>
+      <AccionesConBusqueda acciones={acciones} />
+    </Suspense>
+  );
+}
+
+function AccionesConBusqueda({ acciones }: { acciones: Accion[] }) {
+  return <Acciones acciones={acciones} busqueda={useSearchParams().get("q") ?? ""} />;
+}
+
+function Acciones({ acciones, busqueda }: { acciones: Accion[]; busqueda: string }) {
   const [panel, setPanel] = useState<"líder" | "general">("líder");
-  const [q, setQ] = useState(params.get("q") ?? "");
+  const [q, setQ] = useState(busqueda);
   const filas = acciones.filter((a) => a.panel === panel && (!q || a.ticker.toLowerCase().includes(q.toLowerCase()) || (a.nombre ?? "").toLowerCase().includes(q.toLowerCase())));
   const columnas: Columna<Accion>[] = [
     {

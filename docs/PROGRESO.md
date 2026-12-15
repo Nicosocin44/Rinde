@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: martes 15/12/2026, ramas de Benja: Pellegrini con el logo del Banco Nación (rama `logo-pellegrini`); Un fondo que sale de Inversores ya no da 404 (rama `inversores-que-salen`); Mi cartera muestra cada compra de Balanz, no solo el promedio (rama `cartera-todas-las-compras`); Las fichas de los bonos muestran el precio de hoy (rama `precio-bonos-hoy`).
+> Escrito para los fundadores. Última actualización: martes 15/12/2026, ramas de Benja: Pellegrini con el logo del Banco Nación (rama `logo-pellegrini`); Un fondo que sale de Inversores ya no da 404 (rama `inversores-que-salen`); Mi cartera muestra cada compra de Balanz, no solo el promedio (rama `cartera-todas-las-compras`); Las fichas de los bonos muestran el precio de hoy (rama `precio-bonos-hoy`); Las LECAPs vencidas tienen su página (rama `lecaps-vencidas`).
 
 ## Cómo verlo
 
@@ -11,6 +11,20 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## Las LECAPs vencidas tienen su página (rama `lecaps-vencidas`, 15/12/2026)
+
+Mirando el informe de indexación de Google encontramos que la página de una LECAP vencida (por ejemplo /activo/S30N6) decía «No pudimos traer los datos de este activo», y Google la recibía como una página válida.
+
+- **Ahora** dice cuándo venció, muestra las letras vigentes con su tasa y su vencimiento, y explica qué pasó con la plata si la tenías.
+- **Google no la guarda** (`noindex`). El mapa del sitio ya las dejaba afuera; usan el mismo corte: desde el día del vencimiento.
+- **La fecha** sale de nuestra tabla (`data/ar/lecaps.ts`) o, si la letra no está ahí, de su código (S30N6 = 30 de noviembre de 2026): las fuentes de precios borran las letras cuando vencen. En ese caso decimos «Por su código, venció el…» y no mostramos cuánto pagó, porque no lo sabemos.
+- Un código con una fecha imposible (S99X7) ahora da «Página no encontrada».
+- La lógica está en `src/lib/letras-vencidas.ts`, con tests.
+
+### Decisiones para revisar
+
+- Al final de la vida de cada letra conviene que esté en `data/ar/lecaps.ts`, así su página dice cuánto pagó. Hoy faltan S16F7 y S16L7, las de las últimas licitaciones.
 
 ## Las fichas de los bonos muestran el precio de hoy (rama `precio-bonos-hoy`, 15/12/2026)
 

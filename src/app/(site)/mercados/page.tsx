@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { RankingBrokers } from "@/components/modules/brokers/ranking-brokers";
-import { InversoresDestacados } from "@/components/modules/inversores/destacados";
 import { DolarImplicito } from "@/components/modules/mercados/dolar-implicito";
 import { IndicesEEUU } from "@/components/modules/mercados/indices";
 import { TablaCedears } from "@/components/modules/mercados/mercados";
@@ -27,7 +26,6 @@ export default async function Cedears() {
       </Suspense>
       <SourceNote className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#cedears" />
       <RankingBrokers clase="acciones" titulo="Dónde comprar CEDEARs" />
-      <InversoresDestacados grupo="mundo" />
     </>
   );
 }

@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   title: { default: `${site.name} · El dólar, las tasas y tu plata, claros`, template: `%s · ${site.name}` },
   description: site.description,
   applicationName: site.name,
+  // Cada página le dice a Google cuál es su dirección, sin los parámetros: /mercados/comparar?t=AAPL, ?t=MSFT y las demás
+  // son la misma página. "./" es la ruta de la página que se está viendo (la ficha de un activo pone la suya).
+  alternates: { canonical: "./" },
   openGraph: { type: "website", locale: "es_AR", siteName: site.name },
   twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: site.name, statusBarStyle: "black-translucent" },

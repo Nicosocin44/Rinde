@@ -3,7 +3,10 @@ import { Documento, type Seccion } from "@/components/modules/contenido/document
 import { PageHeader } from "@/components/shell/page-header";
 import { site } from "@/config/site";
 
-export const metadata: Metadata = { title: "Legal: términos, privacidad y aviso de afiliados" };
+export const metadata: Metadata = {
+  title: "Legal: términos, privacidad y aviso de afiliados",
+  description: "Los términos de uso, la política de privacidad y cómo funcionan los enlaces de afiliado. Los rankings nunca dependen de acuerdos comerciales.",
+};
 
 const secciones: Seccion[] = [
   {

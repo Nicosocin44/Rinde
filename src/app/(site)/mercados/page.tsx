@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { RankingBrokers } from "@/components/modules/brokers/ranking-brokers";
 import { DolarImplicito } from "@/components/modules/mercados/dolar-implicito";
 import { IndicesEEUU } from "@/components/modules/mercados/indices";
@@ -21,9 +20,7 @@ export default async function Cedears() {
       <IndicesEEUU indices={r.data.indices ?? []} recorridos={recorridos} />
       {/* El dólar implícito casi siempre es igual al MEP: una línea arriba de la tabla, o un aviso si se separa 2 % o más. */}
       <DolarImplicito implicito={r.data.mepPromedio} mep={mep} />
-      <Suspense fallback={null}>
-        <TablaCedears cedears={r.data.cedears} />
-      </Suspense>
+      <TablaCedears cedears={r.data.cedears} />
       <SourceNote className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#cedears" />
       <RankingBrokers clase="acciones" titulo="Dónde comprar CEDEARs" />
     </>

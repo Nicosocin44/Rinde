@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { RankingBrokers } from "@/components/modules/brokers/ranking-brokers";
 import { TablaAcciones } from "@/components/modules/mercados/mercados";
 import { MervalHoy } from "@/components/modules/mercados/indices";
@@ -17,9 +16,7 @@ export default async function Acciones() {
   return (
     <>
       <MervalHoy merval={merval} />
-      <Suspense fallback={null}>
-        <TablaAcciones acciones={r.data.acciones} />
-      </Suspense>
+      <TablaAcciones acciones={r.data.acciones} />
       <SourceNote className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} />
       <RankingBrokers clase="acciones" titulo="Dónde comprar acciones" />
     </>

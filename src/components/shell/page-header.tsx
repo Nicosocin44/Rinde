@@ -9,12 +9,15 @@ import { useShell } from "./shell-context";
  */
 export function PageHeader({
   titulo,
+  ticker,
   bajada,
   acciones,
   eyebrow,
   className,
 }: {
   titulo: string;
+  /** En las fichas: el ticker al lado del nombre, más suave ("Nvidia NVDA"). No se repite si el nombre ya lo dice (AMD). */
+  ticker?: string;
   bajada?: ReactNode;
   acciones?: ReactNode;
   eyebrow?: ReactNode;
@@ -42,6 +45,7 @@ export function PageHeader({
         {eyebrow && <div className="text-chico text-text-3">{eyebrow}</div>}
         <h1 ref={ref} className="text-h1 text-balance">
           {titulo}
+          {ticker && !titulo.toUpperCase().split(/[\s()]+/).includes(ticker) && <span className="text-text-3"> {ticker}</span>}
         </h1>
         {bajada && <div className="max-w-2xl text-[16px] leading-[24px] text-text-2 text-pretty lg:text-[17px] lg:leading-[26px]">{bajada}</div>}
       </div>

@@ -119,6 +119,7 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
       <PageHeader
         eyebrow={<Ruta seccion={a.tipo === "cedear" ? "CEDEARs" : "Acciones"} href={a.tipo === "cedear" ? "/mercados" : "/mercados/acciones"} ticker={a.ticker} />}
         titulo={nombre}
+        ticker={a.ticker}
         acciones={
           <div className="flex flex-wrap gap-2">
             <SeguirActivo ticker={a.ticker} nombre={nombre} moneda="ARS" />

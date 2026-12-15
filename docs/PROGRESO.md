@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: lunes 14/12/2026, Mi cartera muestra cada compra de Balanz (rama `cartera-todas-las-compras`).
+> Escrito para los fundadores. Última actualización: martes 15/12/2026, ramas de Benja: Pellegrini con el logo del Banco Nación (rama `logo-pellegrini`); Un fondo que sale de Inversores ya no da 404 (rama `inversores-que-salen`); Mi cartera muestra cada compra de Balanz, no solo el promedio (rama `cartera-todas-las-compras`).
 
 ## Cómo verlo
 
@@ -26,6 +26,36 @@ Benja vio que en Mi cartera, Nvidia tenía un solo movimiento: una compra al pre
 
 - Solo vale para Balanz (el único broker que leemos con su propio formato).
 - Si en el archivo no están todas las compras de un activo, no mezclamos: queda una sola compra al promedio.
+
+## Un fondo que sale de Inversores ya no da 404 (rama `inversores-que-salen`, 15/12/2026)
+
+La lista de fondos con foco en Argentina se arma sola con los informes a la SEC. El 15/12 salieron Gemsstock y Route One y entró SPX: las páginas de los dos que salieron pasaron a dar 404, y un test empezó a fallar porque quedó el logo de Gemsstock.
+
+- **La página de un fondo que ya no está** (`/mercados/inversores/…`) lleva a Inversores. Es una redirección temporal, porque un fondo puede volver a entrar (a Gemsstock ya le pasó en noviembre).
+- **El test de logos** ya no pide que el fondo esté hoy en la lista. Sí revisa que el logo lleve el nombre del fondo y que exista el archivo. Las fotos siguen igual: son de los inversores fijos.
+
+### Decisiones para revisar
+
+- Cualquier dirección de `/mercados/inversores/` que no exista lleva a Inversores, también una mal escrita.
+
+## Pellegrini con el logo del Banco Nación (rama `logo-pellegrini`, 14/12/2026)
+
+> Benja: "¿No tiene ícono?". En Pesos → Fondos, Pellegrini Liquidez Pesos (hoy el que más rindió) salía con las iniciales "PE".
+
+- Pellegrini S.A. es la gestora de fondos del Banco Nación. En `FAMILIAS` (`src/lib/data/servicios/pesos.ts`) ahora lleva el logo del Banco Nación, igual que los fondos de Galicia, Santander o ICBC llevan el de su banco. No hizo falta bajar ningún logo nuevo.
+- El ranking de "¿Dónde rinde más?" agrupa por tipo y banco, así que el fondo y el plazo fijo del Nación no se pisan.
+- Test: el caso de Pellegrini se suma al de `tests/validacion.test.ts`.
+- De los 18 fondos de hoy, solo Ciclo Nova Ahorro sigue con las iniciales (ver 03/12).
+
+## Cada página le dice a Google cuál es su dirección (rama `google-una-direccion`, 15/12/2026)
+
+Revisamos el sitio como lo recorre Google: las 197 páginas del mapa abren bien y ningún link interno da error. Encontramos tres cosas para corregir:
+
+- **129 direcciones repetidas.** El botón «Comparar» de cada ficha lleva a `/mercados/comparar?t=AAPL`, `?t=MSFT` y así: para Google eran 129 páginas con el mismo título y ninguna decía cuál es la original. Ahora todas las páginas declaran su dirección sin los parámetros (`alternates.canonical` en `src/app/layout.tsx`); antes solo lo hacían las fichas de los activos. Compartir una comparación funciona igual.
+- **Noticias no tenía ningún link desde las páginas que abrimos**: solo se llegaba con el buscador. Se sumó al pie, en «Mercado».
+- **Dos descripciones para Google**: Legal usaba la del Inicio y la de Caución decía apenas «Tasas de caución colocadora en pesos por plazo».
+
+**Para revisar:** el link a Noticias en el pie. Sigue sin haber noticias en el Inicio, como decidieron.
 
 ---
 

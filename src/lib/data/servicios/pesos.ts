@@ -115,6 +115,8 @@ const FAMILIAS: { patron: RegExp; proveedorId: string; accesoPor?: string }[] = 
   { patron: /ual[aá] fondos/i, proveedorId: "uala", accesoPor: "Ualá" },
   { patron: /cocos/i, proveedorId: "cocos", accesoPor: "Cocos" },
   { patron: /balanz/i, proveedorId: "balanz", accesoPor: "Balanz" },
+  // Pellegrini es la gestora de fondos del Banco Nación: lleva su logo, como los fondos de Galicia, Santander o ICBC.
+  { patron: /pellegrini/i, proveedorId: "bna" },
   { patron: /galicia/i, proveedorId: "galicia" },
   { patron: /santander/i, proveedorId: "santander" },
   { patron: /icbc/i, proveedorId: "icbc" },

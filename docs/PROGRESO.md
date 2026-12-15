@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: lunes 14/12/2026, Inversores vuelve a ser una solapa de Mercados (rama `mercados-solapa-inversores`), después de menos consumo de CPU en Vercel (rama `menos-consumo`).
+> Escrito para los fundadores. Última actualización: martes 15/12/2026, ramas de Benja: Pellegrini con el logo del Banco Nación (rama `logo-pellegrini`); Un fondo que sale de Inversores ya no da 404 (rama `inversores-que-salen`); Mi cartera muestra cada compra de Balanz, no solo el promedio (rama `cartera-todas-las-compras`); Las fichas de los bonos muestran el precio de hoy (rama `precio-bonos-hoy`); Las LECAPs vencidas tienen su página (rama `lecaps-vencidas`); Inversores vuelve a ser una solapa de Mercados (rama `mercados-solapa-inversores`).
 
 ## Cómo verlo
 
@@ -20,6 +20,73 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **Se sacan los bloques de inversores del pie de CEDEARs y de Acciones:** ahora están en su solapa. También se borra `src/components/modules/inversores/destacados.tsx`, y la página de Inversores vuelve a ser la de antes, sin título propio, porque ahora la solapa marcada dice dónde estás.
 - **Nuevo orden en Inversores:** arriba "Los grandes del mundo", ordenados por el tamaño de su cartera (con una bajada nueva que lo dice), y abajo "Con foco en Argentina". Antes era al revés. Benja los pidió en este orden, y así lo primero que se ve son los nombres que todos conocen (Buffett, Gates, Dalio).
 - Revisado en capturas a 1440 (oscuro) y 375 (claro).
+
+## Las LECAPs vencidas tienen su página (rama `lecaps-vencidas`, 15/12/2026)
+
+Mirando el informe de indexación de Google encontramos que la página de una LECAP vencida (por ejemplo /activo/S30N6) decía «No pudimos traer los datos de este activo», y Google la recibía como una página válida.
+
+- **Ahora** dice cuándo venció, muestra las letras vigentes con su tasa y su vencimiento, y explica qué pasó con la plata si la tenías.
+- **Google no la guarda** (`noindex`). El mapa del sitio ya las dejaba afuera; usan el mismo corte: desde el día del vencimiento.
+- **La fecha** sale de nuestra tabla (`data/ar/lecaps.ts`) o, si la letra no está ahí, de su código (S30N6 = 30 de noviembre de 2026): las fuentes de precios borran las letras cuando vencen. En ese caso decimos «Por su código, venció el…» y no mostramos cuánto pagó, porque no lo sabemos.
+- Un código con una fecha imposible (S99X7) ahora da «Página no encontrada».
+- La lógica está en `src/lib/letras-vencidas.ts`, con tests.
+
+### Decisiones para revisar
+
+- Al final de la vida de cada letra conviene que esté en `data/ar/lecaps.ts`, así su página dice cuánto pagó. Hoy faltan S16F7 y S16L7, las de las últimas licitaciones.
+
+## Las fichas de los bonos muestran el precio de hoy (rama `precio-bonos-hoy`, 15/12/2026)
+
+En la ficha de AL30 el precio grande era el del cierre anterior (US$ 50,35) al lado de «+0,33 % hoy», y el de hoy (US$ 50,52) aparecía recién debajo del gráfico. La historia de precios de data912 llega hasta la rueda anterior: la ficha de las acciones le suma el precio en vivo y la de los bonos no lo hacía.
+
+- **Ahora el gráfico termina en el precio en vivo**, en dólares y en pesos, en los 11 bonos. También lo usan la tabla de rendimiento y la máxima caída.
+- **El precio entra con el día de su rueda** (`conPrecioActual` en `src/lib/calculos/activo.ts`): un fin de semana o un feriado es el cierre del último día hábil, y si la historia ya lo tiene no se repite.
+- El gráfico de velas sigue hasta la rueda anterior, como en las acciones: la de hoy todavía no tiene máximo ni mínimo.
+
+## Mi cartera muestra cada compra de Balanz, no solo el promedio (rama `cartera-todas-las-compras`, 14/12/2026)
+
+Benja vio que en Mi cartera, Nvidia tenía un solo movimiento: una compra al precio promedio. Pasa porque el Excel «Mis Instrumentos» (la tenencia) de Balanz no trae cada compra: trae cuántos tenés, el precio promedio y los días promedio de tenencia. Con eso armábamos una sola compra, y del Excel «Movimientos» descartábamos todo lo anterior a la tenencia para no contarlo dos veces.
+
+- **Ahora**, si con la tenencia (la que subís o la que ya tenías guardada) viene el Excel «Movimientos» y en él están **todas** las compras y ventas de un activo, ese activo se carga con cada una. La regla: hasta el día de la tenencia, las compras menos las ventas tienen que dar justo los nominales, en la misma moneda y sin vender nunca más de lo comprado. Si falta alguna (el archivo arranca después de la primera compra, hubo una compra en dólares o un split), queda el promedio, como antes.
+- Si la tenencia ya estaba guardada, la vista previa lo avisa («En el archivo están todas las compras y ventas de NVDA…») y, al sumar, la compra al promedio se borra. Si destildás alguna de las compras que la reemplazan, no se borra nada.
+- En el detalle de un activo, la compra que sale de la tenencia ahora dice «Compra al precio promedio», con una línea que explica de dónde sale y cómo ver cada compra. Y dice «1 movimiento», no «1 movimientos».
+- El monto de cada movimiento ya no se parte en dos líneas en el celular.
+- Tests nuevos con archivos inventados: activo completo, falta una compra, venta de más, compra en dólares, boleto repetido entre archivos, y el reemplazo de una tenencia guardada.
+
+### Decisiones para revisar
+
+- Solo vale para Balanz (el único broker que leemos con su propio formato).
+- Si en el archivo no están todas las compras de un activo, no mezclamos: queda una sola compra al promedio.
+
+## Un fondo que sale de Inversores ya no da 404 (rama `inversores-que-salen`, 15/12/2026)
+
+La lista de fondos con foco en Argentina se arma sola con los informes a la SEC. El 15/12 salieron Gemsstock y Route One y entró SPX: las páginas de los dos que salieron pasaron a dar 404, y un test empezó a fallar porque quedó el logo de Gemsstock.
+
+- **La página de un fondo que ya no está** (`/mercados/inversores/…`) lleva a Inversores. Es una redirección temporal, porque un fondo puede volver a entrar (a Gemsstock ya le pasó en noviembre).
+- **El test de logos** ya no pide que el fondo esté hoy en la lista. Sí revisa que el logo lleve el nombre del fondo y que exista el archivo. Las fotos siguen igual: son de los inversores fijos.
+
+### Decisiones para revisar
+
+- Cualquier dirección de `/mercados/inversores/` que no exista lleva a Inversores, también una mal escrita.
+
+## Pellegrini con el logo del Banco Nación (rama `logo-pellegrini`, 14/12/2026)
+
+> Benja: "¿No tiene ícono?". En Pesos → Fondos, Pellegrini Liquidez Pesos (hoy el que más rindió) salía con las iniciales "PE".
+
+- Pellegrini S.A. es la gestora de fondos del Banco Nación. En `FAMILIAS` (`src/lib/data/servicios/pesos.ts`) ahora lleva el logo del Banco Nación, igual que los fondos de Galicia, Santander o ICBC llevan el de su banco. No hizo falta bajar ningún logo nuevo.
+- El ranking de "¿Dónde rinde más?" agrupa por tipo y banco, así que el fondo y el plazo fijo del Nación no se pisan.
+- Test: el caso de Pellegrini se suma al de `tests/validacion.test.ts`.
+- De los 18 fondos de hoy, solo Ciclo Nova Ahorro sigue con las iniciales (ver 03/12).
+
+## Cada página le dice a Google cuál es su dirección (rama `google-una-direccion`, 15/12/2026)
+
+Revisamos el sitio como lo recorre Google: las 197 páginas del mapa abren bien y ningún link interno da error. Encontramos tres cosas para corregir:
+
+- **129 direcciones repetidas.** El botón «Comparar» de cada ficha lleva a `/mercados/comparar?t=AAPL`, `?t=MSFT` y así: para Google eran 129 páginas con el mismo título y ninguna decía cuál es la original. Ahora todas las páginas declaran su dirección sin los parámetros (`alternates.canonical` en `src/app/layout.tsx`); antes solo lo hacían las fichas de los activos. Compartir una comparación funciona igual.
+- **Noticias no tenía ningún link desde las páginas que abrimos**: solo se llegaba con el buscador. Se sumó al pie, en «Mercado».
+- **Dos descripciones para Google**: Legal usaba la del Inicio y la de Caución decía apenas «Tasas de caución colocadora en pesos por plazo».
+
+**Para revisar:** el link a Noticias en el pie. Sigue sin haber noticias en el Inicio, como decidieron.
 
 ---
 

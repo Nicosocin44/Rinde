@@ -1,101 +1,95 @@
 {
- "fuente": "https://www.sec.gov/files/datastandardsinnovation/data/form-13f-data-sets/01jun2026-31aug2026_form13f.zip",
+ "fuente": "https://www.sec.gov/files/datastandardsinnovation/data/form-13f-data-sets/01sep2026-30nov2026_form13f.zip",
  "fondos": [
   {
    "cik": 2104187,
    "nombre": "Aquamarine Financial (Cayman)",
-   "argentina": 854289610.0,
-   "peso": 0.47163858259015756
+   "argentina": 857342715.0,
+   "peso": 0.44109881236236714
   },
   {
    "cik": 1839497,
    "nombre": "Helikon Investments",
-   "argentina": 433220970.0,
-   "peso": 0.12941672819568623
-  },
-  {
-   "cik": 1356513,
-   "nombre": "Westwood Global Investments",
-   "argentina": 291986035.0,
-   "peso": 0.10255450586533249
+   "argentina": 454065717.0,
+   "peso": 0.12905181872406976
   },
   {
    "cik": 1348145,
    "nombre": "VR Advisory Services",
-   "argentina": 244310604.0,
-   "peso": 0.21671087554049942
+   "argentina": 254339979.0,
+   "peso": 0.24076871065832411
   },
   {
    "cik": 1804352,
    "nombre": "Ping Capital Management",
-   "argentina": 226786161.0,
-   "peso": 0.5655849750096067
+   "argentina": 214494191.0,
+   "peso": 0.39627510929443416
+  },
+  {
+   "cik": 1356513,
+   "nombre": "Westwood Global Investments",
+   "argentina": 207863790.0,
+   "peso": 0.07888971316791826
   },
   {
    "cik": 2033334,
    "nombre": "North of South Capital",
-   "argentina": 213081339.0,
-   "peso": 0.15683245358347922
+   "argentina": 199818275.0,
+   "peso": 0.1376769829054202
   },
   {
    "cik": 1814011,
    "nombre": "Abu Dhabi Investment Council",
-   "argentina": 184535695.0,
-   "peso": 0.25823145034209233
+   "argentina": 189018928.0,
+   "peso": 0.2636719217825851
   },
   {
    "cik": 1536411,
    "nombre": "Duquesne Family Office",
-   "argentina": 184316000.0,
-   "peso": 0.03537151257182116
+   "argentina": 177555000.0,
+   "peso": 0.039713782519986064
   },
   {
    "cik": 1520478,
    "nombre": "RWC Asset Management",
-   "argentina": 178365103.0,
-   "peso": 0.0675554243798081
+   "argentina": 156617536.0,
+   "peso": 0.05806373673462377
   },
   {
-   "cik": 1512171,
-   "nombre": "Route One Investment Company",
-   "argentina": 137360498.0,
-   "peso": 0.05515684970490158
+   "cik": 1589176,
+   "nombre": "SPX Gestao de Recursos",
+   "argentina": 143524293.0,
+   "peso": 0.16676082682122756
   },
   {
    "cik": 2088289,
    "nombre": "Fundamenta Capital",
-   "argentina": 65955655.0,
-   "peso": 0.38251131334626454
-  },
-  {
-   "cik": 1724140,
-   "nombre": "Gemsstock",
-   "argentina": 89733584.0,
-   "peso": 0.2918637972346247
-  },
-  {
-   "cik": 1747744,
-   "nombre": "Sagil Capital",
-   "argentina": 81496807.0,
-   "peso": 0.2910139242370591
+   "argentina": 49463472.0,
+   "peso": 0.34561914773994884
   },
   {
    "cik": 938552,
    "nombre": "Equinox Partners Investment Management",
-   "argentina": 54081629.0,
-   "peso": 0.25460253304659464
-  },
-  {
-   "cik": 1768237,
-   "nombre": "Cape Ann Asset Management",
-   "argentina": 103236421.0,
-   "peso": 0.23764536592954325
+   "argentina": 66475879.0,
+   "peso": 0.2762526978903541
   },
   {
    "cik": 1562087,
    "nombre": "Thiel Macro",
-   "argentina": 75908730.0,
-   "peso": 0.18131073040746182
+   "argentina": 123304667.0,
+   "peso": 0.2679405302925629
+  },
+  {
+   "cik": 1768237,
+   "nombre": "Cape Ann Asset Management",
+   "argentina": 104028215.0,
+   "peso": 0.21619342202842654
+  },
+  {
+   "cik": 1747744,
+   "nombre": "Sagil Capital",
+   "argentina": 66293156.0,
+   "peso": 0.18063243152868363
   }
  ]
 }

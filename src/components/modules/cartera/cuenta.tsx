@@ -4,13 +4,13 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
-import { cerrarSesion, pedirCodigo, verificarCodigo, type Sesion } from "@/lib/cuenta/sesion";
+import { borrarCuenta, cerrarSesion, pedirCodigo, verificarCodigo, type Sesion } from "@/lib/cuenta/sesion";
 
 const CAMPO = "h-12 w-full rounded-(--radius-control) border border-border-strong bg-surface-2 px-3.5 text-[16px] outline-none focus:border-accent";
 
 /**
  * La cuenta, dentro de Mi cartera. Sin sesión: una franja para guardarla en la cuenta (se entra con un código que llega
- * al mail, sin contraseña). Con sesión: una línea con el mail y "Cerrar sesión".
+ * al mail, sin contraseña). Con sesión: una línea con el mail, "Cerrar sesión" y "Borrar mi cuenta".
  */
 export function CuentaCartera({ sesion }: { sesion: Sesion }) {
   const [abierto, setAbierto] = useState(false);
@@ -20,19 +20,35 @@ export function CuentaCartera({ sesion }: { sesion: Sesion }) {
 
   if (sesion.estado === "con") {
     return (
-      <p className="text-chico text-text-2" data-testid="cuenta-con-sesion">
-        Guardada en tu cuenta (<span className="text-text">{sesion.email}</span>) ·{" "}
-        <button
-          type="button"
-          className="underline decoration-border-strong underline-offset-4 hover:text-text"
-          onClick={async () => {
-            await cerrarSesion();
-            toast("Cerraste sesión. Tu cartera sigue guardada en tu cuenta.");
-          }}
-        >
-          Cerrar sesión
-        </button>
-      </p>
+      <>
+        <p className="text-chico text-text-2" data-testid="cuenta-con-sesion">
+          Guardada en tu cuenta (<span className="text-text">{sesion.email}</span>) ·{" "}
+          <button
+            type="button"
+            className="underline decoration-border-strong underline-offset-4 hover:text-text"
+            onClick={async () => {
+              await cerrarSesion();
+              toast("Cerraste sesión. Tu cartera sigue guardada en tu cuenta.");
+            }}
+          >
+            Cerrar sesión
+          </button>{" "}
+          ·{" "}
+          <button type="button" className="underline decoration-border-strong underline-offset-4 hover:text-text" onClick={() => setAbierto(true)} data-testid="abrir-borrar-cuenta">
+            Borrar mi cuenta
+          </button>
+        </p>
+        <Sheet abierto={abierto} onCambio={setAbierto} titulo="Borrar tu cuenta">
+          <BorrarCuenta
+            email={sesion.email}
+            alCancelar={() => setAbierto(false)}
+            alBorrar={() => {
+              setAbierto(false);
+              toast("Borramos tu cuenta y la cartera que tenías guardada.");
+            }}
+          />
+        </Sheet>
+      </>
     );
   }
 
@@ -56,6 +72,55 @@ export function CuentaCartera({ sesion }: { sesion: Sesion }) {
         />
       </Sheet>
     </>
+  );
+}
+
+/**
+ * Confirmación para borrar la cuenta (Ley 25.326). Dice qué se borra y que no se puede deshacer, y sugiere exportar
+ * antes. El botón de borrar es rojo y no es el que tiene el foco: cancelar es lo más fácil.
+ */
+function BorrarCuenta({ email, alCancelar, alBorrar }: { email: string; alCancelar: () => void; alBorrar: () => void }) {
+  const [borrando, setBorrando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const borrar = async () => {
+    setBorrando(true);
+    setError(null);
+    const err = await borrarCuenta();
+    setBorrando(false);
+    if (err) return setError(err);
+    alBorrar();
+  };
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 text-[15px] text-text-2">
+        <p>
+          Vamos a borrar tu cuenta (<span className="font-medium text-text">{email}</span>) y la cartera que tenés guardada en ella: activos, movimientos y ajustes. <span className="font-medium text-text">No se puede deshacer.</span>
+        </p>
+        <p>Si querés quedarte con una copia, cerrá esta ventana y tocá Exportar en Mi cartera antes de borrar.</p>
+        <p className="text-chico text-text-3">Tus metas, alertas y activos seguidos no se tocan: viven en este navegador, no en tu cuenta.</p>
+      </div>
+      {error && (
+        <p role="alert" className="text-chico text-loss">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-3">
+        <button
+          type="button"
+          onClick={borrar}
+          disabled={borrando}
+          className="inline-flex h-11 items-center rounded-full border border-loss px-5 text-[15px] font-medium text-loss transition-colors hover:bg-loss/10 disabled:opacity-60"
+          data-testid="confirmar-borrar-cuenta"
+        >
+          {borrando ? "Borrando…" : "Borrar mi cuenta"}
+        </button>
+        <Button variante="secundario" onClick={alCancelar} disabled={borrando} autoFocus>
+          Cancelar
+        </Button>
+      </div>
+    </div>
   );
 }
 

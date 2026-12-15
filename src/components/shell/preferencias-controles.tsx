@@ -3,9 +3,13 @@
 import { Moon, Sun } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { IconButton } from "@/components/ui/button";
-import { cambiarModo, cambiarTema, usePreferencias } from "@/lib/preferencias";
+import { cambiarTema, usePreferencias } from "@/lib/preferencias";
+import { pedirModo } from "@/lib/pro/cliente";
 
-/** Toggle Simple/Pro (progressive disclosure): Simple habla en pesos por mes; Pro muestra TEM, TIR y duration. */
+/**
+ * Toggle Simple/Pro (progressive disclosure): Simple habla en pesos por mes; Pro muestra TEM, TIR y duration.
+ * Con el plan Pro encendido, tocar Pro sin tenerlo abre el cartel de Rinde Pro.
+ */
 export function ToggleModo({ tamano = "sm" }: { tamano?: "sm" | "md" }) {
   const { modo } = usePreferencias();
   return (
@@ -13,7 +17,7 @@ export function ToggleModo({ tamano = "sm" }: { tamano?: "sm" | "md" }) {
       etiqueta="Nivel de detalle"
       tamano={tamano}
       valor={modo}
-      onChange={cambiarModo}
+      onChange={pedirModo}
       opciones={[
         { valor: "simple", etiqueta: "Simple" },
         { valor: "pro", etiqueta: "Pro" },

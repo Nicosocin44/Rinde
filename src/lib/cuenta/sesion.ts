@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { site } from "@/config/site";
 import { cuentasDisponibles } from "./config";
 import { supabase } from "./cliente";
+import { olvidarPro } from "@/lib/pro/cliente";
 
 /**
  * Sesión del usuario. Se entra sin contraseña: se pide un código al mail y se escribe en la misma pantalla (con un
@@ -53,6 +54,7 @@ export async function verificarCodigo(email: string, codigo: string): Promise<st
 
 export async function cerrarSesion(): Promise<void> {
   await supabase()?.auth.signOut();
+  olvidarPro();
 }
 
 /**
@@ -66,5 +68,6 @@ export async function borrarCuenta(): Promise<string | null> {
   if (error) return `No pudimos borrar tu cuenta. Probá de nuevo en un rato o escribinos a ${site.contacto}.`;
   // El usuario ya no existe: alcanza con olvidar la sesión en este navegador.
   await sb.auth.signOut({ scope: "local" });
+  olvidarPro();
   return null;
 }

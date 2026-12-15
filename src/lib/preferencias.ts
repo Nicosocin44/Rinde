@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { PRO_ACTIVO } from "@/config/pro";
 
 /**
  * Preferencias del usuario (tema, modo Simple/Pro, colores alternativos).
@@ -15,8 +16,11 @@ export type Preferencias = { tema: Tema; modo: Modo; coloresAlt: boolean };
 const CLAVES = { tema: "rinde:tema", modo: "rinde:modo", colores: "rinde:colores" } as const;
 const POR_DEFECTO: Preferencias = { tema: "dark", modo: "simple", coloresAlt: false };
 
-/** Script inline para <head>: aplica las preferencias antes del primer pintado. */
-export const SCRIPT_PREFERENCIAS = `(function(){try{var d=document.documentElement;d.dataset.js='';var q=new URLSearchParams(location.search);var t=q.get('tema')||localStorage.getItem('${CLAVES.tema}');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.dataset.theme=t;var m=q.get('modo')||localStorage.getItem('${CLAVES.modo}');d.dataset.modo=m==='pro'?'pro':'simple';if(localStorage.getItem('${CLAVES.colores}')==='alt')d.dataset.colores='alt'}catch(e){document.documentElement.dataset.theme='dark'}})();`;
+/**
+ * Script inline para <head>: aplica las preferencias antes del primer pintado. Con el plan Pro encendido, el modo Pro
+ * se aplica solo si la persona tiene Pro (la copia de `rinde:pro`, ver `lib/pro/cliente.ts`).
+ */
+export const SCRIPT_PREFERENCIAS = `(function(){try{var d=document.documentElement;d.dataset.js='';var q=new URLSearchParams(location.search);var t=q.get('tema')||localStorage.getItem('${CLAVES.tema}');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.dataset.theme=t;var m=q.get('modo')||localStorage.getItem('${CLAVES.modo}');if(m==='pro'&&${PRO_ACTIVO}){var p=null;try{p=JSON.parse(localStorage.getItem('rinde:pro')||'null')}catch(e){}if(!p||(p.vence!==null&&Date.parse(p.vence)<=Date.now()))m='simple'}d.dataset.modo=m==='pro'?'pro':'simple';if(localStorage.getItem('${CLAVES.colores}')==='alt')d.dataset.colores='alt'}catch(e){document.documentElement.dataset.theme='dark'}})();`;
 
 let cache: Preferencias = POR_DEFECTO;
 let firma = "";

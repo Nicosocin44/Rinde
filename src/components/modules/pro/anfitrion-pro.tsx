@@ -1,0 +1,65 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { PRO_ACTIVO } from "@/config/pro";
+import { copiaVieja, EVENTO_ABRIR_PRO } from "@/lib/pro/cliente";
+
+// El cartel (y con él Supabase) se descarga recién cuando alguien toca "Pro".
+const CartelPro = dynamic(() => import("./cartel-pro").then((m) => m.CartelPro), { ssr: false });
+
+/**
+ * Monta el cartel de Rinde Pro cuando se pide: desde el botón Simple/Pro, la paleta, o al volver de Mercado Pago
+ * (`?pro=listo`). Si la persona tiene Pro y la copia guardada tiene más de un día, la renueva en segundo plano.
+ */
+export function AnfitrionPro() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [montado, setMontado] = useState(false);
+  const [abierto, setAbierto] = useState(false);
+  const [volviendo, setVolviendo] = useState(false);
+
+  useEffect(() => {
+    if (!PRO_ACTIVO) return;
+    const abrir = () => {
+      setMontado(true);
+      setAbierto(true);
+    };
+    window.addEventListener(EVENTO_ABRIR_PRO, abrir);
+    return () => window.removeEventListener(EVENTO_ABRIR_PRO, abrir);
+  }, []);
+
+  const vuelta = params.get("pro");
+  useEffect(() => {
+    if (!PRO_ACTIVO || vuelta !== "listo") return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la vuelta de Mercado Pago llega en la URL
+    setVolviendo(true);
+    setMontado(true);
+    setAbierto(true);
+    // Saca el ?pro=listo de la barra, para que recargar no vuelva a abrir el cartel.
+    const resto = new URLSearchParams(params.toString());
+    resto.delete("pro");
+    resto.delete("preapproval_id");
+    router.replace(resto.size ? `${pathname}?${resto}` : pathname, { scroll: false });
+  }, [vuelta, params, pathname, router]);
+
+  useEffect(() => {
+    if (!PRO_ACTIVO || !copiaVieja()) return;
+    const id = window.setTimeout(() => void import("@/lib/pro/renovar").then((m) => m.renovarCopiaPro()), 4000);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  if (!montado) return null;
+  return (
+    <CartelPro
+      abierto={abierto}
+      volviendo={volviendo}
+      onCambio={(a) => {
+        setAbierto(a);
+        if (!a) setVolviendo(false);
+      }}
+    />
+  );
+}

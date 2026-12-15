@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: martes 15/12/2026, "Borrar mi cuenta" en Mi cartera (rama `borrar-cuenta`).
+> Escrito para los fundadores. Última actualización: martes 15/12/2026, el cartel de Rinde Pro con Mercado Pago y códigos promocionales (rama `rinde-pro`).
 
 ## Cómo verlo
 
@@ -11,6 +11,42 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## El cartel de Rinde Pro: pago con Mercado Pago y códigos promocionales (rama `rinde-pro`, 15/12/2026)
+
+> Tocar "Pro" (arriba, en el menú del celular o en la paleta ⌘K) sin tener Pro abre un cartel con lo que incluye, el pago mensual con Mercado Pago y un lugar para canjear un código. **Hoy solo se enciende en las vistas previas y en la compu:** en producción el modo Pro sigue abierto para todos hasta que carguemos las credenciales reales de Mercado Pago.
+
+- **El cartel:** precio por mes, cuatro beneficios (modo Pro; informe semanal en PDF y alertas por mail, marcados "Muy pronto"; sin publicidad). Pro queda en la cuenta, así que primero pide entrar con el mail (el mismo ingreso con código de Mi cartera). Con sesión: el mail de la cuenta de Mercado Pago (viene completado con el de Rinde) y "Pagar $ 3.990 con Mercado Pago", que lleva al checkout de Mercado Pago. Abajo, "¿Tenés un código?".
+- **Con Pro:** el cartel dice hasta cuándo (o "sin vencimiento", si fue un código para siempre), cuándo es el próximo cobro y tiene "Pasar a modo Pro". Desde ahí, el botón Simple/Pro cambia directo, sin cartel. Si se termina el Pro, el sitio vuelve solo a Simple.
+- **Baja:** "Cancelar la suscripción" en el mismo cartel (cancela en Mercado Pago en el momento). Se conservan los días pagados. También se puede cancelar desde Mercado Pago. Está en /legal, en la nueva sección "Rinde Pro" (solo aparece con el plan encendido).
+- **Mercado Pago:** es una suscripción mensual "sin plan" (API de preapproval). Cada suscripción lleva el ID del usuario de Rinde, así se sabe de quién es cada pago. Al volver de pagar (`/?pro=listo`) el sitio le pregunta a Mercado Pago y activa Pro. Los cobros de cada mes y las bajas llegan por webhook (`/api/pro/webhook`). Cada aviso se vuelve a consultar a Mercado Pago con nuestro token, así que un aviso falso no da Pro. Con `MERCADOPAGO_WEBHOOK_SECRET`, además se verifica la firma. Se dan 3 días de gracia después de la fecha de cobro.
+- **Códigos promocionales:** `pnpm pro:codigo --dias 90 --nota "Para Juan"` crea un código `RINDE-XXXX-XXXX` de un solo uso. Variantes: `--sin-vencimiento` (Pro para siempre), `--usos 50` (un código para 50 cuentas), `--cantidad 5` (cinco códigos distintos), `--listar` (los códigos y sus usos), `--desactivar RINDE-…`. El canje suma los días a los que la persona ya tenía. No se puede usar dos veces en la misma cuenta, ni pasar de los usos, ni pisar una suscripción paga activa. Los códigos usan letras y números que no se confunden al dictarlos.
+- **En la base:** `supabase/migrations/0003_pro.sql`, ya aplicada. Tablas `suscripciones` (cada uno lee solo la suya y nadie la escribe desde el navegador), `codigos_promo` y `canjes` (sin acceso para los usuarios), y la función `canjear_codigo`. Si alguien borra su cuenta, se borra su suscripción.
+- **Probado:**
+  - 15 tests nuevos de la lógica (estados de Mercado Pago, que una suscripción vieja no pise un Pro vigente, códigos, firma del webhook);
+  - con usuarios de prueba temporales contra la base, 14 casos de canje y permisos;
+  - las rutas en la compu: sin sesión, token falso, mail que Mercado Pago no acepta, webhook con un ID inexistente;
+  - en el navegador, a 1440 oscuro y 375 claro: sin sesión, con sesión, código inválido, código válido, "Pasar a modo Pro" y recarga.
+
+  Lo que falta probar es el pago completo, porque necesita una vista previa y el comprador de prueba (ver abajo).
+
+### Para probar el pago (lo hace un humano)
+1. Abrir la vista previa de Vercel de esta rama, tocar "Pro", entrar con un mail y poner el **mail del comprador de prueba** de Mercado Pago (Mercado Pago rechaza cualquier otro con las credenciales de prueba; lo probamos).
+2. Pagar con una tarjeta de prueba de Mercado Pago, logueado con el comprador de prueba. Al volver, el cartel tiene que decir "Tenés Rinde Pro".
+3. **Webhook:** cargar `https://www.donderinde.com.ar/api/pro/webhook` en Mercado Pago → Webhooks, con los eventos "Planes y suscripciones". Las vistas previas tienen protección de Vercel y Mercado Pago no puede avisarles: ahí el alta funciona igual (se confirma al volver), pero los cobros de los meses siguientes y las bajas hechas desde Mercado Pago solo se registran en producción.
+
+### Para encenderlo en producción
+Cargar en Vercel (Production) las credenciales **reales** de Mercado Pago (`MERCADOPAGO_ACCESS_TOKEN`, `NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY` y, si se quiere, `MERCADOPAGO_WEBHOOK_SECRET`) y volver a publicar.
+
+### Decisiones para revisar
+- **El modo Pro (TEM, TIR, duration) pasa a ser pago.** Hasta ahora era gratis; `PRODUCTO.md` pensaba el Pro pago como alertas ilimitadas, varias carteras y exportes. Lo hicimos así porque lo pidieron ustedes, pero hay que confirmarlo (y actualizar `PRODUCTO.md`).
+- **Precio provisorio: $ 3.990 por mes.** Vive en `src/config/pro.ts`.
+- **El cobro es solo mensual.** No hay plan anual ni prueba gratis; se pueden sumar después.
+- **El bloqueo del modo Pro es de pantalla.** Los datos son públicos y alguien que sabe puede forzar el modo Pro desde el navegador. Para un plan barato nos pareció suficiente. Lo que de verdad valga plata (el informe, las alertas por mail) se va a mandar desde el servidor, que sí verifica.
+- **"Sin publicidad" se promete a futuro** ("si algún día sumamos anuncios, vos no los vas a ver"), porque hoy no hay anuncios.
+- **Pro está atado a la cuenta.** Para pagar o canjear hay que entrar con el mail.
+- **El mail de Mercado Pago puede ser distinto del de Rinde.** Mercado Pago exige que sea el de la cuenta que paga, así que lo pedimos aparte (viene completado).
+- **Botón de baja (Res. 316/2018).** Hoy la baja está en el cartel Pro y en /legal. Si un abogado pide un link "Botón de baja" visible en la home, es un cambio chico.
 
 ## "Borrar mi cuenta" en Mi cartera (rama `borrar-cuenta`, 15/12/2026)
 

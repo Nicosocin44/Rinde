@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: martes 15/12/2026, cada página le dice a Google cuál es su dirección (rama `google-una-direccion`).
+> Escrito para los fundadores. Última actualización: martes 15/12/2026, ramas de Benja: Pellegrini con el logo del Banco Nación (rama `logo-pellegrini`); Un fondo que sale de Inversores ya no da 404 (rama `inversores-que-salen`); Mi cartera muestra cada compra de Balanz, no solo el promedio (rama `cartera-todas-las-compras`); Las fichas de los bonos muestran el precio de hoy (rama `precio-bonos-hoy`).
 
 ## Cómo verlo
 
@@ -11,6 +11,49 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## Las fichas de los bonos muestran el precio de hoy (rama `precio-bonos-hoy`, 15/12/2026)
+
+En la ficha de AL30 el precio grande era el del cierre anterior (US$ 50,35) al lado de «+0,33 % hoy», y el de hoy (US$ 50,52) aparecía recién debajo del gráfico. La historia de precios de data912 llega hasta la rueda anterior: la ficha de las acciones le suma el precio en vivo y la de los bonos no lo hacía.
+
+- **Ahora el gráfico termina en el precio en vivo**, en dólares y en pesos, en los 11 bonos. También lo usan la tabla de rendimiento y la máxima caída.
+- **El precio entra con el día de su rueda** (`conPrecioActual` en `src/lib/calculos/activo.ts`): un fin de semana o un feriado es el cierre del último día hábil, y si la historia ya lo tiene no se repite.
+- El gráfico de velas sigue hasta la rueda anterior, como en las acciones: la de hoy todavía no tiene máximo ni mínimo.
+
+## Mi cartera muestra cada compra de Balanz, no solo el promedio (rama `cartera-todas-las-compras`, 14/12/2026)
+
+Benja vio que en Mi cartera, Nvidia tenía un solo movimiento: una compra al precio promedio. Pasa porque el Excel «Mis Instrumentos» (la tenencia) de Balanz no trae cada compra: trae cuántos tenés, el precio promedio y los días promedio de tenencia. Con eso armábamos una sola compra, y del Excel «Movimientos» descartábamos todo lo anterior a la tenencia para no contarlo dos veces.
+
+- **Ahora**, si con la tenencia (la que subís o la que ya tenías guardada) viene el Excel «Movimientos» y en él están **todas** las compras y ventas de un activo, ese activo se carga con cada una. La regla: hasta el día de la tenencia, las compras menos las ventas tienen que dar justo los nominales, en la misma moneda y sin vender nunca más de lo comprado. Si falta alguna (el archivo arranca después de la primera compra, hubo una compra en dólares o un split), queda el promedio, como antes.
+- Si la tenencia ya estaba guardada, la vista previa lo avisa («En el archivo están todas las compras y ventas de NVDA…») y, al sumar, la compra al promedio se borra. Si destildás alguna de las compras que la reemplazan, no se borra nada.
+- En el detalle de un activo, la compra que sale de la tenencia ahora dice «Compra al precio promedio», con una línea que explica de dónde sale y cómo ver cada compra. Y dice «1 movimiento», no «1 movimientos».
+- El monto de cada movimiento ya no se parte en dos líneas en el celular.
+- Tests nuevos con archivos inventados: activo completo, falta una compra, venta de más, compra en dólares, boleto repetido entre archivos, y el reemplazo de una tenencia guardada.
+
+### Decisiones para revisar
+
+- Solo vale para Balanz (el único broker que leemos con su propio formato).
+- Si en el archivo no están todas las compras de un activo, no mezclamos: queda una sola compra al promedio.
+
+## Un fondo que sale de Inversores ya no da 404 (rama `inversores-que-salen`, 15/12/2026)
+
+La lista de fondos con foco en Argentina se arma sola con los informes a la SEC. El 15/12 salieron Gemsstock y Route One y entró SPX: las páginas de los dos que salieron pasaron a dar 404, y un test empezó a fallar porque quedó el logo de Gemsstock.
+
+- **La página de un fondo que ya no está** (`/mercados/inversores/…`) lleva a Inversores. Es una redirección temporal, porque un fondo puede volver a entrar (a Gemsstock ya le pasó en noviembre).
+- **El test de logos** ya no pide que el fondo esté hoy en la lista. Sí revisa que el logo lleve el nombre del fondo y que exista el archivo. Las fotos siguen igual: son de los inversores fijos.
+
+### Decisiones para revisar
+
+- Cualquier dirección de `/mercados/inversores/` que no exista lleva a Inversores, también una mal escrita.
+
+## Pellegrini con el logo del Banco Nación (rama `logo-pellegrini`, 14/12/2026)
+
+> Benja: "¿No tiene ícono?". En Pesos → Fondos, Pellegrini Liquidez Pesos (hoy el que más rindió) salía con las iniciales "PE".
+
+- Pellegrini S.A. es la gestora de fondos del Banco Nación. En `FAMILIAS` (`src/lib/data/servicios/pesos.ts`) ahora lleva el logo del Banco Nación, igual que los fondos de Galicia, Santander o ICBC llevan el de su banco. No hizo falta bajar ningún logo nuevo.
+- El ranking de "¿Dónde rinde más?" agrupa por tipo y banco, así que el fondo y el plazo fijo del Nación no se pisan.
+- Test: el caso de Pellegrini se suma al de `tests/validacion.test.ts`.
+- De los 18 fondos de hoy, solo Ciclo Nova Ahorro sigue con las iniciales (ver 03/12).
 
 ## Cada página le dice a Google cuál es su dirección (rama `google-una-direccion`, 15/12/2026)
 

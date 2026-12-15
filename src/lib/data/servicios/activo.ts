@@ -82,6 +82,12 @@ async function ubicar(ticker: string, cedears: Cedear[], acciones: Accion[]): Pr
   return null;
 }
 
+/** ¿CEDEAR o acción de BYMA? null si no lo conocemos. */
+export async function tipoDeActivo(ticker: string): Promise<TipoActivo | null> {
+  const m = await cargarMercados();
+  return (await ubicar(ticker, m.ok ? m.data.cedears : [], m.ok ? m.data.acciones : []))?.tipo ?? null;
+}
+
 export async function velasDe(tipo: TipoActivo, ticker: string): Promise<{ velas: Vela[]; cortada: string | null; cambios: { fecha: string; veces: number }[] }> {
   try {
     const h = await d912.historico(tipo === "cedear" ? "cedears" : "stocks", ticker);

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: martes 15/12/2026, ramas de Benja: Pellegrini con el logo del Banco Nación (rama `logo-pellegrini`); Un fondo que sale de Inversores ya no da 404 (rama `inversores-que-salen`); Mi cartera muestra cada compra de Balanz, no solo el promedio (rama `cartera-todas-las-compras`); Las fichas de los bonos muestran el precio de hoy (rama `precio-bonos-hoy`); Las LECAPs vencidas tienen su página (rama `lecaps-vencidas`); Inversores vuelve a ser una solapa de Mercados (rama `mercados-solapa-inversores`); Las fichas, más fáciles de encontrar en Google (rama `fichas-en-google`).
+> Escrito para los fundadores. Última actualización: martes 15/12/2026, las fichas bajan hasta cuatro veces menos datos (rama `fichas-livianas`).
 
 ## Cómo verlo
 
@@ -9,6 +9,27 @@
 3. Abrir **http://localhost:3000**.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Las fichas bajan hasta cuatro veces menos datos (rama `fichas-livianas`, 15/12/2026)
+
+La ficha de CEPU mandaba 25 años de precios, en pesos y en dólares, aunque el gráfico abre en «1A». Ahora manda el último año y un poco más (400 días); los años anteriores se piden recién cuando alguien toca **5A** o **Máx**.
+
+| Ficha | Antes | Ahora |
+|---|---|---|
+| COME | 228 KB | 54 KB |
+| CEPU | 219 KB | 55 KB |
+| AAPL | 183 KB | 48 KB |
+| BTC | 172 KB | 61 KB |
+| GGAL | 93 KB | 51 KB |
+| AL30 | 60 KB | 37 KB |
+
+(Comprimido, que es lo que viaja. La historia que se pide después pesa hasta unos 50 KB por moneda y se guarda una hora.)
+
+- **Los números no cambian.** Comparamos más de 180.000 precios de 35 fichas (los 11 bonos incluidos) contra el sitio publicado y no hubo ninguno distinto. Los rendimientos, la máxima caída y el rango de 52 semanas se siguen calculando con la historia completa, en el servidor.
+- **Mientras llegan los años anteriores** queda el período de antes con el aviso «Trayendo los años anteriores…»: nunca se ve un «en 5 años» calculado con un año. Si no llegan, vuelve al período de antes y avisa.
+- Vale para acciones, CEDEARs, bonos y cripto. El código: `src/lib/calculos/historia.ts` (qué se manda y cómo se une), `GraficoFicha` y `/api/historia`.
 
 ---
 

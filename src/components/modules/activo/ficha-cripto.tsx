@@ -8,7 +8,8 @@ import { FUENTES, type EstadoDato } from "@/lib/data/types";
 import { dolares, fechaCorta, numero, pesos, porcentaje } from "@/lib/format";
 import { BotonComparar } from "./comparar-boton";
 import { AvisoActivo, SeguirActivo } from "./seguir";
-import { GraficoActivo, type SerieGrafico } from "./grafico";
+import type { SerieGrafico } from "./grafico";
+import { GraficoFicha } from "./grafico-ficha";
 import { AcercaDe, Aviso, DatosClave, NoticiasActivo, Parecidos, Ruta, TablaRendimiento, type Dato } from "./partes";
 
 const OTRAS: { ticker: string; nombre: string }[] = [
@@ -124,7 +125,7 @@ export function FichaCriptoVista({ f, asOf, estado }: { f: FichaCripto; asOf: st
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-14">
         <section aria-label="Precio" className="flex min-w-0 flex-col gap-4">
-          <GraficoActivo series={series} />
+          <GraficoFicha ticker={c.simbolo} series={series} />
           <p className="text-chico text-text-2">
             Hoy: <span className="tabular font-medium text-text">{pesos(c.precioArs, estable ? 2 : 0)}</span>
             {precioUsd && !estable && <> · {dolares(precioUsd, 0)} en Binance</>}

@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { AvisoInversores, CifraMonto, CreditosFotos, etiquetaTrimestre, fechasInforme, MarcaInversor, montoUsd } from "@/components/modules/inversores/comun";
 import { DonaConLogos, type Porcion } from "@/components/modules/inversores/dona-logos";
 import { MovimientosInversor, type TrimestreMovimientos } from "@/components/modules/inversores/movimientos";
@@ -30,7 +30,9 @@ const PORCIONES = 10;
 
 export default async function FichaInversor({ params }: Props) {
   const i = inversor((await params).slug);
-  if (!i) notFound();
+  // La lista de fondos con foco en Argentina cambia sola cada trimestre: el que sale deja su dirección en Google y en links
+  // viejos, y puede volver a entrar. Por eso lleva a Inversores (redirección temporal) en vez de dar 404.
+  if (!i) redirect("/mercados/inversores");
   const t = ultimo(i);
   const cedears = await obtenerTickersCedear().catch(() => new Set<string>());
   const href = (p: Pick<Posicion, "ticker" | "byma">) => enlaceDe(p, cedears);

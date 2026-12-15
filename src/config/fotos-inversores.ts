@@ -99,6 +99,7 @@ export const LOGOS_INVERSORES: Record<string, LogoInversor> = {
   "abu-dhabi-investment-council": { src: "/inversores/abu-dhabi-investment-council.webp", fuente: "https://www.adic.ae" },
   // RWC Asset Management hoy se llama Redwheel.
   "rwc-asset-management": { src: "/inversores/rwc-asset-management.webp", fuente: "https://www.redwheel.com" },
+  // Salió de la lista el 15/12/2026 (se arma sola cada trimestre): el logo queda por si vuelve.
   gemsstock: { src: "/inversores/gemsstock.webp", fuente: "https://www.gemsstock.com" },
   "cape-ann-asset-management": { src: "/inversores/cape-ann-asset-management.webp", fuente: "https://capeannam.com" },
   "sagil-capital": { src: "/inversores/sagil-capital.webp", fuente: "https://www.sagilcap.com" },

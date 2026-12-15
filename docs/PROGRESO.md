@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 13/12/2026, menos consumo de CPU en Vercel (rama `menos-consumo`).
+> Escrito para los fundadores. Última actualización: martes 15/12/2026, un fondo que sale de Inversores ya no da 404 (rama `inversores-que-salen`).
 
 ## Cómo verlo
 
@@ -9,6 +9,19 @@
 3. Abrir **http://localhost:3000**.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Un fondo que sale de Inversores ya no da 404 (rama `inversores-que-salen`, 15/12/2026)
+
+La lista de fondos con foco en Argentina se arma sola con los informes a la SEC. El 15/12 salieron Gemsstock y Route One y entró SPX: las páginas de los dos que salieron pasaron a dar 404, y un test empezó a fallar porque quedó el logo de Gemsstock.
+
+- **La página de un fondo que ya no está** (`/mercados/inversores/…`) lleva a Inversores. Es una redirección temporal, porque un fondo puede volver a entrar (a Gemsstock ya le pasó en noviembre).
+- **El test de logos** ya no pide que el fondo esté hoy en la lista. Sí revisa que el logo lleve el nombre del fondo y que exista el archivo. Las fotos siguen igual: son de los inversores fijos.
+
+### Decisiones para revisar
+
+- Cualquier dirección de `/mercados/inversores/` que no exista lleva a Inversores, también una mal escrita.
 
 ---
 

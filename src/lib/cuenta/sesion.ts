@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { site } from "@/config/site";
 import { cuentasDisponibles } from "./config";
 import { supabase } from "./cliente";
 
@@ -52,4 +53,18 @@ export async function verificarCodigo(email: string, codigo: string): Promise<st
 
 export async function cerrarSesion(): Promise<void> {
   await supabase()?.auth.signOut();
+}
+
+/**
+ * Borra la cuenta y la cartera guardada en ella (función `borrar_mi_cuenta` de la base, que borra solo al usuario de
+ * la sesión). Después cierra la sesión en este navegador. Devuelve un mensaje si no se pudo.
+ */
+export async function borrarCuenta(): Promise<string | null> {
+  const sb = supabase();
+  if (!sb) return "Las cuentas no están disponibles en este momento.";
+  const { error } = await sb.rpc("borrar_mi_cuenta");
+  if (error) return `No pudimos borrar tu cuenta. Probá de nuevo en un rato o escribinos a ${site.contacto}.`;
+  // El usuario ya no existe: alcanza con olvidar la sesión en este navegador.
+  await sb.auth.signOut({ scope: "local" });
+  return null;
 }

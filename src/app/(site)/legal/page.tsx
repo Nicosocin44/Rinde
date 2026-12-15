@@ -70,7 +70,8 @@ const secciones: Seccion[] = [
           sos, y solo recibe la página visitada: nunca lo que cargás en la web ni lo que va en la dirección después del “?”.
         </p>
         <p>
-          Podés pedirnos ver, corregir o borrar tus datos cuando quieras, según la Ley 25.326 de Protección de Datos Personales. Escribinos a{" "}
+          Podés borrar tu cuenta y la cartera guardada en ella vos mismo, cuando quieras: en Mi cartera, &ldquo;Borrar mi cuenta&rdquo;. Se borran en el momento y no se pueden
+          recuperar. También podés pedirnos ver, corregir o borrar tus datos, según la Ley 25.326 de Protección de Datos Personales. Escribinos a{" "}
           <a href={`mailto:${site.contacto}`} className="underline underline-offset-2">
             {site.contacto}
           </a>

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: martes 15/12/2026, ramas de Benja: Pellegrini con el logo del Banco Nación (rama `logo-pellegrini`); Un fondo que sale de Inversores ya no da 404 (rama `inversores-que-salen`); Mi cartera muestra cada compra de Balanz, no solo el promedio (rama `cartera-todas-las-compras`); Las fichas de los bonos muestran el precio de hoy (rama `precio-bonos-hoy`); Las LECAPs vencidas tienen su página (rama `lecaps-vencidas`); Inversores vuelve a ser una solapa de Mercados (rama `mercados-solapa-inversores`); Las fichas, más fáciles de encontrar en Google (rama `fichas-en-google`).
+> Escrito para los fundadores. Última actualización: martes 15/12/2026, "Borrar mi cuenta" en Mi cartera (rama `borrar-cuenta`).
 
 ## Cómo verlo
 
@@ -11,6 +11,15 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## "Borrar mi cuenta" en Mi cartera (rama `borrar-cuenta`, 15/12/2026)
+
+> La Ley 25.326 da derecho a pedir que se borren los datos. Desde que hay cuentas guardamos mails y carteras: ahora cada uno lo borra solo, en el momento.
+
+- **En Mi cartera,** al lado de "Cerrar sesión": "Borrar mi cuenta". Abre una confirmación que dice qué se borra (el mail y la cartera guardada: activos, movimientos y ajustes), que no se puede deshacer y que conviene exportar antes. Aclara que metas, alertas y seguidos no se tocan porque viven en el navegador. El botón de borrar es rojo con borde; Cancelar tiene el foco.
+- **En la base:** la función `borrar_mi_cuenta()` (`supabase/migrations/0002_borrar_cuenta.sql`, ya aplicada con `pnpm db:migrar`). Borra solo al usuario de la sesión: no recibe ningún parámetro. Su cartera se borra sola porque las tablas tienen `on delete cascade`. Sin sesión, se rechaza.
+- **Política de privacidad (/legal):** dice que cada uno puede borrar su cuenta desde Mi cartera, y el mail para pedir el resto.
+- **Probado con usuarios de prueba temporales** (borrados al terminar): sin sesión la función se rechaza; con sesión borra al usuario y su cartera y no toca la de otro usuario. En el navegador, a 1440 oscuro y 375 claro: la confirmación, el borrado y la sesión cerrada.
 
 ## Las fichas, más fáciles de encontrar en Google (rama `fichas-en-google`, 15/12/2026)
 

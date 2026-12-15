@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describirEmpresa, menciona, nombreParaBuscar, ratioAproximado } from "@/lib/activos/perfil";
+import { describirEmpresa, menciona, nombreParaBuscar } from "@/lib/activos/perfil";
 import { armarNombres, armarPerfil, sparqlSchema } from "@/lib/data/adapters/wikidata";
 import respuestas from "./fixtures/wikidata.json";
 
@@ -52,16 +52,6 @@ describe("noticias de una empresa por su nombre", () => {
     expect(menciona("NEBIUS: récord de ingresos", "Nebius")).toBe(true);
     expect(menciona("La compañía Nebiusx no existe", "Nebius")).toBe(false);
     expect(menciona("Pampa Energía invierte", "Pampa Energia")).toBe(true);
-  });
-});
-
-describe("ratio del CEDEAR", () => {
-  it("solo si da casi entero", () => {
-    expect(ratioAproximado(106.15, 106.15 / 15.2)).toBe(15);
-    expect(ratioAproximado(351.18, 351.18 / 20)).toBe(20);
-    expect(ratioAproximado(100, 100 / 7.5)).toBeNull();
-    expect(ratioAproximado(null, 4)).toBeNull();
-    expect(ratioAproximado(10, 20)).toBeNull();
   });
 });
 

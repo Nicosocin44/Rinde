@@ -156,7 +156,7 @@ Con `VF` = valor final por 100 VN, `P` = precio por 100 VN y `d` = días corrido
 - Costo de comprar USD 1.000: `1.000 × precio al que comprás + comisiones fijas + comisiones %` (desde CriptoYa o la tabla del proveedor).
 - Brecha: `MEP / oficial − 1`.
 - MEP implícito de un bono: `P_ARS(AL30) / P_USD(AL30D)`. CCL: contra la especie C.
-- CEDEAR: `MEP implícito = P_ARS / P_D`; `CCL implícito = P_ARS / P_C`; `CCL contra el subyacente = P_ARS × ratio / P_USA`.
+- CEDEAR: `MEP implícito = P_ARS / P_D`; `CCL implícito = P_ARS / P_C`; `CCL contra el subyacente = P_ARS × ratio / P_USA`. El ratio es el oficial de BYMA (`data/ar/ratios-cedears.ts`); se muestra solo si ese CCL da a menos de 25 % del dólar de hoy. No estimarlo con `P_USA / P_D`: la especie D está en dólar MEP y lo corre lo que mida la brecha con el CCL.
 - Arbitraje (genérico, por ruta): `ganancia neta % = [P_venta_destino × (1 − com_venta) − costos_fijos/monto] / [P_compra_origen × (1 + com_compra)] − 1`. Las restricciones normativas (plazos mínimos, topes, percepciones) van como **parámetros configurables** en `config/countries/ar.ts`, con la fecha de su última revisión. No se codifican en duro: la normativa cambia.
 
 ### 5.7 Calculadoras personales

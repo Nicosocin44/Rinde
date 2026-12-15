@@ -1,9 +1,8 @@
-import { d } from "@/lib/calculos";
 import type { PerfilEmpresa } from "@/lib/data/adapters/wikidata";
 
 /**
  * Ayudas puras para la ficha de un activo que no está en nuestras listas curadas (por ejemplo NBIS):
- * con qué nombre buscarlo en las noticias, una descripción en castellano armada con su perfil y el ratio del CEDEAR.
+ * con qué nombre buscarlo en las noticias, y una descripción en castellano armada con su perfil.
  */
 
 const sinAcentos = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -48,16 +47,4 @@ export function describirEmpresa(p: PerfilEmpresa): string {
   texto += ".";
   if (p.bolsa) texto += ` Cotiza en ${p.bolsa === "Bolsa de Buenos Aires" ? "la Bolsa de Buenos Aires" : p.bolsa}.`;
   return texto;
-}
-
-/**
- * Ratio aproximado del CEDEAR: cuántos CEDEARs equivalen a una acción, comparando el precio de la acción en EE.UU.
- * con el del CEDEAR en dólares. Solo se informa si da casi un número entero (±4 %); si no, null (no se adivina).
- */
-export function ratioAproximado(precioAccionUsd: number | null, precioCedearUsd: number | null): number | null {
-  if (!precioAccionUsd || !precioCedearUsd || precioAccionUsd <= 0 || precioCedearUsd <= 0) return null;
-  const r = d(precioAccionUsd).div(precioCedearUsd).toNumber();
-  if (r < 0.9) return null;
-  const entero = Math.round(r);
-  return Math.abs(r / entero - 1) <= 0.04 ? entero : null;
 }

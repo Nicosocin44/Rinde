@@ -112,6 +112,20 @@ Revisamos el sitio como lo recorre Google: las 197 páginas del mapa abren bien 
 
 ---
 
+## Las fichas de los CEDEARs, con el ratio oficial y lo que la gente pregunta (rama `cedears-ratio-google`, 15/12/2026)
+
+Buscando por qué la ficha de NVDA sale en la página 6 de Google encontramos dos números mal, y cosas que las páginas de arriba tienen y la nuestra no.
+
+- **El ratio estaba mal.** Decía que 23 CEDEARs de NVDA son una acción, y son 24. Lo estimábamos dividiendo el precio en EE.UU. por el del CEDEAR en dólares, que está en dólar MEP: la brecha con el CCL lo corría un 6 % (Apple 19 en vez de 20, Mercado Libre 113 en vez de 120). Ahora sale del **listado oficial de BYMA** (30/11/2026, 455 CEDEARs, en `data/ar/ratios-cedears.ts`).
+- **Se controla solo.** La ficha muestra el ratio si coincide con los precios de hoy. De 309 que se pueden comparar, coinciden 307. En los otros dos (HWM y TEN) no mostramos ninguno.
+- **El rango de 52 semanas no contaba el precio de hoy**: NVDA estaba en $ 8.810 y decía que el mínimo era $ 9.105. Corregido en acciones, CEDEARs, bonos y cripto.
+- **«Cómo funciona el CEDEAR de…»**: cuántos son una acción, qué mueve el precio, cómo se compra y si paga dividendos (el último que informó en sus balances, también por CEDEAR). Va con los números del día; si falta un dato, esa pregunta no aparece.
+- **Datos para Google** (no se ven): el nombre del sitio, que hoy figura como «donderinde.com.ar», y en qué sección está cada ficha.
+
+**Para mantener:** BYMA actualiza el listado cuando suma CEDEARs o cambia un ratio. Está en [su página de CEDEARs](https://www.byma.com.ar/productos/productos-financieros/cedears), abajo de todo.
+
+---
+
 ## Menos consumo de CPU en Vercel (rama `menos-consumo`, 13/12/2026)
 
 > Vercel avisó que el equipo gratis usó el 90 % de las 4 horas de CPU del mes (Fluid Active CPU). Rinde es el 99,5 % (3 h 45 min); Progrun, 1 minuto. Si llega al 100 %, Vercel pausa el sitio hasta el mes siguiente.

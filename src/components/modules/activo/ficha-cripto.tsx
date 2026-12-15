@@ -40,7 +40,7 @@ export function FichaCriptoVista({ f, asOf, estado }: { f: FichaCripto; asOf: st
   // exchanges locales viene con sobreprecio y no coincide con el gráfico.
   const precioUsd = !estable && cierresUsd.length ? cierresUsd.at(-1)!.cierre : c.precioUsd;
 
-  const rango52 = rango(velasBase, unAnioAtras);
+  const rango52 = rango(velasBase, unAnioAtras, estable ? c.precioArs : precioUsd);
   const vol = volatilidadAnual(base, DIAS_CRIPTO, DIAS_CRIPTO);
   const caida = maximaCaida(base, unAnioAtras);
   const brecha = estable && f.mep ? primaContraMep(c.precioArs, f.mep) : null;

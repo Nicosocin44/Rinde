@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ajustarRatios, aPesos, cortarEnSalto, enDolares, estadoDolarImplicito, inflacionEsperadaHasta, maximaCaida, primaContraMep, rango, rendimientos, resumenBono, variacionDesde, volatilidadAnual, type Vela } from "@/lib/calculos";
+import { ajustarRatios, aPesos, conPrecioActual, cortarEnSalto, enDolares, estadoDolarImplicito, inflacionEsperadaHasta, maximaCaida, primaContraMep, rango, rendimientos, resumenBono, variacionDesde, volatilidadAnual, type Vela } from "@/lib/calculos";
 
 // Golden tests de la ficha de un activo, calculados a mano.
 
@@ -80,6 +80,28 @@ describe("ficha de activo", () => {
 });
 
 describe("ficha de bonos, letras y cripto", () => {
+  it("suma el precio en vivo a la historia, con el día de su rueda (AL30D, 15/12/2026)", () => {
+    const historia = [
+      { fecha: "2026-12-11", cierre: 50.8 },
+      { fecha: "2026-12-14", cierre: 50.35 },
+    ];
+    const conHoy = conPrecioActual(historia, 50.51, "2026-12-15");
+    expect(conHoy.at(-1)).toEqual({ fecha: "2026-12-15", cierre: 50.51 });
+    // 50,51 / 50,35 − 1 = 0,32 % (data912 informaba +0,31 %).
+    expect(variacionDesde(conHoy, "2026-12-14")).toBeCloseTo(0.0032, 4);
+    expect(historia).toHaveLength(2);
+  });
+
+  it("no repite la rueda si la historia ya la tiene (fin de semana, feriado o después del cierre), ni suma un precio vacío", () => {
+    const historia = [{ fecha: "2026-12-11", cierre: 50.8 }];
+    expect(conPrecioActual(historia, 50.8, "2026-12-11")).toBe(historia);
+    expect(conPrecioActual(historia, null, "2026-12-14")).toBe(historia);
+    expect(conPrecioActual(historia, 0, "2026-12-14")).toBe(historia);
+    // Con la historia atrasada, el cierre del viernes entra con la fecha del viernes.
+    expect(conPrecioActual([{ fecha: "2026-12-10", cierre: 51.31 }], 50.8, "2026-12-11").at(-1)).toEqual({ fecha: "2026-12-11", cierre: 50.8 });
+    expect(conPrecioActual([], 50.8, "2026-12-11")).toHaveLength(1);
+  });
+
   it("volatilidad de cripto: anualiza con 365 días", () => {
     const serie = Array.from({ length: 21 }, (_, i) => ({ cierre: i % 2 === 0 ? 100 : 110 }));
     const a = Math.log(1.1);

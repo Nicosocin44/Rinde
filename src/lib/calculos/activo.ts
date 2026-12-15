@@ -27,6 +27,17 @@ export function cortarEnSalto<T extends { cierre: number }>(serie: T[], umbral =
   return serie;
 }
 
+/**
+ * Suma a los cierres el precio en vivo. La historia de data912 llega hasta la rueda anterior: sin esto, el gráfico muestra
+ * el cierre de ayer al lado de la variación de hoy. `fecha` es el día de la rueda de ese precio (un sábado, el viernes):
+ * si la historia ya la tiene, no se toca.
+ */
+export function conPrecioActual(serie: { fecha: FechaISO; cierre: number }[], precio: number | null, fecha: FechaISO): { fecha: FechaISO; cierre: number }[] {
+  const ultimo = serie.at(-1);
+  if (!precio || precio <= 0 || (ultimo && ultimo.fecha >= fecha)) return serie;
+  return [...serie, { fecha, cierre: precio }];
+}
+
 /** Último cierre en o antes de una fecha (la serie viene ordenada). */
 function cierreHasta<T extends { fecha: FechaISO; cierre: number }>(serie: T[], fecha: FechaISO): T | null {
   let encontrado: T | null = null;

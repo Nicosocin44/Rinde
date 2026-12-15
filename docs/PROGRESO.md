@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 13/12/2026, menos consumo de CPU en Vercel (rama `menos-consumo`).
+> Escrito para los fundadores. Última actualización: martes 15/12/2026, las fichas de los bonos muestran el precio de hoy (rama `precio-bonos-hoy`).
 
 ## Cómo verlo
 
@@ -9,6 +9,16 @@
 3. Abrir **http://localhost:3000**.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Las fichas de los bonos muestran el precio de hoy (rama `precio-bonos-hoy`, 15/12/2026)
+
+En la ficha de AL30 el precio grande era el del cierre anterior (US$ 50,35) al lado de «+0,33 % hoy», y el de hoy (US$ 50,52) aparecía recién debajo del gráfico. La historia de precios de data912 llega hasta la rueda anterior: la ficha de las acciones le suma el precio en vivo y la de los bonos no lo hacía.
+
+- **Ahora el gráfico termina en el precio en vivo**, en dólares y en pesos, en los 11 bonos. También lo usan la tabla de rendimiento y la máxima caída.
+- **El precio entra con el día de su rueda** (`conPrecioActual` en `src/lib/calculos/activo.ts`): un fin de semana o un feriado es el cierre del último día hábil, y si la historia ya lo tiene no se repite.
+- El gráfico de velas sigue hasta la rueda anterior, como en las acciones: la de hoy todavía no tiene máximo ni mínimo.
 
 ---
 

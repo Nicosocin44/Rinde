@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: martes 15/12/2026, las fichas bajan hasta cuatro veces menos datos (rama `fichas-livianas`).
+> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el cartel de Rinde Pro listo para producción (rama `pro-listo`).
 
 ## Cómo verlo
 
@@ -30,6 +30,20 @@ La ficha de CEPU mandaba 25 años de precios, en pesos y en dólares, aunque el 
 - **Los números no cambian.** Comparamos más de 180.000 precios de 35 fichas (los 11 bonos incluidos) contra el sitio publicado y no hubo ninguno distinto. Los rendimientos, la máxima caída y el rango de 52 semanas se siguen calculando con la historia completa, en el servidor.
 - **Mientras llegan los años anteriores** queda el período de antes con el aviso «Trayendo los años anteriores…»: nunca se ve un «en 5 años» calculado con un año. Si no llegan, vuelve al período de antes y avisa.
 - Vale para acciones, CEDEARs, bonos y cripto. El código: `src/lib/calculos/historia.ts` (qué se manda y cómo se une), `GraficoFicha` y `/api/historia`.
+
+## El cartel de Rinde Pro, listo para producción (rama `pro-listo`, 16/12/2026)
+
+> Lo que faltaba para encender Pro en donderinde.com.ar.
+
+- **Las dos opciones de entrada.** El cartel muestra "Pagar $ 3.990 con Mercado Pago" y "Tengo un código promocional" aunque la persona no haya entrado. El mail se pide recién al tocar una de las dos, y al entrar sigue por donde iba (si eligió el código, el campo ya aparece abierto).
+- **El cartel siempre abre.** Si se tocaba "Pro" apenas cargaba la página, el botón respondía antes que el cartel y el toque se perdía. Ahora el pedido queda anotado y el cartel se abre apenas está listo: 8 de 8 abriendo al instante.
+- **En el celular** se cierra el menú "Más" al abrir el cartel, así no quedan dos ventanas una arriba de la otra.
+- **Funciona aunque no llegue el aviso de Mercado Pago (webhook).** Si la suscripción de Mercado Pago venció en la base, está por vencer o quedó pendiente, el cartel y el chequeo diario le preguntan directamente a Mercado Pago. Así un cobro nuevo o una baja se ven igual.
+- **Para encenderlo en producción:** cargar en Vercel, en Production, `NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY` y `MERCADOPAGO_ACCESS_TOKEN`, y volver a publicar. Con las credenciales **de prueba**:
+  - el cartel y los códigos funcionan;
+  - con Mercado Pago solo puede pagar el comprador de prueba; a cualquier otra persona Mercado Pago le rechaza el mail.
+
+  Al cambiarlas por las de la cuenta de Rinde, cobra de verdad. Hay que cambiar las dos variables, porque son de la misma cuenta.
 
 ## El cartel de Rinde Pro: pago con Mercado Pago y códigos promocionales (rama `rinde-pro`, 15/12/2026)
 

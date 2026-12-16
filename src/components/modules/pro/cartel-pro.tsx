@@ -11,6 +11,7 @@ import { supabase } from "@/lib/cuenta/cliente";
 import { useSesion } from "@/lib/cuenta/sesion";
 import { pesos } from "@/lib/format";
 import { cambiarModo } from "@/lib/preferencias";
+import { confirmarConMercadoPago, llamarPro, suscripcionActual } from "@/lib/pro/api";
 import { guardarPro } from "@/lib/pro/cliente";
 import { esPro, mensajeCanje, normalizarCodigo, type Suscripcion } from "@/lib/pro/estado";
 
@@ -32,23 +33,6 @@ function dia(fecha: string | Date): string {
 
 type Cargado = { estado: "cargando" } | { estado: "listo"; suscripcion: Suscripcion | null } | { estado: "error" };
 
-async function token(): Promise<string | null> {
-  const { data } = (await supabase()?.auth.getSession()) ?? { data: { session: null } };
-  return data.session?.access_token ?? null;
-}
-
-async function llamar<T>(ruta: string, cuerpo?: unknown): Promise<{ ok: true; datos: T } | { ok: false; error: string }> {
-  try {
-    const t = await token();
-    const res = await fetch(ruta, { method: "POST", headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: JSON.stringify(cuerpo ?? {}) });
-    const j = (await res.json().catch(() => ({}))) as T & { error?: string };
-    if (!res.ok) return { ok: false, error: j.error ?? "No pudimos conectarnos. Probá de nuevo en un rato." };
-    return { ok: true, datos: j };
-  } catch {
-    return { ok: false, error: "No pudimos conectarnos. Revisá tu conexión y probá de nuevo." };
-  }
-}
-
 /**
  * El cartel de Rinde Pro: qué incluye, el pago con Mercado Pago (suscripción mensual) y el canje de un código
  * promocional. Pide entrar con el mail: Pro queda asociado a la cuenta, así sirve en el celular y en la compu.
@@ -57,6 +41,8 @@ export function CartelPro({ abierto, onCambio, volviendo }: { abierto: boolean; 
   const sesion = useSesion();
   const toast = useToast();
   const [cargado, setCargado] = useState<Cargado>({ estado: "cargando" });
+  // Lo que eligió antes de entrar con el mail: al entrar, sigue por ahí (el código ya abierto, por ejemplo).
+  const [intencion, setIntencion] = useState<"pagar" | "codigo" | null>(null);
 
   const aplicar = useCallback((s: Suscripcion | null) => {
     guardarPro(s);
@@ -66,15 +52,9 @@ export function CartelPro({ abierto, onCambio, volviendo }: { abierto: boolean; 
   const consultar = useCallback(
     async (conMercadoPago: boolean) => {
       setCargado({ estado: "cargando" });
-      if (conMercadoPago) {
-        const r = await llamar<{ suscripcion: Suscripcion | null }>("/api/pro/confirmar");
-        return r.ok ? aplicar(r.datos.suscripcion) : setCargado({ estado: "error" });
-      }
-      const sb = supabase();
-      if (!sb) return setCargado({ estado: "error" });
-      const { data, error } = await sb.from("suscripciones").select("origen, estado, vence, mp_preapproval_id, codigo").maybeSingle();
-      if (error) return setCargado({ estado: "error" });
-      aplicar((data as Suscripcion | null) ?? null);
+      const s = conMercadoPago ? await confirmarConMercadoPago() : await suscripcionActual();
+      if (s === undefined) return setCargado({ estado: "error" });
+      aplicar(s);
     },
     [aplicar],
   );
@@ -101,13 +81,28 @@ export function CartelPro({ abierto, onCambio, volviendo }: { abierto: boolean; 
 
         {sesion.estado === "no-disponible" && <p className="text-chico text-text-2">Pro no está disponible en este momento. Probá de nuevo más tarde.</p>}
 
-        {sesion.estado === "sin" && (
+        {sesion.estado === "sin" && !intencion && (
+          <div className="flex flex-col gap-4 border-t border-border pt-5" data-testid="opciones-pro">
+            <Button variante="primario" onClick={() => setIntencion("pagar")} data-testid="elegir-pagar">
+              Pagar {pesos(pro.precioMensual, 0)} con Mercado Pago
+            </Button>
+            <Button variante="secundario" onClick={() => setIntencion("codigo")} data-testid="elegir-codigo">
+              Tengo un código promocional
+            </Button>
+            <p className="text-micro">Cobro mensual automático, con tarjeta o dinero en cuenta. Cancelás cuando quieras y seguís con Pro hasta el final del mes que pagaste.</p>
+          </div>
+        )}
+
+        {sesion.estado === "sin" && intencion && (
           <section className="flex flex-col gap-4 border-t border-border pt-5">
             <div className="flex flex-col gap-0.5">
-              <p className="font-medium">Primero, entrá con tu mail</p>
-              <p className="text-chico text-text-2">Pro queda en tu cuenta: lo tenés en el celular y en la compu. Sin contraseña, te llega un código.</p>
+              <p className="font-medium">{intencion === "pagar" ? "Antes de pagar, entrá con tu mail" : "Para canjear el código, entrá con tu mail"}</p>
+              <p className="text-chico text-text-2">Pro queda en tu cuenta: lo tenés en el celular y en la compu. Sin contraseña, te llega un código al mail.</p>
             </div>
             <Ingreso alEntrar={() => toast("Entraste con tu mail")} nota="Usamos tu mail para tu cuenta y para avisarte de tu suscripción. No lo compartimos con nadie." />
+            <button type="button" className="self-start text-chico text-text-2 underline decoration-border-strong underline-offset-4 hover:text-text" onClick={() => setIntencion(null)}>
+              Volver
+            </button>
           </section>
         )}
 
@@ -145,7 +140,7 @@ export function CartelPro({ abierto, onCambio, volviendo }: { abierto: boolean; 
               </div>
             )}
             <Pagar emailCuenta={sesion.email} />
-            <Canje alCanjear={(s) => { aplicar(s); toast("Código canjeado: ya tenés Pro"); }} />
+            <Canje abiertoAlInicio={intencion === "codigo"} alCanjear={(s) => { aplicar(s); toast("Código canjeado: ya tenés Pro"); }} />
           </>
         )}
       </div>
@@ -183,7 +178,7 @@ function Pagar({ emailCuenta }: { emailCuenta: string }) {
     e.preventDefault();
     setEnviando(true);
     setError(null);
-    const r = await llamar<{ linkDePago: string }>("/api/pro/suscribirse", { email: email.trim() });
+    const r = await llamarPro<{ linkDePago: string }>("/api/pro/suscribirse", { email: email.trim() });
     if (!r.ok) {
       setEnviando(false);
       return setError(r.error);
@@ -213,8 +208,8 @@ function Pagar({ emailCuenta }: { emailCuenta: string }) {
   );
 }
 
-function Canje({ alCanjear }: { alCanjear: (s: Suscripcion) => void }) {
-  const [abierto, setAbierto] = useState(false);
+function Canje({ alCanjear, abiertoAlInicio = false }: { alCanjear: (s: Suscripcion) => void; abiertoAlInicio?: boolean }) {
+  const [abierto, setAbierto] = useState(abiertoAlInicio);
   const [codigo, setCodigo] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -236,7 +231,7 @@ function Canje({ alCanjear }: { alCanjear: (s: Suscripcion) => void }) {
   if (!abierto) {
     return (
       <button type="button" className="self-start text-chico text-text-2 underline decoration-border-strong underline-offset-4 hover:text-text" onClick={() => setAbierto(true)} data-testid="abrir-codigo">
-        ¿Tenés un código?
+        ¿Tenés un código promocional?
       </button>
     );
   }
@@ -295,7 +290,7 @@ function ConPro({ suscripcion: s, alActivar, alCambiar }: { suscripcion: Suscrip
   const cancelar = async () => {
     setCancelando(true);
     setError(null);
-    const r = await llamar<{ suscripcion: Suscripcion | null }>("/api/pro/cancelar");
+    const r = await llamarPro<{ suscripcion: Suscripcion | null }>("/api/pro/cancelar");
     setCancelando(false);
     if (!r.ok) return setError(r.error);
     setConfirmando(false);

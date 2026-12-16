@@ -49,8 +49,20 @@ export function olvidarPro() {
   guardarPro(null);
 }
 
+// El botón Pro y el cartel se cargan por separado: si se toca "Pro" antes de que el cartel esté listo, el pedido queda
+// anotado acá y el cartel se abre apenas se monta.
+let pedidoPendiente = false;
+
 export function abrirPro() {
+  pedidoPendiente = true;
   window.dispatchEvent(new Event(EVENTO_ABRIR_PRO));
+}
+
+/** Para el cartel: si hubo un pedido de abrirlo (y lo da por atendido). */
+export function tomarPedidoPro(): boolean {
+  const habia = pedidoPendiente;
+  pedidoPendiente = false;
+  return habia;
 }
 
 /** Lo que hacen el botón Simple/Pro y la paleta: sin Pro, en vez de pasar a Pro se abre el cartel. */

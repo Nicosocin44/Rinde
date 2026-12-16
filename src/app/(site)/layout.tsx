@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { VigiaAlertas } from "@/components/modules/alertas/vigia";
+import { AnfitrionPro } from "@/components/modules/pro/anfitrion-pro";
 import { BottomBar } from "@/components/shell/bottom-bar";
 import { AtajoPaleta } from "@/components/shell/atajo-paleta";
 import { Footer } from "@/components/shell/footer";
@@ -36,6 +37,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </Suspense>
         <AtajoPaleta />
         <VigiaAlertas />
+        <Suspense>
+          <AnfitrionPro />
+        </Suspense>
       </ToastProvider>
     </ShellProvider>
   );

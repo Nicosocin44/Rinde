@@ -6,7 +6,8 @@ import { AnimatePresence, m } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { cambiarModo, cambiarTema, usePreferencias } from "@/lib/preferencias";
+import { cambiarTema, usePreferencias } from "@/lib/preferencias";
+import { pedirModo } from "@/lib/pro/cliente";
 import { useShell } from "./shell-context";
 
 export type ItemBusqueda = {
@@ -78,7 +79,7 @@ export function CommandPalette() {
 
   const acciones: (ItemBusqueda & { ejecutar?: () => void })[] = useMemo(
     () => [
-      { id: "a-modo", titulo: modo === "pro" ? "Pasar a modo Simple" : "Pasar a modo Pro", detalle: "Más o menos detalle técnico", grupo: "Acciones", ejecutar: () => cambiarModo(modo === "pro" ? "simple" : "pro") },
+      { id: "a-modo", titulo: modo === "pro" ? "Pasar a modo Simple" : "Pasar a modo Pro", detalle: "Más o menos detalle técnico", grupo: "Acciones", ejecutar: () => pedirModo(modo === "pro" ? "simple" : "pro") },
       { id: "a-tema", titulo: tema === "dark" ? "Tema claro" : "Tema oscuro", grupo: "Acciones", ejecutar: () => cambiarTema(tema === "dark" ? "light" : "dark") },
     ],
     [modo, tema],

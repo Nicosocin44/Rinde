@@ -44,10 +44,10 @@ export function VigiaAlertas() {
     let vivo = true;
     const revisar = async () => {
       if (document.hidden || !vivo) return;
-      const { listarAlertas, guardarAlerta } = await import("@/lib/alertas/almacen");
-      const alertas = (await listarAlertas()).filter((a) => a.activa);
-      if (alertas.length === 0) return;
       try {
+        const { listarAlertas, guardarAlerta } = await import("@/lib/alertas/almacen");
+        const alertas = (await listarAlertas()).filter((a) => a.activa);
+        if (alertas.length === 0) return;
         const { fotoConActivos, tickersDeAlertas } = await import("@/lib/alertas/foto");
         const foto = await fotoConActivos(tickersDeAlertas(alertas), await vencimientosLocales());
         if (!foto) return;
@@ -60,7 +60,7 @@ export function VigiaAlertas() {
           }
         }
       } catch {
-        // Sin conexión: se reintenta en la próxima vuelta.
+        // Sin conexión (o la cuenta no respondió): se reintenta en la próxima vuelta.
       }
     };
     const ocioso = (cb: () => void) => (typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(cb, { timeout: 6000 }) : setTimeout(cb, 4000));

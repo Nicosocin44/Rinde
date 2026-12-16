@@ -2,6 +2,16 @@
 
 > Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el botón Pro abre el cartel aunque el navegador crea que ya tenés Pro (rama `pro-boton`).
 
+## Cómo verlo
+
+1. Si la compu no tiene pnpm: `npm install -g pnpm` (una sola vez).
+2. En la carpeta del proyecto: `pnpm install` y después `pnpm dev`.
+3. Abrir **http://localhost:3000**.
+
+Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
 ## El botón Pro abre el cartel aunque el navegador crea que ya tenés Pro (rama `pro-boton`, 16/12/2026)
 
 > Nico: "en mi cuenta pongo Pro y no me salta el cartel… me paso a Simple, pongo de vuelta Pro y no pasa nada". En la base, su cuenta no tiene Pro: solo la suscripción de prueba, pendiente.
@@ -14,15 +24,33 @@
 ### Decisiones para revisar
 - **Tocar "Pro" estando en Pro abre el cartel** con el estado de la suscripción. Es la única forma de verlo y de cancelar desde el sitio.
 
-## Cómo verlo
+## El Inicio le dice a Google su dirección correcta (rama `inicio-direccion-google`, 16/12/2026)
 
-1. Si la compu no tiene pnpm: `npm install -g pnpm` (una sola vez).
-2. En la carpeta del proyecto: `pnpm install` y después `pnpm dev`.
-3. Abrir **http://localhost:3000**.
+> En Google, arriba del enlace dice "donderinde.com.ar" y queremos que diga "Rinde".
 
-Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+- **El nombre ya estaba declarado** en el Inicio desde el 16/12 ("Rinde"; si Google no lo acepta, "Dónde Rinde"), como pide Google.
+- **Pero había un error del 15/12:** el Inicio publicado decía que su dirección era `/index` (el nombre que usa Vercel por dentro) en vez de la raíz del sitio. Google toma el nombre del sitio de la raíz, así que lo podía confundir. Ahora la dirección va escrita. Miramos otras nueve páginas en vivo y están bien.
+- **Lo decide Google:** puede tardar de unos días a varias semanas. Si en un mes sigue el dominio, la alternativa es poner "Dónde Rinde" como nombre principal, que coincide con la dirección web.
 
----
+## Alertas por mail para Rinde Pro (rama `alertas-mail`, 16/12/2026)
+
+> Pedido: "Terminemos de armar los reportes y las alertas del plan Pro".
+
+- **Con Rinde Pro, las alertas llegan por mail,** aunque no tengas Rinde abierto. Vercel las revisa cada 10 minutos con los mismos datos que el sitio. Llega un mail cuando una alerta empieza a cumplirse, no en cada revisión mientras sigue cumpliéndose. Si deja de cumplirse y vuelve, llega otro, como mucho uno cada 12 horas por alerta. Si en la misma revisión se cumplen varias, van en un solo mail.
+- **Las alertas pasan a la cuenta:** con sesión se guardan en la base (tabla `alertas`) y se ven en el celular y en la compu. Las que había en el navegador se suben solas la primera vez. Sin sesión, todo sigue como antes, en el navegador.
+- **Con Pro, hasta 20 alertas activas** (sin Pro, 3). El cartel de Pro ahora lo dice.
+- **En /alertas,** "¿Cómo te avisamos?" cambia según el caso. Sin Pro, invita a ver Rinde Pro. Con Pro, muestra a qué mail llegan y un interruptor para apagarlas. Cada mail trae "Dejar de recibir alertas por mail", que lleva a la misma página de baja del informe.
+- **Si una fuente no responde,** la alerta queda como estaba: una caída no cuenta como "dejó de cumplirse" y no dispara un mail repetido. Si el mail falla, se reintenta a los 10 minutos.
+- **Sin duplicados:** antes de mandar, cada alerta se marca en la base (tabla `alertas_envios`). Si Vercel llama dos veces a la vez, solo una manda el mail.
+- **Tests:** 15 nuevos en `tests/alertas-mail.test.ts`. La prueba de punta a punta de crear una alerta sin sesión sigue pasando.
+
+**Antes de publicar:** aplicar la migración `0005_alertas.sql` a la base. Si no, a los que tienen sesión /alertas les muestra "No pudimos traer tus alertas". También tienen que estar `RESEND_API_KEY` y `CRON_SECRET`, las mismas del informe.
+
+### Decisiones para revisar
+- **Cada 10 minutos, también de noche** (el blue y USDT se mueven fuera del horario de la bolsa). Revisar más seguido sube el consumo de Vercel.
+- **Un mail cada 12 horas por alerta, como mucho.**
+- **Si la alerta ya se cumple cuando la creás,** llega el mail en la revisión siguiente.
+- **Hasta 20 alertas activas con Pro.**
 
 ## El informe semanal Pro: domingos a las 10, por mail y en PDF (rama `informe-semanal`, 16/12/2026)
 

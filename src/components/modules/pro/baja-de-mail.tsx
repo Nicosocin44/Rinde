@@ -3,13 +3,33 @@
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 
-/** Dejar de recibir (o volver a recibir) el informe semanal, con el token del link del mail. */
-export function BajaDeMail({ token, inicial }: { token: string; inicial: { informe: boolean } | null }) {
-  const [informe, setInforme] = useState(inicial?.informe ?? null);
+type Que = "informe" | "alertas";
+
+const TEXTOS: Record<Que, { pregunta: string; explica: string; listo: string; detalle: string; seguir: string }> = {
+  informe: {
+    pregunta: "¿Dejás de recibir el informe semanal?",
+    explica: "Es el mail de los domingos a las 10 con el PDF de la semana. Tu Rinde Pro sigue igual, y lo podés volver a activar cuando quieras.",
+    listo: "Listo, no te lo mandamos más",
+    detalle: "Ya no vas a recibir el informe semanal por mail. Si cambiás de idea, lo activás de nuevo acá.",
+    seguir: "Seguir recibiéndolo",
+  },
+  alertas: {
+    pregunta: "¿Dejás de recibir las alertas por mail?",
+    explica: "Tus alertas siguen activas y te seguimos avisando dentro de Rinde. Lo podés volver a activar cuando quieras, acá o en Alertas.",
+    listo: "Listo, no te mandamos más alertas por mail",
+    detalle: "Te seguimos avisando dentro de Rinde mientras tengas una pestaña abierta. Si cambiás de idea, lo activás de nuevo acá.",
+    seguir: "Seguir recibiéndolas",
+  },
+};
+
+/** Dejar de recibir (o volver a recibir) un tipo de mail de Rinde, con el token del link del mail. */
+export function BajaDeMail({ token, que = "informe", inicial }: { token: string; que?: Que; inicial: boolean | null }) {
+  const [recibe, setRecibe] = useState(inicial);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = TEXTOS[que];
 
-  if (informe === null) {
+  if (recibe === null) {
     return (
       <section className="rounded-(--radius-card) border border-border bg-surface p-6 sm:p-8">
         <h2 className="font-display text-2xl font-bold tracking-tight">Este link no sirve</h2>
@@ -22,10 +42,10 @@ export function BajaDeMail({ token, inicial }: { token: string; inicial: { infor
     setEnviando(true);
     setError(null);
     try {
-      const r = await fetch(`/api/mail/baja?t=${encodeURIComponent(token)}&que=informe${activar ? "&activar=1" : ""}`, { method: "POST" });
-      const cuerpo = (await r.json()) as { informe?: boolean; error?: string };
-      if (!r.ok || cuerpo.informe === undefined) throw new Error(cuerpo.error ?? "No pudimos guardar el cambio.");
-      setInforme(cuerpo.informe);
+      const r = await fetch(`/api/mail/baja?t=${encodeURIComponent(token)}&que=${que}${activar ? "&activar=1" : ""}`, { method: "POST" });
+      const cuerpo = (await r.json()) as Partial<Record<Que, boolean>> & { error?: string };
+      if (!r.ok || cuerpo[que] === undefined) throw new Error(cuerpo.error ?? "No pudimos guardar el cambio.");
+      setRecibe(cuerpo[que]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "No pudimos guardar el cambio.");
     } finally {
@@ -35,23 +55,23 @@ export function BajaDeMail({ token, inicial }: { token: string; inicial: { infor
 
   return (
     <section className="rounded-(--radius-card) border border-border bg-surface p-6 sm:p-8" aria-live="polite">
-      {informe ? (
+      {recibe ? (
         <>
-          <h2 className="font-display text-2xl font-bold tracking-tight">¿Dejás de recibir el informe semanal?</h2>
-          <p className="mt-2 text-text-2">Es el mail de los domingos a las 10 con el PDF de la semana. Tu Rinde Pro sigue igual, y lo podés volver a activar cuando quieras.</p>
+          <h2 className="font-display text-2xl font-bold tracking-tight">{t.pregunta}</h2>
+          <p className="mt-2 text-text-2">{t.explica}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button variante="primario" onClick={() => cambiar(false)} disabled={enviando} data-testid="confirmar-baja-mail">
               Dejar de recibirlo
             </Button>
-            <ButtonLink href="/" variante="fantasma">
-              Seguir recibiéndolo
+            <ButtonLink href={que === "alertas" ? "/alertas" : "/"} variante="fantasma">
+              {t.seguir}
             </ButtonLink>
           </div>
         </>
       ) : (
         <>
-          <h2 className="font-display text-2xl font-bold tracking-tight">Listo, no te lo mandamos más</h2>
-          <p className="mt-2 text-text-2">Ya no vas a recibir el informe semanal por mail. Si cambiás de idea, lo activás de nuevo acá.</p>
+          <h2 className="font-display text-2xl font-bold tracking-tight">{t.listo}</h2>
+          <p className="mt-2 text-text-2">{t.detalle}</p>
           <div className="mt-6">
             <Button variante="secundario" onClick={() => cambiar(true)} disabled={enviando}>
               Volver a recibirlo

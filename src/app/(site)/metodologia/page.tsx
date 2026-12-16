@@ -547,6 +547,26 @@ Monto actualizado = monto × índice destino / índice origen   (índice = produ
     contenido: <p>Solo mostramos eventos con fecha cierta: vencimientos de letras, pagos de los bonos soberanos y feriados. El calendario completo (IPC del INDEC, licitaciones del Tesoro) llega en la próxima versión.</p>,
   },
   {
+    id: "alertas",
+    titulo: "Alertas",
+    contenido: (
+      <>
+        <p>
+          Cada alerta se compara con los mismos datos que ves en el sitio: el dólar de venta, la mejor tasa sin plazo, la mejor LECAP de 20 a 75 días contra el mejor plazo fijo a 30 días, el precio más barato para comprar
+          dólares o USDT, el precio de hoy de cada activo y lo que vence en tu cartera.
+        </p>
+        <ul>
+          <li>Con una pestaña de Rinde abierta, las revisamos cada 3 minutos y te avisamos en el sitio la primera vez en el día que se cumple cada una.</li>
+          <li>
+            Con Rinde Pro, además, las revisa el servidor cada 10 minutos y te manda un mail cuando una empieza a cumplirse. Si sigue cumpliéndose, no te volvemos a escribir. Si deja de cumplirse y vuelve a cumplirse, sí, pero
+            como mucho una vez cada 12 horas por alerta. Si una fuente no responde, esperamos a la revisión siguiente.
+          </li>
+          <li>Sin cuenta, las alertas se guardan en tu navegador. Con cuenta, en tu cuenta.</li>
+        </ul>
+      </>
+    ),
+  },
+  {
     id: "informe",
     titulo: "Informe semanal Pro",
     contenido: (

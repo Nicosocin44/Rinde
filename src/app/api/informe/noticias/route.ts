@@ -1,5 +1,5 @@
 import { guardarNoticias } from "@/lib/informe/noticias";
-import { autorizado, respuesta } from "../programado";
+import { autorizado, respuesta } from "@/lib/programado";
 
 /** Cada dos horas (vercel.json): guarda las noticias de los medios para el informe del domingo. */
 export const dynamic = "force-dynamic";

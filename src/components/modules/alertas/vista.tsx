@@ -4,14 +4,18 @@ import { Bell, Plus, Trash2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/estados";
+import { EmptyState, ErrorState } from "@/components/ui/estados";
 import { MoneyInput, NumberField } from "@/components/ui/money-input";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
-import { alCambiarAlertas, borrarAlerta, guardarAlerta, listarAlertas } from "@/lib/alertas/almacen";
+import { alCambiarAlertas, borrarAlerta, guardarAlerta, limiteDeAlertas, listarAlertas, mensajeLimite } from "@/lib/alertas/almacen";
 import { describir, evaluar, LIMITE_GRATIS, type Alerta, type FotoMercado } from "@/lib/alertas/evaluar";
+import { PRO_ACTIVO } from "@/config/pro";
+import { supabase } from "@/lib/cuenta/cliente";
+import { useSesion, type Sesion } from "@/lib/cuenta/sesion";
 import type { TipoDolar } from "@/lib/data/types";
+import { abrirPro } from "@/lib/pro/cliente";
 import { hace } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { fotoConActivos, tickersDeAlertas } from "@/lib/alertas/foto";
@@ -19,6 +23,25 @@ import { vencimientosLocales } from "./vigia";
 
 /** Los tipos que se crean desde esta pantalla (la alerta de un activo se crea desde su ficha). */
 type TipoAlerta = Exclude<Alerta["tipo"], "activo">;
+
+/** Interruptor de encendido y apagado (las alertas y los mails). */
+function Interruptor({ encendido, etiqueta, onClick, disabled, testid }: { encendido: boolean; etiqueta: string; onClick: () => void; disabled?: boolean; testid?: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={encendido}
+      aria-label={etiqueta}
+      onClick={onClick}
+      disabled={disabled}
+      data-testid={testid}
+      className={cn("relative h-[26px] w-[44px] shrink-0 rounded-full transition-colors disabled:opacity-50", encendido ? "bg-accent" : "bg-surface-2 ring-1 ring-border-strong ring-inset")}
+    >
+      {/* `left-0`: dentro de un <button> el contenido va centrado, y sin él el círculo arrancaba del medio y se salía. */}
+      <span className={cn("absolute top-[3px] left-0 size-5 rounded-full bg-white shadow-(--shadow-thumb) transition-transform duration-(--duration-short) ease-(--ease-standard)", encendido ? "translate-x-[21px]" : "translate-x-[3px]")} />
+    </button>
+  );
+}
 
 /** Una alerta con su estado actual. Se usa también en Inicio (sección de producto) con datos de ejemplo. */
 export function FilaAlerta({ alerta, foto, onBorrar, onToggle }: { alerta: Alerta; foto: FotoMercado | null; onBorrar?: () => void; onToggle?: () => void }) {
@@ -39,19 +62,7 @@ export function FilaAlerta({ alerta, foto, onBorrar, onToggle }: { alerta: Alert
           {alerta.ultimaVez && <> · avisada {hace(alerta.ultimaVez)}</>}
         </p>
       </div>
-      {onToggle && (
-        <button
-          type="button"
-          role="switch"
-          aria-checked={alerta.activa}
-          aria-label={alerta.activa ? "Pausar alerta" : "Activar alerta"}
-          onClick={onToggle}
-          className={cn("relative h-[26px] w-[44px] shrink-0 rounded-full transition-colors", alerta.activa ? "bg-accent" : "bg-surface-2 ring-1 ring-border-strong ring-inset")}
-        >
-          {/* `left-0`: dentro de un <button> el contenido va centrado, y sin él el círculo arrancaba del medio y se salía. */}
-          <span className={cn("absolute top-[3px] left-0 size-5 rounded-full bg-white shadow-(--shadow-thumb) transition-transform duration-(--duration-short) ease-(--ease-standard)", alerta.activa ? "translate-x-[21px]" : "translate-x-[3px]")} />
-        </button>
-      )}
+      {onToggle && <Interruptor encendido={alerta.activa} etiqueta={alerta.activa ? "Pausar alerta" : "Activar alerta"} onClick={onToggle} />}
       {onBorrar && (
         <button type="button" onClick={onBorrar} aria-label="Borrar alerta" className="inline-flex size-10 items-center justify-center rounded-(--radius-control) text-text-3 hover:bg-surface-2 hover:text-loss">
           <Trash2 className="size-4" />
@@ -64,20 +75,38 @@ export function FilaAlerta({ alerta, foto, onBorrar, onToggle }: { alerta: Alert
 export function AlertasVista() {
   const params = useSearchParams();
   const toast = useToast();
+  const sesion = useSesion();
   const [alertas, setAlertas] = useState<Alerta[] | null>(null);
+  const [errorLista, setErrorLista] = useState(false);
   const [foto, setFoto] = useState<FotoMercado | null>(null);
   const [crear, setCrear] = useState(params.get("nueva") === "1");
-
+  // El límite depende de Pro, que se guarda en el navegador: se lee después de montar (el servidor no lo sabe).
+  const [plan, setPlan] = useState<{ limite: number; pro: boolean }>({ limite: LIMITE_GRATIS, pro: false });
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Pro se guarda en el navegador: solo existe después de montar
+    setPlan(limiteDeAlertas());
+  }, [sesion]);
+
+  // Con sesión, las alertas están en la cuenta: se vuelven a leer al entrar o salir.
+  const quien = sesion.estado === "con" ? sesion.id : sesion.estado;
+  useEffect(() => {
+    if (quien === "cargando") return;
     let vivo = true;
-    const leer = () => listarAlertas().then((a) => vivo && setAlertas(a));
-    void leer();
-    const desuscribir = alCambiarAlertas(() => void leer());
+    const leer = (fresca: boolean) =>
+      listarAlertas({ fresca })
+        .then((a) => {
+          if (!vivo) return;
+          setAlertas(a);
+          setErrorLista(false);
+        })
+        .catch(() => vivo && setErrorLista(true));
+    void leer(true);
+    const desuscribir = alCambiarAlertas(() => void leer(false));
     return () => {
       vivo = false;
       desuscribir();
     };
-  }, []);
+  }, [quien]);
   // La foto se vuelve a pedir cuando cambia la lista: así una alerta nueva de un activo trae su precio.
   const tickersAlertas = tickersDeAlertas(alertas ?? []).sort().join(",");
   useEffect(() => {
@@ -92,7 +121,17 @@ export function AlertasVista() {
   }, [tickersAlertas]);
 
   const activas = alertas?.filter((a) => a.activa).length ?? 0;
-  const lleno = activas >= LIMITE_GRATIS;
+  const lleno = activas >= plan.limite;
+  const guardar = async (a: Alerta, listo?: string) => {
+    try {
+      await guardarAlerta(a);
+      if (listo) toast(listo);
+      return true;
+    } catch {
+      toast("No pudimos guardar el cambio. Probá de nuevo en un rato.");
+      return false;
+    }
+  };
 
   return (
     <div className="flex flex-col gap-10" data-testid="alertas">
@@ -101,16 +140,18 @@ export function AlertasVista() {
           <p className="text-label">Alertas activas</p>
           <p className="tabular text-hero">
             {activas}
-            <span className="text-[0.4em] font-medium text-text-3"> de {LIMITE_GRATIS}</span>
+            <span className="text-[0.4em] font-medium text-text-3"> de {plan.limite}</span>
           </p>
         </div>
-        <Button variante="primario" tamano="lg" onClick={() => (lleno ? toast(`El plan gratuito permite ${LIMITE_GRATIS} alertas activas. Pausá una para crear otra.`) : setCrear(true))} data-testid="nueva-alerta">
+        <Button variante="primario" tamano="lg" onClick={() => (lleno ? toast(mensajeLimite(plan)) : setCrear(true))} disabled={errorLista} data-testid="nueva-alerta">
           <Plus />
           Nueva alerta
         </Button>
       </div>
 
-      {alertas && alertas.length === 0 ? (
+      {errorLista ? (
+        <ErrorState titulo="No pudimos traer tus alertas." detalle="Están guardadas en tu cuenta. Probá de nuevo en un rato: no hace falta crearlas otra vez." />
+      ) : alertas && alertas.length === 0 ? (
         <EmptyState titulo="Todavía no tenés alertas." ayuda="Por ejemplo: avisame si el MEP pasa $ 1.650, si una billetera paga más de 25 % o si mi plazo fijo vence en 3 días." />
       ) : (
         <ul className="border-t border-border" data-testid="lista-alertas">
@@ -120,33 +161,110 @@ export function AlertasVista() {
               alerta={a}
               foto={foto}
               onBorrar={async () => {
-                await borrarAlerta(a.id);
-                toast("Alerta borrada");
+                try {
+                  await borrarAlerta(a.id);
+                  toast("Alerta borrada");
+                } catch {
+                  toast("No pudimos borrar la alerta. Probá de nuevo en un rato.");
+                }
               }}
               onToggle={async () => {
-                if (!a.activa && lleno) return toast(`Ya tenés ${LIMITE_GRATIS} alertas activas.`);
-                await guardarAlerta({ ...a, activa: !a.activa });
+                if (!a.activa && lleno) return toast(mensajeLimite(plan));
+                await guardar({ ...a, activa: !a.activa });
               }}
             />
           ))}
         </ul>
       )}
 
-      <div className="max-w-2xl text-chico text-text-2">
-        <p className="mb-1 font-medium text-text">¿Cómo te avisamos?</p>
-        Por ahora, dentro del sitio: mientras tengas {""}
-        una pestaña abierta, revisamos tus alertas cada 3 minutos y te mostramos un aviso cuando se cumplen. Pronto: notificaciones en el celular, email y Telegram. Tus alertas se guardan solo en este navegador.
-      </div>
+      <ComoAvisamos sesion={sesion} pro={plan.pro} />
 
       <Sheet abierto={crear} onCambio={setCrear} titulo="Nueva alerta">
         <FormAlerta
           onCrear={async (a) => {
-            await guardarAlerta(a);
-            setCrear(false);
-            toast("Alerta creada");
+            if (await guardar(a, "Alerta creada")) setCrear(false);
           }}
         />
       </Sheet>
+    </div>
+  );
+}
+
+/** Cómo llegan los avisos: en el sitio siempre; por mail, con Rinde Pro (con el interruptor para apagarlos). */
+function ComoAvisamos({ sesion, pro }: { sesion: Sesion; pro: boolean }) {
+  const conCuenta = sesion.estado === "con";
+  return (
+    <div className="max-w-2xl text-chico text-text-2" data-testid="como-avisamos">
+      <p className="mb-1 font-medium text-text">¿Cómo te avisamos?</p>
+      {conCuenta && pro ? (
+        <>
+          <p>
+            Por mail a <span className="font-medium text-text">{sesion.email}</span>, cuando una alerta empieza a cumplirse. Las revisamos cada 10 minutos, aunque no tengas Rinde abierto, y te escribimos como mucho
+            una vez cada 12 horas por alerta. Con una pestaña abierta, además, te avisamos acá.
+          </p>
+          <MailDeAlertas usuario={sesion.id} />
+        </>
+      ) : (
+        <>
+          <p>
+            Mientras tengas una pestaña de Rinde abierta, revisamos tus alertas cada 3 minutos y te mostramos un aviso. {conCuenta ? "Tus alertas se guardan en tu cuenta." : "Tus alertas se guardan en este navegador."}
+            {PRO_ACTIVO && " Con Rinde Pro también te llegan por mail, aunque no tengas Rinde abierto."}
+          </p>
+          {PRO_ACTIVO && (
+            <Button variante="secundario" tamano="sm" className="mt-3" onClick={abrirPro}>
+              Ver Rinde Pro
+            </Button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** El interruptor de los mails de alertas (tabla `avisos_mail`, la misma del link "Dejar de recibir" de los mails). */
+function MailDeAlertas({ usuario }: { usuario: string }) {
+  const toast = useToast();
+  const [encendido, setEncendido] = useState<boolean | null>(null);
+  const [guardando, setGuardando] = useState(false);
+
+  useEffect(() => {
+    let vivo = true;
+    void (async () => {
+      const sb = supabase();
+      if (!sb) return;
+      const { data } = await sb.from("avisos_mail").select("alertas").eq("user_id", usuario).maybeSingle();
+      if (vivo) setEncendido(data ? Boolean(data.alertas) : true);
+    })();
+    return () => {
+      vivo = false;
+    };
+  }, [usuario]);
+
+  async function cambiar() {
+    const sb = supabase();
+    if (!sb || encendido === null) return;
+    const nuevo = !encendido;
+    setGuardando(true);
+    try {
+      const { data, error } = await sb.from("avisos_mail").update({ alertas: nuevo }).eq("user_id", usuario).select("alertas");
+      if (error) throw error;
+      if (!data?.length) {
+        const r = await sb.from("avisos_mail").insert({ user_id: usuario, alertas: nuevo });
+        if (r.error) throw r.error;
+      }
+      setEncendido(nuevo);
+      toast(nuevo ? "Listo: te avisamos por mail." : "Listo: no te mandamos más mails de alertas. Te seguimos avisando acá.");
+    } catch {
+      toast("No pudimos guardar el cambio. Probá de nuevo en un rato.");
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <div className="mt-4 flex items-center gap-3">
+      <Interruptor encendido={encendido ?? true} etiqueta="Avisarme por mail" onClick={cambiar} disabled={encendido === null || guardando} testid="mail-alertas" />
+      <span className="text-[15px] text-text">Avisarme por mail</span>
     </div>
   );
 }

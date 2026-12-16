@@ -25,8 +25,8 @@ export async function llamarPro<T>(ruta: string, cuerpo?: unknown): Promise<{ ok
 }
 
 /** Le pregunta a Mercado Pago por las suscripciones del usuario y devuelve cómo quedó. */
-export async function confirmarConMercadoPago(): Promise<Suscripcion | null | undefined> {
-  const r = await llamarPro<{ suscripcion: Suscripcion | null }>("/api/pro/confirmar");
+export async function confirmarConMercadoPago(preapprovalId?: string | null): Promise<Suscripcion | null | undefined> {
+  const r = await llamarPro<{ suscripcion: Suscripcion | null }>("/api/pro/confirmar", preapprovalId ? { preapproval_id: preapprovalId } : {});
   return r.ok ? r.datos.suscripcion : undefined;
 }
 

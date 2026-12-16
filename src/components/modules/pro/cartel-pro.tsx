@@ -37,7 +37,18 @@ type Cargado = { estado: "cargando" } | { estado: "listo"; suscripcion: Suscripc
  * El cartel de Rinde Pro: qué incluye, el pago con Mercado Pago (suscripción mensual) y el canje de un código
  * promocional. Pide entrar con el mail: Pro queda asociado a la cuenta, así sirve en el celular y en la compu.
  */
-export function CartelPro({ abierto, onCambio, volviendo }: { abierto: boolean; onCambio: (abierto: boolean) => void; volviendo: boolean }) {
+export function CartelPro({
+  abierto,
+  onCambio,
+  volviendo,
+  preapprovalId = null,
+}: {
+  abierto: boolean;
+  onCambio: (abierto: boolean) => void;
+  volviendo: boolean;
+  /** El número de suscripción que manda Mercado Pago al volver de pagar. */
+  preapprovalId?: string | null;
+}) {
   const sesion = useSesion();
   const toast = useToast();
   const [cargado, setCargado] = useState<Cargado>({ estado: "cargando" });
@@ -52,11 +63,11 @@ export function CartelPro({ abierto, onCambio, volviendo }: { abierto: boolean; 
   const consultar = useCallback(
     async (conMercadoPago: boolean) => {
       setCargado({ estado: "cargando" });
-      const s = conMercadoPago ? await confirmarConMercadoPago() : await suscripcionActual();
+      const s = conMercadoPago ? await confirmarConMercadoPago(preapprovalId) : await suscripcionActual();
       if (s === undefined) return setCargado({ estado: "error" });
       aplicar(s);
     },
-    [aplicar],
+    [aplicar, preapprovalId],
   );
 
   const idSesion = sesion.estado === "con" ? sesion.id : null;

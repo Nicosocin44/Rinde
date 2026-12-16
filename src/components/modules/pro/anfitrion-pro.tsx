@@ -21,6 +21,7 @@ export function AnfitrionPro() {
   const [montado, setMontado] = useState(false);
   const [abierto, setAbierto] = useState(false);
   const [volviendo, setVolviendo] = useState(false);
+  const [preapprovalId, setPreapprovalId] = useState<string | null>(null);
   const { setMasAbierto } = useShell();
 
   useEffect(() => {
@@ -42,6 +43,7 @@ export function AnfitrionPro() {
     if (!PRO_ACTIVO || vuelta !== "listo") return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- la vuelta de Mercado Pago llega en la URL
     setVolviendo(true);
+    setPreapprovalId(params.get("preapproval_id"));
     setMontado(true);
     setAbierto(true);
     // Saca el ?pro=listo de la barra, para que recargar no vuelva a abrir el cartel.
@@ -62,6 +64,7 @@ export function AnfitrionPro() {
     <CartelPro
       abierto={abierto}
       volviendo={volviendo}
+      preapprovalId={preapprovalId}
       onCambio={(a) => {
         setAbierto(a);
         if (!a) setVolviendo(false);

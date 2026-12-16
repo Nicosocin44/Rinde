@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { esPro } from "@/lib/pro/estado";
 import { crearSuscripcion, mercadoPagoDisponible } from "@/lib/pro/mercadopago";
-import { leerSuscripcion, usuarioDelPedido } from "@/lib/pro/servidor";
+import { guardarDesdeMercadoPago, leerSuscripcion, usuarioDelPedido } from "@/lib/pro/servidor";
 import { fallo, json } from "../respuestas";
 
 const cuerpo = z.object({ email: z.email().max(200) });
@@ -16,7 +16,12 @@ export async function POST(req: Request) {
 
   try {
     if (esPro(await leerSuscripcion(usuario.id))) return json({ error: "Ya tenés Pro." }, 409);
-    const { linkDePago } = await crearSuscripcion({ userId: usuario.id, email: datos.data.email.trim(), volverA: urlDeVuelta(req) });
+    const { id, linkDePago } = await crearSuscripcion({ userId: usuario.id, email: datos.data.email.trim(), volverA: urlDeVuelta(req) });
+    // Se anota ya, pendiente: al volver se consulta directo por su número (el buscador de Mercado Pago tarda en
+    // mostrar las suscripciones nuevas) y, si la persona se arrepiente, se puede cancelar.
+    await guardarDesdeMercadoPago({ id, status: "pending", external_reference: usuario.id, next_payment_date: null }).catch((e) =>
+      console.error("[pro] anotar pendiente:", e instanceof Error ? e.message : e),
+    );
     return json({ linkDePago });
   } catch (e) {
     return fallo(e, "suscribirse");

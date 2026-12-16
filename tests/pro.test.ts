@@ -41,6 +41,11 @@ describe("sincronizar con Mercado Pago", () => {
     expect(sincronizar(fila({}), mp({ id: "pre-2", status: "pending" }), 3, AHORA)).toBeNull();
     expect(sincronizar(fila({ origen: "codigo", mp_preapproval_id: null, codigo: "RINDE-AAAA-AAAA" }), mp({ id: "pre-2", status: "cancelled" }), 3, AHORA)).toBeNull();
   });
+  it("una suscripción nueva pendiente reemplaza a una vieja ya vencida", () => {
+    const r = sincronizar(fila({ estado: "cancelada", vence: en(-5) }), mp({ id: "pre-2", status: "pending" }), 3, AHORA);
+    expect(r?.mp_preapproval_id).toBe("pre-2");
+    expect(r?.estado).toBe("pendiente");
+  });
   it("la misma suscripción no vuelve a pendiente", () => {
     expect(sincronizar(fila({}), mp({ status: "pending" }), 3, AHORA)).toBeNull();
   });

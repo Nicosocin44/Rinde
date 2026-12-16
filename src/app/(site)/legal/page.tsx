@@ -96,7 +96,7 @@ const secciones: Seccion[] = [
               </p>
               <p>
                 <strong>Podés darte de baja cuando quieras</strong>, en el momento y sin pasos extra: tocá &ldquo;Pro&rdquo; arriba y después &ldquo;Cancelar la suscripción&rdquo;, o cancelala desde tu cuenta de Mercado Pago. No
-                se te cobra más y seguís con Pro hasta el final del mes que pagaste. Lo que está marcado como &ldquo;Muy pronto&rdquo; todavía no está disponible.
+                se te cobra más y seguís con Pro hasta el final del mes que pagaste.
               </p>
               <p>
                 Los códigos promocionales dan Pro sin pagar por el tiempo que diga cada código, son personales y no se cambian por dinero. Pro no cambia los datos ni el orden de los rankings: solo muestra más detalle.

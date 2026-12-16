@@ -53,7 +53,6 @@ export function sincronizar(existente: Suscripcion | null, mp: Preapproval, dias
   }
 
   if (!misma && vigente) return null;
-  if (!misma && existente?.origen === "mercadopago" && existente.estado !== "pendiente") return null;
 
   const estado: EstadoSuscripcion = mp.status === "paused" ? "pausada" : mp.status === "cancelled" ? "cancelada" : "pendiente";
   const vence = misma && existente.vence ? existente.vence : ahora.toISOString();

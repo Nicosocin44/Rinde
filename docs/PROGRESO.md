@@ -31,7 +31,14 @@ La ficha de CEPU mandaba 25 años de precios, en pesos y en dólares, aunque el 
 - **Mientras llegan los años anteriores** queda el período de antes con el aviso «Trayendo los años anteriores…»: nunca se ve un «en 5 años» calculado con un año. Si no llegan, vuelve al período de antes y avisa.
 - Vale para acciones, CEDEARs, bonos y cripto. El código: `src/lib/calculos/historia.ts` (qué se manda y cómo se une), `GraficoFicha` y `/api/historia`.
 
----
+## "Borrar mi cuenta" en Mi cartera (rama `borrar-cuenta`, 15/12/2026)
+
+> La Ley 25.326 da derecho a pedir que se borren los datos. Desde que hay cuentas guardamos mails y carteras: ahora cada uno lo borra solo, en el momento.
+
+- **En Mi cartera,** al lado de "Cerrar sesión": "Borrar mi cuenta". Abre una confirmación que dice qué se borra (el mail y la cartera guardada: activos, movimientos y ajustes), que no se puede deshacer y que conviene exportar antes. Aclara que metas, alertas y seguidos no se tocan porque viven en el navegador. El botón de borrar es rojo con borde; Cancelar tiene el foco.
+- **En la base:** la función `borrar_mi_cuenta()` (`supabase/migrations/0002_borrar_cuenta.sql`, ya aplicada con `pnpm db:migrar`). Borra solo al usuario de la sesión: no recibe ningún parámetro. Su cartera se borra sola porque las tablas tienen `on delete cascade`. Sin sesión, se rechaza.
+- **Política de privacidad (/legal):** dice que cada uno puede borrar su cuenta desde Mi cartera, y el mail para pedir el resto.
+- **Probado con usuarios de prueba temporales** (borrados al terminar): sin sesión la función se rechaza; con sesión borra al usuario y su cartera y no toca la de otro usuario. En el navegador, a 1440 oscuro y 375 claro: la confirmación, el borrado y la sesión cerrada.
 
 ## Las fichas, más fáciles de encontrar en Google (rama `fichas-en-google`, 15/12/2026)
 

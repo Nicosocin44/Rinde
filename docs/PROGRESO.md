@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, Rinde Pro reintenta si Mercado Pago pide esperar (rama `pro-reintentos`).
+> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, los avisos de Mercado Pago ya no se pierden por la firma (rama `pro-webhook`).
 
 ## Cómo verlo
 
@@ -30,6 +30,17 @@ La ficha de CEPU mandaba 25 años de precios, en pesos y en dólares, aunque el 
 - **Los números no cambian.** Comparamos más de 180.000 precios de 35 fichas (los 11 bonos incluidos) contra el sitio publicado y no hubo ninguno distinto. Los rendimientos, la máxima caída y el rango de 52 semanas se siguen calculando con la historia completa, en el servidor.
 - **Mientras llegan los años anteriores** queda el período de antes con el aviso «Trayendo los años anteriores…»: nunca se ve un «en 5 años» calculado con un año. Si no llegan, vuelve al período de antes y avisa.
 - Vale para acciones, CEDEARs, bonos y cripto. El código: `src/lib/calculos/historia.ts` (qué se manda y cómo se une), `GraficoFicha` y `/api/historia`.
+
+## Los avisos de Mercado Pago ya no se pierden por la firma (rama `pro-webhook`, 16/12/2026)
+
+> En la prueba en vivo (crear y cancelar una suscripción), Mercado Pago mandó dos avisos al sitio y el sitio los rechazó: la firma no coincidía con `MERCADOPAGO_WEBHOOK_SECRET`.
+
+- **Prueba en vivo completa, después de `pro-reintentos`:** crear la suscripción, que quede anotada como pendiente y cancelarla en Mercado Pago. Todo con 200.
+- **Si la firma no coincide, el aviso se procesa igual.** Es seguro porque el sitio nunca se fía del aviso: con nuestro token le vuelve a preguntar a Mercado Pago cómo está la suscripción. Un aviso falso, a lo sumo, hace que leamos de nuevo lo que dice Mercado Pago.
+- **Queda anotado en el registro de Vercel qué no coincidió:** si vino firma, si traía `ts` y `x-request-id`, y si habría coincidido con otra variante. Nunca se anota la clave. Con el próximo aviso real vemos la causa: o la clave cargada no es la de esa configuración de webhooks, o es una particularidad de Mercado Pago.
+
+### Decisiones para revisar
+- **Aceptar avisos con la firma que no coincide,** mientras encontramos la causa. Cuando la firma coincida, se puede volver a rechazar los que no coinciden.
 
 ## Rinde Pro reintenta si Mercado Pago pide esperar (rama `pro-reintentos`, 16/12/2026)
 

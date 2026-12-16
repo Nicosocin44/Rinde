@@ -117,3 +117,32 @@ describe("pedidos a Mercado Pago", () => {
     }
   }, 10_000);
 });
+
+describe("webhook", () => {
+  it("con firma que no coincide, procesa igual (consulta a Mercado Pago) y lo anota", async () => {
+    const { POST } = await import("@/app/api/pro/webhook/route");
+    const original = globalThis.fetch;
+    const avisos: string[] = [];
+    const warn = console.warn;
+    process.env.MERCADOPAGO_WEBHOOK_SECRET = "clave";
+    process.env.MERCADOPAGO_ACCESS_TOKEN = "TEST-token";
+    const pedidos: string[] = [];
+    try {
+      console.warn = (...a: unknown[]) => void avisos.push(a.join(" "));
+      globalThis.fetch = (async (u: string) => {
+        pedidos.push(String(u));
+        return new Response('{"message":"not found"}', { status: 404 });
+      }) as typeof fetch;
+      const res = await POST(new Request("https://x/api/pro/webhook?type=subscription_preapproval&data.id=abc123", { method: "POST", body: "{}", headers: { "x-signature": "ts=1,v1=00" } }));
+      expect(res.status).toBe(200);
+      expect(pedidos.some((p) => p.includes("/preapproval/abc123"))).toBe(true);
+      expect(avisos.join()).toMatch(/firma no coincide/);
+      expect(avisos.join()).not.toMatch(/clave/);
+    } finally {
+      globalThis.fetch = original;
+      console.warn = warn;
+      delete process.env.MERCADOPAGO_WEBHOOK_SECRET;
+      delete process.env.MERCADOPAGO_ACCESS_TOKEN;
+    }
+  });
+});

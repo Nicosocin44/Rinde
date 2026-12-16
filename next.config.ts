@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
+  // El informe semanal Pro arma el PDF con Chromium (src/lib/informe/pdf.ts): el binario y las tipografías de la marca
+  // tienen que viajar con esas funciones.
+  outputFileTracingIncludes: {
+    "/api/informe/enviar": ["./node_modules/@sparticuz/chromium/bin/**", "./src/lib/informe/fuentes/**"],
+    "/api/informe/vista": ["./node_modules/@sparticuz/chromium/bin/**", "./src/lib/informe/fuentes/**"],
+  },
   // Bonos pasó a ser una solapa de Mercados y Metas una de Calculadoras: los links viejos siguen funcionando.
   async redirects() {
     return [

@@ -787,6 +787,7 @@ Revisamos el sitio como lo recorre Google: las 197 páginas del mapa abren bien 
 - Tests: `tests/cartera-fusion.test.ts` (qué se sube al entrar) y `tests/cuenta-errores.test.ts` (mensajes de error).
 
 - **Mails (hecho el 24/11/2026):** salen de `no-reply@donderinde.com.ar` con Resend (Marketplace de Vercel, plan gratis), conectado a Supabase por SMTP. Dominio verificado en Resend (DKIM, SPF y MX cargados en el DNS de Vercel). Plantillas "Magic link or OTP" y "Confirm sign up" en castellano y con el código: `supabase/plantillas/codigo.html`. Probado: llegó el mail y se pudo entrar.
+  - **16/12/2026:** iCloud rechazó un código (`554 5.7.1 Command rejected`, rebote temporal según Resend). El dominio no tenía DMARC: se agregó en el DNS de Vercel el TXT `_dmarc` con `v=DMARC1; p=none;`. Después del cambio el código llegó, pero a no deseado: es un dominio nuevo y con pocos envíos, y la reputación mejora sola con el uso. El formulario ya avisa "Si no lo ves, fijate en spam". Si en unas semanas no hay rebotes, se puede endurecer a `p=quarantine`.
 
 ### Para hacer antes de abrirlo al público
 1. ~~**Un mail de contacto real.**~~ Hecho el 27/11/2026: `info@donderinde.com.ar` (rama `mail-info`). Reenvío con ImprovMX (plan gratis) a las casillas de Nico y Benja; registros MX y TXT en el DNS de Vercel. Sale en el pie ("Contacto") y en la política de privacidad, y lo usa la SEC como contacto.

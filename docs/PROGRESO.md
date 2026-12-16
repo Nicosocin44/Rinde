@@ -1,6 +1,18 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el informe semanal Pro: los domingos a las 10, por mail y en PDF (rama `informe-semanal`).
+> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el botón Pro abre el cartel aunque el navegador crea que ya tenés Pro (rama `pro-boton`).
+
+## El botón Pro abre el cartel aunque el navegador crea que ya tenés Pro (rama `pro-boton`, 16/12/2026)
+
+> Nico: "en mi cuenta pongo Pro y no me salta el cartel… me paso a Simple, pongo de vuelta Pro y no pasa nada". En la base, su cuenta no tiene Pro: solo la suscripción de prueba, pendiente.
+
+- **Por qué pasaba:** para que el botón responda al instante, el navegador guarda una copia de "tengo Pro" y la vuelve a confirmar una vez por día. En su navegador había una copia vieja: el botón lo pasaba a modo Pro sin preguntar, y estando en Pro no había forma de abrir el cartel para pagar o canjear un código.
+- **Ahora, ya en modo Pro, tocar "Pro" otra vez abre el cartel.** El cartel consulta la base. Si tenés Pro, muestra "Tenés Rinde Pro", hasta cuándo y cómo cancelar: antes no había cómo llegar a eso desde el sitio. Si no tenés, vuelve a Simple y muestra el pago y el canje de códigos.
+- **De Simple a Pro con la copia,** pasa al instante y la confirma con la base por detrás. Si ya no tenés Pro, vuelve a Simple y se abre el cartel.
+- **Tests:** dos pruebas de punta a punta con una copia vieja en el navegador.
+
+### Decisiones para revisar
+- **Tocar "Pro" estando en Pro abre el cartel** con el estado de la suscripción. Es la única forma de verlo y de cancelar desde el sitio.
 
 ## Cómo verlo
 

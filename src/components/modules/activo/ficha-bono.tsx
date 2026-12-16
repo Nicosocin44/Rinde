@@ -10,7 +10,7 @@ import { FUENTES, type EstadoDato } from "@/lib/data/types";
 import { fechaCorta, numero, pesos, porcentaje } from "@/lib/format";
 import { BotonComparar } from "./comparar-boton";
 import { AvisoActivo, SeguirActivo } from "./seguir";
-import { GraficoActivo } from "./grafico";
+import { GraficoFicha } from "./grafico-ficha";
 import { AcercaDe, Aviso, DatosClave, NoticiasActivo, Parecidos, Ruta, TablaRendimiento, type Dato } from "./partes";
 import { RankingBrokers } from "@/components/modules/brokers/ranking-brokers";
 
@@ -66,7 +66,8 @@ export function FichaBonoVista({ f, asOf, estado }: { f: FichaBono; asOf: string
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-14">
         <section aria-label="Precio" className="flex min-w-0 flex-col gap-4">
           {cierresUsd.length > 1 || cierresArs.length > 1 ? (
-            <GraficoActivo
+            <GraficoFicha
+              ticker={b.ticker}
               series={[
                 { id: "usd", etiqueta: "En dólares", titulo: `${b.ticker}D · US$ por 100 nominales`, moneda: "US$", serie: cierresUsd.map((p) => [p.fecha, p.cierre]), velas: compactar(f.velasUsd), variacionDia: b.variacion },
                 { id: "ars", etiqueta: "En pesos", titulo: `${b.ticker} · $ por 100 nominales`, moneda: "$", serie: cierresArs.map((p) => [p.fecha, p.cierre]), velas: compactar(f.velasArs) },

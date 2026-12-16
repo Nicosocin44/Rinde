@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PriceChart, type SerieCompacta } from "@/components/charts/price-chart";
+import { unirHistoria } from "@/lib/calculos/historia";
 import type { VelaCompacta } from "@/lib/calculos";
+import type { HistoriaAnterior } from "@/lib/data/servicios/historia";
 import { YieldCurve } from "@/components/charts/yield-curve";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { fijarMonedaVista } from "@/lib/favoritos/moneda-vista";
@@ -21,7 +23,16 @@ export type SerieGrafico = {
   /** Variación de hoy (fracción), siempre visible al lado del precio. */
   variacionDia?: number | null;
   etiquetaDia?: string;
+  /** De dónde traer los años anteriores (para 5A y Máx). Sin esto, la serie ya está completa. */
+  historia?: string;
 };
+
+/** La serie con los años anteriores adelante. Con velas, la línea sale de sus cierres. */
+function conAnterior(s: SerieGrafico, anterior: HistoriaAnterior | undefined): SerieGrafico {
+  if (!anterior) return s;
+  if ("serie" in anterior) return { ...s, serie: unirHistoria(anterior.serie, s.serie) };
+  return { ...s, serie: unirHistoria(anterior.velas.map((v): [string, number] => [v[0], v[4]]), s.serie), velas: unirHistoria(anterior.velas, s.velas ?? []) };
+}
 
 /**
  * Gráfico de la ficha, con una o más series para elegir (en pesos / en dólares). En dólares se ve si el activo le ganó
@@ -30,7 +41,24 @@ export type SerieGrafico = {
 export function GraficoActivo({ series }: { series: SerieGrafico[] }) {
   const validas = series.filter((s) => s.serie.length > 1);
   const [id, setId] = useState(validas[0]?.id ?? "");
-  const actual = validas.find((s) => s.id === id) ?? validas[0];
+  // Los años anteriores de cada serie, cuando alguien los pidió.
+  const [anteriores, setAnteriores] = useState<Record<string, HistoriaAnterior>>({});
+  const pedidos = useRef(new Map<string, Promise<void>>());
+  const elegida = validas.find((s) => s.id === id) ?? validas[0];
+  const anterior = elegida && anteriores[elegida.id];
+  const actual = elegida && conAnterior(elegida, anterior);
+  const pedirHistoria = (serie: string, url: string) => {
+    const enCurso = pedidos.current.get(serie);
+    if (enCurso) return enCurso;
+    const pedido = (async () => {
+      const r = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+      if (!r.ok) throw new Error(`La historia respondió ${r.status}`);
+      const datos = (await r.json()) as HistoriaAnterior;
+      setAnteriores((a) => ({ ...a, [serie]: datos }));
+    })().finally(() => pedidos.current.delete(serie));
+    pedidos.current.set(serie, pedido);
+    return pedido;
+  };
   // La moneda que se está mirando: "★ Seguir" suma el activo a Siguiendo en esa moneda.
   const monedaVista = actual ? (actual.moneda === "US$" ? "USD" : "ARS") : null;
   useEffect(() => {
@@ -54,6 +82,7 @@ export function GraficoActivo({ series }: { series: SerieGrafico[] }) {
         rangoInicial="1A"
         alto={320}
         moneda={actual.moneda}
+        pedirHistoria={actual.historia && !anterior ? () => pedirHistoria(actual.id, actual.historia!) : undefined}
       />
     </div>
   );

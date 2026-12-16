@@ -15,7 +15,7 @@ import { dolares, fechaCorta, numero, pesos, pesosCompacto, porcentaje } from "@
 import { BotonComparar } from "./comparar-boton";
 import { BalancesEmpresa } from "./balances";
 import { AvisoActivo, SeguirActivo } from "./seguir";
-import { GraficoActivo } from "./grafico";
+import { GraficoFicha } from "./grafico-ficha";
 import { AcercaDe, Aviso, DatosClave, NoticiasActivo, Parecidos, Ruta, TablaRendimiento, type Dato } from "./partes";
 import { RankingBrokers } from "@/components/modules/brokers/ranking-brokers";
 
@@ -152,7 +152,8 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
             </div>
           )}
           {!sinHistoria ? (
-            <GraficoActivo
+            <GraficoFicha
+              ticker={a.ticker}
               series={[
                 { id: "ars", etiqueta: "En pesos", titulo: `${a.ticker} en pesos`, moneda: "$", serie: cierres.map((p) => [p.fecha, p.cierre]), velas: compactar(a.velas), variacionDia: a.variacion },
                 {
@@ -167,7 +168,7 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
             />
           ) : eeuu ? (
             <>
-              <GraficoActivo series={[{ id: "eeuu", etiqueta: "En EE.UU.", titulo: `${a.ticker} en EE.UU., en dólares`, moneda: "US$", serie: cierresEeuu.map((p) => [p.fecha, p.cierre]), velas: compactar(eeuu) }]} />
+              <GraficoFicha ticker={a.ticker} series={[{ id: "eeuu", etiqueta: "En EE.UU.", titulo: `${a.ticker} en EE.UU., en dólares`, moneda: "US$", serie: cierresEeuu.map((p) => [p.fecha, p.cierre]), velas: compactar(eeuu) }]} />
               <p className="text-micro text-text-3">
                 data912 no publica la historia de este CEDEAR (en general, porque es nuevo): el gráfico es el de la acción en Estados Unidos, en dólares. El CEDEAR sigue ese precio, pasado a pesos con el dólar CCL.
               </p>

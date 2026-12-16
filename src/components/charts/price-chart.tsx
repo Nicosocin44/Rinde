@@ -78,6 +78,7 @@ function porSemana(velas: VelaCompacta[]): VelaCompacta[] {
  * - Con `variacionDia`, la variación de hoy queda siempre visible al lado de la del período.
  * - Tramo (como Google Finance): arrastrando el mouse, o tocando con dos dedos, se marcan dos fechas y el encabezado
  *   dice cuánto subió o bajó entre ellas.
+ * - Con `pedirHistoria`, los años anteriores se traen al elegir 5A o Máx. Hasta que llegan queda el período de antes.
  */
 export function PriceChart({
   serie,
@@ -96,6 +97,7 @@ export function PriceChart({
   variacionEn = "porcentaje",
   tono = "direccion",
   compacto = false,
+  pedirHistoria,
 }: {
   /** Sin cifra ni variación en el encabezado (cuando la serie no es un precio, como el valor de una cartera con aportes). */
   compacto?: boolean;
@@ -120,12 +122,18 @@ export function PriceChart({
   formato?: (v: number) => string;
   className?: string;
   acciones?: React.ReactNode;
+  /** La serie trae solo lo reciente: pide los años anteriores y los suma a `serie`. Falla si no se pudo. */
+  pedirHistoria?: () => Promise<void>;
 }) {
   const contenedor = useRef<HTMLDivElement>(null);
   const grafico = useRef<IChartApi | null>(null);
   const serieApi = useRef<ISeriesApi<SeriesType> | null>(null);
   const hayIntradia = (intradia?.length ?? 0) > 1;
   const [rango, setRango] = useState<Rango>(rangoInicial === "1D" && !hayIntradia ? "1M" : rangoInicial);
+  // Mientras llegan los años anteriores: el rango que se eligió y, si no llegaron, el aviso.
+  const [pendiente, setPendiente] = useState<Rango | null>(null);
+  const [sinHistoria, setSinHistoria] = useState(false);
+  const ultimoElegido = useRef<Rango | null>(null);
   // Arranca en "área" (igual en el servidor y en el navegador) y después toma la elección guardada.
   const [tipoElegido, setTipoElegido] = useState<TipoGrafico>("area");
   useEffect(() => {
@@ -326,9 +334,26 @@ export function PriceChart({
     setScrub(null);
     if (arrastre.current === null) setTramo(null);
   };
-  const elegirRango = (r: Rango) => {
-    setRango(r);
+  const elegirRango = async (r: Rango) => {
+    ultimoElegido.current = r;
     setTramo(null);
+    setSinHistoria(false);
+    if (pedirHistoria && (r === "5A" || r === "Max")) {
+      setPendiente(r);
+      const llego = await pedirHistoria().then(
+        () => true,
+        () => false,
+      );
+      // Mientras tanto eligió otro rango: manda ese.
+      if (ultimoElegido.current !== r) return;
+      if (!llego) {
+        setPendiente(null);
+        setSinHistoria(true);
+        return;
+      }
+    }
+    setPendiente(null);
+    setRango(r);
   };
   const fechaTramo = (iso: string) => (esDia ? hora(iso) : fechaCorta(iso.slice(0, 10)));
   /** "+$ 20,20" o "−US$ 1.234": la diferencia del tramo, en la unidad de la serie. */
@@ -407,13 +432,14 @@ export function PriceChart({
         <div className="sin-scrollbar flex max-w-full items-center gap-2 overflow-x-auto *:shrink-0 @min-[46rem]:shrink-0 @min-[46rem]:overflow-visible">
           {acciones}
           {!compacto && <SegmentedControl etiqueta="Tipo de gráfico" tamano="sm" valor={tipo} onChange={elegirTipo} opciones={tipos} />}
-          <SegmentedControl etiqueta="Rango" tamano="sm" valor={rango} onChange={elegirRango} opciones={rangos} />
+          <SegmentedControl etiqueta="Rango" tamano="sm" valor={pendiente ?? rango} onChange={elegirRango} opciones={rangos} />
         </div>
       </div>
       <div className="flex flex-col gap-2">
         <div
           style={{ height: alto }}
-          className="relative w-full touch-pan-y select-none"
+          aria-busy={pendiente !== null}
+          className={cn("relative w-full touch-pan-y transition-opacity duration-200 select-none", pendiente && "opacity-40")}
           onPointerDown={alApretar}
           onPointerMove={alMoverPuntero}
           onPointerUp={alSoltar}
@@ -440,9 +466,17 @@ export function PriceChart({
             </div>
           )}
         </div>
-        <p className="text-micro text-text-3">
-          <span className="[@media(pointer:coarse)]:hidden">Arrastrá sobre el gráfico para ver cuánto subió o bajó entre dos fechas.</span>
-          <span className="hidden [@media(pointer:coarse)]:inline">Tocá el gráfico con dos dedos para ver cuánto subió o bajó entre dos fechas.</span>
+        <p aria-live="polite" className="text-micro text-text-3">
+          {pendiente ? (
+            "Trayendo los años anteriores…"
+          ) : sinHistoria ? (
+            <span className="text-text-2">No pudimos traer los años anteriores. Probá de nuevo en un rato.</span>
+          ) : (
+            <>
+              <span className="[@media(pointer:coarse)]:hidden">Arrastrá sobre el gráfico para ver cuánto subió o bajó entre dos fechas.</span>
+              <span className="hidden [@media(pointer:coarse)]:inline">Tocá el gráfico con dos dedos para ver cuánto subió o bajó entre dos fechas.</span>
+            </>
+          )}
         </p>
       </div>
     </div>

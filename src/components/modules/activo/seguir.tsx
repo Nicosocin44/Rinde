@@ -8,8 +8,8 @@ import { MoneyInput } from "@/components/ui/money-input";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
-import { guardarAlerta, listarAlertas } from "@/lib/alertas/almacen";
-import { describir, LIMITE_GRATIS, type Alerta } from "@/lib/alertas/evaluar";
+import { avisaPorMail, guardarAlerta, limiteDeAlertas, listarAlertas, mensajeLimite } from "@/lib/alertas/almacen";
+import { describir, type Alerta } from "@/lib/alertas/evaluar";
 import { alCambiarFavoritos, dejarDeSeguir, listarFavoritos, seguir } from "@/lib/favoritos/almacen";
 import { useMonedaVista } from "@/lib/favoritos/moneda-vista";
 import { dolares, pesos } from "@/lib/format";
@@ -78,7 +78,7 @@ export function AvisoActivo({ ticker, nombre, precio, moneda }: Props) {
         <Bell />
         Avisame
       </Button>
-      <Sheet abierto={aviso} onCambio={setAviso} titulo={`Avisame de ${nombre}`} descripcion="Te avisamos dentro de Rinde cuando el precio pase el valor que elijas.">
+      <Sheet abierto={aviso} onCambio={setAviso} titulo={`Avisame de ${nombre}`} descripcion="Te avisamos cuando el precio pase el valor que elijas.">
         {aviso && (
           <FormAviso
             ticker={ticker}
@@ -86,14 +86,26 @@ export function AvisoActivo({ ticker, nombre, precio, moneda }: Props) {
             precio={precio}
             moneda={moneda}
             onListo={async (a) => {
-              const activas = (await listarAlertas()).filter((x) => x.activa).length;
-              if (activas >= LIMITE_GRATIS) {
-                toast(`Ya tenés ${LIMITE_GRATIS} alertas activas, el máximo del plan gratuito. Pausá una para crear otra.`, { etiqueta: "Ver alertas", onClick: () => router.push("/alertas") });
+              const limite = limiteDeAlertas();
+              let activas: number;
+              try {
+                activas = (await listarAlertas({ fresca: true })).filter((x) => x.activa).length;
+              } catch {
+                toast("No pudimos conectarnos con tu cuenta. Probá de nuevo en un rato.");
                 return;
               }
-              await guardarAlerta(a);
+              if (activas >= limite.limite) {
+                toast(mensajeLimite(limite), { etiqueta: "Ver alertas", onClick: () => router.push("/alertas") });
+                return;
+              }
+              try {
+                await guardarAlerta(a);
+              } catch {
+                toast("No pudimos guardar la alerta. Probá de nuevo en un rato.");
+                return;
+              }
               setAviso(false);
-              toast(`Listo: ${describir(a).toLowerCase()}. Te avisamos mientras tengas Rinde abierto.`, { etiqueta: "Ver alertas", onClick: () => router.push("/alertas") });
+              toast(`Listo: ${describir(a).toLowerCase()}. ${(await avisaPorMail()) ? "Te avisamos por mail y en Rinde." : "Te avisamos mientras tengas Rinde abierto."}`, { etiqueta: "Ver alertas", onClick: () => router.push("/alertas") });
             }}
           />
         )}

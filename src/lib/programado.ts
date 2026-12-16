@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { hoyAR, type FechaISO } from "@/lib/calculos";
 
 /**
- * Las rutas del informe las llama Vercel Schedules (vercel.json) con `Authorization: Bearer <CRON_SECRET>`. Cualquier
+ * Las rutas programadas (informe semanal y alertas por mail) las llama Vercel Schedules (vercel.json) con `Authorization: Bearer <CRON_SECRET>`. Cualquier
  * otro pedido se rechaza. En la compu (pnpm dev, sin CRON_SECRET) se pueden llamar para probar.
  */
 export function autorizado(req: Request): boolean {

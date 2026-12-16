@@ -1,5 +1,5 @@
 import { prepararInforme } from "@/lib/informe/proceso";
-import { autorizado, diaDe, respuesta } from "../programado";
+import { autorizado, diaDe, respuesta } from "@/lib/programado";
 
 /** Domingos 9:00, hora argentina (vercel.json): arma el informe de la semana (números, noticias y textos) y lo guarda. */
 export const dynamic = "force-dynamic";

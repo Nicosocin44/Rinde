@@ -3,6 +3,7 @@ import { cargarNoticias } from "@/lib/data/servicios/noticias";
 import type { Noticia } from "@/lib/noticias";
 import { esPro, type Suscripcion } from "@/lib/pro/estado";
 import { supabaseAdmin } from "@/lib/pro/servidor";
+import { linksDeBaja, tokenDeBaja } from "./baja";
 import { periodoDe } from "./calculos";
 import { carteraDelUsuario } from "./cartera";
 import { redactar } from "./claude";
@@ -103,14 +104,6 @@ async function anotar(semana: FechaISO, userId: string, cambios: { estado: "envi
     .eq("user_id", userId);
 }
 
-/** El token del link "Dejar de recibirlo" de un usuario (crea su fila de avisos si no la tenía). */
-export async function tokenDeBaja(userId: string): Promise<string> {
-  const sb = supabaseAdmin();
-  await sb.from("avisos_mail").upsert({ user_id: userId }, { onConflict: "user_id", ignoreDuplicates: true });
-  const { data, error } = await sb.from("avisos_mail").select("token").eq("user_id", userId).single();
-  if (error || !data) throw new Error(`Sin token de baja: ${error?.message ?? "no hay fila"}`);
-  return data.token as string;
-}
 
 export type Resultado = { semana: FechaISO; enviados: number; salteados: number; fallidos: string[]; textos: ContenidoInforme["origenTexto"] };
 
@@ -137,7 +130,7 @@ export async function enviarInformes(ref: FechaISO, { prueba }: { prueba?: strin
         if (d.id) cartera = await carteraDelUsuario(d.id, contenido).catch((e) => (console.error("[informe] cartera:", e instanceof Error ? e.message : e), null));
         const pdf = await impresora.pdf(htmlInforme(contenido, cartera, fuentes));
         const token = d.id ? await tokenDeBaja(d.id) : null;
-        const baja = token ? { url: `${base}/mail/baja?t=${token}`, post: `${base}/api/mail/baja?t=${token}` } : undefined;
+        const baja = token ? linksDeBaja(base, token, "informe") : undefined;
         const mail = mailInforme(contenido, baja?.url ?? base);
         const id = await enviarMail({
           para: d.email,

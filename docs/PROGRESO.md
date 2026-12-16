@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el informe semanal Pro: los domingos a las 10, por mail y en PDF (rama `informe-semanal`).
+> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, las alertas por mail de Rinde Pro (rama `alertas-mail`, sale de `informe-semanal`).
 
 ## Cómo verlo
 
@@ -11,6 +11,26 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## Alertas por mail para Rinde Pro (rama `alertas-mail`, 16/12/2026)
+
+> Pedido: "Terminemos de armar los reportes y las alertas del plan Pro".
+
+- **Con Rinde Pro, las alertas llegan por mail,** aunque no tengas Rinde abierto. Vercel las revisa cada 10 minutos con los mismos datos que el sitio. Llega un mail cuando una alerta empieza a cumplirse, no en cada revisión mientras sigue cumpliéndose. Si deja de cumplirse y vuelve, llega otro, como mucho uno cada 12 horas por alerta. Si en la misma revisión se cumplen varias, van en un solo mail.
+- **Las alertas pasan a la cuenta:** con sesión se guardan en la base (tabla `alertas`) y se ven en el celular y en la compu. Las que había en el navegador se suben solas la primera vez. Sin sesión, todo sigue como antes, en el navegador.
+- **Con Pro, hasta 20 alertas activas** (sin Pro, 3). El cartel de Pro ahora lo dice.
+- **En /alertas,** "¿Cómo te avisamos?" cambia según el caso. Sin Pro, invita a ver Rinde Pro. Con Pro, muestra a qué mail llegan y un interruptor para apagarlas. Cada mail trae "Dejar de recibir alertas por mail", que lleva a la misma página de baja del informe.
+- **Si una fuente no responde,** la alerta queda como estaba: una caída no cuenta como "dejó de cumplirse" y no dispara un mail repetido. Si el mail falla, se reintenta a los 10 minutos.
+- **Sin duplicados:** antes de mandar, cada alerta se marca en la base (tabla `alertas_envios`). Si Vercel llama dos veces a la vez, solo una manda el mail.
+- **Tests:** 15 nuevos en `tests/alertas-mail.test.ts`. La prueba de punta a punta de crear una alerta sin sesión sigue pasando.
+
+**Antes de publicar:** aplicar la migración `0005_alertas.sql` a la base. Si no, a los que tienen sesión /alertas les muestra "No pudimos traer tus alertas". También tienen que estar `RESEND_API_KEY` y `CRON_SECRET`, las mismas del informe.
+
+### Decisiones para revisar
+- **Cada 10 minutos, también de noche** (el blue y USDT se mueven fuera del horario de la bolsa). Revisar más seguido sube el consumo de Vercel.
+- **Un mail cada 12 horas por alerta, como mucho.**
+- **Si la alerta ya se cumple cuando la creás,** llega el mail en la revisión siguiente.
+- **Hasta 20 alertas activas con Pro.**
 
 ## El informe semanal Pro: domingos a las 10, por mail y en PDF (rama `informe-semanal`, 16/12/2026)
 

@@ -13,7 +13,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "shots": "node scripts/shots.mjs",
-    "db:migrar": "node --env-file=.env.local scripts/migrar.mjs"
+    "db:migrar": "node --env-file=.env.local scripts/migrar.mjs",
+    "pro:codigo": "node --env-file=.env.local scripts/codigo-pro.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.1",

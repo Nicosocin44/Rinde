@@ -124,7 +124,8 @@ function BorrarCuenta({ email, alCancelar, alBorrar }: { email: string; alCancel
   );
 }
 
-function Ingreso({ alEntrar }: { alEntrar: () => void }) {
+/** Entrar con el mail (código de un solo uso). Lo usan Mi cartera y el cartel de Rinde Pro. */
+export function Ingreso({ alEntrar, nota }: { alEntrar: () => void; nota?: string }) {
   const [paso, setPaso] = useState<"mail" | "codigo">("mail");
   const [email, setEmail] = useState("");
   const [codigo, setCodigo] = useState("");
@@ -168,7 +169,7 @@ function Ingreso({ alEntrar }: { alEntrar: () => void }) {
           {enviando ? "Mandando…" : "Mandarme el código"}
         </Button>
         <p className="text-micro">
-          Guardamos tu cartera asociada a tu mail para que la veas en cualquier dispositivo. No la compartimos con nadie ni la usamos para otra cosa. Sin cuenta, sigue guardada solo en este navegador.
+          {nota ?? "Guardamos tu cartera asociada a tu mail para que la veas en cualquier dispositivo. No la compartimos con nadie ni la usamos para otra cosa. Sin cuenta, sigue guardada solo en este navegador."}
         </p>
       </form>
     );

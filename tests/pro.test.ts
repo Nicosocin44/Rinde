@@ -1,0 +1,84 @@
+import { createHmac } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { esPro, mensajeCanje, normalizarCodigo, sincronizar, type Preapproval, type Suscripcion } from "@/lib/pro/estado";
+import { firmaValida } from "@/lib/pro/mercadopago";
+
+const AHORA = new Date("2026-12-15T12:00:00Z");
+const DIA = 86_400_000;
+const en = (dias: number) => new Date(AHORA.getTime() + dias * DIA).toISOString();
+const mp = (x: Partial<Preapproval>): Preapproval => ({ id: "pre-1", status: "authorized", external_reference: "u", next_payment_date: en(30), ...x });
+const fila = (x: Partial<Suscripcion>): Suscripcion => ({ origen: "mercadopago", estado: "activa", vence: en(10), mp_preapproval_id: "pre-1", codigo: null, ...x });
+
+describe("esPro", () => {
+  it("sin fila o pendiente: no", () => {
+    expect(esPro(null, AHORA)).toBe(false);
+    expect(esPro(fila({ estado: "pendiente", vence: en(10) }), AHORA)).toBe(false);
+  });
+  it("vigente hasta la fecha de vencimiento, también cancelada o pausada", () => {
+    expect(esPro(fila({}), AHORA)).toBe(true);
+    expect(esPro(fila({ estado: "cancelada" }), AHORA)).toBe(true);
+    expect(esPro(fila({ estado: "pausada", vence: en(-1) }), AHORA)).toBe(false);
+  });
+  it("sin vencimiento solo con código", () => {
+    expect(esPro(fila({ origen: "codigo", vence: null, mp_preapproval_id: null }), AHORA)).toBe(true);
+    expect(esPro(fila({ vence: null }), AHORA)).toBe(false);
+  });
+});
+
+describe("sincronizar con Mercado Pago", () => {
+  it("autorizada: Pro hasta el próximo cobro más la gracia", () => {
+    expect(sincronizar(null, mp({}), 3, AHORA)).toEqual(fila({ vence: en(33) }));
+  });
+  it("pendiente sin nada antes: queda pendiente, sin Pro", () => {
+    const r = sincronizar(null, mp({ status: "pending" }), 3, AHORA);
+    expect(r?.estado).toBe("pendiente");
+    expect(esPro(r, AHORA)).toBe(false);
+  });
+  it("cancelada: conserva los días pagados, no los extiende", () => {
+    expect(sincronizar(fila({ vence: en(20) }), mp({ status: "cancelled", next_payment_date: en(50) }), 3, AHORA)).toEqual(fila({ estado: "cancelada", vence: en(20) }));
+  });
+  it("otra suscripción pendiente o cancelada no pisa un Pro vigente", () => {
+    expect(sincronizar(fila({}), mp({ id: "pre-2", status: "pending" }), 3, AHORA)).toBeNull();
+    expect(sincronizar(fila({ origen: "codigo", mp_preapproval_id: null, codigo: "RINDE-AAAA-AAAA" }), mp({ id: "pre-2", status: "cancelled" }), 3, AHORA)).toBeNull();
+  });
+  it("la misma suscripción no vuelve a pendiente", () => {
+    expect(sincronizar(fila({}), mp({ status: "pending" }), 3, AHORA)).toBeNull();
+  });
+  it("pagar con días de un código vigente no los pierde", () => {
+    const r = sincronizar(fila({ origen: "codigo", vence: en(60), mp_preapproval_id: null, codigo: "X" }), mp({}), 3, AHORA);
+    expect(r).toEqual(fila({ vence: en(60) }));
+  });
+  it("con Pro para siempre no hace falta guardar el pago", () => {
+    expect(sincronizar(fila({ origen: "codigo", vence: null, mp_preapproval_id: null, codigo: "X" }), mp({}), 3, AHORA)).toBeNull();
+  });
+  it("sin cambios: null (no escribe)", () => {
+    expect(sincronizar(fila({ vence: en(33) }), mp({}), 3, AHORA)).toBeNull();
+  });
+});
+
+describe("códigos", () => {
+  it("normaliza como se escriba", () => {
+    expect(normalizarCodigo(" rinde-ac3d-ef4g ")).toBe("RINDE-AC3D-EF4G");
+    expect(normalizarCodigo("ac3d ef4g")).toBe("RINDE-AC3D-EF4G");
+    expect(normalizarCodigo("RINDEAC3DEF4G")).toBe("RINDE-AC3D-EF4G");
+  });
+  it("traduce los errores de la base", () => {
+    expect(mensajeCanje({ message: "codigo_agotado" })).toMatch(/todas las veces/);
+    expect(mensajeCanje({ message: "otra cosa" })).toMatch(/No pudimos/);
+  });
+});
+
+describe("firma del webhook", () => {
+  const secreto = "clave";
+  const firmar = (manifiesto: string) => createHmac("sha256", secreto).update(manifiesto).digest("hex");
+  it("acepta la firma correcta y rechaza otra", () => {
+    const v1 = firmar("id:123;request-id:abc;ts:1700;");
+    expect(firmaValida({ firma: `ts=1700,v1=${v1}`, requestId: "abc", dataId: "123", secreto })).toBe(true);
+    expect(firmaValida({ firma: `ts=1701,v1=${v1}`, requestId: "abc", dataId: "123", secreto })).toBe(false);
+    expect(firmaValida({ firma: null, requestId: "abc", dataId: "123", secreto })).toBe(false);
+  });
+  it("el id alfanumérico va en minúsculas", () => {
+    const v1 = firmar("id:2c938084abc;ts:1700;");
+    expect(firmaValida({ firma: `ts=1700,v1=${v1}`, requestId: null, dataId: "2C938084ABC", secreto })).toBe(true);
+  });
+});

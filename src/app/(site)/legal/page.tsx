@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Documento, type Seccion } from "@/components/modules/contenido/documento";
 import { PageHeader } from "@/components/shell/page-header";
+import { PRO_ACTIVO, pro } from "@/config/pro";
 import { site } from "@/config/site";
+import { pesos } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Legal: términos, privacidad y aviso de afiliados",
@@ -80,6 +82,30 @@ const secciones: Seccion[] = [
       </>
     ),
   },
+  // Se muestra cuando el plan Pro está encendido (hoy, solo en las vistas previas).
+  ...(PRO_ACTIVO
+    ? [
+        {
+          id: "pro",
+          titulo: "Rinde Pro",
+          contenido: (
+            <>
+              <p>
+                <strong>Rinde Pro cuesta {pesos(pro.precioMensual, 0)} por mes</strong> y se cobra con Mercado Pago, como una suscripción mensual automática. El pago lo procesa Mercado Pago: nosotros no vemos ni guardamos los
+                datos de tu tarjeta. Guardamos solo el estado de tu suscripción (activa, pausada o cancelada), hasta cuándo tenés Pro y el número de suscripción de Mercado Pago.
+              </p>
+              <p>
+                <strong>Podés darte de baja cuando quieras</strong>, en el momento y sin pasos extra: tocá &ldquo;Pro&rdquo; arriba y después &ldquo;Cancelar la suscripción&rdquo;, o cancelala desde tu cuenta de Mercado Pago. No
+                se te cobra más y seguís con Pro hasta el final del mes que pagaste. Lo que está marcado como &ldquo;Muy pronto&rdquo; todavía no está disponible.
+              </p>
+              <p>
+                Los códigos promocionales dan Pro sin pagar por el tiempo que diga cada código, son personales y no se cambian por dinero. Pro no cambia los datos ni el orden de los rankings: solo muestra más detalle.
+              </p>
+            </>
+          ),
+        },
+      ]
+    : []),
   {
     id: "terminos",
     titulo: "Términos de uso",

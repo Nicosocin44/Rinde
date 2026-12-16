@@ -1,0 +1,60 @@
+"use client";
+
+import { PRO_ACTIVO } from "@/config/pro";
+import { cambiarModo, type Modo } from "@/lib/preferencias";
+import { esPro, type Suscripcion } from "./estado";
+
+/**
+ * Pro en el navegador, sin cargar Supabase: una copia de hasta cuándo tiene Pro la persona (en localStorage), para que
+ * el botón "Pro" responda al instante. La copia se renueva al abrir el cartel Pro y una vez por día en segundo plano.
+ * Es solo para la pantalla: lo que vale es la tabla `suscripciones`.
+ */
+
+export const CLAVE_PRO = "rinde:pro";
+export const EVENTO_ABRIR_PRO = "rinde:abrir-pro";
+
+type Copia = { vence: string | null; verificado: number };
+
+function leerCopia(): Copia | null {
+  try {
+    const crudo = localStorage.getItem(CLAVE_PRO);
+    return crudo ? (JSON.parse(crudo) as Copia) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function tieneProGuardado(ahora = Date.now()): boolean {
+  const c = leerCopia();
+  return !!c && (c.vence === null || Date.parse(c.vence) > ahora);
+}
+
+/** Hace falta volver a preguntarle a la base (pasó un día desde la última vez). */
+export function copiaVieja(ahora = Date.now()): boolean {
+  const c = leerCopia();
+  return !!c && ahora - c.verificado > 86_400_000;
+}
+
+export function guardarPro(s: Suscripcion | null) {
+  try {
+    if (esPro(s) && s) localStorage.setItem(CLAVE_PRO, JSON.stringify({ vence: s.vence, verificado: Date.now() } satisfies Copia));
+    else localStorage.removeItem(CLAVE_PRO);
+  } catch {
+    // Almacenamiento bloqueado: se vuelve a consultar la próxima vez.
+  }
+  if (!esPro(s) && document.documentElement.dataset.modo === "pro") cambiarModo("simple");
+}
+
+export function olvidarPro() {
+  guardarPro(null);
+}
+
+export function abrirPro() {
+  window.dispatchEvent(new Event(EVENTO_ABRIR_PRO));
+}
+
+/** Lo que hacen el botón Simple/Pro y la paleta: sin Pro, en vez de pasar a Pro se abre el cartel. */
+export function pedirModo(modo: Modo) {
+  if (modo === "pro" && PRO_ACTIVO && !tieneProGuardado()) return abrirPro();
+  cambiarModo(modo);
+}

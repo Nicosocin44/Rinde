@@ -12,8 +12,10 @@ import { EscenaMacizo } from "@/components/modules/inicio/historia/macizo";
 import { EscenaProblema } from "@/components/modules/inicio/historia/problema";
 import { EscenaRespuesta } from "@/components/modules/inicio/historia/respuesta";
 import { DondeRinde } from "@/components/modules/pesos/donde-rinde";
+import { DatosEstructurados } from "@/components/ui/datos-estructurados";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
+import { site } from "@/config/site";
 import { obtenerCotizaciones, obtenerMacro, obtenerPesos, obtenerPulso } from "@/lib/data";
 import { mercadoAbierto } from "@/lib/data/freshness";
 import { resumenDelDia } from "@/lib/data/servicios/inicio";
@@ -38,6 +40,15 @@ export default async function Inicio() {
   return (
     <div className="flex flex-col">
       <ScrollSuave />
+      {/* El nombre con el que Google presenta el sitio (hoy muestra "donderinde.com.ar") y quiénes somos. */}
+      <DatosEstructurados
+        datos={{
+          "@graph": [
+            { "@type": "WebSite", name: site.name, alternateName: ["Dónde Rinde", "donderinde.com.ar"], url: `${site.url}/`, inLanguage: site.locale },
+            { "@type": "Organization", name: site.name, url: `${site.url}/`, logo: `${site.url}/iconos/512`, email: site.contacto, sameAs: [`https://www.instagram.com/${site.redes.instagram}/`] },
+          ],
+        }}
+      />
       <Hero mep={mep} oficial={oficial} mejorLiquida={liquida} mejorA30={a30} resumen={resumenDelDia(cot, macro.ok ? macro.data : null, curva)} abierto={mercadoAbierto()} />
       <SourceNote
         fuentes={[FUENTES.dolarapi, FUENTES.argentinadatos, FUENTES.data912]}

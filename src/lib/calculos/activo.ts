@@ -71,11 +71,15 @@ export function rendimientos(serie: { fecha: FechaISO; cierre: number }[], hoy: 
   };
 }
 
-/** Mínimo y máximo intradiario desde una fecha (por ejemplo, 52 semanas). */
-export function rango(serie: Vela[], desde: FechaISO): { minimo: number; maximo: number } | null {
+/**
+ * Mínimo y máximo intradiario desde una fecha (por ejemplo, 52 semanas). La historia llega hasta la rueda anterior: con
+ * `precioHoy`, un mínimo o un máximo de hoy también cuenta.
+ */
+export function rango(serie: Vela[], desde: FechaISO, precioHoy: number | null = null): { minimo: number; maximo: number } | null {
   const tramo = serie.filter((v) => v.fecha >= desde);
   if (tramo.length === 0) return null;
-  return { minimo: Math.min(...tramo.map((v) => v.minimo || v.cierre)), maximo: Math.max(...tramo.map((v) => v.maximo || v.cierre)) };
+  const hoy = precioHoy && precioHoy > 0 ? [precioHoy] : [];
+  return { minimo: Math.min(...tramo.map((v) => v.minimo || v.cierre), ...hoy), maximo: Math.max(...tramo.map((v) => v.maximo || v.cierre), ...hoy) };
 }
 
 /**

@@ -7,7 +7,7 @@ import { Destello } from "@/components/ui/destello";
 import { ErrorState, Skeleton } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { ProviderMark } from "@/components/ui/provider-mark";
-import { ratioAproximado } from "@/lib/activos/perfil";
+import { ratioCoincide, ratioOficial, textoRatio } from "@/lib/activos/ratio";
 import { d, enDolares, hoyAR, maximaCaida, primaContraMep, rango, rendimientos, sumarDias, velasEnOtraMoneda, volatilidadAnual, compactar } from "@/lib/calculos";
 import type { FichaActivo } from "@/lib/data/servicios/activo";
 import { FUENTES, type EstadoDato } from "@/lib/data/types";
@@ -18,6 +18,7 @@ import { AvisoActivo, SeguirActivo } from "./seguir";
 import { GraficoFicha } from "./grafico-ficha";
 import { AcercaDe, Aviso, DatosClave, NoticiasActivo, Parecidos, Ruta, TablaRendimiento, type Dato } from "./partes";
 import { RankingBrokers } from "@/components/modules/brokers/ranking-brokers";
+import { PreguntasCedear } from "./preguntas";
 
 /** Ficha de un CEDEAR o una acción argentina. */
 export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHoy: number | null; asOf: string; estado: EstadoDato }) {
@@ -35,7 +36,7 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
   const cierresUsd = enDolares(cierres, a.mep.map((p) => ({ fecha: p.fecha.slice(0, 10), valor: p.valor })));
 
   const unAnioAtras = sumarDias(hoy, -365);
-  const rango52 = rango(a.velas, unAnioAtras);
+  const rango52 = rango(a.velas, unAnioAtras, a.precio);
   const vol = volatilidadAnual(a.velas);
   const caida = maximaCaida(cierres, unAnioAtras);
   const prima = a.mepImplicito && mepHoy ? primaContraMep(a.mepImplicito, mepHoy) : null;
@@ -44,7 +45,8 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
   // Sector: el nuestro (curado) o, si no lo tenemos, la industria que informa Wikidata.
   const industria = p?.industrias[0] ? p.industrias[0].charAt(0).toUpperCase() + p.industrias[0].slice(1) : null;
   const sector = a.sector ?? industria;
-  const ratio = a.tipo === "cedear" ? ratioAproximado(a.subyacente?.precio ?? null, a.precioUsd) : null;
+  const oficial = a.tipo === "cedear" ? ratioOficial(a.ticker) : null;
+  const ratio = oficial && ratioCoincide(oficial, { cedearArs: a.precio, accionUsd: a.subyacente?.precio ?? null, dolar: a.cclImplicito ?? mepHoy }) ? oficial : null;
   const sinHistoria = cierres.length < 2;
   const rendPesos = rendimientos(cierres, hoy);
   const rendUsd = rendimientos(cierresUsd, hoy);
@@ -74,7 +76,7 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
     { etiqueta: "Máxima caída (1 año)", valor: caida ? <span className="text-loss">{porcentaje(caida.caida, 1)}</span> : "—", ayuda: caida ? `Del ${fechaCorta(caida.pico, true)} al ${fechaCorta(caida.piso, true)}.` : undefined },
   ];
   if (eeuu) {
-    const r52 = rango(eeuu, unAnioAtras);
+    const r52 = rango(eeuu, unAnioAtras, a.subyacente?.precio);
     const volEeuu = volatilidadAnual(eeuu);
     const caidaEeuu = maximaCaida(cierresEeuu, unAnioAtras);
     datos.push(
@@ -93,7 +95,7 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
       { etiqueta: "Una acción en EE.UU.", valor: a.subyacente ? <>{dolares(a.subyacente.precio, 2)} <Delta valor={a.subyacente.variacion} className="text-micro" /></> : "—", ayuda: "La acción de origen, en su mercado, con demora." },
       { etiqueta: "Dólar implícito (MEP)", valor: a.mepImplicito ? pesos(a.mepImplicito, 2) : "—", ayuda: "Lo que pagás por cada dólar al comprar este CEDEAR en pesos." },
       { etiqueta: "Dólar implícito (CCL)", valor: a.cclImplicito ? pesos(a.cclImplicito, 2) : "—" },
-      ...(ratio ? [{ etiqueta: "Ratio (aproximado)", valor: `${numero(ratio, 0)} CEDEARs = 1 acción`, ayuda: "Calculado con el precio en EE.UU. y el del CEDEAR en dólares." }] : []),
+      ...(ratio ? [{ etiqueta: "Ratio", valor: textoRatio(ratio), ayuda: "Cuántos CEDEARs hacen falta para tener una acción." }] : []),
       ...(a.subyacente?.volumen ? [{ etiqueta: "Volumen en EE.UU.", valor: `${pesosCompacto(a.subyacente.volumen, "").trim()} acciones` }] : []),
     );
   }
@@ -242,6 +244,8 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
       )}
 
       <RankingBrokers clase="acciones" titulo={`Dónde comprar ${a.ticker}`} />
+
+      {a.tipo === "cedear" && <PreguntasCedear a={a} nombre={nombre} ratio={ratio} />}
 
       <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-14">
         <NoticiasActivo titulo={`Noticias de ${nombre}`} noticias={a.noticias} vacio={`No encontramos noticias de ${nombre} ni de su mercado en los últimos días.`} />

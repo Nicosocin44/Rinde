@@ -25,7 +25,7 @@ export function FichaBonoVista({ f, asOf, estado }: { f: FichaBono; asOf: string
   const cierresUsd = conPrecioActual(f.velasUsd.map((v) => ({ fecha: v.fecha, cierre: v.cierre })), b.precioUsd, diaDelPrecio);
   const cierresArs = conPrecioActual(f.velasArs.map((v) => ({ fecha: v.fecha, cierre: v.cierre })), b.precioArs, diaDelPrecio);
   const unAnioAtras = sumarDias(hoy, -365);
-  const rango52 = rango(f.velasUsd, unAnioAtras);
+  const rango52 = rango(f.velasUsd, unAnioAtras, b.precioUsd);
   const vol = volatilidadAnual(f.velasUsd);
   const caida = maximaCaida(cierresUsd, unAnioAtras);
   // Rendimiento corriente: el cupón anual de hoy (tasa × residual, por 100 VN original) sobre el precio.

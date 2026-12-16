@@ -38,6 +38,28 @@ export function conPrecioActual(serie: { fecha: FechaISO; cierre: number }[], pr
   return [...serie, { fecha, cierre: precio }];
 }
 
+/** Pasos de precio, del más grande al más chico, para redondear un cierre. */
+const PASOS_DE_PRECIO = [500, 100, 50, 25, 10, 5, 1, 0.5, 0.25, 0.1, 0.05, 0.01];
+
+/**
+ * El cierre contra el que se mide la variación del día: precio / (1 + variación). No sale de la historia, que puede estar
+ * atrasada y cuyo último operado no siempre es el cierre oficial de BYMA: así, precio, variación y cierre siempre coinciden.
+ * data912 corta la variación en dos decimales (0,5128 % llega como 0,51 %): de todos los cierres posibles dentro de ese
+ * margen (0,01 %) va el más redondo, que es como cotiza. null si falta un dato.
+ */
+export function cierreAnterior(precio: number | null, variacion: number | null): number | null {
+  if (!precio || precio <= 0 || variacion === null || variacion <= -1) return null;
+  if (variacion === 0) return precio;
+  const exacto = d(precio).div(UNO.plus(variacion));
+  const borde = d(precio).div(UNO.plus(variacion).plus(variacion < 0 ? -0.0001 : 0.0001));
+  const [desde, hasta] = exacto.lt(borde) ? [exacto, borde] : [borde, exacto];
+  for (const paso of PASOS_DE_PRECIO) {
+    const candidato = desde.div(paso).ceil().mul(paso);
+    if (candidato.lte(hasta)) return candidato.toNumber();
+  }
+  return exacto.toNumber();
+}
+
 /** Último cierre en o antes de una fecha (la serie viene ordenada). */
 function cierreHasta<T extends { fecha: FechaISO; cierre: number }>(serie: T[], fecha: FechaISO): T | null {
   let encontrado: T | null = null;

@@ -8,7 +8,7 @@ import { ErrorState, Skeleton } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { ProviderMark } from "@/components/ui/provider-mark";
 import { ratioCoincide, ratioOficial, textoRatio } from "@/lib/activos/ratio";
-import { d, enDolares, hoyAR, maximaCaida, primaContraMep, rango, rendimientos, sumarDias, velasEnOtraMoneda, volatilidadAnual, compactar } from "@/lib/calculos";
+import { cierreAnterior, enDolares, hoyAR, maximaCaida, primaContraMep, rango, rendimientos, sumarDias, velasEnOtraMoneda, volatilidadAnual, compactar } from "@/lib/calculos";
 import type { FichaActivo } from "@/lib/data/servicios/activo";
 import { FUENTES, type EstadoDato } from "@/lib/data/types";
 import { dolares, fechaCorta, numero, pesos, pesosCompacto, porcentaje } from "@/lib/format";
@@ -28,7 +28,7 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
   const ruedaNueva = !!(a.precio && (!ultima || (ultima.fecha < hoy && Math.abs(a.precio / ultima.cierre - 1) > 0.0005)));
   // La última rueda con máximo, mínimo y volumen es la última vela; si hay una rueda nueva, todavía no la tenemos.
   const rueda = ruedaNueva ? null : ultima;
-  const anterior = ruedaNueva ? ultima : (a.velas.at(-2) ?? null);
+  const anterior = cierreAnterior(a.precio, a.variacion) ?? (ruedaNueva ? ultima : a.velas.at(-2))?.cierre ?? null;
 
   // Series del gráfico: los cierres, y el precio de hoy si es una rueda que todavía no está en la serie.
   const cierres = a.velas.map((v) => ({ fecha: v.fecha, cierre: v.cierre }));
@@ -59,8 +59,8 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
   const datos: Dato[] = [
     {
       etiqueta: "Cierre anterior",
-      // Sin historia, sale del precio y la variación del día: precio / (1 + variación).
-      valor: anterior ? pesos(anterior.cierre, 2) : a.precio && a.variacion !== null ? pesos(d(a.precio).div(d(1).plus(a.variacion)).toNumber(), 2) : "—",
+      // Del precio y la variación del día, para que los tres números coincidan; si falta la variación, el de la historia.
+      valor: anterior ? pesos(anterior, 2) : "—",
     },
     { etiqueta: rueda && rueda.fecha !== hoy ? `Rango de la rueda (${fechaCorta(rueda.fecha)})` : "Rango del día", valor: rueda ? `${pesos(rueda.minimo, 2)} – ${pesos(rueda.maximo, 2)}` : "—" },
     { etiqueta: "Rango de 52 semanas", valor: rango52 ? `${pesos(rango52.minimo, 2)} – ${pesos(rango52.maximo, 2)}` : "—" },

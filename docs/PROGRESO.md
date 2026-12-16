@@ -39,6 +39,7 @@ La ficha de CEPU mandaba 25 años de precios, en pesos y en dólares, aunque el 
 - **Al volver de Mercado Pago** se consulta directo por su número: el que tenemos anotado y el que Mercado Pago manda en la vuelta (`preapproval_id`). Solo cuenta si la suscripción es de ese usuario: un número ajeno en la URL no da Pro.
 - **Pagar otra vez después de una suscripción vieja ya vencida** anota la nueva. Antes se ignoraba hasta que llegaba el pago.
 - **Credenciales en producción verificadas el 16/12/2026:** son de la cuenta de Rinde (Mercado Pago aceptó crear una suscripción con un mail cualquiera; con las de prueba lo rechaza), el token responde y el webhook verifica la firma.
+- **Sin los carteles "Muy pronto":** el informe semanal en PDF y las alertas por mail figuran en el plan Pro como el resto de los beneficios (pedido de los fundadores, 16/12/2026). Todavía no están hechos: hay que tenerlos listos pronto, porque ya se cobran como incluidos.
 - **Queda una suscripción pendiente de prueba** ("Rinde Pro (mensual)", sin pagar) en la cuenta de Rinde, de esa verificación. No cobra nada.
 
 ## El cartel de Rinde Pro, listo para producción (rama `pro-listo`, 16/12/2026)

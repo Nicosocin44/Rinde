@@ -17,10 +17,10 @@ import { esPro, mensajeCanje, normalizarCodigo, type Suscripcion } from "@/lib/p
 
 const CAMPO = "h-12 w-full rounded-(--radius-control) border border-border-strong bg-surface-2 px-3.5 text-[16px] outline-none focus:border-accent";
 
-const BENEFICIOS: { titulo: string; detalle: string; pronto?: boolean }[] = [
+const BENEFICIOS: { titulo: string; detalle: string }[] = [
   { titulo: "Modo Pro en todo el sitio", detalle: "TEM, TIR, duration, implícitos y más detalle en cada tabla." },
-  { titulo: "Informe semanal en PDF", detalle: "Lo que movió el mercado y dónde rindió más la plata.", pronto: true },
-  { titulo: "Alertas por mail", detalle: "Te avisamos cuando el dólar o una tasa llegan a tu número.", pronto: true },
+  { titulo: "Informe semanal en PDF", detalle: "Lo que movió el mercado y dónde rindió más la plata." },
+  { titulo: "Alertas por mail", detalle: "Te avisamos cuando el dólar o una tasa llegan a tu número." },
   { titulo: "Sin publicidad", detalle: "Si algún día sumamos anuncios, vos no los vas a ver." },
 ];
 
@@ -168,10 +168,7 @@ function Beneficios() {
             <Check className="size-3.5" strokeWidth={2.5} />
           </span>
           <div className="flex flex-col gap-0.5">
-            <p className="text-[15px] font-medium">
-              {b.titulo}
-              {b.pronto && <span className="ml-2 rounded-full border border-border px-2 py-0.5 align-[2px] text-[11px] font-medium text-text-2">Muy pronto</span>}
-            </p>
+            <p className="text-[15px] font-medium">{b.titulo}</p>
             <p className="text-chico text-text-2">{b.detalle}</p>
           </div>
         </li>

@@ -20,7 +20,7 @@ const CAMPO = "h-12 w-full rounded-(--radius-control) border border-border-stron
 const BENEFICIOS: { titulo: string; detalle: string }[] = [
   { titulo: "Modo Pro en todo el sitio", detalle: "TEM, TIR, duration, implícitos y más detalle en cada tabla." },
   { titulo: "Informe semanal en PDF", detalle: "Lo que movió el mercado y dónde rindió más la plata." },
-  { titulo: "Alertas por mail", detalle: "Te avisamos cuando el dólar o una tasa llegan a tu número." },
+  { titulo: "Alertas por mail", detalle: "Te avisamos cuando el dólar o una tasa llegan a tu número. Hasta 20 alertas." },
   { titulo: "Sin publicidad", detalle: "Si algún día sumamos anuncios, vos no los vas a ver." },
 ];
 

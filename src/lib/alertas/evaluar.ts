@@ -2,8 +2,8 @@ import { dolares, pesos, porcentaje } from "@/lib/format";
 import type { TipoDolar } from "@/lib/data/types";
 
 /**
- * Alertas v1: se evalúan en el navegador contra una foto del mercado (/api/alertas/mercado).
- * v2: evaluación en el servidor (cron) y envío por push, email y Telegram (ver ROADMAP, fase 2).
+ * Se evalúan en el navegador contra una foto del mercado (/api/alertas/mercado) y avisan dentro del sitio. Las de los
+ * usuarios Pro, además, las revisa el servidor cada 10 minutos y avisan por mail (src/lib/alertas/revision.ts).
  */
 
 export type Alerta =
@@ -30,7 +30,17 @@ export type FotoMercado = {
   asOf: string;
 };
 
-export type Resultado = { cumplida: boolean; actual: string; mensaje: string };
+export type Resultado = {
+  cumplida: boolean;
+  actual: string;
+  mensaje: string;
+  /** No hubo dato para decidir (la fuente no respondió): no cuenta como "dejó de cumplirse". */
+  sinDato?: true;
+  /** Qué se cumplió, cuando puede ser otra cosa con la alerta igual (en los vencimientos, qué vence). */
+  clave?: string;
+};
+
+const SIN_DATO: Resultado = { cumplida: false, actual: "Sin dato", mensaje: "", sinDato: true };
 
 const NOMBRE_DOLAR: Record<TipoDolar, string> = { oficial: "oficial", mep: "MEP", ccl: "CCL", blue: "blue", cripto: "cripto", tarjeta: "tarjeta", mayorista: "mayorista" };
 
@@ -57,12 +67,12 @@ export function evaluar(a: Alerta, f: FotoMercado): Resultado {
   switch (a.tipo) {
     case "precio": {
       const v = f.dolares[a.dolar];
-      if (v === undefined) return { cumplida: false, actual: "Sin dato", mensaje: "" };
+      if (v === undefined) return SIN_DATO;
       const cumplida = a.condicion === "mayor" ? v > a.valor : v < a.valor;
       return { cumplida, actual: pesos(v, 2), mensaje: `El dólar ${NOMBRE_DOLAR[a.dolar]} está en ${pesos(v, 2)}.` };
     }
     case "tasa": {
-      if (!f.mejorTasa) return { cumplida: false, actual: "Sin dato", mensaje: "" };
+      if (!f.mejorTasa) return SIN_DATO;
       return {
         cumplida: f.mejorTasa.tna > a.valor,
         actual: `${porcentaje(f.mejorTasa.tna, 1)} en ${f.mejorTasa.nombre}`,
@@ -71,7 +81,7 @@ export function evaluar(a: Alerta, f: FotoMercado): Resultado {
     }
     case "comparacion": {
       const c = f.lecapVsPlazoFijo;
-      if (!c) return { cumplida: false, actual: "Sin dato", mensaje: "" };
+      if (!c) return SIN_DATO;
       return {
         cumplida: c.lecap.tea > c.plazoFijo.tea,
         actual: `${porcentaje(c.lecap.tea, 1)} contra ${porcentaje(c.plazoFijo.tea, 1)} TEA`,
@@ -82,23 +92,24 @@ export function evaluar(a: Alerta, f: FotoMercado): Resultado {
       const prox = (f.vencimientos ?? []).filter((v) => v.dias >= 0 && v.dias <= a.dias).sort((x, y) => x.dias - y.dias)[0];
       if (!f.vencimientos?.length) return { cumplida: false, actual: "Tu cartera no tiene vencimientos", mensaje: "" };
       return prox
-        ? { cumplida: true, actual: `${prox.nombre} en ${prox.dias} días`, mensaje: `${prox.nombre} vence en ${prox.dias} ${prox.dias === 1 ? "día" : "días"}.` }
+        ? { cumplida: true, actual: `${prox.nombre} en ${prox.dias} días`, mensaje: `${prox.nombre} vence en ${prox.dias} ${prox.dias === 1 ? "día" : "días"}.`, clave: `${prox.nombre}|${prox.fecha}` }
         : { cumplida: false, actual: "Nada vence pronto", mensaje: "" };
     }
     case "spread": {
       const m = f.mejorCompra[a.activo];
-      if (!m) return { cumplida: false, actual: "Sin dato", mensaje: "" };
+      if (!m) return SIN_DATO;
       return { cumplida: m.precio < a.valor, actual: `${pesos(m.precio, 2)} en ${m.nombre}`, mensaje: `En ${m.nombre}, ${a.activo} cuesta ${pesos(m.precio, 2)}.` };
     }
     case "activo": {
       const p = f.activos?.[a.ticker];
       // Un precio en otra moneda no se compara (por ejemplo, si cambió cómo cotiza).
-      if (!p || p.moneda !== a.moneda) return { cumplida: false, actual: "Sin dato", mensaje: "" };
+      if (!p || p.moneda !== a.moneda) return SIN_DATO;
       const cumplida = a.condicion === "mayor" ? p.precio > a.valor : p.precio < a.valor;
       return { cumplida, actual: monto(p.precio, p.moneda), mensaje: `${a.nombre} está en ${monto(p.precio, p.moneda)}.` };
     }
   }
 }
 
-/** Límite del plan gratuito (PRODUCTO.md §9). El plan Pro lo levanta; en el MVP no se cobra. */
+/** Alertas activas a la vez: el plan gratuito (PRODUCTO.md §9) y Rinde Pro. */
 export const LIMITE_GRATIS = 3;
+export const LIMITE_PRO = 20;

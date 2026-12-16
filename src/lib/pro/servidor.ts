@@ -9,7 +9,7 @@ import { sincronizar, type Preapproval, type Suscripcion } from "./estado";
 
 let admin: SupabaseClient | null = null;
 
-function supabaseAdmin(): SupabaseClient {
+export function supabaseAdmin(): SupabaseClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
   const clave = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !clave) throw new Error("Faltan las variables de Supabase del servidor");

@@ -46,6 +46,36 @@ test.describe("flujos clave", () => {
     for (let i = 1; i < numeros.length; i++) expect(numeros[i - 1]!).toBeGreaterThanOrEqual(numeros[i]!);
   });
 
+  test("Pro: con una copia vieja de Pro en el navegador, tocar Pro abre el cartel", async ({ page, request }) => {
+    // Solo con el plan Pro pago encendido (credenciales de Mercado Pago en el entorno).
+    test.skip(!(await (await request.get("/")).text()).includes("m==='pro'&&true"), "Pro pago apagado en este entorno");
+    await page.addInitScript(() => {
+      localStorage.setItem("rinde:pro", JSON.stringify({ vence: null, verificado: Date.now() }));
+      localStorage.setItem("rinde:modo", "pro");
+    });
+    await page.goto("/");
+    const pro = page.getByRole("radiogroup", { name: "Nivel de detalle" }).getByRole("radio", { name: "Pro" });
+    await expect(pro).toHaveAttribute("aria-checked", "true");
+    // Ya en Pro, tocar Pro otra vez abre el cartel (antes no pasaba nada).
+    await pro.click();
+    await expect(page.getByTestId("cartel-pro")).toBeVisible();
+  });
+
+  test("Pro: de Simple a Pro con una copia que ya no vale, vuelve a Simple y abre el cartel", async ({ page, request }) => {
+    test.skip(!(await (await request.get("/")).text()).includes("m==='pro'&&true"), "Pro pago apagado en este entorno");
+    await page.addInitScript(() => {
+      localStorage.setItem("rinde:pro", JSON.stringify({ vence: null, verificado: Date.now() }));
+      localStorage.setItem("rinde:modo", "simple");
+    });
+    await page.goto("/");
+    const grupo = page.getByRole("radiogroup", { name: "Nivel de detalle" });
+    await grupo.getByRole("radio", { name: "Pro" }).click();
+    // Sin sesión no hay Pro: la confirmación con la base borra la copia, vuelve a Simple y muestra el cartel.
+    await expect(page.getByTestId("cartel-pro")).toBeVisible();
+    // (Con el cartel abierto, el resto de la página queda inerte: se mira el modo en el documento.)
+    await expect(page.locator("html")).toHaveAttribute("data-modo", "simple");
+  });
+
   test("Alertas: crear una alerta", async ({ page }) => {
     await page.goto("/alertas");
     await page.evaluate(() => indexedDB.deleteDatabase("rinde-alertas"));

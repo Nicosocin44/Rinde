@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LimiteError } from "@/components/escenas/limite-error";
 import { ScrollSuave } from "@/components/escenas/scroll-suave";
@@ -23,6 +24,12 @@ import { FUENTES } from "@/lib/data/types";
 import { mejoresDelDia, paraComparador } from "@/lib/rankings/pesos";
 
 export const revalidate = 60;
+
+/**
+ * La dirección del Inicio va escrita: con el "./" general, en Vercel salía "/index" (el nombre interno de esta página) y
+ * Google toma el nombre del sitio de la raíz.
+ */
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /**
  * Inicio: la foto de hoy y la herramienta arriba; debajo, la historia del producto en escenas

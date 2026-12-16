@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, las alertas por mail de Rinde Pro (rama `alertas-mail`, sale de `informe-semanal`).
+> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el botón Pro abre el cartel aunque el navegador crea que ya tenés Pro (rama `pro-boton`).
 
 ## Cómo verlo
 
@@ -11,6 +11,26 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## El botón Pro abre el cartel aunque el navegador crea que ya tenés Pro (rama `pro-boton`, 16/12/2026)
+
+> Nico: "en mi cuenta pongo Pro y no me salta el cartel… me paso a Simple, pongo de vuelta Pro y no pasa nada". En la base, su cuenta no tiene Pro: solo la suscripción de prueba, pendiente.
+
+- **Por qué pasaba:** para que el botón responda al instante, el navegador guarda una copia de "tengo Pro" y la vuelve a confirmar una vez por día. En su navegador había una copia vieja: el botón lo pasaba a modo Pro sin preguntar, y estando en Pro no había forma de abrir el cartel para pagar o canjear un código.
+- **Ahora, ya en modo Pro, tocar "Pro" otra vez abre el cartel.** El cartel consulta la base. Si tenés Pro, muestra "Tenés Rinde Pro", hasta cuándo y cómo cancelar: antes no había cómo llegar a eso desde el sitio. Si no tenés, vuelve a Simple y muestra el pago y el canje de códigos.
+- **De Simple a Pro con la copia,** pasa al instante y la confirma con la base por detrás. Si ya no tenés Pro, vuelve a Simple y se abre el cartel.
+- **Tests:** dos pruebas de punta a punta con una copia vieja en el navegador.
+
+### Decisiones para revisar
+- **Tocar "Pro" estando en Pro abre el cartel** con el estado de la suscripción. Es la única forma de verlo y de cancelar desde el sitio.
+
+## El Inicio le dice a Google su dirección correcta (rama `inicio-direccion-google`, 16/12/2026)
+
+> En Google, arriba del enlace dice "donderinde.com.ar" y queremos que diga "Rinde".
+
+- **El nombre ya estaba declarado** en el Inicio desde el 16/12 ("Rinde"; si Google no lo acepta, "Dónde Rinde"), como pide Google.
+- **Pero había un error del 15/12:** el Inicio publicado decía que su dirección era `/index` (el nombre que usa Vercel por dentro) en vez de la raíz del sitio. Google toma el nombre del sitio de la raíz, así que lo podía confundir. Ahora la dirección va escrita. Miramos otras nueve páginas en vivo y están bien.
+- **Lo decide Google:** puede tardar de unos días a varias semanas. Si en un mes sigue el dominio, la alternativa es poner "Dónde Rinde" como nombre principal, que coincide con la dirección web.
 
 ## Alertas por mail para Rinde Pro (rama `alertas-mail`, 16/12/2026)
 
@@ -795,6 +815,7 @@ Revisamos el sitio como lo recorre Google: las 197 páginas del mapa abren bien 
 - Tests: `tests/cartera-fusion.test.ts` (qué se sube al entrar) y `tests/cuenta-errores.test.ts` (mensajes de error).
 
 - **Mails (hecho el 24/11/2026):** salen de `no-reply@donderinde.com.ar` con Resend (Marketplace de Vercel, plan gratis), conectado a Supabase por SMTP. Dominio verificado en Resend (DKIM, SPF y MX cargados en el DNS de Vercel). Plantillas "Magic link or OTP" y "Confirm sign up" en castellano y con el código: `supabase/plantillas/codigo.html`. Probado: llegó el mail y se pudo entrar.
+  - **16/12/2026:** iCloud rechazó un código (`554 5.7.1 Command rejected`, rebote temporal según Resend). El dominio no tenía DMARC: se agregó en el DNS de Vercel el TXT `_dmarc` con `v=DMARC1; p=none;`. Después del cambio el código llegó, pero a no deseado: es un dominio nuevo y con pocos envíos, y la reputación mejora sola con el uso. El formulario ya avisa "Si no lo ves, fijate en spam". Si en unas semanas no hay rebotes, se puede endurecer a `p=quarantine`.
 
 ### Para hacer antes de abrirlo al público
 1. ~~**Un mail de contacto real.**~~ Hecho el 27/11/2026: `info@donderinde.com.ar` (rama `mail-info`). Reenvío con ImprovMX (plan gratis) a las casillas de Nico y Benja; registros MX y TXT en el DNS de Vercel. Sale en el pie ("Contacto") y en la política de privacidad, y lo usa la SEC como contacto.

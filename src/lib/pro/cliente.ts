@@ -65,8 +65,24 @@ export function tomarPedidoPro(): boolean {
   return habia;
 }
 
-/** Lo que hacen el botón Simple/Pro y la paleta: sin Pro, en vez de pasar a Pro se abre el cartel. */
+/**
+ * Lo que hacen el botón Simple/Pro y la paleta:
+ * - sin Pro, en vez de pasar a Pro se abre el cartel;
+ * - ya en modo Pro, tocar "Pro" otra vez abre el cartel ("Tenés Rinde Pro": hasta cuándo y cómo cancelar). El cartel
+ *   consulta la base: si la copia del navegador era vieja (Pro vencido, o de antes de que Pro fuera pago), vuelve a
+ *   Simple y muestra el pago y el canje de códigos;
+ * - de Simple a Pro con la copia, pasa al instante y la confirma con la base por detrás: si ya no tiene Pro, vuelve a
+ *   Simple y se abre el cartel.
+ */
 export function pedirModo(modo: Modo) {
-  if (modo === "pro" && PRO_ACTIVO && !tieneProGuardado()) return abrirPro();
-  cambiarModo(modo);
+  if (modo !== "pro" || !PRO_ACTIVO) return cambiarModo(modo);
+  if (!tieneProGuardado()) return abrirPro();
+  if (document.documentElement.dataset.modo === "pro") return abrirPro();
+  cambiarModo("pro");
+  void import("./renovar")
+    .then(async ({ renovarCopiaPro }) => {
+      await renovarCopiaPro();
+      if (!tieneProGuardado()) abrirPro();
+    })
+    .catch(() => {});
 }

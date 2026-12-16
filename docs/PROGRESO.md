@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el cierre anterior de las fichas coincide con la variación del día (rama `cierre-anterior`).
+> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el Inicio le dice a Google su dirección correcta (rama `inicio-direccion-google`).
 
 ## Cómo verlo
 
@@ -11,6 +11,14 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## El Inicio le dice a Google su dirección correcta (rama `inicio-direccion-google`, 16/12/2026)
+
+> En Google, arriba del enlace dice "donderinde.com.ar" y queremos que diga "Rinde".
+
+- **El nombre ya estaba declarado** en el Inicio desde el 16/12 ("Rinde"; si Google no lo acepta, "Dónde Rinde"), como pide Google.
+- **Pero había un error del 15/12:** el Inicio publicado decía que su dirección era `/index` (el nombre que usa Vercel por dentro) en vez de la raíz del sitio. Google toma el nombre del sitio de la raíz, así que lo podía confundir. Ahora la dirección va escrita. Miramos otras nueve páginas en vivo y están bien.
+- **Lo decide Google:** puede tardar de unos días a varias semanas. Si en un mes sigue el dominio, la alternativa es poner "Dónde Rinde" como nombre principal, que coincide con la dirección web.
 
 ## El cierre anterior de las fichas, siempre de acuerdo con la variación (rama `cierre-anterior`, 16/12/2026)
 

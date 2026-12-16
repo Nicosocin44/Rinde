@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: site.name,
   // Cada página le dice a Google cuál es su dirección, sin los parámetros: /mercados/comparar?t=AAPL, ?t=MSFT y las demás
-  // son la misma página. "./" es la ruta de la página que se está viendo (la ficha de un activo pone la suya).
+  // son la misma página. "./" es la ruta de la página que se está viendo (el Inicio y la ficha de un activo ponen la suya).
   alternates: { canonical: "./" },
   openGraph: { type: "website", locale: "es_AR", siteName: site.name },
   twitter: { card: "summary_large_image" },

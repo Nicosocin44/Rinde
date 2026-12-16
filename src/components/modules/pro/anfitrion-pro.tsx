@@ -4,7 +4,8 @@ import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PRO_ACTIVO } from "@/config/pro";
-import { copiaVieja, EVENTO_ABRIR_PRO } from "@/lib/pro/cliente";
+import { copiaVieja, EVENTO_ABRIR_PRO, tomarPedidoPro } from "@/lib/pro/cliente";
+import { useShell } from "@/components/shell/shell-context";
 
 // El cartel (y con él Supabase) se descarga recién cuando alguien toca "Pro".
 const CartelPro = dynamic(() => import("./cartel-pro").then((m) => m.CartelPro), { ssr: false });
@@ -20,16 +21,21 @@ export function AnfitrionPro() {
   const [montado, setMontado] = useState(false);
   const [abierto, setAbierto] = useState(false);
   const [volviendo, setVolviendo] = useState(false);
+  const { setMasAbierto } = useShell();
 
   useEffect(() => {
     if (!PRO_ACTIVO) return;
     const abrir = () => {
+      tomarPedidoPro();
+      setMasAbierto(false); // En el celular, el botón Pro está dentro del menú "Más": se cierra y queda solo el cartel.
       setMontado(true);
       setAbierto(true);
     };
     window.addEventListener(EVENTO_ABRIR_PRO, abrir);
+    // Lo tocaron antes de que esto estuviera listo.
+    if (tomarPedidoPro()) abrir();
     return () => window.removeEventListener(EVENTO_ABRIR_PRO, abrir);
-  }, []);
+  }, [setMasAbierto]);
 
   const vuelta = params.get("pro");
   useEffect(() => {

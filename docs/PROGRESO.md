@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: martes 15/12/2026, las fichas bajan hasta cuatro veces menos datos (rama `fichas-livianas`).
+> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el cartel de Rinde Pro listo para producción (rama `pro-listo`).
 
 ## Cómo verlo
 
@@ -31,6 +31,18 @@ La ficha de CEPU mandaba 25 años de precios, en pesos y en dólares, aunque el 
 - **Mientras llegan los años anteriores** queda el período de antes con el aviso «Trayendo los años anteriores…»: nunca se ve un «en 5 años» calculado con un año. Si no llegan, vuelve al período de antes y avisa.
 - Vale para acciones, CEDEARs, bonos y cripto. El código: `src/lib/calculos/historia.ts` (qué se manda y cómo se une), `GraficoFicha` y `/api/historia`.
 
+## El cartel de Rinde Pro, listo para producción (rama `pro-listo`, 16/12/2026)
+
+> Lo que faltaba para encender Pro en donderinde.com.ar.
+
+- **Las dos opciones de entrada.** El cartel muestra "Pagar $ 5.000 con Mercado Pago" y "Tengo un código promocional" aunque la persona no haya entrado. El mail se pide recién al tocar una de las dos, y al entrar sigue por donde iba (si eligió el código, el campo ya aparece abierto).
+- **El cartel siempre abre.** Si se tocaba "Pro" apenas cargaba la página, el botón respondía antes que el cartel y el toque se perdía. Ahora el pedido queda anotado y el cartel se abre apenas está listo: 8 de 8 abriendo al instante.
+- **En el celular** se cierra el menú "Más" al abrir el cartel, así no quedan dos ventanas una arriba de la otra.
+- **Funciona aunque no llegue el aviso de Mercado Pago (webhook).** Si la suscripción de Mercado Pago venció en la base, está por vencer o quedó pendiente, el cartel y el chequeo diario le preguntan directamente a Mercado Pago. Así un cobro nuevo o una baja se ven igual.
+- **Precio: $ 5.000 por mes.**
+- **En producción, con la cuenta de Mercado Pago de Rinde.** En Vercel → Production están `NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY`, `MERCADOPAGO_ACCESS_TOKEN` y `MERCADOPAGO_WEBHOOK_SECRET` de la aplicación de Rinde: cobra de verdad. El webhook está configurado en esa aplicación (`https://www.donderinde.com.ar/api/pro/webhook`). Preview y Development siguen con las credenciales de prueba.
+- **Desde que se publica, el modo Pro es pago para todos.** A quien lo tenía guardado, el sitio lo vuelve a Simple.
+
 ## El cartel de Rinde Pro: pago con Mercado Pago y códigos promocionales (rama `rinde-pro`, 15/12/2026)
 
 > Tocar "Pro" (arriba, en el menú del celular o en la paleta ⌘K) sin tener Pro abre un cartel con lo que incluye, el pago mensual con Mercado Pago y un lugar para canjear un código. **Hoy solo se enciende en las vistas previas y en la compu:** en producción el modo Pro sigue abierto para todos hasta que carguemos las credenciales reales de Mercado Pago.
@@ -59,7 +71,7 @@ Cargar en Vercel (Production) las credenciales **reales** de Mercado Pago (`MERC
 
 ### Decisiones para revisar
 - **El modo Pro (TEM, TIR, duration) pasa a ser pago.** Hasta ahora era gratis; `PRODUCTO.md` pensaba el Pro pago como alertas ilimitadas, varias carteras y exportes. Lo hicimos así porque lo pidieron ustedes, pero hay que confirmarlo (y actualizar `PRODUCTO.md`).
-- **Precio provisorio: $ 3.990 por mes.** Vive en `src/config/pro.ts`.
+- **Precio: $ 5.000 por mes** (lo definieron los fundadores el 16/12/2026; antes era un provisorio de $ 3.990). Vive en `src/config/pro.ts`.
 - **El cobro es solo mensual.** No hay plan anual ni prueba gratis; se pueden sumar después.
 - **El bloqueo del modo Pro es de pantalla.** Los datos son públicos y alguien que sabe puede forzar el modo Pro desde el navegador. Para un plan barato nos pareció suficiente. Lo que de verdad valga plata (el informe, las alertas por mail) se va a mandar desde el servidor, que sí verifica.
 - **"Sin publicidad" se promete a futuro** ("si algún día sumamos anuncios, vos no los vas a ver"), porque hoy no hay anuncios.

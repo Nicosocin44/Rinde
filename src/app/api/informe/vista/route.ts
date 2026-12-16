@@ -3,7 +3,7 @@ import { mailInforme, sitioPublico } from "@/lib/informe/mail";
 import { abrirImpresora, cargarFuentes } from "@/lib/informe/pdf";
 import { htmlInforme } from "@/lib/informe/plantilla";
 import { prepararInforme } from "@/lib/informe/proceso";
-import { autorizado, diaDe, respuesta } from "../programado";
+import { autorizado, diaDe, respuesta } from "@/lib/programado";
 
 /**
  * Vista previa del informe, sin guardar ni mandar nada: `?formato=pdf|html|mail&dia=AAAA-MM-DD&cartera=<id de usuario>`.

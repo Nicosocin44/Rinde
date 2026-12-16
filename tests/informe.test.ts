@@ -7,7 +7,7 @@ import { htmlInforme } from "@/lib/informe/plantilla";
 import { completar, numeroPermitido, numerosDe, pedidoParaClaude, redaccionAutomatica, revisar, type SalidaClaude } from "@/lib/informe/redaccion";
 import type { ContenidoInforme } from "@/lib/informe/tipos";
 import type { Noticia } from "@/lib/noticias";
-import { autorizado, diaDe } from "@/app/api/informe/programado";
+import { autorizado, diaDe } from "@/lib/programado";
 
 describe("período del informe", () => {
   it("el domingo resume de lunes a viernes de esa semana y anuncia la que viene", () => {

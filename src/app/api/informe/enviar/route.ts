@@ -1,6 +1,6 @@
 import { hoyAR } from "@/lib/calculos";
 import { enviarInformes } from "@/lib/informe/proceso";
-import { autorizado, corrida, diaDe, respuesta } from "../programado";
+import { autorizado, corrida, diaDe, respuesta } from "@/lib/programado";
 
 /**
  * Domingos 10:00, hora argentina (vercel.json): manda el informe a cada usuario Pro, con su PDF. A las 10:30 corre de

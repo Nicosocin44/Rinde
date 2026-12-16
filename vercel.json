@@ -28,6 +28,13 @@
       "jitter": 1,
       "path": "/api/informe/enviar",
       "requestMethod": "POST"
+    },
+    "alertas-revisar": {
+      "schedule": "*/10 * * * *",
+      "timezone": "America/Argentina/Buenos_Aires",
+      "jitter": 1,
+      "path": "/api/alertas/revisar",
+      "requestMethod": "POST"
     }
   }
 }

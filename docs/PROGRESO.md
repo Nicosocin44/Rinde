@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, los avisos de Mercado Pago ya no se pierden por la firma (rama `pro-webhook`).
+> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el cierre anterior de las fichas coincide con la variación del día (rama `cierre-anterior`).
 
 ## Cómo verlo
 
@@ -11,6 +11,16 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## El cierre anterior de las fichas, siempre de acuerdo con la variación (rama `cierre-anterior`, 16/12/2026)
+
+> La ficha de NVDA mostraba "$ 8.820, +0,51 % hoy" y al lado "cierre anterior $ 9.145". El cierre real era $ 8.775.
+
+- **Por qué pasaba:** el cierre anterior salía del historial, que guardamos hasta 24 horas. Si la copia era de antes de la última rueda, mostraba el cierre de dos ruedas atrás. La pausa del sitio lo agrandó, pero podía pasar cualquier día, en cualquier acción o CEDEAR.
+- **Y aun con el historial al día no siempre coincidía:** data912 guarda el último precio operado, no el cierre oficial de BYMA. El 16/12, KO bajaba 0,61 % con un "cierre anterior" ($ 32.500) más bajo que su precio ($ 32.520).
+- **Ahora:** sale del precio y de la variación del día (`cierreAnterior` en `src/lib/calculos/activo.ts`). data912 corta la variación en dos decimales; de los cierres posibles dentro de ese margen (0,01 %), va el más redondo. Si falta la variación, sigue saliendo del historial.
+- **Comprobado el 16/12 contra Yahoo:** en 48 de los 49 CEDEARs y acciones más operados con datos, da el mismo cierre. El otro es TXAR: Yahoo dice $ 720,5 y la variación de data912 se mide contra unos $ 683, que parece un cierre ajustado por dividendo (sin confirmar).
+- **Sin cambios:** el gráfico y los rendimientos siguen usando el historial. Durante unas horas les puede faltar el punto de ayer; acortar la copia subiría el consumo de Vercel.
 
 ## Las fichas bajan hasta cuatro veces menos datos (rama `fichas-livianas`, 15/12/2026)
 

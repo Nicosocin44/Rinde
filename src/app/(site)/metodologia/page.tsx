@@ -333,7 +333,7 @@ CCL implícito = precio en pesos / precio de la especie C`}</Formula>,
     contenido: (
       <>
         <p>
-          Precio, rango del día y volumen: data912 (BYMA con demora). La serie arranca en el último salto de más de 55 % en un día (cambio de ratio de un CEDEAR o split no
+          Precio, rango del día y volumen: data912 (BYMA con demora). El cierre anterior es el que corresponde al precio y a la variación del día. La serie arranca en el último salto de más de 55 % en un día (cambio de ratio de un CEDEAR o split no
           ajustado), igual que en la cartera. El ratio de cada CEDEAR es el del listado oficial de BYMA (30/11/2026); si no coincide con los precios de hoy, no lo mostramos. El dividendo por CEDEAR es el último que la empresa
           informó en sus balances, dividido por ese ratio. La descripción de cada empresa sale de Wikipedia en castellano: del artículo que verificamos a mano para cada ticker o, si no está en nuestra
           lista, del que Wikidata asocia a la empresa de ese ticker. Si no hay artículo en castellano, armamos una línea con los datos de Wikidata

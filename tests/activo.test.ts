@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ajustarRatios, aPesos, conPrecioActual, cortarEnSalto, enDolares, estadoDolarImplicito, inflacionEsperadaHasta, maximaCaida, primaContraMep, rango, rendimientos, resumenBono, variacionDesde, volatilidadAnual, type Vela } from "@/lib/calculos";
+import { ajustarRatios, aPesos, cierreAnterior, conPrecioActual, cortarEnSalto, enDolares, estadoDolarImplicito, inflacionEsperadaHasta, maximaCaida, primaContraMep, rango, rendimientos, resumenBono, variacionDesde, volatilidadAnual, type Vela } from "@/lib/calculos";
 
 // Golden tests de la ficha de un activo, calculados a mano.
 
@@ -76,6 +76,34 @@ describe("ficha de activo", () => {
     expect(estadoDolarImplicito(0.031)).toBe("caro");
     expect(estadoDolarImplicito(-0.02)).toBe("barato");
     expect(estadoDolarImplicito(null)).toBeNull();
+  });
+});
+
+describe("cierre anterior", () => {
+  // Precio y variación de data912 y cierre del 15/12/2026 de Yahoo, leídos el 16/12/2026.
+  it.each([
+    ["NVDA", 8905, 0.0148, 8775],
+    ["AAPL", 28640, -0.0041, 28760],
+    ["MELI", 20810, 0.02, 20400],
+    ["KO", 32520, -0.0061, 32720],
+  ])("%s: el cierre oficial, sin los decimales que se comió la variación", (_, precio, variacion, cierre) => {
+    expect(cierreAnterior(precio, variacion)).toBe(cierre);
+  });
+
+  it("siempre coincide con la variación que se muestra", () => {
+    for (const precio of [12.35, 683, 5130, 20360, 306475]) {
+      for (const variacion of [-0.1234, -0.0237, -0.0005, 0.0004, 0.0151, 0.0842]) {
+        const real = precio / cierreAnterior(precio, variacion)! - 1;
+        expect(Math.abs(real - variacion)).toBeLessThanOrEqual(0.000101);
+      }
+    }
+  });
+
+  it("sin cambios, es el mismo precio; sin datos, null", () => {
+    expect(cierreAnterior(5000, 0)).toBe(5000);
+    expect(cierreAnterior(null, 0.01)).toBeNull();
+    expect(cierreAnterior(5000, null)).toBeNull();
+    expect(cierreAnterior(5000, -1)).toBeNull();
   });
 });
 

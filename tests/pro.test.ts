@@ -87,3 +87,33 @@ describe("firma del webhook", () => {
     expect(firmaValida({ firma: `ts=1700,v1=${v1}`, requestId: null, dataId: "2C938084ABC", secreto })).toBe(true);
   });
 });
+
+describe("pedidos a Mercado Pago", () => {
+  it("reintenta si responde 429 y no repite un POST ante un 500", async () => {
+    const { obtenerSuscripcion, crearSuscripcion, ErrorMercadoPago } = await import("@/lib/pro/mercadopago");
+    const original = globalThis.fetch;
+    process.env.MERCADOPAGO_ACCESS_TOKEN = "TEST-token";
+    let llamadas = 0;
+    try {
+      globalThis.fetch = (async () => {
+        llamadas++;
+        if (llamadas === 1) return new Response('{"message":"local_rate_limited"}', { status: 429, headers: { "retry-after": "0" } });
+        return Response.json({ id: "pre-1", status: "authorized", external_reference: "u", next_payment_date: "2027-01-15T00:00:00Z" });
+      }) as typeof fetch;
+      const r = await obtenerSuscripcion("pre-1");
+      expect(r.status).toBe("authorized");
+      expect(llamadas).toBe(2);
+
+      llamadas = 0;
+      globalThis.fetch = (async () => {
+        llamadas++;
+        return new Response("error", { status: 500 });
+      }) as typeof fetch;
+      await expect(crearSuscripcion({ userId: "u", email: "a@b.com", volverA: "https://x" })).rejects.toBeInstanceOf(ErrorMercadoPago);
+      expect(llamadas).toBe(1);
+    } finally {
+      globalThis.fetch = original;
+      delete process.env.MERCADOPAGO_ACCESS_TOKEN;
+    }
+  }, 10_000);
+});

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, Rinde Pro confirma el pago por el número de suscripción (rama `pro-confirmar`).
+> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, Rinde Pro reintenta si Mercado Pago pide esperar (rama `pro-reintentos`).
 
 ## Cómo verlo
 
@@ -30,6 +30,15 @@ La ficha de CEPU mandaba 25 años de precios, en pesos y en dólares, aunque el 
 - **Los números no cambian.** Comparamos más de 180.000 precios de 35 fichas (los 11 bonos incluidos) contra el sitio publicado y no hubo ninguno distinto. Los rendimientos, la máxima caída y el rango de 52 semanas se siguen calculando con la historia completa, en el servidor.
 - **Mientras llegan los años anteriores** queda el período de antes con el aviso «Trayendo los años anteriores…»: nunca se ve un «en 5 años» calculado con un año. Si no llegan, vuelve al período de antes y avisa.
 - Vale para acciones, CEDEARs, bonos y cripto. El código: `src/lib/calculos/historia.ts` (qué se manda y cómo se une), `GraficoFicha` y `/api/historia`.
+
+## Rinde Pro reintenta si Mercado Pago pide esperar (rama `pro-reintentos`, 16/12/2026)
+
+> En la prueba en vivo, Mercado Pago rechazó una cancelación con "demasiados pedidos seguidos" (429): le habíamos hecho cuatro pedidos en dos segundos.
+
+- **Si Mercado Pago responde 429,** el sitio espera (0,7 s, después 1,6 s y 3 s) y reintenta.
+- **Si responde con un error suyo (5xx),** reintenta solo lo que se puede repetir: consultar y cancelar. Crear una suscripción no se repite, para no crear dos.
+- **Verificado en vivo** antes del arreglo: al crear la suscripción, queda anotada como pendiente (el arreglo de `pro-confirmar` funciona).
+- **Quedaron dos suscripciones de prueba pendientes** en la cuenta de Rinde, de las verificaciones (sin pagar, con mails inventados). No cobran nada. Si aparecen en el panel de Mercado Pago, se pueden cancelar.
 
 ## Rinde Pro confirma el pago por el número de suscripción (rama `pro-confirmar`, 16/12/2026)
 

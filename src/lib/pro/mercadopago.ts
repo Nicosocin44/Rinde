@@ -33,19 +33,32 @@ export function mercadoPagoDisponible(): boolean {
   return Boolean(process.env.MERCADOPAGO_ACCESS_TOKEN);
 }
 
+/** Esperas antes de cada reintento (ms). */
+const ESPERAS = [700, 1600, 3000];
+
+/**
+ * Un pedido a la API. Si Mercado Pago responde "demasiados pedidos" (429), espera y reintenta. Ante un error suyo
+ * (5xx) reintenta solo lo que se puede repetir sin efectos de más (consultar o cancelar, no crear).
+ */
 async function pedir(ruta: string, init?: { method?: string; body?: unknown }): Promise<unknown> {
   const token = process.env.MERCADOPAGO_ACCESS_TOKEN;
   if (!token) throw new ErrorMercadoPago(503, "Falta MERCADOPAGO_ACCESS_TOKEN");
-  const res = await fetch(`${API}${ruta}`, {
-    method: init?.method ?? "GET",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: init?.body === undefined ? undefined : JSON.stringify(init.body),
-    cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
-  });
-  const texto = await res.text();
-  if (!res.ok) throw new ErrorMercadoPago(res.status, texto.slice(0, 300));
-  return texto ? JSON.parse(texto) : null;
+  const metodo = init?.method ?? "GET";
+  for (let intento = 0; ; intento++) {
+    const res = await fetch(`${API}${ruta}`, {
+      method: metodo,
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: init?.body === undefined ? undefined : JSON.stringify(init.body),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    const texto = await res.text();
+    if (res.ok) return texto ? JSON.parse(texto) : null;
+    const reintentable = res.status === 429 || (res.status >= 500 && metodo !== "POST");
+    if (!reintentable || intento >= ESPERAS.length) throw new ErrorMercadoPago(res.status, texto.slice(0, 300));
+    const pide = Number(res.headers.get("retry-after"));
+    await new Promise((r) => setTimeout(r, Number.isFinite(pide) && pide > 0 && pide <= 5 ? pide * 1000 : ESPERAS[intento]));
+  }
 }
 
 function aPreapproval(x: z.infer<typeof esquemaPreapproval>): Preapproval {

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el cierre anterior de las fichas coincide con la variación del día (rama `cierre-anterior`).
+> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el informe semanal Pro: los domingos a las 10, por mail y en PDF (rama `informe-semanal`).
 
 ## Cómo verlo
 
@@ -11,6 +11,44 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## El informe semanal Pro: domingos a las 10, por mail y en PDF (rama `informe-semanal`, 16/12/2026)
+
+> Pedido: "Los reportes semanales van a ser los domingos a las 10 de la mañana. Que sea siempre en este momento".
+
+**Qué llega:** un mail con los números de la semana, tres noticias y lo que viene, y adjunto un PDF de cuatro páginas con el diseño aprobado:
+1. Las cifras (dólares, riesgo país, Merval, mejor tasa, inflación) y los gráficos de las últimas cuatro semanas.
+2. Las noticias de la semana, resumidas, con los links a los medios que las publicaron.
+3. ¿Dónde rindió más la plata?, y qué ganás con $ 1.000.000 a 30 días.
+4. La cartera de cada usuario, activo por activo y contra el MEP, el plazo fijo y la inflación. Después, la agenda de la semana que viene.
+
+Sin aviso legal ni lista de fuentes en el PDF ni en el mail, como pidieron. Las fuentes del informe quedan en /metodologia, en la sección "Informe semanal Pro".
+
+**Cómo se arma** (Vercel Schedules en `vercel.json`, hora de Buenos Aires):
+
+| Cuándo | Qué hace |
+|---|---|
+| Cada 2 horas | Guarda las noticias de los medios (tabla `noticias_guardadas`, 45 días) para tener la semana entera |
+| Domingo 9:00 | Junta los números y las noticias, y Claude escribe los textos (tabla `informes`) |
+| Domingo 10:00 | Arma un PDF por usuario Pro, con su cartera, y lo manda por mail con Resend. Llega entre las 10:00 y las 10:01 |
+| Domingo 10:30 | Reintenta solo los envíos que fallaron |
+
+- **Claude (Opus 5.5)** escribe el título, la bajada, el destacado y el resumen de cada noticia, solo con los números que le pasamos. Una revisión automática descarta cualquier número que no esté en los datos y cualquier frase que suene a recomendación ("comprá", "te conviene"…). Si algo no pasa dos veces, va el texto automático con las mismas cifras. Si Claude no responde o la clave no está cargada, el informe sale igual con ese texto.
+- **Costo estimado:** una llamada por semana, menos de US$ 0,50 (se anota el consumo en el registro de Vercel).
+- **Sin duplicados:** cada envío queda anotado en `informe_envios`, y Resend descarta un mismo envío repetido. Si el aviso de las 10 llegara dos veces, nadie recibe dos mails.
+- **Dejar de recibirlo:** cada mail trae un link a `/mail/baja` (y el botón "Desuscribirse" de Gmail). Se guarda en `avisos_mail`, que también va a servir para las alertas.
+- **Las rutas** `/api/informe/*` solo responden a Vercel, con `CRON_SECRET`. Con `/api/informe/vista?formato=pdf|mail|html|json` se ve el informe de la semana sin mandar nada. Con `/api/informe/enviar?prueba=<mail>` se manda uno de prueba.
+- **Probado el 16/12 con datos reales:** 467 noticias de 6 medios, las cifras, la agenda, el PDF y el mail. En la prueba, las variaciones tomaban el domingo como cierre anterior, porque ArgentinaDatos repite el último valor los fines de semana y feriados. Ahora solo cuentan los días hábiles.
+- **Tests:** 31 nuevos en `tests/informe.test.ts`, con las cuentas del ejemplo aprobado.
+
+**Falta para el primer envío (domingo 20/12):** cargar en Vercel `ANTHROPIC_API_KEY`, `RESEND_API_KEY` y `CRON_SECRET`, y verificar donderinde.com.ar en Resend. Mientras falte la clave de Resend no se manda nada.
+
+### Decisiones para revisar
+- **El reintento de las 10:30** es solo para los envíos que fallaron a las 10. Sin él, a quien le falle no le llega nada esa semana.
+- **Vercel llama a las rutas con `CRON_SECRET`,** en vez de una función privada. Vercel todavía no documenta cómo apuntar una función privada a una ruta de Next.js.
+- **Un PDF por usuario,** armado a las 10 con su cartera. Cada uno tarda alrededor de 1 segundo (medido en la compu): alcanza para unos 500 usuarios Pro por corrida, que dura hasta 13 minutos. Con más, hay que repartirlo en tandas.
+- **Remitente:** `Rinde <info@donderinde.com.ar>`, y las respuestas van a info@.
+- **Sin Claude,** el título son las cifras ("MEP +0,4 %, blue +2,1 % y Merval +4,3 %") y las noticias van con su título original.
 
 ## El cierre anterior de las fichas, siempre de acuerdo con la variación (rama `cierre-anterior`, 16/12/2026)
 

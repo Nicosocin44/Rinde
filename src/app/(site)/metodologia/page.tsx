@@ -546,6 +546,32 @@ Monto actualizado = monto × índice destino / índice origen   (índice = produ
     titulo: "Próximos eventos",
     contenido: <p>Solo mostramos eventos con fecha cierta: vencimientos de letras, pagos de los bonos soberanos y feriados. El calendario completo (IPC del INDEC, licitaciones del Tesoro) llega en la próxima versión.</p>,
   },
+  {
+    id: "informe",
+    titulo: "Informe semanal Pro",
+    contenido: (
+      <>
+        <p>
+          Llega los domingos a las 10 de la mañana, por mail y con el PDF adjunto. Usa los datos hasta el último día con rueda de la semana. Las variaciones son contra el cierre del último día hábil de la semana
+          anterior: no cuentan los fines de semana ni los feriados.
+        </p>
+        <ul>
+          <li>Dólares: precio de venta de cada día (ArgentinaDatos). Riesgo país: ArgentinaDatos. Merval: el MSCI Merval en pesos (Yahoo Finance). AL30 y CEDEARs: data912. Bitcoin: Binance, pasado a pesos con el dólar cripto.</li>
+          <li>Plazo fijo, cuenta remunerada, caución y LECAP: lo que rinden a su tasa de hoy en los días de la semana (estimado). La inflación es la del último mes publicado por el INDEC, llevada a esos días.</li>
+          <li>Tu cartera: la misma valuación que en Tu cartera, activo por activo. Los activos en dólares se pasan a pesos con el MEP.</li>
+          <li>
+            Noticias: las de Infobae, La Nación, Ámbito, El Cronista, iProfesional y Bloomberg Línea, guardadas durante la semana. Claude, el modelo de IA de Anthropic, las resume con nuestras palabras y escribe el título y la
+            bajada con los números de arriba. Antes de mandar el informe, una revisión automática descarta cualquier número que no esté en los datos y cualquier frase que suene a recomendación. Si algo no pasa, va un texto armado
+            sin IA, con las mismas cifras.
+          </li>
+          <li>Lo que viene: los eventos del calendario de la semana siguiente.</li>
+        </ul>
+        <Formula>{`Rendimiento en la semana (tasa) = (1 + TEA)^(días / 365) − 1
+Inflación en la semana = (1 + inflación mensual)^(días / 30) − 1
+Ganancia con $ 1.000.000 a 30 días = monto × TNA × 30 / 365`}</Formula>
+      </>
+    ),
+  },
 ];
 
 export default function Metodologia() {

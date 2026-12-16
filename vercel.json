@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "informe-noticias": {
+      "schedule": "20 */2 * * *",
+      "timezone": "America/Argentina/Buenos_Aires",
+      "jitter": 5,
+      "path": "/api/informe/noticias",
+      "requestMethod": "POST"
+    },
+    "informe-preparar": {
+      "schedule": "0 9 * * 0",
+      "timezone": "America/Argentina/Buenos_Aires",
+      "jitter": 1,
+      "path": "/api/informe/preparar",
+      "requestMethod": "POST"
+    },
+    "informe-enviar": {
+      "schedule": "0 10 * * 0",
+      "timezone": "America/Argentina/Buenos_Aires",
+      "jitter": 1,
+      "path": "/api/informe/enviar",
+      "requestMethod": "POST"
+    },
+    "informe-reintento": {
+      "schedule": "30 10 * * 0",
+      "timezone": "America/Argentina/Buenos_Aires",
+      "jitter": 1,
+      "path": "/api/informe/enviar",
+      "requestMethod": "POST"
+    }
+  }
+}

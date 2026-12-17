@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el botón Pro abre el cartel aunque el navegador crea que ya tenés Pro (rama `pro-boton`).
+> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, Google conoce 216 CEDEARs más (rama `mapa-cedears`).
 
 ## Cómo verlo
 
@@ -11,6 +11,23 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## Google conoce 216 CEDEARs más (rama `mapa-cedears`, 16/12/2026)
+
+> En Search Console, la ficha de NBIS aparecía seguido en Google sin estar en el mapa del sitio. Faltaban casi todas: el mapa solo tenía los 61 de la lista curada.
+
+- **El mapa del sitio pasa de 197 a 413 direcciones.** Entran los CEDEARs con 20 operaciones o más en la rueda del 16/12, entre ellos Micron, ASML, IBM, Anthropic, SpaceX y los fondos por sector. Están en `data/ar/cedears-nombres.ts`.
+- **Cada uno con su nombre,** del listado oficial de BYMA. Lista aparte de la curada, porque de esa salen los sectores, el calendario y qué empresa nombra cada noticia.
+- **Corregido: fichas con los datos de otra empresa.** Algunos códigos de BYMA son de otra empresa en Estados Unidos. La ficha de TEN (Tenaris) decía "Tenneco" y buscaba el precio y los balances de una naviera. Ahora hay 13 equivalencias más, verificadas por precio: precio en pesos × ratio ÷ precio allá da el mismo dólar en todas.
+- **Logos:** Tenaris tenía el de Tenneco y Adecoagro el de otra empresa. Tenaris y Bank of America llevan el suyo; Adecoagro queda con el monograma hasta tener el correcto.
+- **Descripciones:** los 45 fondos nuevos tienen la suya, escrita por nosotros. La de Bank of America decía "miniaturadeimagen", un resto de Wikipedia: ahora un texto así se descarta y se usa el perfil de la empresa.
+- **Tests:** 7 nuevos. Comprueban que cada CEDEAR esté en el listado de BYMA, que no haya nombres repetidos y que no entren las especies en dólares (GOGLD es GOOGL).
+
+### Decisiones para revisar
+- **El corte de 20 operaciones** es de una sola rueda. Los otros 140, más o menos, casi no se operan: sus fichas andan, pero no se las avisamos a Google.
+
+### Queda pendiente
+- **En las tablas de /mercados aparecen especies en dólares como si fueran pesos:** GOGLD figura a "$ 4,93" y en acciones pasa con TGN4D, TGSUD y TECOD. Ya estaba así antes de este cambio.
 
 ## El botón Pro abre el cartel aunque el navegador crea que ya tenés Pro (rama `pro-boton`, 16/12/2026)
 

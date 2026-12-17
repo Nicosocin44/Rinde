@@ -4,6 +4,7 @@ import { HistorialPlazoFijo } from "@/components/modules/pesos/historial-tasas";
 import { Respuesta } from "@/components/modules/pesos/respuesta";
 import { TablaPlazoFijo } from "@/components/modules/pesos/tablas";
 import { Preguntas } from "@/components/modules/preguntas";
+import { Enlace } from "@/components/ui/enlace";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { interesPlazoFijo } from "@/lib/calculos";
@@ -42,6 +43,10 @@ export default async function PlazoFijo() {
         }
       />
       <TablaPlazoFijo bancos={bancos} />
+      <p className="mt-6 max-w-2xl text-pretty text-text-2">
+        Son las tasas en pesos. También podés hacer la cuenta de un <Enlace href="/calculadoras/plazo-fijo-uva">plazo fijo UVA</Enlace>, que sigue a la inflación, o de un{" "}
+        <Enlace href="/calculadoras/plazo-fijo-dolares">plazo fijo en dólares</Enlace>.
+      </p>
       <HistorialPlazoFijo />
       <Preguntas id="preguntas-plazo-fijo" titulo="Antes de hacer un plazo fijo" preguntas={preguntasPlazoFijo(bancos)} />
       <SourceNote conFuente className="mt-8" fuentes={[FUENTES.argentinadatos, FUENTES.bcra]} actualizado={r.data.estados.plazosFijos.asOf} estado={r.data.estados.plazosFijos.ok ? "close" : "stale"} metodologia="/metodologia#plazo-fijo">

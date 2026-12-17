@@ -4,12 +4,15 @@ import { Bonos, TablaOns } from "@/components/modules/bonos/bonos";
 import { RankingBrokers } from "@/components/modules/brokers/ranking-brokers";
 import { Desplegable } from "@/components/modules/pesos/excluidos";
 import { Respuesta } from "@/components/modules/pesos/respuesta";
+import { Enlace } from "@/components/ui/enlace";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
-import { obtenerBonos, obtenerMacro } from "@/lib/data";
+import { fechasDePago } from "@/lib/bonos/pagos";
+import { hoyAR } from "@/lib/calculos";
+import { obtenerBonos, obtenerFeriados, obtenerMacro } from "@/lib/data";
 import { ajusteLogaritmico } from "@/lib/data/validacion";
 import { FUENTES, type BonoUsd } from "@/lib/data/types";
-import { porcentaje } from "@/lib/format";
+import { diaYMes, porcentaje } from "@/lib/format";
 
 export const revalidate = 30;
 export const metadata: Metadata = {
@@ -31,7 +34,8 @@ function curva(bonos: BonoUsd[]) {
 }
 
 export default async function BonosPage() {
-  const [r, m] = await Promise.all([obtenerBonos(), obtenerMacro()]);
+  const [r, m, feriados] = await Promise.all([obtenerBonos(), obtenerMacro(), obtenerFeriados()]);
+  const pago = fechasDePago(hoyAR(), feriados, 1)[0];
   return (
     <>
       <div>
@@ -48,6 +52,12 @@ export default async function BonosPage() {
                 <>
                   Los de ley Nueva York (Globales) suelen rendir menos que los de ley argentina (Bonares) porque se perciben más protegidos.
                   {m.ok && m.data.riesgoPais && ` El riesgo país está en ${m.data.riesgoPais.valor} puntos.`}
+                  {pago && (
+                    <>
+                      {" "}
+                      El próximo pago es el {diaYMes(pago.fecha)}: mirá <Enlace href="/mercados/bonos/pagos">cuánto paga cada bono</Enlace> con los nominales que tenés.
+                    </>
+                  )}
                 </>
               }
             />

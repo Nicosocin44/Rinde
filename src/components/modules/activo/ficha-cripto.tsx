@@ -143,7 +143,7 @@ export function FichaCriptoVista({ f, asOf, estado }: { f: FichaCripto; asOf: st
               Dónde comprar más barato
             </h2>
             <Link href={estable ? `/dolar/comprar?activo=${c.simbolo}` : "/mercados/cripto"} className="text-chico text-text-2 underline decoration-border-strong decoration-dotted underline-offset-4 hover:text-text">
-              Ver el ranking completo
+              {estable ? "Ver dónde conviene comprar dólares hoy" : "Ver el precio en todos los exchanges"}
             </Link>
           </div>
           <div className="relative overflow-x-auto">

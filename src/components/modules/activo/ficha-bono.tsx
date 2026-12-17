@@ -2,12 +2,13 @@ import Link from "next/link";
 import { CalculadoraFlujos } from "@/components/modules/bonos/bonos";
 import { PageHeader } from "@/components/shell/page-header";
 import { Delta } from "@/components/ui/delta";
+import { Enlace } from "@/components/ui/enlace";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { compactar, conPrecioActual, d, hoyAR, maximaCaida, rango, rendimientos, sumarDias, volatilidadAnual } from "@/lib/calculos";
 import type { FichaBono } from "@/lib/data/servicios/fichas";
 import { FUENTES, type EstadoDato } from "@/lib/data/types";
-import { fechaCorta, numero, pesos, porcentaje } from "@/lib/format";
+import { diaYMes, fechaCorta, numero, pesos, porcentaje } from "@/lib/format";
 import { BotonComparar } from "./comparar-boton";
 import { AvisoActivo, SeguirActivo } from "./seguir";
 import { GraficoFicha } from "./grafico-ficha";
@@ -98,7 +99,15 @@ export function FichaBonoVista({ f, asOf, estado }: { f: FichaBono; asOf: string
         <h2 id="calculadora" className="mb-1 text-h3">
           ¿Cuánto cobrás y cuándo?
         </h2>
-        <p className="mb-6 max-w-2xl text-chico text-text-2">Poné cuánto invertís en dólares y te mostramos cada pago de interés y de capital hasta el vencimiento.</p>
+        <p className="mb-6 max-w-2xl text-chico text-text-2">
+          Poné cuánto invertís en dólares y te mostramos cada pago de interés y de capital hasta el vencimiento.
+          {b.proximoPago && (
+            <>
+              {" "}
+              Si ya lo tenés, mirá <Enlace href="/mercados/bonos/pagos">cuánto pagan los bonos el {diaYMes(b.proximoPago.fecha)}</Enlace> con tus nominales.
+            </>
+          )}
+        </p>
         <div className="max-w-2xl">
           <CalculadoraFlujos b={b} liquidacion={f.liquidacion} />
         </div>

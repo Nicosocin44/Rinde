@@ -384,28 +384,16 @@
 }
 
 /* Number ticker: la cifra se tiñe al cambiar y vuelve a su color en 600 ms. */
-.tinte-sube-0 {
-  animation: tinte-sube-0 600ms var(--ease-standard);
+.tinte-sube {
+  animation: tinte-sube 600ms var(--ease-standard);
 }
-.tinte-sube-1 {
-  animation: tinte-sube-1 600ms var(--ease-standard);
+.tinte-baja {
+  animation: tinte-baja 600ms var(--ease-standard);
 }
-.tinte-baja-0 {
-  animation: tinte-baja-0 600ms var(--ease-standard);
-}
-.tinte-baja-1 {
-  animation: tinte-baja-1 600ms var(--ease-standard);
-}
-@keyframes tinte-sube-0 {
+@keyframes tinte-sube {
   0%, 30% { color: color-mix(in oklab, var(--c-gain) 70%, currentColor); }
 }
-@keyframes tinte-sube-1 {
-  0%, 30% { color: color-mix(in oklab, var(--c-gain) 70%, currentColor); }
-}
-@keyframes tinte-baja-0 {
-  0%, 30% { color: color-mix(in oklab, var(--c-loss) 70%, currentColor); }
-}
-@keyframes tinte-baja-1 {
+@keyframes tinte-baja {
   0%, 30% { color: color-mix(in oklab, var(--c-loss) 70%, currentColor); }
 }
 

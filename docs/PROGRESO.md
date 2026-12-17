@@ -49,6 +49,32 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **Pero había un error del 15/12:** el Inicio publicado decía que su dirección era `/index` (el nombre que usa Vercel por dentro) en vez de la raíz del sitio. Google toma el nombre del sitio de la raíz, así que lo podía confundir. Ahora la dirección va escrita. Miramos otras nueve páginas en vivo y están bien.
 - **Lo decide Google:** puede tardar de unos días a varias semanas. Si en un mes sigue el dominio, la alternativa es poner "Dónde Rinde" como nombre principal, que coincide con la dirección web.
 
+## Subir posiciones en Google (rama `seo-posicionamiento`, 17/12/2026)
+
+> Benja: "Que Rinde suba posiciones en Google y gane más clics orgánicos. Trabajá con datos, no con suposiciones".
+
+El análisis, el antes y el después de cada título, la competencia y el plan de 8 semanas están en `docs/seo-posicionamiento.md`. Nuestras cifras de búsqueda no se suben: el repositorio es público.
+
+- **Títulos y descripciones nuevos** en 12 páginas y en todas las fichas, con las palabras que la gente busca. En las fichas de empresas, primero el nombre: "Arm Holdings (ARM) hoy: acción y CEDEAR en pesos".
+- **Tres páginas nuevas:** cuánto pagan los bonos en dólares y cuándo, plazo fijo en dólares y plazo fijo UVA. Las dos últimas muestran lo que publica cada banco.
+- **Preguntas con la respuesta calculada** en plazo fijo, billeteras, LECAPs y cripto.
+- **Enlaces entre páginas:** el pie tiene cuatro columnas con las páginas que más se buscan, y el Inicio, Dólar y Bonos llevan a ellas.
+- **Corregido: la garantía de los depósitos.** Metodología decía $ 25.000.000 y desde el 01/04/2026 son $ 50.000.000 (BCRA, "A" 8407).
+- **Los cronogramas de los 11 bonos,** verificados con los anexos del Decreto 676/2020.
+- **Contraste:** el texto gris de las filas destacadas no llegaba al mínimo de accesibilidad.
+- **`scripts/seo-oportunidades.py`** rehace el análisis con cada export de Search Console.
+- **Tests:** pagos de bonos, UVA, dólares, tasas por banco, preguntas y títulos.
+
+### Decisiones para revisar
+- **Cada página de datos dice su fuente y el día, en una sola línea.** Cambia el pedido del 18/11 de no mostrar fuentes. Es para que confíe quien llega desde Google sin conocernos.
+- **`/pesos` lleva a Billeteras de forma permanente.** Si algún día vuelve a ser una página, Google va a tardar en notarlo.
+- **En los CEDEARs, el título empieza con la empresa** y ya no con "CEDEAR": se busca mucho más así.
+- **Sin la marca de preguntas frecuentes para Google:** dejó de mostrarlas el 7/5/2026.
+- **En dólares y UVA no decimos qué banco paga más:** la fuente no los tiene a todos, y el Nación, que falta, paga más en dólares.
+
+### Queda pendiente
+- **Las fichas se arman de cero en cada visita,** aunque tienen puesto que se guarden 30 segundos. Guardarlas las hace más rápidas y baja el consumo de Vercel. A cambio, si nadie abrió una en un rato, la primera persona ve el precio anterior unos segundos. Está probado en local: falta decidirlo.
+
 ## Auditoría SEO: Google ya lee el sitio entero (rama `seo-tecnico`, 17/12/2026)
 
 > Benja: "Necesito que Rinde indexe bien en Google y empiece a posicionar mejor".

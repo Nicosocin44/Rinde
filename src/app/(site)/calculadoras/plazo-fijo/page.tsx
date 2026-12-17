@@ -14,7 +14,7 @@ export default async function Page() {
   const inflacionMensual = rem?.length ? rem.reduce((a, r) => a + r.valor, 0) / rem.length : 0.02;
   return (
     <>
-      <h2 className="mb-8 text-h2">¿Cuánto cobro y le gano a la inflación?</h2>
+      <h1 className="mb-8 text-h2">¿Cuánto cobro y le gano a la inflación?</h1>
       <CalculadoraPlazoFijo tnaSugerida={mejor?.porPlazo[30] ?? 0.22} bancoSugerido={mejor?.banco ?? "—"} inflacionMensual={inflacionMensual} />
       <SourceNote className="mt-8" fuentes={[FUENTES.argentinadatos, FUENTES.bcra]} actualizado={p.ok ? p.asOf : null} estado={p.ok ? p.status : "stale"} metodologia="/metodologia#plazo-fijo" />
     </>

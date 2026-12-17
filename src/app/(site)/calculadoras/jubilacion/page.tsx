@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Calculadora de jubilación", descrip
 export default function Page() {
   return (
     <>
-      <h2 className="mb-8 text-h2">¿Cuánto tengo que ahorrar por mes para jubilarme?</h2>
+      <h1 className="mb-8 text-h2">¿Cuánto tengo que ahorrar por mes para jubilarme?</h1>
       <Jubilacion />
     </>
   );

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { AvisoInversores, CifraMonto, CreditosFotos, etiquetaTrimestre, fechasInforme, MarcaInversor, montoUsd } from "@/components/modules/inversores/comun";
 import { DonaConLogos, type Porcion } from "@/components/modules/inversores/dona-logos";
 import { MovimientosInversor, type TrimestreMovimientos } from "@/components/modules/inversores/movimientos";
+import { Migas } from "@/components/ui/datos-estructurados";
 import { ProviderMark } from "@/components/ui/provider-mark";
 import { obtenerTickersCedear } from "@/lib/data";
 import { enlaceDe, inversor, inversores, textoAcciones, tickerLogo, ultimo, type Movimiento, type Posicion } from "@/lib/inversores/datos";
@@ -69,13 +70,14 @@ export default async function FichaInversor({ params }: Props) {
   return (
     <div className="flex flex-col gap-12 lg:gap-16">
       <div className="flex flex-col gap-6">
+        <Migas pasos={[{ nombre: "Mercados", href: "/mercados" }, { nombre: "Inversores", href: "/mercados/inversores" }, { nombre: titulo, href: `/mercados/inversores/${i.slug}` }]} />
         <Link href="/mercados/inversores" className="inline-flex items-center gap-1.5 self-start text-chico font-medium text-text-2 hover:text-text">
           <ArrowLeft className="size-4" /> Todos los inversores
         </Link>
         <div className="flex items-center gap-4">
           <MarcaInversor inversor={i} tamano={56} />
           <div className="min-w-0">
-            <h2 className="text-h2">{titulo}</h2>
+            <h1 className="text-h2">{titulo}</h1>
             {subtitulo && <p className="text-text-2">{subtitulo}</p>}
           </div>
         </div>

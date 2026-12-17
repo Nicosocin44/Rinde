@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Conversor de tasas: TNA, TEA y TEM",
 export default function Page() {
   return (
     <>
-      <h2 className="mb-8 text-h2">TNA, TEA y TEM: la misma tasa, tres formas de contarla</h2>
+      <h1 className="mb-8 text-h2">TNA, TEA y TEM: la misma tasa, tres formas de contarla</h1>
       <ConversorTasas />
     </>
   );

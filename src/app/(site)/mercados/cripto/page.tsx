@@ -17,7 +17,7 @@ export default async function CriptoPage() {
   return (
     <>
       <VistaCripto criptos={r.data} />
-      <SourceNote className="mt-6" fuentes={[FUENTES.criptoya]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#dolar" />
+      <SourceNote conFuente className="mt-6" fuentes={[FUENTES.criptoya]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#dolar" />
     </>
   );
 }

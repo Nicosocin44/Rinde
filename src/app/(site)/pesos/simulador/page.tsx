@@ -26,7 +26,7 @@ export default async function SimuladorPage() {
       </div>
       {/* Las apps que pagan con un fondo (Mercado Pago, Ualá…), para poder elegirlas como billetera: id propio, así no se pisan con el fondo. */}
       <Simulador opciones={p.data.opciones} deApps={billeterasDeApps(p.data.fondos, p.data.opciones).map((o) => ({ ...o, id: `app:${o.id}` }))} inflacionRem={inflacionRem} />
-      <SourceNote className="mt-8" fuentes={[FUENTES.argentinadatos, FUENTES.cnv, FUENTES.data912, FUENTES.bcra]} actualizado={p.asOf} estado={p.status} metodologia="/metodologia#simulador">
+      <SourceNote conFuente className="mt-8" fuentes={[FUENTES.argentinadatos, FUENTES.cnv, FUENTES.data912, FUENTES.bcra]} actualizado={p.asOf} estado={p.status} metodologia="/metodologia#simulador">
         {rem && (
           <>
             <span aria-hidden>·</span>

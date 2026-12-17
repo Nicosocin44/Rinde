@@ -57,7 +57,7 @@ export default async function BonosPage() {
                 ajustes={{ ny: curva(r.data.bonos.filter((b) => b.ley === "Nueva York")), local: curva(r.data.bonos.filter((b) => b.ley === "Argentina")) }}
               />
             </Suspense>
-            <SourceNote className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#bonos">
+            <SourceNote conFuente className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#bonos">
               <span aria-hidden>·</span>
               <span>Precio de la especie en dólares (D), por 100 nominales originales · liquidación 24 h</span>
             </SourceNote>

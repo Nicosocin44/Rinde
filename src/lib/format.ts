@@ -141,6 +141,12 @@ export function fechaCorta(fecha: string | Date, conAnio: boolean | "auto" = "au
   return `${p.d}${NBSP}${MESES[p.m - 1]}${mostrar ? `${NBSP}${p.y}` : ""}`;
 }
 
+/** "BCRA, CNV e INDEC". Delante del sonido "i", la "y" pasa a "e". */
+export function enumerar(partes: string[]): string {
+  const ultima = partes.at(-1) ?? "";
+  return partes.length < 2 ? ultima : `${partes.slice(0, -1).join(", ")} ${/^h?i(?![aeou])/i.test(ultima) ? "e" : "y"} ${ultima}`;
+}
+
 /** `nov 2026`. */
 export function mesAnio(fecha: string | Date): string {
   const p = partesFecha(fecha);

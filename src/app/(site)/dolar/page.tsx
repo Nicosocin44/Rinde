@@ -69,7 +69,7 @@ export default async function Cotizaciones() {
             <FilaDolar key={c.id} c={c} destacado={c.id === "mep"} />
           ))}
         </ul>
-        <SourceNote className="mt-5" fuentes={[FUENTES.dolarapi, FUENTES.argentinadatos]} actualizado={r.asOf} estado={r.status}>
+        <SourceNote conFuente className="mt-5" fuentes={[FUENTES.dolarapi, FUENTES.argentinadatos]} actualizado={r.asOf} estado={r.status}>
           <span aria-hidden>·</span>
           <span>Variación contra el cierre del día hábil anterior</span>
         </SourceNote>

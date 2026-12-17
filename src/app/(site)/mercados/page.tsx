@@ -23,7 +23,7 @@ export default async function Cedears() {
       {/* El dólar implícito casi siempre es igual al MEP: una línea arriba de la tabla, o un aviso si se separa 2 % o más. */}
       <DolarImplicito implicito={r.data.mepPromedio} mep={mep} />
       <TablaCedears cedears={r.data.cedears} />
-      <SourceNote className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#cedears" />
+      <SourceNote conFuente className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#cedears" />
       <IndiceFichas titulo="CEDEARs de la A a la Z" fichas={indiceCedears(r.data.cedears)} />
       <RankingBrokers clase="acciones" titulo="Dónde comprar CEDEARs" />
     </>

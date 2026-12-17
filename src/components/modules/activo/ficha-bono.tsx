@@ -149,7 +149,7 @@ export function FichaBonoVista({ f, asOf, estado }: { f: FichaBono; asOf: string
         items={f.otros.map((o) => ({ ticker: o.ticker, nombre: o.nombre, valor: `${porcentaje(o.tir, 2)} TIR`, detalle: <span className="text-text-3">{numero(o.duration, 1)} años de duration</span>, logo: false }))}
       />
 
-      <SourceNote className="mt-12" fuentes={[FUENTES.data912]} actualizado={asOf} estado={estado} metodologia="/metodologia#bonos">
+      <SourceNote conFuente className="mt-12" fuentes={[FUENTES.data912]} actualizado={asOf} estado={estado} metodologia="/metodologia#bonos">
         <span aria-hidden>·</span>
         <span>Flujos según el prospecto del canje 2020 · liquidación {fechaCorta(f.liquidacion, true)}</span>
       </SourceNote>

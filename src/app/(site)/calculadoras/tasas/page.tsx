@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ConversorTasas } from "@/components/modules/calculadoras/tasas";
 
-export const metadata: Metadata = { title: "Conversor de tasas: TNA, TEA y TEM", description: "Convertí una tasa nominal anual en efectiva anual y mensual, y al revés." };
+export const metadata: Metadata = { title: "Conversor de tasas: TNA, TEA y TEM", description: "Pasá una TNA a TEA y TEM, y al revés, para comparar en la misma cuenta lo que paga una billetera, un plazo fijo o una LECAP." };
 
 export default function Page() {
   return (

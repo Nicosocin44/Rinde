@@ -11,7 +11,7 @@ import { FUENTES } from "@/lib/data/types";
 import { indiceCedears } from "@/lib/fichas-del-sitio";
 
 export const revalidate = 30;
-export const metadata: Metadata = { title: "CEDEARs: precios y dólar implícito", description: "Precio de los CEDEARs en pesos y dólares, con el MEP y el CCL implícitos." };
+export const metadata: Metadata = { title: "CEDEARs hoy: precios en pesos y en dólares", description: "El precio de hoy de los CEDEARs en pesos y en dólares, con la variación del día, el volumen y el dólar implícito de cada uno. Y qué broker cobra menos por comprarlos." };
 
 export default async function Cedears() {
   const [r, c, recorridos] = await Promise.all([obtenerMercados(), obtenerCotizaciones(), obtenerRecorridosEEUU().catch(() => ({}))]);

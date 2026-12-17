@@ -5,7 +5,7 @@ import { obtenerMacro, obtenerPesos } from "@/lib/data";
 import { FUENTES } from "@/lib/data/types";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Calculadora de plazo fijo", description: "Cuánto cobrás por un plazo fijo y si le ganás a la inflación esperada." };
+export const metadata: Metadata = { title: "Calculadora de plazo fijo", description: "Poné el monto, la tasa y los días: cuánto cobrás al vencimiento de un plazo fijo y si le ganás a la inflación esperada." };
 
 export default async function Page() {
   const [p, m] = await Promise.all([obtenerPesos(), obtenerMacro()]);

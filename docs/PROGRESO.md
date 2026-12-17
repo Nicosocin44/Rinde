@@ -32,6 +32,30 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **Pero había un error del 15/12:** el Inicio publicado decía que su dirección era `/index` (el nombre que usa Vercel por dentro) en vez de la raíz del sitio. Google toma el nombre del sitio de la raíz, así que lo podía confundir. Ahora la dirección va escrita. Miramos otras nueve páginas en vivo y están bien.
 - **Lo decide Google:** puede tardar de unos días a varias semanas. Si en un mes sigue el dominio, la alternativa es poner "Dónde Rinde" como nombre principal, que coincide con la dirección web.
 
+## Auditoría SEO: Google ya lee el sitio entero (rama `seo-tecnico`, 17/12/2026)
+
+> Benja: "Necesito que Rinde indexe bien en Google y empiece a posicionar mejor".
+
+El detalle, con el antes y el después, lo pendiente y la checklist de Search Console, está en `docs/seo-auditoria.md`.
+
+- **Las páginas "sin indexar" de Search Console no son un problema:** archivos, versiones con parámetros, dos direcciones que no existen y dos páginas que ya están en Google.
+- **"Dónde comprar" y "Noticias" vienen completas en la página.** Antes se dibujaban con JavaScript y Google las leía casi vacías.
+- **Los precios se leen de corrido.** Antes cada dígito llevaba escondida la columna del 0 al 9. Los dígitos vuelven a rodar cuando cambia el precio.
+- **Cada página tiene su título principal y sus migas,** y las fichas le dan a Googlebot el título y la dirección oficial arriba de todo.
+- **Ninguna ficha queda sin un link:** hay un índice de la A a la Z en CEDEARs y en Acciones.
+- **El mapa del sitio dice cuándo cambió cada página,** solo donde la fecha es cierta.
+- **De madrugada, Mercados muestra el cierre de la última rueda.** A las 00:31 decía "Cierre del 17 dic" con precios del 16.
+- **Tests:** mapa del sitio, fechas, cifra animada, buscadores y feriados.
+
+### Decisiones para revisar
+- **Hay dos renglones nuevos a la vista:** "CEDEARs de la A a la Z" y "Acciones de la A a la Z". Vienen cerrados y se abren al tocarlos.
+- **Googlebot espera a que la página esté completa** para recibir el título arriba. A las personas no les cambia nada.
+- **`/pesos` sigue redirigiendo de forma temporal.** Conviene que sea definitiva: Google todavía muestra la dirección vieja.
+- **Si primero entra la rama `mapa-cedears`,** el índice tiene que sumar los mismos CEDEARs. Un test avisa si falta.
+
+### Para arreglar aparte
+- **El historial de tasas perdió el 1 y el 14 de diciembre.** GitHub corrió la tarea pasadas las 11 del día siguiente y esa rueda quedó sin guardar. Se arregla con varias corridas por día.
+
 ## Alertas por mail para Rinde Pro (rama `alertas-mail`, 16/12/2026)
 
 > Pedido: "Terminemos de armar los reportes y las alertas del plan Pro".

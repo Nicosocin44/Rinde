@@ -384,17 +384,41 @@
 }
 
 /* Number ticker: la cifra se tiñe al cambiar y vuelve a su color en 600 ms. */
-.tinte-sube {
-  animation: tinte-sube 600ms var(--ease-standard);
+.tinte-sube-0 {
+  animation: tinte-sube-0 600ms var(--ease-standard);
 }
-.tinte-baja {
-  animation: tinte-baja 600ms var(--ease-standard);
+.tinte-sube-1 {
+  animation: tinte-sube-1 600ms var(--ease-standard);
 }
-@keyframes tinte-sube {
+.tinte-baja-0 {
+  animation: tinte-baja-0 600ms var(--ease-standard);
+}
+.tinte-baja-1 {
+  animation: tinte-baja-1 600ms var(--ease-standard);
+}
+@keyframes tinte-sube-0 {
   0%, 30% { color: color-mix(in oklab, var(--c-gain) 70%, currentColor); }
 }
-@keyframes tinte-baja {
+@keyframes tinte-sube-1 {
+  0%, 30% { color: color-mix(in oklab, var(--c-gain) 70%, currentColor); }
+}
+@keyframes tinte-baja-0 {
   0%, 30% { color: color-mix(in oklab, var(--c-loss) 70%, currentColor); }
+}
+@keyframes tinte-baja-1 {
+  0%, 30% { color: color-mix(in oklab, var(--c-loss) 70%, currentColor); }
+}
+
+/* La columna del 0 al 9 que rueda del dígito viejo al nuevo. Existe solo mientras dura. */
+.rueda-digito {
+  transform: translateY(calc(-1lh * var(--hasta)));
+  animation: rueda-digito 560ms var(--ease-standard);
+}
+@keyframes rueda-digito {
+  from { transform: translateY(calc(-1lh * var(--desde))); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rueda-digito { animation: none; }
 }
 
 /* Destello de una cotización que cambió (componente Destello): un segundo de fondo verde o rojo que se apaga. */

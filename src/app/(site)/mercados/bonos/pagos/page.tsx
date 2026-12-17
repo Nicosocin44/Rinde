@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PagosBonos } from "@/components/modules/bonos/pagos";
 import { Preguntas } from "@/components/modules/preguntas";
+import { Enlace } from "@/components/ui/enlace";
 import { ErrorState } from "@/components/ui/estados";
 import { fechasDePago, gruposDePago, preguntasPagos } from "@/lib/bonos/pagos";
 import { diasEntre, hoyAR } from "@/lib/calculos";
@@ -64,9 +64,7 @@ export default async function PagosPage() {
       <Preguntas id="preguntas-pagos" titulo="Cómo pagan los bonos" preguntas={preguntasPagos(f, grupos)} />
       <p className="mt-10 text-text-2">
         ¿Todavía no tenés?{" "}
-        <Link href="/mercados/bonos" className="font-medium text-accent hover:underline">
-          Mirá el precio y la TIR de cada bono en dólares
-        </Link>
+        <Enlace href="/mercados/bonos">Mirá el precio y la TIR de cada bono en dólares</Enlace>.
       </p>
     </>
   );

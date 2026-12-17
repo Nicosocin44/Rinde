@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { HistorialPlazoFijo } from "@/components/modules/pesos/historial-tasas";
 import { Respuesta } from "@/components/modules/pesos/respuesta";
 import { TablaPlazoFijo } from "@/components/modules/pesos/tablas";
@@ -35,9 +34,7 @@ export default async function PlazoFijo() {
           tna && (
             <>
               Con $ 1.000.000 a 30 días cobrás {pesos(interesPlazoFijo(1_000_000, tna, 30).toNumber())} de intereses.{" "}
-              <Link href="/calculadoras/plazo-fijo" className="text-accent hover:underline">
-                Calculá con tu monto
-              </Link>
+              <Enlace href="/calculadoras/plazo-fijo">Calculá cuánto te da con tu monto</Enlace>.
             </>
           )
         }

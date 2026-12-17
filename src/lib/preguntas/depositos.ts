@@ -6,7 +6,7 @@ import { diaYMes, dolares, nombreMes, numero, pesos, porcentaje } from "@/lib/fo
 
 /** Las preguntas del plazo fijo en dólares y del UVA. Las reglas están en data/ar/depositos, con la norma del BCRA. */
 
-export function preguntasPlazoFijoDolares(pf: PlazoFijoDolares | null, mayorista: number | null): Pregunta[] {
+export function preguntasPlazoFijoDolares(pf: PlazoFijoDolares | null): Pregunta[] {
   const p: Pregunta[] = [];
   if (pf) {
     p.push({
@@ -20,10 +20,10 @@ export function preguntasPlazoFijoDolares(pf: PlazoFijoDolares | null, mayorista
   }
   p.push({ pregunta: "¿Cuál es el mínimo?", respuesta: `De plazo, ${PLAZO_MINIMO} días, por regla del Banco Central. De monto, el que ponga cada banco.` });
   // Redondeado a miles: el tipo de cambio de referencia se mueve todos los días.
-  const tope = mayorista ? Math.round(GARANTIA_DEPOSITOS / mayorista / 1000) * 1000 : null;
+  const tope = pf?.referencia ? Math.round(GARANTIA_DEPOSITOS / pf.referencia / 1000) * 1000 : null;
   p.push({
     pregunta: "¿Está garantizado?",
-    respuesta: `Sí, hasta ${pesos(GARANTIA_DEPOSITOS, 0)} por persona, sumando todo lo que tengas en ese banco${tope ? `, alrededor de ${dolares(tope, 0)} al dólar mayorista de hoy` : ""}. Lo cubre el seguro de garantía de los depósitos (SEDESA), que pasa tus dólares a pesos para hacer la cuenta.`,
+    respuesta: `Sí, hasta ${pesos(GARANTIA_DEPOSITOS, 0)} por persona, sumando todo lo que tengas en ese banco${tope ? `, alrededor de ${dolares(tope, 0)} al dólar mayorista` : ""}. Lo cubre el seguro de garantía de los depósitos (SEDESA), que pasa tus dólares a pesos para hacer la cuenta.`,
   });
   return p;
 }

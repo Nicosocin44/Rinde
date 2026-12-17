@@ -14,6 +14,8 @@ export type PlazoFijoDolares = {
   periodo: { desde: string; hasta: string };
   /** Promedio de cada mes, del más nuevo al más viejo. */
   meses: { mes: string; hasta59: number; desde60: number }[];
+  /** El tipo de cambio de referencia del BCRA (mayorista): con ese se pasa a pesos el tope de la garantía. null si faltó. */
+  referencia: number | null;
 };
 
 export type Uva = {
@@ -36,7 +38,7 @@ const porMes = (serie: Punto[]) => {
 };
 
 /** Las dos series del BCRA, en tanto por ciento → lo que usan la calculadora y la tabla. Deja afuera tasas imposibles. */
-export function armarPlazoFijoDolares(a30: Punto[], a60: Punto[]): PlazoFijoDolares {
+export function armarPlazoFijoDolares(a30: Punto[], a60: Punto[], referencia: number | null = null): PlazoFijoDolares {
   const limpiar = (serie: Punto[]) => serie.filter((p) => p.valor > 0 && p.valor < 15).map((p) => ({ fecha: p.fecha, valor: aNumero(d(p.valor).div(100)) }));
   const [corta, larga] = [limpiar(a30), limpiar(a60)];
   const ultimos = corta.slice(-DIAS_PROMEDIO);
@@ -51,6 +53,7 @@ export function armarPlazoFijoDolares(a30: Punto[], a60: Punto[]): PlazoFijoDola
       .flatMap(([mes, hasta59]) => (mesesLarga.has(mes) ? [{ mes, hasta59, desde60: mesesLarga.get(mes)! }] : []))
       .sort((a, b) => b.mes.localeCompare(a.mes))
       .slice(0, 12),
+    referencia,
   };
 }
 
@@ -60,8 +63,12 @@ export async function cargarPlazoFijoDolares() {
     const hoy = hoyAR();
     // Doce meses enteros: desde el primer día del mes de hace once.
     const desde = `${sumarDias(hoy, -335).slice(0, 7)}-01`;
-    const [a30, a60] = await Promise.all([serieBcra(VARIABLES_BCRA.plazoFijoDolares30, desde, hoy), serieBcra(VARIABLES_BCRA.plazoFijoDolares60, desde, hoy)]);
-    const data = armarPlazoFijoDolares(a30, a60);
+    const [a30, a60, mayorista] = await Promise.all([
+      serieBcra(VARIABLES_BCRA.plazoFijoDolares30, desde, hoy),
+      serieBcra(VARIABLES_BCRA.plazoFijoDolares60, desde, hoy),
+      serieBcra(VARIABLES_BCRA.tipoCambioMayorista, sumarDias(hoy, -15), hoy).catch(() => []),
+    ]);
+    const data = armarPlazoFijoDolares(a30, a60, mayorista.at(-1)?.valor ?? null);
     return { data, asOf: data.periodo.hasta, status: estadoPeriodico(data.periodo.hasta, 8) };
   });
 }

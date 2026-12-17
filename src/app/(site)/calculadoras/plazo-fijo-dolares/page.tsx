@@ -3,7 +3,7 @@ import { CalculadoraPlazoFijoDolares } from "@/components/modules/calculadoras/p
 import { TiposPlazoFijo } from "@/components/modules/calculadoras/tipos-plazo-fijo";
 import { Preguntas } from "@/components/modules/preguntas";
 import { SourceNote } from "@/components/ui/frescura";
-import { obtenerCotizaciones, obtenerPesos, obtenerPlazoFijoDolares } from "@/lib/data";
+import { obtenerPesos, obtenerPlazoFijoDolares } from "@/lib/data";
 import { FUENTES } from "@/lib/data/types";
 import { nombreMes, porcentaje } from "@/lib/format";
 import { preguntasPlazoFijoDolares } from "@/lib/preguntas/depositos";
@@ -16,13 +16,12 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const [pf, p, c] = await Promise.all([obtenerPlazoFijoDolares(), obtenerPesos(), obtenerCotizaciones()]);
+  const [pf, p] = await Promise.all([obtenerPlazoFijoDolares(), obtenerPesos()]);
   const bancos = p.ok ? p.data.plazosFijos : [];
   const pesosPorPlazo = Object.fromEntries(([30, 60, 90, 180, 365] as const).flatMap((dias) => {
     const t = mejorTasaPorPlazo(bancos, dias);
     return t ? [[String(dias), t]] : [];
   }));
-  const mayorista = c.ok ? (c.data.find((x) => x.id === "mayorista")?.venta ?? null) : null;
   return (
     <>
       <h1 className="mb-6 text-h2">¿Cuánto me da un plazo fijo en dólares?</h1>
@@ -63,7 +62,7 @@ export default async function Page() {
           </table>
         </section>
       )}
-      <Preguntas id="preguntas-dolares" titulo="Antes de hacer uno en dólares" preguntas={preguntasPlazoFijoDolares(pf.ok ? pf.data : null, mayorista)} />
+      <Preguntas id="preguntas-dolares" titulo="Antes de hacer uno en dólares" preguntas={preguntasPlazoFijoDolares(pf.ok ? pf.data : null)} />
     </>
   );
 }

@@ -1,4 +1,6 @@
-import { aNumero, d, hoyAR, sumarDias } from "@/lib/calculos";
+import { resolverProveedor } from "@data/ar/proveedores";
+import { aNumero, d, hoyAR, sumarDias, teaDesdeTna } from "@/lib/calculos";
+import { plazosFijosDolares, plazosFijosUvaPeriodicos, plazosFijosUvaPrecancelables } from "../adapters/argentinadatos";
 import { serieBcra, VARIABLES_BCRA } from "../adapters/bcra";
 import { conRespaldo } from "../cache";
 import { estadoPeriodico } from "../freshness";
@@ -26,6 +28,14 @@ export type Uva = {
   /** Cuánto subió en los últimos doce meses (fracción). null si falta el dato de hace un año. */
   interanual: number | null;
 };
+
+/** Lo que publica un banco, por plazo en días (TNA como fracción). */
+export type TasasDeBanco = { id: string; banco: string; proveedorId: string; porPlazo: Record<number, number> };
+/** En UVA la TNA es el interés extra. Si se puede cortar antes: la TNA fija que paga en ese caso, o null si no la informa. */
+export type TasasUvaDeBanco = TasasDeBanco & { corte: { tna: number | null } | false };
+
+export const PLAZOS_DOLARES = [30, 60, 90, 180, 365] as const;
+export const PLAZOS_UVA = [90, 180, 365] as const;
 
 /** Cuántos días se promedian: la tasa en dólares salta mucho de un día a otro, porque son pocos depósitos. */
 const DIAS_PROMEDIO = 5;
@@ -57,7 +67,65 @@ export function armarPlazoFijoDolares(a30: Punto[], a60: Punto[], referencia: nu
   };
 }
 
-/** Cuánto pagan en promedio los bancos por un plazo fijo en dólares. Ninguna fuente publica la de cada banco. */
+type Tramo = { plazoMinDias: number; plazoMaxDias: number | null; tna: number; tea: number };
+
+/**
+ * La TNA del tramo que cubre cada plazo. Queda afuera si es imposible (más de 15 %) o si no coincide con la TEA que
+ * informa la misma fuente: una de las dos está mal cargada y no sabemos cuál (pasa con el UVA del Banco del Sol a 90 días).
+ */
+function porPlazos(tramos: Tramo[], plazos: readonly number[]): Record<number, number> {
+  const sana = (t: Tramo, dias: number) => t.tna > 0 && t.tna < 0.15 && Math.abs(aNumero(teaDesdeTna(t.tna, dias)) - t.tea) <= 0.0015;
+  return Object.fromEntries(
+    plazos.flatMap((dias) => {
+      const t = tramos.find((x) => dias >= x.plazoMinDias && dias <= (x.plazoMaxDias ?? Infinity) && sana(x, dias));
+      return t ? [[dias, t.tna]] : [];
+    }),
+  );
+}
+
+/** De mayor a menor en el plazo más corto; si empatan o falta, se desempata con el que sigue. */
+function ordenar<T extends TasasDeBanco>(bancos: T[], plazos: readonly number[]): T[] {
+  return bancos
+    .filter((b) => Object.keys(b.porPlazo).length > 0)
+    .sort((a, b) => plazos.map((p) => (b.porPlazo[p] ?? 0) - (a.porPlazo[p] ?? 0)).find((x) => x !== 0) ?? a.banco.localeCompare(b.banco, "es"));
+}
+
+export function armarBancosEnDolares(filas: { entidad: string; tasas: Tramo[] }[]): TasasDeBanco[] {
+  return ordenar(
+    filas.map((f) => {
+      const p = resolverProveedor(f.entidad, "banco");
+      return { id: p.id, banco: p.nombre, proveedorId: p.id, porPlazo: porPlazos(f.tasas, PLAZOS_DOLARES) };
+    }),
+    PLAZOS_DOLARES,
+  );
+}
+
+export function armarBancosUva(periodicos: { entidad: string; tasas: Tramo[] }[], precancelables: (Tramo & { entidad: string; tnaPrecancelacion: number | null })[]): TasasUvaDeBanco[] {
+  const fijos = periodicos.map((f): TasasUvaDeBanco => {
+    const p = resolverProveedor(f.entidad, "banco");
+    return { id: `${p.id}-periodico`, banco: p.nombre, proveedorId: p.id, porPlazo: porPlazos(f.tasas, PLAZOS_UVA), corte: false };
+  });
+  const cortables = [...new Set(precancelables.map((f) => f.entidad))].map((entidad): TasasUvaDeBanco => {
+    const p = resolverProveedor(entidad, "banco");
+    const filas = precancelables.filter((f) => f.entidad === entidad);
+    return { id: p.id, banco: p.nombre, proveedorId: p.id, porPlazo: porPlazos(filas, PLAZOS_UVA), corte: { tna: filas.find((f) => f.tnaPrecancelacion)?.tnaPrecancelacion ?? null } };
+  });
+  return ordenar([...fijos, ...cortables], PLAZOS_UVA);
+}
+
+/** Si falla esta fuente, la calculadora (que usa el BCRA) sigue andando sin la tabla. La fuente no dice de qué día es cada tasa. */
+export async function cargarBancosEnDolares() {
+  return conRespaldo<TasasDeBanco[]>("plazo-fijo-dolares-bancos", [FUENTES.argentinadatos], async () => ({ data: armarBancosEnDolares(await plazosFijosDolares()), asOf: hoyAR(), status: "close" }));
+}
+
+export async function cargarBancosUva() {
+  return conRespaldo<TasasUvaDeBanco[]>("plazo-fijo-uva-bancos", [FUENTES.argentinadatos], async () => {
+    const [periodicos, precancelables] = await Promise.all([plazosFijosUvaPeriodicos(), plazosFijosUvaPrecancelables()]);
+    return { data: armarBancosUva(periodicos, precancelables), asOf: hoyAR(), status: "close" };
+  });
+}
+
+/** Cuánto pagan en promedio los bancos por un plazo fijo en dólares, según el BCRA. */
 export async function cargarPlazoFijoDolares() {
   return conRespaldo<PlazoFijoDolares>("plazo-fijo-dolares", [FUENTES.bcra], async () => {
     const hoy = hoyAR();

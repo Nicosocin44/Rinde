@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { CalculadoraPlazoFijoUva } from "@/components/modules/calculadoras/plazo-fijo-uva";
+import { TasasPorBanco } from "@/components/modules/calculadoras/tasas-por-banco";
 import { TiposPlazoFijo } from "@/components/modules/calculadoras/tipos-plazo-fijo";
 import { Preguntas } from "@/components/modules/preguntas";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
-import { obtenerMacro, obtenerPesos, obtenerUva } from "@/lib/data";
+import { obtenerBancosUva, obtenerMacro, obtenerPesos, obtenerUva } from "@/lib/data";
+import { PLAZOS_UVA } from "@/lib/data/servicios/depositos";
 import { FUENTES } from "@/lib/data/types";
 import { preguntasPlazoFijoUva } from "@/lib/preguntas/depositos";
 import { mejorTasaPorPlazo } from "@/lib/preguntas/pesos";
@@ -16,7 +18,8 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const [uva, p, m] = await Promise.all([obtenerUva(), obtenerPesos(), obtenerMacro()]);
+  const [uva, p, m, b] = await Promise.all([obtenerUva(), obtenerPesos(), obtenerMacro(), obtenerBancosUva()]);
+  const enUva = b.ok ? b.data : [];
   const bancos = p.ok ? p.data.plazosFijos : [];
   const a30 = mejorTasaPorPlazo(bancos, 30);
   const tradicionalPorPlazo = Object.fromEntries(([90, 180, 365] as const).flatMap((dias) => {
@@ -33,6 +36,16 @@ export default async function Page() {
         <>
           <CalculadoraPlazoFijoUva hoy={uva.data.hoy} ultima={uva.data.ultima} inflacionEsperada={inflacionEsperada} tradicionalPorPlazo={tradicionalPorPlazo} />
           <SourceNote conFuente className="mt-8" fuentes={[FUENTES.bcra, FUENTES.argentinadatos]} actualizado={uva.asOf} estado={uva.status} metodologia="/metodologia#plazo-fijo-uva" />
+          {enUva.length > 1 && (
+            <TasasPorBanco
+              id="bancos-en-uva"
+              titulo="Cuánto paga cada banco por arriba de la inflación"
+              bajada="El interés extra del UVA (TNA) que publica cada banco. No están todos. La última columna es la tasa fija (TNA) que paga si cortás antes un precancelable: cómo se aplica lo dice el contrato."
+              plazos={PLAZOS_UVA}
+              bancos={enUva}
+              conCorte
+            />
+          )}
           <Preguntas id="preguntas-uva" titulo="Cómo funciona el UVA" preguntas={preguntasPlazoFijoUva(uva.data, m.ok ? m.data.inflacionMensual : [])} />
         </>
       ) : (

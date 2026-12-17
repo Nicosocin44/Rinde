@@ -140,8 +140,8 @@ Tasa real                                        = (1 + nominal) / (1 + inflaci�
     contenido: (
       <>
         <p>
-          Ninguna fuente pública informa la tasa en dólares de cada banco. La que sugerimos es el promedio de todos, que publica el Banco Central todos los días: a 30 días (variable 1213) o a 60 días o más (variable 1214). Como
-          cambia mucho de un día a otro, promediamos los últimos cinco días informados.
+          La tasa que sugerimos es el promedio de todos los bancos, que publica el Banco Central todos los días: a 30 días (variable 1213) o a 60 días o más (variable 1214). Como cambia mucho de un día a otro, promediamos los
+          últimos cinco días informados. La tabla por banco sale de ArgentinaDatos, que hoy reúne solo algunos: por eso no decimos cuál es el que más paga.
         </p>
         <Formula>{`Intereses = capital × TNA × días / 365
 Suba del dólar que iguala = (1 + TNA en pesos × días / 365) / (1 + TNA en dólares × días / 365) − 1`}</Formula>
@@ -161,7 +161,10 @@ Suba del dólar que iguala = (1 + TNA en pesos × días / 365) / (1 + TNA en dó
         <Formula>{`UVA final = última UVA publicada × (1 + inflación mensual)^(tramos del 16 al 15 que faltan)
 Cobro = monto × (UVA final / UVA de hoy) × (1 + TNA extra × días / 365)
 Inflación que iguala: la que hace que el cobro sea el de un plazo fijo común al mismo plazo`}</Formula>
-        <p>La tasa extra sobre la UVA la pone cada banco y no hay una fuente pública que las reúna: arranca en 0 % y la cambiás vos.</p>
+        <p>
+          El interés extra lo pone cada banco, así que en la calculadora arranca en 0 % y lo cambiás vos. La tabla por banco sale de ArgentinaDatos y no los tiene a todos. Dejamos afuera las tasas en las que la TNA y la TEA que informa
+          la fuente no coinciden entre sí.
+        </p>
       </>
     ),
   },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { inflacionQueIguala, interesPlazoFijo, mesQueAjusta, plazoFijoUva, proyectarUva, subaDelDolarQueIguala, sumarDias, tramosUva } from "@/lib/calculos";
-import { armarPlazoFijoDolares, armarUva } from "@/lib/data/servicios/depositos";
+import { armarBancosEnDolares, armarBancosUva, armarPlazoFijoDolares, armarUva } from "@/lib/data/servicios/depositos";
 
 // Valores que publicó el BCRA (variable 31), consultados el 17/12/2026.
 const UVA = { oct15: 2156.58, nov15: 2196.12, dic15: 2245.53, dic17: 2248.24, ene15: 2279.77 };
@@ -69,5 +69,37 @@ describe("Plazo fijo en dólares", () => {
   it("cuánto tiene que subir el dólar para empatar con el de pesos: 24 % contra 2 % a 30 días → 1,81 %", () => {
     expect(subaDelDolarQueIguala(0.24, 0.02, 30).toNumber()).toBeCloseTo(0.018052, 5);
     expect(subaDelDolarQueIguala(0.02, 0.02, 90).toNumber()).toBe(0);
+  });
+});
+
+describe("las tasas de cada banco en dólares y en UVA", () => {
+  const tramo = (min: number, max: number | null, tna: number, tea: number) => ({ plazoMinDias: min, plazoMaxDias: max, tna, tea });
+
+  it("en dólares: un banco por fila, el empate a 30 días se resuelve con el plazo que sigue y sin tasas imposibles", () => {
+    const r = armarBancosEnDolares([
+      { entidad: "BANCO DEL SOL S.A.", tasas: [tramo(30, 30, 0.0125, 0.0126), tramo(60, 60, 0.015, 0.0151), tramo(365, 365, 0.3, 0.3)] },
+      // Banco Provincia, igual que en su tarifario oficial del 04/09/2026.
+      { entidad: "BANCO DE LA PROVINCIA DE BUENOS AIRES", tasas: [tramo(30, 30, 0.0125, 0.0126), tramo(60, 60, 0.0175, 0.0176), tramo(365, 365, 0.0425, 0.0425)] },
+      { entidad: "BRUBANK S.A.U.", tasas: [tramo(30, 30, 0, 0)] },
+    ]);
+    expect(r.map((b) => b.banco)).toEqual(["Banco Provincia", "Banco del Sol"]);
+    expect(r[0]!.porPlazo).toEqual({ 30: 0.0125, 60: 0.0175, 365: 0.0425 });
+    expect(r[1]!.porPlazo).toEqual({ 30: 0.0125, 60: 0.015 });
+  });
+
+  it("en UVA: usa el tramo que cubre cada plazo y descarta una TNA que no coincide con su TEA", () => {
+    const r = armarBancosUva(
+      [{ entidad: "Banco de la Nación Argentina", tasas: [tramo(90, 119, 0.0225, 0.0227), tramo(180, 269, 0.0275, 0.0277), tramo(360, 449, 0.0325, 0.0325)] }],
+      [
+        { entidad: "Banco del Sol", ...tramo(90, 90, 0.001, 0.005), tnaPrecancelacion: 0.1 },
+        { entidad: "Banco del Sol", ...tramo(365, 365, 0.0175, 0.0175), tnaPrecancelacion: 0.1 },
+        { entidad: "Banco de la Provincia de Buenos Aires", ...tramo(90, null, 0.01, 0.01), tnaPrecancelacion: 0.1 },
+      ],
+    );
+    expect(r.map((b) => [b.banco, b.porPlazo, b.corte])).toEqual([
+      ["Banco Nación", { 90: 0.0225, 180: 0.0275, 365: 0.0325 }, false],
+      ["Banco Provincia", { 90: 0.01, 180: 0.01, 365: 0.01 }, { tna: 0.1 }],
+      ["Banco del Sol", { 365: 0.0175 }, { tna: 0.1 }],
+    ]);
   });
 });

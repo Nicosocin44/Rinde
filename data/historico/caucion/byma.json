@@ -1,93 +1,93 @@
 {
- "guardado": "2026-12-17T18:26:58.820Z",
+ "guardado": "2026-12-17T22:48:45.674Z",
  "filas": [
   {
    "symbol": "PESOS-1812-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2026-12-18",
    "daysToMaturity": 1,
-   "trade": 0.223,
-   "vwap": 0.227459823,
-   "volumeAmount": 3258638615710.721,
+   "trade": 0.22,
+   "vwap": 0.222998248,
+   "volumeAmount": 6246018273802.798,
    "previousSettlementPrice": 0.192,
-   "tradeHour": "15:06:00"
+   "tradeHour": "16:59:59"
   },
   {
    "symbol": "PESOS-2112-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2026-12-21",
    "daysToMaturity": 4,
-   "trade": 0.22,
-   "vwap": 0.225152094,
-   "volumeAmount": 16923974904.22,
+   "trade": 0.221,
+   "vwap": 0.224241945,
+   "volumeAmount": 22440102116.19,
    "previousSettlementPrice": 0.18899999999999997,
-   "tradeHour": "15:05:51"
+   "tradeHour": "16:59:48"
   },
   {
    "symbol": "PESOS-2212-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2026-12-22",
    "daysToMaturity": 5,
-   "trade": 0.225,
-   "vwap": 0.227397545,
-   "volumeAmount": 11377902935.82,
+   "trade": 0.218,
+   "vwap": 0.227592275,
+   "volumeAmount": 13706131695.55,
    "previousSettlementPrice": 0.203,
-   "tradeHour": "15:03:41"
+   "tradeHour": "16:59:34"
   },
   {
    "symbol": "PESOS-2312-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2026-12-23",
    "daysToMaturity": 6,
-   "trade": 0.23,
-   "vwap": 0.23198492399999998,
-   "volumeAmount": 83605752834.92,
+   "trade": 0.205,
+   "vwap": 0.231778916,
+   "volumeAmount": 90264165186.75,
    "previousSettlementPrice": 0.21899999999999997,
-   "tradeHour": "15:05:57"
+   "tradeHour": "16:58:50"
   },
   {
    "symbol": "PESOS-2812-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2026-12-28",
    "daysToMaturity": 11,
-   "trade": 0.228,
-   "vwap": 0.23554736299999998,
-   "volumeAmount": 21359241594.97,
+   "trade": 0.24,
+   "vwap": 0.234664155,
+   "volumeAmount": 26002311307.43,
    "previousSettlementPrice": 0.226,
-   "tradeHour": "15:05:42"
+   "tradeHour": "16:59:57"
   },
   {
    "symbol": "PESOS-2912-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2026-12-29",
    "daysToMaturity": 12,
-   "trade": 0.23399999999999999,
-   "vwap": 0.232662994,
-   "volumeAmount": 1002892731.36,
+   "trade": 0.195,
+   "vwap": 0.23066832,
+   "volumeAmount": 1107036450.48,
    "previousSettlementPrice": 0.225,
-   "tradeHour": "15:02:30"
+   "tradeHour": "16:56:52"
   },
   {
    "symbol": "PESOS-3012-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2026-12-30",
    "daysToMaturity": 13,
-   "trade": 0.23399999999999999,
-   "vwap": 0.236529422,
-   "volumeAmount": 3018540754.86,
+   "trade": 0.21,
+   "vwap": 0.23582751600000001,
+   "volumeAmount": 3356220627.12,
    "previousSettlementPrice": 0.23,
-   "tradeHour": "15:02:11"
+   "tradeHour": "16:58:34"
   },
   {
    "symbol": "PESOS-0401-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2027-01-04",
    "daysToMaturity": 18,
-   "trade": 0.24,
-   "vwap": 0.24129121099999998,
-   "volumeAmount": 1537884642.01,
+   "trade": 0.225,
+   "vwap": 0.240522131,
+   "volumeAmount": 1789056651.24,
    "previousSettlementPrice": 0.21899999999999997,
-   "tradeHour": "14:58:53"
+   "tradeHour": "16:52:39"
   },
   {
    "symbol": "PESOS-0501-U-CT-ARS",
@@ -95,21 +95,21 @@
    "maturityDate": "2027-01-05",
    "daysToMaturity": 19,
    "trade": 0.23800000000000002,
-   "vwap": 0.244523708,
-   "volumeAmount": 461112069.13,
+   "vwap": 0.244263877,
+   "volumeAmount": 483517346.68,
    "previousSettlementPrice": 0.23,
-   "tradeHour": "15:04:17"
+   "tradeHour": "16:19:41"
   },
   {
    "symbol": "PESOS-0601-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2027-01-06",
    "daysToMaturity": 20,
-   "trade": 0.24,
-   "vwap": 0.24013764399999998,
-   "volumeAmount": 1176430708.79,
+   "trade": 0.21,
+   "vwap": 0.239941652,
+   "volumeAmount": 1214171295.48,
    "previousSettlementPrice": 0.24,
-   "tradeHour": "14:57:43"
+   "tradeHour": "16:23:06"
   },
   {
    "symbol": "PESOS-0701-U-CT-ARS",
@@ -117,10 +117,10 @@
    "maturityDate": "2027-01-07",
    "daysToMaturity": 21,
    "trade": 0.235,
-   "vwap": 0.240772838,
-   "volumeAmount": 313284531.66,
+   "vwap": 0.240471634,
+   "volumeAmount": 330524615.51,
    "previousSettlementPrice": 0.23800000000000002,
-   "tradeHour": "14:52:24"
+   "tradeHour": "16:07:45"
   },
   {
    "symbol": "PESOS-0801-U-CT-ARS",
@@ -128,108 +128,109 @@
    "maturityDate": "2027-01-08",
    "daysToMaturity": 22,
    "trade": 0.24100000000000002,
-   "vwap": 0.243849839,
-   "volumeAmount": 119659363.16,
+   "vwap": 0.243363629,
+   "volumeAmount": 144269727.41,
    "previousSettlementPrice": 0.25,
-   "tradeHour": "15:02:00"
+   "tradeHour": "16:10:06"
   },
   {
    "symbol": "PESOS-1101-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2027-01-11",
    "daysToMaturity": 25,
-   "trade": 0.24100000000000002,
-   "vwap": 0.241610279,
-   "volumeAmount": 34105868.95,
+   "trade": 0.23,
+   "vwap": 0.24111112299999998,
+   "volumeAmount": 62541948.74,
    "previousSettlementPrice": 0.23,
-   "tradeHour": "13:56:55"
+   "tradeHour": "16:47:16"
   },
   {
    "symbol": "PESOS-1201-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2027-01-12",
    "daysToMaturity": 26,
-   "trade": 0.237,
-   "vwap": 0.244885807,
-   "volumeAmount": 16159862.36,
+   "trade": 0.23600000000000002,
+   "vwap": 0.23831162800000003,
+   "volumeAmount": 62176866.49,
    "previousSettlementPrice": 0.215,
-   "tradeHour": "14:48:41"
+   "tradeHour": "16:52:56"
   },
   {
    "symbol": "PESOS-1301-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2027-01-13",
    "daysToMaturity": 27,
-   "trade": 0.243,
-   "vwap": 0.24526630600000002,
-   "volumeAmount": 174431034.04,
+   "trade": 0.23600000000000002,
+   "vwap": 0.245407173,
+   "volumeAmount": 191250714.94,
    "previousSettlementPrice": 0.22699999999999998,
-   "tradeHour": "14:56:48"
+   "tradeHour": "16:59:49"
   },
   {
    "symbol": "PESOS-1401-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2027-01-14",
    "daysToMaturity": 28,
-   "trade": 0.242,
-   "vwap": 0.263168525,
-   "volumeAmount": 226047283.58,
+   "trade": 0.233,
+   "vwap": 0.26296057,
+   "volumeAmount": 228252560.68,
    "previousSettlementPrice": 0.243,
-   "tradeHour": "14:27:30"
+   "tradeHour": "16:58:07"
   },
   {
    "symbol": "PESOS-1501-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2027-01-15",
    "daysToMaturity": 29,
-   "trade": 0.257,
-   "vwap": 0.25314646799999996,
-   "volumeAmount": 2869313900.79,
+   "trade": 0.2,
+   "vwap": 0.253345016,
+   "volumeAmount": 3673370557.06,
    "previousSettlementPrice": 0.225,
-   "tradeHour": "15:05:55"
+   "tradeHour": "16:57:30"
   },
   {
    "symbol": "PESOS-1801-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2027-01-18",
    "daysToMaturity": 32,
-   "trade": 0.252,
-   "vwap": 0.254464074,
-   "volumeAmount": 1046618270.36,
+   "trade": 0.25,
+   "vwap": 0.260329288,
+   "volumeAmount": 2306150857.95,
    "previousSettlementPrice": 0.235,
-   "tradeHour": "14:57:10"
+   "tradeHour": "16:32:44"
   },
   {
    "symbol": "PESOS-1901-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2027-01-19",
    "daysToMaturity": 33,
-   "trade": 0,
-   "vwap": 0,
-   "volumeAmount": 0,
-   "previousSettlementPrice": 0.24
+   "trade": 0.245,
+   "vwap": 0.245,
+   "volumeAmount": 219294.25,
+   "previousSettlementPrice": 0.24,
+   "tradeHour": "16:54:36"
   },
   {
    "symbol": "PESOS-2001-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2027-01-20",
    "daysToMaturity": 34,
-   "trade": 0.23800000000000002,
-   "vwap": 0.243352926,
-   "volumeAmount": 23623511.28,
+   "trade": 0.255,
+   "vwap": 0.245257894,
+   "volumeAmount": 28619291.83,
    "previousSettlementPrice": 0.242,
-   "tradeHour": "14:25:22"
+   "tradeHour": "16:40:32"
   },
   {
    "symbol": "PESOS-2101-U-CT-ARS",
    "underlyingSymbol": "PESOS",
    "maturityDate": "2027-01-21",
    "daysToMaturity": 35,
-   "trade": 0.26,
-   "vwap": 0.253731325,
-   "volumeAmount": 181781531.62,
+   "trade": 0.25,
+   "vwap": 0.25368235299999997,
+   "volumeAmount": 184198254.41,
    "previousSettlementPrice": 0.21,
-   "tradeHour": "14:54:55"
+   "tradeHour": "16:53:11"
   },
   {
    "symbol": "PESOS-2201-U-CT-ARS",
@@ -279,9 +280,9 @@
    "daysToMaturity": 46,
    "trade": 0.2,
    "vwap": 0.2,
-   "volumeAmount": 235797.26,
+   "volumeAmount": 11464872.88,
    "previousSettlementPrice": 0.215,
-   "tradeHour": "10:40:57"
+   "tradeHour": "15:59:58"
   },
   {
    "symbol": "PESOS-0202-U-CT-ARS",
@@ -338,10 +339,11 @@
    "underlyingSymbol": "PESOS",
    "maturityDate": "2027-02-12",
    "daysToMaturity": 57,
-   "trade": 0,
-   "vwap": 0,
-   "volumeAmount": 0,
-   "previousSettlementPrice": 0.2
+   "trade": 0.22,
+   "vwap": 0.22,
+   "volumeAmount": 2311269.88,
+   "previousSettlementPrice": 0.2,
+   "tradeHour": "15:16:39"
   },
   {
    "symbol": "PESOS-1502-U-CT-ARS",
@@ -428,10 +430,11 @@
    "underlyingSymbol": "PESOS",
    "maturityDate": "2027-03-04",
    "daysToMaturity": 77,
-   "trade": 0,
-   "vwap": 0,
-   "volumeAmount": 0,
-   "previousSettlementPrice": 0.231
+   "trade": 0.25,
+   "vwap": 0.25,
+   "volumeAmount": 242024.86,
+   "previousSettlementPrice": 0.231,
+   "tradeHour": "16:00:20"
   },
   {
    "symbol": "PESOS-1003-U-CT-ARS",
@@ -518,10 +521,11 @@
    "underlyingSymbol": "PESOS",
    "maturityDate": "2027-04-15",
    "daysToMaturity": 119,
-   "trade": 0,
-   "vwap": 0,
-   "volumeAmount": 0,
-   "previousSettlementPrice": 0.225
+   "trade": 0.26,
+   "vwap": 0.26,
+   "volumeAmount": 991323.11,
+   "previousSettlementPrice": 0.225,
+   "tradeHour": "16:16:46"
   }
  ]
 }

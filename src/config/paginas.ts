@@ -24,12 +24,12 @@ export const SECCION_PESOS: Seccion = {
   nombre: "Pesos",
   href: "/pesos/billeteras",
   paginas: {
-    "/pesos/billeteras": { nombre: "Billeteras", h1: "billeteras y cuentas remuneradas" },
+    "/pesos/billeteras": { nombre: "Billeteras", h1: "billeteras virtuales y cuentas remuneradas" },
     "/pesos/plazo-fijo": { nombre: "Plazo fijo", h1: "tasas de plazo fijo por banco" },
     "/pesos/fci": { nombre: "Fondos", h1: "fondos money market" },
     "/pesos/caucion": { nombre: "Caución", h1: "tasas de caución por plazo" },
-    "/pesos/lecaps": { nombre: "LECAPs", h1: "LECAPs y BONCAPs" },
-    "/pesos/simulador": { nombre: "Simulador", h1: "simulador a N días" },
+    "/pesos/lecaps": { nombre: "LECAPs", h1: "tasas de las LECAPs y BONCAPs" },
+    "/pesos/simulador": { nombre: "Simulador", h1: "simulador de inversiones" },
   },
 };
 
@@ -41,7 +41,7 @@ export const SECCION_MERCADOS: Seccion = {
     "/mercados/acciones": { nombre: "Acciones", h1: "acciones argentinas" },
     "/mercados/bonos": { nombre: "Bonos", h1: "bonos en dólares y obligaciones negociables" },
     "/mercados/bonos/pagos": { nombre: "Pagos de los bonos", h1: null },
-    "/mercados/cripto": { nombre: "Cripto", h1: "cripto en pesos y dólares" },
+    "/mercados/cripto": { nombre: "Cripto", h1: "criptomonedas en pesos y dólares" },
     "/mercados/opciones": { nombre: "Opciones", h1: "opciones de GGAL" },
     "/mercados/opciones/tasas": { nombre: "Tasas con opciones", h1: "tasas en pesos con opciones de GGAL" },
     "/mercados/opciones/estrategias": { nombre: "Estrategias con opciones", h1: "calculadora de estrategias con opciones" },

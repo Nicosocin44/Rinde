@@ -12,9 +12,11 @@ export const CRIPTOS = ["BTC", "ETH", "USDT", "USDC"] as const;
 /**
  * El ticker de la dirección oficial de una ficha: en mayúsculas, y el de BYMA cuando se escribe el de Estados Unidos
  * (BRK.B → BRKB). Así /activo/ggal y /activo/GGAL no compiten en Google como dos páginas.
+ * BAC es Bank of America en Estados Unidos, pero en BYMA es Boeing en dólares cable: se abre la de BA.C, el CEDEAR del banco.
  */
 export function tickerOficial(ticker: string): string {
   const t = ticker.toUpperCase();
+  if (t === "BAC") return "BA.C";
   const sinPunto = t.replaceAll(".", "");
   return sinPunto !== t && sinPunto in CEDEARS ? sinPunto : t;
 }

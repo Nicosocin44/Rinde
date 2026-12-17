@@ -12,7 +12,10 @@ import { FUENTES, type BonoUsd } from "@/lib/data/types";
 import { porcentaje } from "@/lib/format";
 
 export const revalidate = 30;
-export const metadata: Metadata = { title: "Bonos en dólares y ONs: TIR, duration y flujos", description: "Bonares y Globales con TIR, duration, paridad y calculadora de flujos. Obligaciones negociables." };
+export const metadata: Metadata = {
+  title: "Bonos en dólares hoy: precio, TIR y cuánto pagan",
+  description: "Cotización del AL30, el GD30 y los demás Bonares y Globales: precio, TIR, paridad y calculadora de cobros. Y las obligaciones negociables que operaron hoy.",
+};
 
 /** Curva por ley: y = a + b·ln(duration). Redondeada para que servidor y cliente dibujen exactamente lo mismo. */
 function curva(bonos: BonoUsd[]) {

@@ -64,6 +64,11 @@ export function flujosFuturos(def: DefinicionBono, liquidacion: FechaISO): Flujo
   return cronograma(def).filter((f) => f.fecha > liquidacion);
 }
 
+/** El próximo pago por 100 VN original. Un pago que cae hoy todavía cuenta. null si el bono ya terminó de pagar. */
+export function proximoPago(def: DefinicionBono, hoy: FechaISO): FlujoBono | null {
+  return cronograma(def).find((f) => f.fecha >= hoy) ?? null;
+}
+
 /** Valor residual (por 100 VN original) a una fecha. */
 export function valorResidual(def: DefinicionBono, fecha: FechaISO): Dec {
   let residual = d(100);

@@ -11,7 +11,10 @@ import { FUENTES } from "@/lib/data/types";
 import { pesos } from "@/lib/format";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Plazo fijo: tasas por banco hoy", description: "Tasa de plazo fijo de cada banco a 30, 60, 90, 180 y 365 días, con la TEA y lo que ganás." };
+export const metadata: Metadata = {
+  title: "Tasas de plazo fijo hoy, banco por banco",
+  description: "Qué banco paga más por un plazo fijo hoy: la tasa de cada uno a 30, 60, 90, 180 y 365 días, si hace falta ser cliente y cómo fue cambiando.",
+};
 
 export default async function PlazoFijo() {
   const r = await obtenerPesos();

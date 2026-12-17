@@ -1,12 +1,15 @@
 import { bonoPorTicker } from "@data/ar/bonos-usd";
 import { LECAPS } from "@data/ar/lecaps";
 import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
-import { fechaCorta, pesos } from "@/lib/format";
+import { proximoPago } from "@/lib/calculos/bonos";
+import { hoyAR } from "@/lib/calculos/fechas";
+import { dolares, fechaCorta, pesos } from "@/lib/format";
 
 /**
- * El título y la descripción de una ficha para Google. Arrancan con lo que la gente escribe al buscar ("cedear nvda",
- * "ggal cotización hoy", "bono al30"): el ticker, "hoy" y "cotización". No llevan el precio: Google los guarda por días
- * y mostraría un número viejo.
+ * El título y la descripción de una ficha para Google. Arrancan con lo que la gente escribe al buscar, según Search
+ * Console: en las empresas de afuera, el nombre y "acciones" mucho más que "cedear"; en las de acá y en los bonos, el
+ * ticker y "cotización". No llevan el precio: Google los guarda por días y mostraría un número viejo. Sí llevan lo que
+ * no cambia de un día para otro, como la fecha y el monto del próximo pago de un bono.
  */
 export type TituloFicha = { title: string; description: string };
 
@@ -17,7 +20,7 @@ export type TituloFicha = { title: string; description: string };
 export function tituloSinDatos(ticker: string, clase: "cripto" | "bono" | "lecap" | "accion"): TituloFicha {
   switch (clase) {
     case "cripto":
-      return { title: `${ticker} hoy: precio en pesos y dólares`, description: `${ticker}: precio en pesos y en dólares, dónde comprarlo más barato, gráfico, rendimiento y noticias.` };
+      return tituloCripto({ simbolo: ticker, nombre: ticker });
     case "bono":
       return tituloBono({ ticker, nombre: bonoPorTicker.get(ticker)?.nombre ?? ticker });
     case "lecap": {
@@ -26,27 +29,56 @@ export function tituloSinDatos(ticker: string, clase: "cripto" | "bono" | "lecap
     }
     default: {
       const local = PANEL_LIDER[ticker] ?? ACCIONES_GENERAL[ticker];
-      return tituloAccion({ ticker, nombre: local ?? CEDEARS[ticker]?.nombre ?? null, tipo: local ? "accion" : "cedear" });
+      return tituloAccion({ ticker, nombre: local ?? CEDEARS[ticker]?.nombre ?? null, tipo: local ? "accion" : "cedear", sector: CEDEARS[ticker]?.sector });
     }
   }
+}
+
+/** Como se lo busca, que no siempre es como se llama: la moneda es ether, pero la gente escribe "ethereum". */
+const NOMBRE_CRIPTO: Record<string, string> = { BTC: "Bitcoin", ETH: "Ethereum" };
+
+export function tituloCripto({ simbolo, nombre }: { simbolo: string; nombre: string }): TituloFicha {
+  if (simbolo === "USDT" || simbolo === "USDC") {
+    return {
+      title: simbolo === "USDT" ? "Dólar cripto hoy: precio del USDT en pesos" : "USDC hoy: precio en pesos y dónde comprar",
+      description: `A cuánto está hoy el ${simbolo} en pesos, en qué exchange sale más barato comprarlo, con las comisiones incluidas, y cuánta diferencia tiene con el dólar MEP.`,
+    };
+  }
+  const n = NOMBRE_CRIPTO[simbolo] ?? nombre;
+  return {
+    title: `${n === simbolo ? n : `${n} (${simbolo})`} hoy: precio en dólares y pesos argentinos`,
+    description: `Cotización de ${n} hoy en dólares y en pesos argentinos, en qué exchange sale más barato comprarlo, con las comisiones incluidas, gráfico y cuánto subió o bajó en el año.`,
+  };
 }
 
 /** "NVDA (Nvidia)". Un nombre que ya trae paréntesis va con coma: "GOOGL (Alphabet, Google)". */
 const conNombre = (ticker: string, nombre: string | null) => (nombre && nombre.toUpperCase() !== ticker ? `${ticker} (${nombre.replace(/ \((.+)\)$/, ", $1")})` : ticker);
 
-export function tituloAccion({ ticker, nombre, tipo }: { ticker: string; nombre: string | null; tipo: "cedear" | "accion" }): TituloFicha {
+/** "Nvidia (NVDA)", con el nombre adelante. "Alphabet (Google)" → "Alphabet, Google (GOOGL)". */
+const conSigla = (ticker: string, nombre: string | null) => (nombre && nombre.toUpperCase() !== ticker ? `${nombre.replace(/ \((.+)\)$/, ", $1")} (${ticker})` : ticker);
+
+export function tituloAccion({ ticker, nombre, tipo, sector }: { ticker: string; nombre: string | null; tipo: "cedear" | "accion"; sector?: string | null }): TituloFicha {
+  if (tipo === "cedear") {
+    const conTicker = conSigla(ticker, nombre);
+    const etf = sector === "ETF";
+    return {
+      title: `${conTicker} hoy: ${etf ? "precio del CEDEAR" : "acción y CEDEAR"} en pesos`,
+      description: `A cuánto está hoy ${conTicker}: precio del CEDEAR en pesos y ${etf ? "del ETF" : "de la acción"} en dólares, cuántos CEDEARs son ${etf ? "un ETF" : "una acción"}, gráfico, rendimiento y dónde comprarlo.`,
+    };
+  }
   const activo = conNombre(ticker, nombre);
-  const cedear = tipo === "cedear";
   return {
-    title: `${cedear ? "CEDEAR " : ""}${activo} hoy: cotización en pesos y dólares`,
-    description: `Cuánto vale hoy ${cedear ? "el CEDEAR" : "la acción"} ${activo} en pesos y en dólares, con gráfico histórico, rendimiento, dónde ${cedear ? "comprarlo" : "comprarla"} y las últimas noticias.`,
+    title: `${activo} hoy: cotización en pesos y dólares`,
+    description: `Cuánto vale hoy la acción ${activo} en pesos y en dólares, con gráfico histórico, rendimiento, dónde comprarla y las últimas noticias.`,
   };
 }
 
-export function tituloBono({ ticker, nombre }: { ticker: string; nombre: string }): TituloFicha {
+export function tituloBono({ ticker, nombre }: { ticker: string; nombre: string }, hoy: string = hoyAR()): TituloFicha {
+  const def = bonoPorTicker.get(ticker);
+  const pago = def ? proximoPago(def, hoy) : null;
   return {
     title: `Bono ${conNombre(ticker, nombre)} hoy: cotización, TIR y pagos`,
-    description: `Cotización del bono ${ticker} hoy en dólares y en pesos, con su TIR, paridad, duration, próximos pagos, calculadora de cobros y noticias.`,
+    description: `Precio del ${ticker} hoy en dólares (${ticker}D) y en pesos, y su rendimiento (TIR).${pago ? ` Próximo pago: ${fechaCorta(pago.fecha, true)}, ${dolares(pago.cupon.plus(pago.amortizacion).toNumber(), 2)} cada 100 nominales.` : ""} Calculadora de cobros y noticias.`,
   };
 }
 

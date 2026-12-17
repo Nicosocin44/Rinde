@@ -10,7 +10,10 @@ describe("Los títulos de las fichas para Google", () => {
     expect(tituloAccion({ ticker: "NVDA", nombre: "Nvidia", tipo: "cedear" }).title).toBe("CEDEAR NVDA (Nvidia) hoy: cotización en pesos y dólares");
     expect(tituloAccion({ ticker: "GGAL", nombre: "Grupo Galicia", tipo: "accion" }).title).toBe("GGAL (Grupo Galicia) hoy: cotización en pesos y dólares");
     expect(tituloBono({ ticker: "AL30", nombre: "Bonar 2030" }).title).toBe("Bono AL30 (Bonar 2030) hoy: cotización, TIR y pagos");
-    expect(tituloLetra({ ticker: "S29E7", tipo: "LECAP" }).title).toBe("LECAP S29E7 hoy: tasa, precio y cuánto cobrás");
+    const letra = tituloLetra({ ticker: "S29E7", tipo: "LECAP", vencimiento: "2027-01-29", vf: 111.685 });
+    expect(letra.title).toBe("LECAP S29E7 hoy: tasa, precio y cuánto cobrás");
+    expect(letra.description.replace(/\s/g, " ")).toMatch(/^La S29E7 vence el 29 ene 2027 y paga \$ 111,69 por cada 100 nominales\./);
+    expect(letra.description.length).toBeLessThanOrEqual(200);
   });
 
   it("sin nombre, o con un nombre igual al ticker, no se repite; y no quedan paréntesis dentro de paréntesis", () => {

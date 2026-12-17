@@ -114,6 +114,25 @@ Sin aviso legal ni lista de fuentes en el PDF ni en el mail, como pidieron. Las 
 - **Remitente:** `Rinde <info@donderinde.com.ar>`, y las respuestas van a info@.
 - **Sin Claude,** el título son las cifras ("MEP +0,4 %, blue +2,1 % y Merval +4,3 %") y las noticias van con su título original.
 
+## Cada LECAP tiene su propia historia (rama `fichas-lecaps`, 17/12/2026)
+
+> Las fichas de letras son de las páginas mejor ubicadas en Google, pero casi todo su texto era igual entre una y otra.
+
+- **Datos oficiales de las diez letras vigentes** (`data/ar/licitaciones.ts`): fecha de emisión, tasa que capitalizan, precio de corte y monto de cada licitación, leídos de los comunicados de la Secretaría de Finanzas.
+- **El valor final ya no es estimado.** Sale de la tasa de emisión con la base 30/360 que fija el Tesoro. Contra el que teníamos cambia menos de 0,002 %. Con él, la TIREA de siete reaperturas da la misma que publicó el Ministerio, al centésimo (`tests/letras.test.ts`).
+- **Arreglado: la S16A7 y la S31G7** (emitidas el 15/12) daban «No pudimos traer los datos» y no estaban en /pesos/lecaps. ArgentinaDatos todavía no las publicaba y nosotros no las teníamos cargadas.
+- **Cada ficha suma:** cómo cambió su tasa (con nuestros cierres guardados), cómo salió al mercado, y cuatro respuestas con sus números: qué es y qué dice su nombre, cuánto paga y qué día, qué pasa si se vende antes y cómo está contra la anterior y la siguiente. La curva dice cuánto paga de más o de menos para su plazo.
+- **La descripción para Google** lleva el vencimiento y lo que paga cada letra.
+- **Cómo se compara la tasa:** solo entre ruedas que se pagan al día siguiente. El viernes 4/12, antes de un feriado largo, la S29E7 parecía saltar a 32,5 %; era el calendario.
+- **Medido** (frases de cinco palabras, sin contar los números): el parecido máximo entre dos fichas bajó de 80–92 % a 65–76 %. La meta de la estrategia es menos de 60 %: no se llegó. Lo que queda en común es sobre todo el ranking de brokers y las noticias, que son los mismos para todas.
+
+### Decisiones para revisar
+
+- **Cargar cada licitación a mano,** dos veces por mes: una letra en `data/ar/lecaps.ts` y `data/ar/licitaciones.ts`, con una nota de una o dos frases. Si no se carga, la letra aparece recién cuando ArgentinaDatos la publica, y sin la sección «Cómo salió al mercado».
+- **Los BONCAP muestran algunas licitaciones, no todas:** las que pudimos leer y verificar. Por eso no decimos cuántas veces se reofrecieron.
+- **Salió el bloque «Qué es una LECAP»** (era igual en las diez): lo explica la primera pregunta.
+- **Noticias: tres en lugar de seis,** y solo si el título habla de tasas de verdad. Se colaban una tasa municipal al campo y Bitcoin.
+
 ## El cierre anterior de las fichas, siempre de acuerdo con la variación (rama `cierre-anterior`, 16/12/2026)
 
 > La ficha de NVDA mostraba "$ 8.820, +0,51 % hoy" y al lado "cierre anterior $ 9.145". El cierre real era $ 8.775.
@@ -277,7 +296,7 @@ Mirando el informe de indexación de Google encontramos que la página de una LE
 
 ### Decisiones para revisar
 
-- Al final de la vida de cada letra conviene que esté en `data/ar/lecaps.ts`, así su página dice cuánto pagó. Hoy faltan S16F7 y S16L7, las de las últimas licitaciones.
+- Al final de la vida de cada letra conviene que esté en `data/ar/lecaps.ts`, así su página dice cuánto pagó. (S16F7, S16L7, S16A7 y S31G7 se sumaron el 17/12/2026.)
 
 ## Las fichas de los bonos muestran el precio de hoy (rama `precio-bonos-hoy`, 15/12/2026)
 
@@ -1748,7 +1767,7 @@ Todo funciona con **datos reales** salvo donde se indica. Cada número muestra s
 
 **De ejemplo (rotulados "Datos de ejemplo"):** la **cartera de demostración** (cantidades inventadas, pero los precios de compra son los cierres reales de cada fecha) y las **alertas de ejemplo** de Inicio. Motivo: muestran el producto a quien todavía no cargó nada.
 
-**Estimados (rotulados):** el **valor final de las LECAPs** (lo derivamos del precio y la tasa publicados, con menos de 0,01 % de diferencia; falta cargar el oficial de cada licitación) y la valuación de billeteras con la TNA que carga la persona.
+**Estimados (rotulados):** la valuación de billeteras con la TNA que carga la persona.
 
 **Desactualizados (rotulados):** la **caución**: la fuente informa la última rueda del 05/11. La mostramos con un aviso y la sacamos del comparador.
 
@@ -1810,7 +1829,7 @@ Capturas finales: `.shots/final/` (29 pantallas × celular y escritorio × dark 
 4. **"La mejor tasa sin plazo" exige que rinda al menos $1.000.000.** Por eso Fiwind (23 % con tope de $750.000) no figura como "la mejor": una tasa alta con tope chico engaña. En el widget sí aparece, con la aclaración del tope.
 5. **"¿Dónde rinde más?" muestra máximo 2 opciones por tipo y 1 por proveedor**, para que el top 5 no sean cinco plazos fijos casi iguales. "Hoy" se muestra como ganancia de un mes.
 6. **Dólar:** excluimos bancos con cotización de más de 30 horas y exchanges de más de 2 horas. El MEP vía broker y los P2P van en "condiciones especiales".
-7. **Valor final de las LECAPs estimado** desde el precio y la TEA de ArgentinaDatos (y rotulado), hasta cargar los comunicados oficiales.
+7. **Valor final de las LECAPs:** desde el 17/12/2026 sale de los comunicados oficiales. Solo una letra todavía no cargada se estima (y se rotula).
 8. **Bonos:** tomamos el precio de la especie en dólares (D) como precio sucio (con cupón corrido), que es como cotiza BYMA. Solo cargué los bonos del canje 2020; faltan AN29, AO27/28/29 y BOPREAL.
 9. **Cartera:** las billeteras y plazos fijos se valúan con la TNA que carga la persona (estimación); las letras sin histórico, a la tasa de compra. Si un CEDEAR tuvo cambio de ratio, usamos solo la historia posterior.
 10. **Diseño** (reemplazado por el rediseño del 17/11: ahora el wordmark es "rinde" en minúscula con un punto sol, en Bricolage Grotesque): el wordmark eran tres barras crecientes + "Rinde" en Satoshi; el gris terciario del modo claro lo oscurecí (de `#6B717A` a `#61676F`) para cumplir contraste, y lo actualicé en DISENO.md.

@@ -14,6 +14,7 @@ const FUENTES_TABLA = [
   { f: FUENTES.data912, que: "Precios de BYMA con demora: LECAPs, BONCAPs, bonos, ONs, CEDEARs, acciones, MEP y CCL implícitos, históricos diarios", frec: "Cada 1 a 15 minutos" },
   { f: FUENTES.criptoya, que: "Dólar por banco y casa de cambio; USDT, USDC, BTC y ETH por exchange, con comisiones", frec: "Cada minuto" },
   { f: FUENTES.comparadolar, que: "Dólar oficial por banco, billetera y casa de cambio (las que CriptoYa no tiene o tiene desactualizadas)", frec: "Cada 1 a 5 minutos" },
+  { f: FUENTES.finanzas, que: "Licitaciones del Tesoro: emisión, tasa, precio de corte y montos de cada LECAP y BONCAP", frec: "En cada licitación (a mano)" },
   { f: FUENTES.bcra, que: "Estadísticas monetarias v4.0 (reservas, BADLAR, TAMAR, CER, UVA)", frec: "Cada 6 horas" },
   { f: { name: "Binance", url: "https://www.binance.com" }, que: "Histórico semanal de BTC y ETH en dólares (para valuar carteras)", frec: "Diario" },
 ];
@@ -170,7 +171,14 @@ Cobro al vencimiento = (monto / (P / 100)) × VF / 100`}</Formula>
           <li>Las vencidas se excluyen. Las que vencen en {pais.lecaps.minHabilesCurva} días hábiles o menos se muestran, pero quedan fuera de la curva: su tasa anualizada explota.</li>
           <li>Las que no operaron en el día quedan fuera de la curva.</li>
           <li>La curva se ajusta con el modelo de Nelson-Siegel. Un punto a más de {pais.lecaps.desviosAtipico} desvíos del ajuste se marca como atípico.</li>
-          <li>Valor final: hoy lo derivamos del precio y la TEA publicados (diferencia menor al 0,01 % contra el oficial) y lo rotulamos como estimado. Lo vamos a reemplazar por el valor oficial de cada licitación.</li>
+          <li>
+            Valor final: 100 × (1 + tasa mensual de emisión)^(días / 30), con la tasa y la fecha que publicó la Secretaría de Finanzas y meses de 30 días, como fija cada emisión. Con ese valor, la
+            tasa de cada reapertura nos da la misma que informó el Ministerio. Si una letra es tan nueva que todavía no la cargamos, lo derivamos del precio y la TEA publicados y dice «estimado».
+          </li>
+          <li>
+            Cómo cambió la tasa de cada letra: con los cierres que guardamos desde el 18 de noviembre de 2026. Comparamos solo las ruedas que se pagan al día siguiente: un viernes o antes de un feriado, la
+            misma letra muestra una tasa más alta porque se paga varios días después.
+          </li>
         </ul>
       </>
     ),

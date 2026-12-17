@@ -2432,5 +2432,304 @@
     "dias": 1260
    }
   }
+ },
+ "2026-12-17": {
+  "plazoFijo": {
+   "BANCO DE LA NACION ARGENTINA": {
+    "tna": 0.2025,
+    "tnaNoClientes": null
+   },
+   "BANCO DE GALICIA Y BUENOS AIRES S.A.": {
+    "tna": 0.1825,
+    "tnaNoClientes": null
+   },
+   "BANCO BBVA ARGENTINA S.A.": {
+    "tna": 0.17,
+    "tnaNoClientes": null
+   },
+   "BANCO SANTANDER ARGENTINA S.A.": {
+    "tna": 0.185,
+    "tnaNoClientes": null
+   },
+   "BANCO DE LA PROVINCIA DE BUENOS AIRES": {
+    "tna": 0.21,
+    "tnaNoClientes": 0.21
+   },
+   "BANCO MACRO S.A.": {
+    "tna": 0.2025,
+    "tnaNoClientes": null
+   },
+   "INDUSTRIAL AND COMMERCIAL BANK OF CHINA (ARGENTINA) S.A.U.": {
+    "tna": 0.1845,
+    "tnaNoClientes": null
+   },
+   "BANCO DE LA CIUDAD DE BUENOS AIRES": {
+    "tna": 0.17,
+    "tnaNoClientes": null
+   },
+   "BANCO PATAGONIA S.A.": {
+    "tna": 0.16,
+    "tnaNoClientes": null
+   },
+   "BANCO CREDICOOP COOPERATIVO LIMITADO": {
+    "tna": 0.2,
+    "tnaNoClientes": 0.2
+   },
+   "BANCO BICA S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "BANCO CMF S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "BANCO COMAFI SOCIEDAD ANONIMA": {
+    "tna": 0.2,
+    "tnaNoClientes": 0.2
+   },
+   "BANCO DE COMERCIO S.A.": {
+    "tna": 0.2415,
+    "tnaNoClientes": 0.2415
+   },
+   "BANCO DE FORMOSA S.A.": {
+    "tna": 0.195,
+    "tnaNoClientes": 0.195
+   },
+   "BANCO DE LA PROVINCIA DE CORDOBA S.A.": {
+    "tna": 0.215,
+    "tnaNoClientes": 0.215
+   },
+   "BANCO DEL CHUBUT S.A.": {
+    "tna": 0.215,
+    "tnaNoClientes": 0.215
+   },
+   "BANCO DEL SOL S.A.": {
+    "tna": 0.23,
+    "tnaNoClientes": 0.23
+   },
+   "BANCO DINO S.A.": {
+    "tna": 0.2,
+    "tnaNoClientes": 0.22
+   },
+   "BANCO HIPOTECARIO S.A.": {
+    "tna": 0.195,
+    "tnaNoClientes": 0.22
+   },
+   "BANCO JULIO SOCIEDAD ANONIMA": {
+    "tna": 0.19,
+    "tnaNoClientes": 0.19
+   },
+   "BANCO MARIVA S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "BANCO MASVENTAS S.A.": {
+    "tna": 0.21,
+    "tnaNoClientes": 0.19
+   },
+   "BANCO MERIDIAN S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "BANCO PROVINCIA DE TIERRA DEL FUEGO": {
+    "tna": 0.21,
+    "tnaNoClientes": 0.21
+   },
+   "BANCO VOII S.A.": {
+    "tna": 0.23,
+    "tnaNoClientes": 0.23
+   },
+   "BIBANK S.A.": {
+    "tna": 0.225,
+    "tnaNoClientes": 0.225
+   },
+   "CRÉDITO REGIONAL COMPAÑÍA FINANCIERA S.A.U.": {
+    "tna": 0.2375,
+    "tnaNoClientes": 0.2375
+   },
+   "REBA COMPAÑIA FINANCIERA S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "Banco Piano": {
+    "tna": 0.175,
+    "tnaNoClientes": 0.175
+   },
+   "UALA": {
+    "tna": 0.22,
+    "tnaNoClientes": 0.22
+   },
+   "Cocos": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "Brubank": {
+    "tna": 0.21,
+    "tnaNoClientes": 0.19
+   }
+  },
+  "cuentas": {
+   "BELO": {
+    "tna": 0.19,
+    "tope": null,
+    "fecha": "2026-12-17"
+   },
+   "BICA CUENTA POSITIVA 2": {
+    "tna": 0.16,
+    "tope": 20000000,
+    "fecha": "2026-12-17"
+   },
+   "BICA CUENTA POSITIVA 3": {
+    "tna": 0.19,
+    "tope": 2250000,
+    "fecha": "2026-12-17"
+   },
+   "BICA CUENTA POSITIVA 4": {
+    "tna": 0.22,
+    "tope": 750000,
+    "fecha": "2026-12-17"
+   },
+   "BNA": {
+    "tna": 0.14,
+    "tope": 2000000,
+    "fecha": "2026-12-17"
+   },
+   "BRUBANK CUENTA MAX": {
+    "tna": 0.19,
+    "tope": 1000000,
+    "fecha": "2026-12-17"
+   },
+   "BRUBANK CUENTA MAX SELECCIONADA": {
+    "tna": 0.22,
+    "tope": 2000000,
+    "fecha": "2026-12-17"
+   },
+   "CARREFOUR BANCO": {
+    "tna": 0.2,
+    "tope": null,
+    "fecha": "2026-12-17"
+   },
+   "CRESIUM": {
+    "tna": 0.2092,
+    "tope": null,
+    "fecha": "2026-12-17"
+   },
+   "FIWIND": {
+    "tna": 0.25,
+    "tope": 750000,
+    "fecha": "2026-12-17"
+   },
+   "MONTEMAR PAY": {
+    "tna": 0.19,
+    "tope": null,
+    "fecha": "2026-12-17"
+   },
+   "NARANJA X": {
+    "tna": 0.2,
+    "tope": 1000000,
+    "fecha": "2026-12-17"
+   },
+   "NARANJA X FRASCOS 14-27": {
+    "tna": 0.2,
+    "tope": 30000000,
+    "fecha": "2026-12-17"
+   },
+   "NARANJA X FRASCOS 28": {
+    "tna": 0.2,
+    "tope": 30000000,
+    "fecha": "2026-12-17"
+   },
+   "NARANJA X FRASCOS 7-13": {
+    "tna": 0.2,
+    "tope": 30000000,
+    "fecha": "2026-12-17"
+   },
+   "REBA": {
+    "tna": 0.21,
+    "tope": 1000000,
+    "fecha": "2026-11-27"
+   },
+   "SUPERVIELLE": {
+    "tna": 0.14,
+    "tope": 1000000,
+    "fecha": "2026-12-17"
+   },
+   "SUPERVIELLE HIT IOL": {
+    "tna": 0.14,
+    "tope": null,
+    "fecha": "2026-12-17"
+   },
+   "UALA": {
+    "tna": 0.19,
+    "tope": 1000000,
+    "fecha": "2026-12-17"
+   },
+   "UALA PLUS 1": {
+    "tna": 0.2,
+    "tope": 1000000,
+    "fecha": "2026-12-17"
+   },
+   "UALA PLUS 2": {
+    "tna": 0.24,
+    "tope": 1000000,
+    "fecha": "2026-12-17"
+   }
+  },
+  "letras": {
+   "T15E7": {
+    "precio": 158.1,
+    "tea": 0.2674,
+    "vencimiento": "2027-01-15",
+    "dias": 29
+   },
+   "S29E7": {
+    "precio": 108.49,
+    "tea": 0.2794,
+    "vencimiento": "2027-01-29",
+    "dias": 43
+   },
+   "S16F7": {
+    "precio": 101.4,
+    "tea": 0.2798,
+    "vencimiento": "2027-02-16",
+    "dias": 61
+   },
+   "S26F7": {
+    "precio": 103.36,
+    "tea": 0.2753,
+    "vencimiento": "2027-02-26",
+    "dias": 71
+   },
+   "T30A7": {
+    "precio": 142.82,
+    "tea": 0.3018,
+    "vencimiento": "2027-04-30",
+    "dias": 134
+   },
+   "T31Y7": {
+    "precio": 134.5,
+    "tea": 0.3024,
+    "vencimiento": "2027-05-31",
+    "dias": 165
+   },
+   "T30J7": {
+    "precio": 134.95,
+    "tea": 0.3123,
+    "vencimiento": "2027-06-30",
+    "dias": 195
+   },
+   "S16L7": {
+    "precio": 102.85,
+    "tea": 0.3141,
+    "vencimiento": "2027-07-16",
+    "dias": 211
+   },
+   "TY30P": {
+    "precio": 101.6,
+    "tea": 0.3151,
+    "vencimiento": "2030-05-30",
+    "dias": 1260
+   }
+  }
  }
 }

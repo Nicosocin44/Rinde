@@ -1,16 +1,29 @@
-# Guarda una foto diaria de las tasas (plazo fijo por banco, billeteras y LECAPs) en data/historico/tasas/
-# y el cierre de las opciones de GGAL en data/historico/opciones/. También la última rueda de caución de BYMA en
-# data/historico/caucion/ (la guarda antes caucion-diaria.yml; esta es una segunda oportunidad).
-# Nadie publica el historial de la tasa de cada banco: cada día que no se guarda se pierde.
-# Corre de lunes a viernes a las 17:41 de Argentina (20:41 UTC), después del cierre, y se puede disparar a mano desde
-# la pestaña Actions. GitHub lo larga con demora (a las 19:00 en punto, muchas veces pasada la medianoche): por eso cada
-# foto lleva la fecha de la rueda de la que salen los datos (scripts/rueda.mjs) y no la del día en que corre, y por eso
-# corre a un minuto no redondo, que GitHub demora menos.
+# Guarda los datos del día que después nadie publica: cada día que no se guarda se pierde.
+#
+# - data/historico/tasas/: plazo fijo por banco, billeteras, fondos money market y LECAPs;
+# - data/historico/caucion/: la tasa de cada plazo por rueda, y la última rueda completa para los fines de semana;
+# - data/historico/opciones/: el cierre de las opciones de GGAL.
+#
+# Por qué tantos horarios: GitHub no cumple los programados. El diario de las 17:41 corría entre 1 y 18 horas tarde, y
+# cuando llegaba pasadas las 11 del día siguiente la rueda quedaba sin foto (pasó el 01/12 y el 14/12/2026). El que
+# estaba programado cada hora corría entre una y tres veces por día. Con los dos juntos y varios horarios después del
+# cierre, alguna corrida cae a tiempo. Las que sobran no molestan: cada script completa lo que falta y nunca borra ni
+# pisa un dato mejor, y si no cambia nada no se sube nada.
+#
+# Cada foto lleva la fecha de la rueda de la que salen los datos (scripts/rueda.mjs), no la del momento en que corre.
+# Se puede disparar a mano desde la pestaña Actions.
 name: Tasas del día
 
 on:
   schedule:
+    # Cada hora (UTC): para la caución, que BYMA solo informa con el mercado abierto y unas horas más.
+    - cron: "17 * * * 1-6"
+    # Después del cierre, en hora de Argentina: 17:41, 19:33, 22:09, 01:51 y 06:26.
     - cron: "41 20 * * 1-5"
+    - cron: "33 22 * * 1-5"
+    - cron: "9 1 * * 2-6"
+    - cron: "51 4 * * 2-6"
+    - cron: "26 9 * * 2-6"
   workflow_dispatch:
 
 permissions:
@@ -23,23 +36,23 @@ concurrency:
 jobs:
   guardar:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Guardar las tasas de hoy
+      # Cada paso corre aunque falle el anterior, y lo que se bajó se sube igual. La corrida queda en rojo si falló algo.
+      - name: Guardar las tasas
         run: node scripts/guardar-tasas.mjs
-      - name: Guardar las opciones de hoy
-        # Si falla, igual se suben las tasas.
-        continue-on-error: true
-        run: node scripts/guardar-opciones.mjs
-      - name: Guardar la caución de hoy
-        # La guarda también caucion-diaria.yml, que corre cada hora; esta es otra oportunidad más. Si falla, igual se suben las tasas.
-        continue-on-error: true
+      - name: Guardar la caución
+        if: ${{ !cancelled() }}
         run: node scripts/guardar-caucion.mjs
-      - name: Subir el archivo si cambió
+      - name: Guardar las opciones
+        if: ${{ !cancelled() }}
+        run: node scripts/guardar-opciones.mjs
+      - name: Subir lo que cambió
+        if: ${{ !cancelled() }}
         run: |
           if [ -z "$(git status --porcelain -- data/historico)" ]; then
             echo "Sin cambios"
@@ -48,6 +61,10 @@ jobs:
           git config user.name "rinde-datos"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/historico
-          git commit -m "Tasas y opciones del $(node scripts/rueda.mjs) (automático)"
-          git pull --rebase --autostash
-          git push
+          git commit -m "Tasas, caución y opciones del $(node scripts/rueda.mjs) (automático)"
+          # Si justo entró otro cambio a main, se trae y se prueba de nuevo.
+          for intento in 1 2 3; do
+            git pull --rebase --autostash && git push && exit 0
+            sleep 5
+          done
+          exit 1

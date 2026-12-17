@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import type { EmisionLetra } from "@data/ar/licitaciones";
 import { Sparkline } from "@/components/charts/sparkline";
 import { conArticulo, filasLicitaciones, montoColocado, resumenLicitaciones, resumenRuedas, ruedasParaMostrar, type RuedaLetra } from "@/lib/activos/letras";
+import { Preguntas } from "@/components/modules/preguntas";
 import type { Pregunta } from "@/lib/activos/preguntas";
 import type { Lecap } from "@/lib/data/types";
 import { cn } from "@/lib/cn";
 import { fechaCorta, numero, porcentaje } from "@/lib/format";
-import { Respuesta } from "./preguntas";
 
 /** Lo que cada LECAP o BONCAP tiene de propio: su historia reciente, cómo la colocó el Tesoro y sus preguntas. */
 
@@ -54,18 +54,7 @@ export function LicitacionesLetra({ l, emision }: { l: Lecap; emision: EmisionLe
 }
 
 export function PreguntasLetra({ l, preguntas }: { l: Lecap; preguntas: Pregunta[] }) {
-  return (
-    <section aria-labelledby="preguntas-letra" className="mt-12 lg:mt-16">
-      <h2 id="preguntas-letra" className="mb-4 text-h3">
-        Cómo funciona {conArticulo(l)}
-      </h2>
-      <div className="grid gap-x-14 sm:grid-cols-2">
-        {preguntas.map((p) => (
-          <Respuesta key={p.pregunta} {...p} />
-        ))}
-      </div>
-    </section>
-  );
+  return <Preguntas id="preguntas-letra" titulo={`Cómo funciona ${conArticulo(l)}`} preguntas={preguntas} />;
 }
 
 /** Tabla corta: la primera columna a la izquierda, los números a la derecha y la última fila (lo más nuevo) destacada. */

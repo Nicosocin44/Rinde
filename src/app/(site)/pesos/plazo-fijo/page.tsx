@@ -3,12 +3,14 @@ import Link from "next/link";
 import { HistorialPlazoFijo } from "@/components/modules/pesos/historial-tasas";
 import { Respuesta } from "@/components/modules/pesos/respuesta";
 import { TablaPlazoFijo } from "@/components/modules/pesos/tablas";
+import { Preguntas } from "@/components/modules/preguntas";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { interesPlazoFijo } from "@/lib/calculos";
 import { obtenerPesos } from "@/lib/data";
 import { FUENTES } from "@/lib/data/types";
 import { pesos } from "@/lib/format";
+import { preguntasPlazoFijo } from "@/lib/preguntas/pesos";
 
 export const revalidate = 3600;
 export const metadata: Metadata = {
@@ -41,7 +43,8 @@ export default async function PlazoFijo() {
       />
       <TablaPlazoFijo bancos={bancos} />
       <HistorialPlazoFijo />
-      <SourceNote className="mt-6" fuentes={[FUENTES.argentinadatos, FUENTES.bcra]} actualizado={r.data.estados.plazosFijos.asOf} estado={r.data.estados.plazosFijos.ok ? "close" : "stale"} metodologia="/metodologia#plazo-fijo">
+      <Preguntas id="preguntas-plazo-fijo" titulo="Antes de hacer un plazo fijo" preguntas={preguntasPlazoFijo(bancos)} />
+      <SourceNote conFuente className="mt-8" fuentes={[FUENTES.argentinadatos, FUENTES.bcra]} actualizado={r.data.estados.plazosFijos.asOf} estado={r.data.estados.plazosFijos.ok ? "close" : "stale"} metodologia="/metodologia#plazo-fijo">
         <span aria-hidden>·</span>
         <span>Tasas informadas al BCRA por cada banco · depósitos garantizados por SEDESA</span>
       </SourceNote>

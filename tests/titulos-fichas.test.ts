@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BONOS_USD } from "@data/ar/bonos-usd";
+import { NOMBRES_CEDEARS } from "@data/ar/cedears-nombres";
 import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
 import { tituloAccion, tituloBono, tituloCripto, tituloLetra, tituloSinDatos } from "@/lib/activos/titulos";
 import { CRIPTOS } from "@/lib/fichas-del-sitio";
@@ -30,7 +31,7 @@ describe("Los títulos de las fichas para Google", () => {
   });
 
   it("sin nombre, o con un nombre igual al ticker, no se repite; y no quedan paréntesis dentro de paréntesis", () => {
-    expect(tituloAccion({ ticker: "NBIS", nombre: null, tipo: "cedear" }).title).toBe("NBIS hoy: acción y CEDEAR en pesos");
+    expect(tituloAccion({ ticker: "ZZZZ", nombre: null, tipo: "cedear" }).title).toBe("ZZZZ hoy: acción y CEDEAR en pesos");
     expect(tituloAccion({ ticker: "BYMA", nombre: "BYMA", tipo: "accion" }).title).toBe("BYMA hoy: cotización en pesos y dólares");
     expect(tituloAccion({ ticker: "GOOGL", nombre: "Alphabet (Google)", tipo: "cedear" }).title).toBe("Alphabet, Google (GOOGL) hoy: acción y CEDEAR en pesos");
   });
@@ -38,6 +39,8 @@ describe("Los títulos de las fichas para Google", () => {
   it("si las fuentes fallan, el título sale igual de las listas propias (no dice \"Activo\")", () => {
     expect(tituloSinDatos("AAPL", "accion")).toEqual(tituloAccion({ ticker: "AAPL", nombre: "Apple", tipo: "cedear" }));
     expect(tituloSinDatos("SPY", "accion").title).toContain("precio del CEDEAR");
+    expect(tituloSinDatos("ARM", "accion").title).toBe("Arm Holdings (ARM) hoy: acción y CEDEAR en pesos");
+    expect(tituloSinDatos("FSLR", "accion").title).toBe("First Solar (FSLR) hoy: acción y CEDEAR en pesos");
     expect(tituloSinDatos("GGAL", "accion").title).toMatch(/^GGAL \(/);
     expect(tituloSinDatos("AL30", "bono")).toEqual(tituloBono({ ticker: "AL30", nombre: "Bonar 2030" }));
     expect(tituloSinDatos("S29E7", "lecap").title).toBe("LECAP S29E7 hoy: tasa, precio y cuánto cobrás");
@@ -49,6 +52,7 @@ describe("Los títulos de las fichas para Google", () => {
   it("cada ficha tiene un título distinto, y lo importante entra en lo que Google muestra (60 letras)", () => {
     const titulos = [
       ...Object.entries(CEDEARS).map(([ticker, v]) => tituloAccion({ ticker, nombre: nombreDe(v), tipo: "cedear", sector: v.sector })),
+      ...Object.entries(NOMBRES_CEDEARS).map(([ticker, nombre]) => tituloAccion({ ticker, nombre, tipo: "cedear" })),
       ...Object.entries({ ...PANEL_LIDER, ...ACCIONES_GENERAL }).map(([ticker, v]) => tituloAccion({ ticker, nombre: nombreDe(v), tipo: "accion" })),
       ...BONOS_USD.map((b) => tituloBono(b)),
       ...CRIPTOS.map((simbolo) => tituloCripto({ simbolo, nombre: simbolo })),

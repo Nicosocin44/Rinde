@@ -1,4 +1,5 @@
 import { bonoPorTicker } from "@data/ar/bonos-usd";
+import { NOMBRES_CEDEARS } from "@data/ar/cedears-nombres";
 import { LECAPS } from "@data/ar/lecaps";
 import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
 import { proximoPago } from "@/lib/calculos/bonos";
@@ -29,7 +30,7 @@ export function tituloSinDatos(ticker: string, clase: "cripto" | "bono" | "lecap
     }
     default: {
       const local = PANEL_LIDER[ticker] ?? ACCIONES_GENERAL[ticker];
-      return tituloAccion({ ticker, nombre: local ?? CEDEARS[ticker]?.nombre ?? null, tipo: local ? "accion" : "cedear", sector: CEDEARS[ticker]?.sector });
+      return tituloAccion({ ticker, nombre: local ?? CEDEARS[ticker]?.nombre ?? NOMBRES_CEDEARS[ticker] ?? null, tipo: local ? "accion" : "cedear", sector: CEDEARS[ticker]?.sector });
     }
   }
 }

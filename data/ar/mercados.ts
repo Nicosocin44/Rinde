@@ -18,7 +18,7 @@ export const CEDEARS: Record<string, { nombre: string; sector: string }> = {
   INTC: { nombre: "Intel", sector: "Tecnología" },
   AVGO: { nombre: "Broadcom", sector: "Tecnología" },
   TSM: { nombre: "TSMC", sector: "Tecnología" },
-  ARM: { nombre: "Arm", sector: "Tecnología" },
+  ARM: { nombre: "Arm Holdings", sector: "Tecnología" },
   ORCL: { nombre: "Oracle", sector: "Tecnología" },
   CRM: { nombre: "Salesforce", sector: "Tecnología" },
   ADBE: { nombre: "Adobe", sector: "Tecnología" },

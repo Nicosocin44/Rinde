@@ -40,6 +40,7 @@ export const SECCION_MERCADOS: Seccion = {
     "/mercados": { nombre: "CEDEARs", h1: "precios de los CEDEARs" },
     "/mercados/acciones": { nombre: "Acciones", h1: "acciones argentinas" },
     "/mercados/bonos": { nombre: "Bonos", h1: "bonos en dólares y obligaciones negociables" },
+    "/mercados/bonos/pagos": { nombre: "Pagos de los bonos", h1: null },
     "/mercados/cripto": { nombre: "Cripto", h1: "cripto en pesos y dólares" },
     "/mercados/opciones": { nombre: "Opciones", h1: "opciones de GGAL" },
     "/mercados/opciones/tasas": { nombre: "Tasas con opciones", h1: "tasas en pesos con opciones de GGAL" },

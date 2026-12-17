@@ -153,6 +153,12 @@ export function mesAnio(fecha: string | Date): string {
   return `${MESES[p.m - 1]}${NBSP}${p.y}`;
 }
 
+/** `9 de enero` o, con `soloMes`, `enero de 2027`. */
+export function diaYMes(fecha: string | Date, soloMes = false): string {
+  const p = partesFecha(fecha);
+  return soloMes ? `${MESES_LARGOS[p.m - 1]} de ${p.y}` : `${p.d} de ${MESES_LARGOS[p.m - 1]}`;
+}
+
 export function nombreMes(fecha: string | Date): string {
   return MESES_LARGOS[partesFecha(fecha).m - 1] ?? "";
 }

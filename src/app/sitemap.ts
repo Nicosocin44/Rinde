@@ -20,6 +20,7 @@ const RUTAS = [
   "/pesos/lecaps",
   "/pesos/simulador",
   "/mercados/bonos",
+  "/mercados/bonos/pagos",
   "/mercados",
   "/mercados/acciones",
   "/mercados/cripto",

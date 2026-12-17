@@ -60,6 +60,8 @@ export const SECCION_CALCULADORAS: Seccion = {
     "/calculadoras/que-hubiera-pasado": { nombre: "¿Qué hubiera pasado?", h1: null },
     "/calculadoras/jubilacion": { nombre: "Jubilación", h1: null },
     "/calculadoras/plazo-fijo": { nombre: "Plazo fijo", h1: null },
+    "/calculadoras/plazo-fijo-dolares": { nombre: "Plazo fijo en dólares", h1: null },
+    "/calculadoras/plazo-fijo-uva": { nombre: "Plazo fijo UVA", h1: null },
     "/calculadoras/tasas": { nombre: "Conversor de tasas", h1: null },
     "/calculadoras/inflacion": { nombre: "Inflación", h1: null },
     "/calculadoras/metas": { nombre: "Metas de ahorro", h1: null },

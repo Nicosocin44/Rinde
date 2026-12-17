@@ -57,9 +57,6 @@ export const ar = {
   /** Letras: días hábiles mínimos al vencimiento para entrar en la curva. */
   lecaps: { minHabilesCurva: 5, desviosAtipico: 3 },
 
-  /** Garantía de depósitos vigente (SEDESA). Revisar si el BCRA la actualiza. */
-  garantiaDepositos: { monto: 25_000_000, revisado: "2026-11-16" },
-
   /**
    * Restricciones normativas para arbitrajes y compra de dólares. Son PARÁMETROS, no reglas en duro:
    * la normativa cambia. Revisar antes de cada lanzamiento.

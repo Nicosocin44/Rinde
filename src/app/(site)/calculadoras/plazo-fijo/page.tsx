@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CalculadoraPlazoFijo } from "@/components/modules/calculadoras/plazo-fijo";
+import { TiposPlazoFijo } from "@/components/modules/calculadoras/tipos-plazo-fijo";
 import { Preguntas } from "@/components/modules/preguntas";
 import { SourceNote } from "@/components/ui/frescura";
 import { obtenerMacro, obtenerPesos } from "@/lib/data";
@@ -20,7 +21,8 @@ export default async function Page() {
   const tna = mejor?.porPlazo[30];
   return (
     <>
-      <h1 className="mb-8 text-h2">¿Cuánto me da un plazo fijo?</h1>
+      <h1 className="mb-6 text-h2">¿Cuánto me da un plazo fijo?</h1>
+      <TiposPlazoFijo actual="/calculadoras/plazo-fijo" />
       <CalculadoraPlazoFijo tnaSugerida={tna ?? 0.22} bancoSugerido={mejor?.banco ?? "—"} inflacionMensual={inflacionMensual} />
       <SourceNote conFuente className="mt-8" fuentes={[FUENTES.argentinadatos, FUENTES.bcra]} actualizado={p.ok ? p.asOf : null} estado={p.ok ? p.status : "stale"} metodologia="/metodologia#plazo-fijo" />
       {mejor && tna && <Preguntas id="preguntas-calculadora" titulo="La cuenta del plazo fijo" preguntas={preguntasCalculadoraPlazoFijo(tna, mejor.banco)} />}

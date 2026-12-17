@@ -35,6 +35,8 @@ const RUTAS = [
   "/calculadoras/que-hubiera-pasado",
   "/calculadoras/jubilacion",
   "/calculadoras/plazo-fijo",
+  "/calculadoras/plazo-fijo-dolares",
+  "/calculadoras/plazo-fijo-uva",
   "/calculadoras/tasas",
   "/calculadoras/inflacion",
   "/calculadoras/metas",

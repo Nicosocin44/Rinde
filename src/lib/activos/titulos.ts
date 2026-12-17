@@ -1,4 +1,5 @@
 import { bonoPorTicker } from "@data/ar/bonos-usd";
+import { LECAPS } from "@data/ar/lecaps";
 import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
 import { fechaCorta, pesos } from "@/lib/format";
 
@@ -19,8 +20,10 @@ export function tituloSinDatos(ticker: string, clase: "cripto" | "bono" | "lecap
       return { title: `${ticker} hoy: precio en pesos y dólares`, description: `${ticker}: precio en pesos y en dólares, dónde comprarlo más barato, gráfico, rendimiento y noticias.` };
     case "bono":
       return tituloBono({ ticker, nombre: bonoPorTicker.get(ticker)?.nombre ?? ticker });
-    case "lecap":
-      return tituloLetra({ ticker, tipo: ticker.startsWith("T") ? "BONCAP" : "LECAP" });
+    case "lecap": {
+      const letra = LECAPS.find((l) => l.ticker === ticker);
+      return tituloLetra(letra ?? { ticker, tipo: ticker.startsWith("T") ? "BONCAP" : "LECAP", vencimiento: null, vf: null });
+    }
     default: {
       const local = PANEL_LIDER[ticker] ?? ACCIONES_GENERAL[ticker];
       return tituloAccion({ ticker, nombre: local ?? CEDEARS[ticker]?.nombre ?? null, tipo: local ? "accion" : "cedear" });
@@ -47,9 +50,11 @@ export function tituloBono({ ticker, nombre }: { ticker: string; nombre: string 
   };
 }
 
-export function tituloLetra({ ticker, tipo, vencimiento, vf }: { ticker: string; tipo: "LECAP" | "BONCAP"; vencimiento: string; vf: number }): TituloFicha {
+/** `vencimiento` y `vf` quedan en null solo si ese día fallan las fuentes y la letra es tan nueva que no está en la lista propia. */
+export function tituloLetra({ ticker, tipo, vencimiento, vf }: { ticker: string; tipo: "LECAP" | "BONCAP"; vencimiento: string | null; vf: number | null }): TituloFicha {
+  const cobro = vencimiento && vf ? `${tipo === "LECAP" ? "La" : "El"} ${ticker} vence el ${fechaCorta(vencimiento, true)} y paga ${pesos(vf, 2)} por cada 100 nominales. ` : "";
   return {
     title: `${tipo} ${ticker} hoy: tasa, precio y cuánto cobrás`,
-    description: `${tipo === "LECAP" ? "La" : "El"} ${ticker} vence el ${fechaCorta(vencimiento, true)} y paga ${pesos(vf, 2)} por cada 100 nominales. Cuánto rinde hoy, calculadora de cobro y comparación con la inflación y el plazo fijo.`,
+    description: `${cobro}Cuánto rinde hoy, calculadora de cobro y comparación con la inflación y el plazo fijo.`,
   };
 }

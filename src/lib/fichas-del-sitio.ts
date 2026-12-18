@@ -1,4 +1,5 @@
 import { BONOS_USD } from "@data/ar/bonos-usd";
+import { NOMBRES_CEDEARS } from "@data/ar/cedears-nombres";
 import { LECAPS } from "@data/ar/lecaps";
 import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
 
@@ -20,12 +21,12 @@ export function tickerOficial(ticker: string): string {
 }
 
 /**
- * Los tickers de todas las fichas, sin repetir: CEDEARs, acciones del panel líder y del general, bonos en dólares,
- * cripto y las LECAPs/BONCAPs que no vencieron. `letrasDelDia` son las de la curva de hoy: una licitación nueva entra
+ * Los tickers de todas las fichas, sin repetir: CEDEARs (los de la lista curada y los demás que se operan seguido),
+ * acciones del panel líder y del general, bonos en dólares, cripto y las LECAPs/BONCAPs que no vencieron. `letrasDelDia` son las de la curva de hoy: una licitación nueva entra
  * aunque todavía no esté en la tabla de data/ar/lecaps.ts.
  */
 export function fichasDelSitio(hoy: string, letrasDelDia: readonly { ticker: string; vencimiento: string }[] = []): string[] {
   const letras = [...LECAPS, ...letrasDelDia].filter((l) => l.vencimiento > hoy).map((l) => l.ticker);
-  const todas = [...Object.keys(CEDEARS), ...Object.keys(PANEL_LIDER), ...Object.keys(ACCIONES_GENERAL), ...BONOS_USD.map((b) => b.ticker), ...CRIPTOS, ...letras];
+  const todas = [...Object.keys(CEDEARS), ...Object.keys(NOMBRES_CEDEARS), ...Object.keys(PANEL_LIDER), ...Object.keys(ACCIONES_GENERAL), ...BONOS_USD.map((b) => b.ticker), ...CRIPTOS, ...letras];
   return [...new Set(todas.map(tickerOficial))];
 }

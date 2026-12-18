@@ -2,6 +2,7 @@ import { pais } from "@/config/countries/ar";
 import { bonoPorTicker, BONOS_USD } from "@data/ar/bonos-usd";
 import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
 import { resolverProveedor } from "@data/ar/proveedores";
+import { especiesEnDolares } from "@/lib/activos/especies";
 import { cronograma, d, esHabil, fechaLiquidacion, hoyAR, metricasBono, spread, sumarDias } from "@/lib/calculos";
 import * as binance from "../adapters/binance";
 import * as criptoya from "../adapters/criptoya";
@@ -121,20 +122,14 @@ export { bonoPorTicker };
 
 type Mep = z.infer<typeof d912MepSchema>;
 
-/** true si el símbolo es la especie en dólares (D) o cable (C) de otro que también está en el panel: AAPLD, YPFDD, BMA.D. */
-function esEspecieDerivada(simbolo: string, todos: ReadonlySet<string>): boolean {
-  if (simbolo.endsWith(".D")) return todos.has(simbolo.slice(0, -2));
-  return /[DC]$/.test(simbolo) && todos.has(simbolo.slice(0, -1));
-}
-
 export function normalizarCedears(panel: Panel, mep: Mep, ccl: Map<string, number>): Cedear[] {
   const mepPorTicker = new Map(mep.filter((m) => m.panel === "cedear").map((m) => [m.ticker, m]));
-  const todos = new Set(panel.map((p) => p.symbol));
+  const enDolares = especiesEnDolares(panel);
   const rueda = huboRueda(panel);
   return panel
     // Con rueda, los que operaron hoy. Sin rueda (feriado, fin de semana), el último cierre de los conocidos y de los que
     // tienen especie en dólares: si no, la tabla quedaba vacía (y sin filtro entran cientos que nunca operan).
-    .filter((p) => precio(p) && (rueda ? (p.v ?? 0) > 0 : p.symbol in CEDEARS || mepPorTicker.has(p.symbol)) && !esEspecieDerivada(p.symbol, todos))
+    .filter((p) => precio(p) && (rueda ? (p.v ?? 0) > 0 : p.symbol in CEDEARS || mepPorTicker.has(p.symbol)) && !enDolares.has(p.symbol))
     .map((p) => {
       const m = mepPorTicker.get(p.symbol);
       const meta = CEDEARS[p.symbol];
@@ -155,9 +150,9 @@ export function normalizarCedears(panel: Panel, mep: Mep, ccl: Map<string, numbe
 }
 
 export function normalizarAcciones(panel: Panel): Accion[] {
-  const todos = new Set(panel.map((p) => p.symbol));
+  const enDolares = especiesEnDolares(panel);
   return panel
-    .filter((p) => precio(p) && !esEspecieDerivada(p.symbol, todos))
+    .filter((p) => precio(p) && !enDolares.has(p.symbol))
     .map((p) => ({
       ticker: p.symbol,
       nombre: PANEL_LIDER[p.symbol] ?? ACCIONES_GENERAL[p.symbol] ?? null,
@@ -223,8 +218,8 @@ export function indicesEEUU(panel: Panel): IndiceEEUU[] {
  * cacheada una semana. Si Wikidata no responde, quedan sin nombre y se muestra el ticker, como antes.
  */
 async function nombresFaltantes(panel: Panel, conocidos: Record<string, unknown>, bolsas: Parameters<typeof wikidata.nombres>[1]): Promise<Record<string, string>> {
-  const todos = new Set(panel.map((p) => p.symbol));
-  const faltan = [...todos].filter((t) => !esEspecieDerivada(t, todos) && !(t in conocidos));
+  const enDolares = especiesEnDolares(panel);
+  const faltan = [...new Set(panel.map((p) => p.symbol))].filter((t) => !enDolares.has(t) && !(t in conocidos));
   try {
     return await wikidata.nombres(faltan, bolsas);
   } catch {
@@ -238,8 +233,15 @@ async function nombresFaltantes(panel: Panel, conocidos: Record<string, unknown>
  */
 export async function cargarTickersCedear(): Promise<Set<string>> {
   const panel = await d912.panel("arg_cedears").catch(() => [] as Panel);
-  const todos = new Set(panel.map((p) => p.symbol));
-  return new Set([...todos].filter((t) => !esEspecieDerivada(t, todos)));
+  const enDolares = especiesEnDolares(panel);
+  return new Set(panel.map((p) => p.symbol).filter((t) => !enDolares.has(t)));
+}
+
+/** El ticker en pesos: si es una especie en dólares, el del activo (AAPLD → AAPL, GOGLD → GOOGL). Si no, el mismo. */
+export async function cargarTickerEnPesos(ticker: string): Promise<string> {
+  if (!/[DC]$/.test(ticker)) return ticker;
+  const paneles = await Promise.all([d912.panel("arg_cedears").catch(() => [] as Panel), d912.panel("arg_stocks").catch(() => [] as Panel)]);
+  return paneles.map((p) => especiesEnDolares(p).get(ticker)).find(Boolean) ?? ticker;
 }
 
 export async function cargarMercados() {

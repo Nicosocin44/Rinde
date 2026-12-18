@@ -8,7 +8,7 @@ import { cargarCotizaciones, cargarHistorico, cargarRanking } from "./servicios/
 import { cargarFeriados } from "./servicios/feriados";
 import { armarPulso } from "./servicios/inicio";
 import { cargarMacro } from "./servicios/macro";
-import { cargarBonos, cargarCripto, cargarMercados, cargarMerval, cargarRecorridosEEUU, cargarTickersCedear } from "./servicios/mercados";
+import { cargarBonos, cargarCripto, cargarMercados, cargarMerval, cargarRecorridosEEUU, cargarTickerEnPesos, cargarTickersCedear } from "./servicios/mercados";
 import { cargarNoticias } from "./servicios/noticias";
 import { cargarOpciones } from "./servicios/opciones";
 import { cargarPesos } from "./servicios/pesos";
@@ -29,6 +29,7 @@ export const obtenerMes = cache(cargarMes);
 export const obtenerRecorridosEEUU = cache(cargarRecorridosEEUU);
 export const obtenerMerval = cache(cargarMerval);
 export const obtenerTickersCedear = cache(cargarTickersCedear);
+export const obtenerTickerEnPesos = cache(cargarTickerEnPesos);
 export const obtenerCripto = cache(cargarCripto);
 export const obtenerFeriados = cache(cargarFeriados);
 export const obtenerNoticias = cache(cargarNoticias);

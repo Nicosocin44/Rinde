@@ -53,3 +53,14 @@
     - ~~Un test que revise que cada dirección del mapa abre una ficha real y que no haya repetidas.~~
     - ~~**Después (Benja o Nico):** dar de alta la web en Google Search Console (gratis, una sola vez; hay que probar que el dominio es nuestro) y entregarle el mapa. Ahí se ve con qué búsquedas llega la gente.~~ ✅ <span style="color:red">HECHO (05/12/2026): Benja verificó la web en Search Console con su cuenta y envió `sitemap.xml`.</span>
     - Qué esperar: tarda días o semanas. En "GGAL cotización" compiten Rava, IOL o Ámbito; donde se puede ganar es en búsquedas puntuales ("AL30 TIR", "LECAP S30N6 tasa", "CEDEAR NVDA precio en pesos"), donde las fichas tienen más que la competencia.
+
+**Sugerencias de Santiago Bulat (18/12/2026, se las pidió Benja).** Dijo que "son detalles, está muy bien".
+
+37. **Que no sea solo un comparador: poder abrir la cuenta o suscribir desde la web.** Por ejemplo, en un plazo fijo, un botón que te lleve a la web del banco para hacerlo. Lo mismo para billeteras, brokers y exchanges.
+    - Encaja con los afiliados (`partners.ts`): el link de afiliado va rotulado ("Enlace de afiliado") y nunca cambia el orden de los rankings.
+    - Donde no haya afiliado, el link va igual a la web de la entidad, sin rotular.
+38. **Un agente para hacerle preguntas:** un chat con IA sobre los datos de la web ("¿cuánto rinde hoy un plazo fijo?", "¿qué es una LECAP?").
+    - Tiene que responder con comparaciones y la cuenta a la vista, nunca "comprá X" (regla de sin asesoramiento personalizado), con el disclaimer.
+    - Cuesta plata por pregunta: pensar si va en Pro o con un límite por día.
+39. **Acciones: variación mensual y anual**, además de la del día.
+    - En la ficha de cada acción ya está (tabla "Rendimiento": 1 semana, 1 mes, 3 meses, en el año, 1 año, 5 años). Falta en las listas de Mercados, donde hoy solo se ve la variación del día: sumar "1 mes" y "1 año" como columnas (o un selector Día / Mes / Año).

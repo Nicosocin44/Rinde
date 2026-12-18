@@ -1,6 +1,9 @@
 import { pais } from "@/config/countries/ar";
 import { LECAPS, PATRON_LECAP, tipoPorTicker } from "@data/ar/lecaps";
 import caucionGuardada from "@data/historico/caucion/byma.json";
+import { HISTORIAL_TASAS } from "@data/historico/tasas";
+import type { FotoTasas } from "@data/historico/tasas/tipos";
+import { fotoDeReferencia } from "@/lib/calculos/curvas";
 import { resolverProveedor, type Proveedor } from "@data/ar/proveedores";
 import {
   diasEntre,
@@ -468,37 +471,85 @@ export function normalizarLecaps(
     });
   }
 
-  // Curva ajustada con Nelson-Siegel (t en años). Con 3 puntos, cuadrática sobre ln(días) como respaldo.
-  // Los puntos a más de 3 desvíos del ajuste se marcan "Atípica" y se reajusta sin ellos.
-  const ajustar = (ls: Lecap[]) => {
-    const ns = ajusteNelsonSiegel(ls.map((l) => ({ x: l.dias / 365, y: l.tea })));
-    if (ns) return { f: (dias: number) => ns.f(dias / 365), desvio: ns.desvio };
-    const q = ajusteCuadratico(ls.map((l) => ({ x: Math.log(l.dias), y: l.tea })));
-    return q ? { f: (dias: number) => q.f(Math.log(dias)), desvio: q.desvio } : null;
-  };
-  let enCurva = letras.filter((l) => l.enCurva);
-  let ajuste = ajustar(enCurva);
-  if (ajuste && ajuste.desvio > 0 && enCurva.length >= 6) {
-    for (const l of enCurva) {
-      if (Math.abs(l.tea - ajuste.f(l.dias)) > pais.lecaps.desviosAtipico * Math.max(ajuste.desvio, 0.004)) {
-        l.enCurva = false;
-        l.etiqueta = "Atípica: se aleja de la curva";
-      }
-    }
-    enCurva = letras.filter((l) => l.enCurva);
-    ajuste = ajustar(enCurva) ?? ajuste;
+  const enCurva = letras.filter((l) => l.enCurva);
+  for (const l of atipicas(enCurva)) {
+    l.enCurva = false;
+    l.etiqueta = "Atípica: se aleja de la curva";
   }
-  const puntosAjuste: CurvaLecaps["ajuste"] = [];
-  if (ajuste && enCurva.length >= 3) {
-    const min = Math.min(...enCurva.map((l) => l.dias));
-    const max = Math.max(...enCurva.map((l) => l.dias));
-    for (let i = 0; i <= 48; i++) {
-      const dias = min + ((max - min) * i) / 48;
-      const tea = ajuste.f(dias);
-      if (Number.isFinite(tea)) puntosAjuste.push({ dias, tea });
-    }
+  const ajuste = curvaAjustada(letras.filter((l) => l.enCurva));
+  return { curva: { letras: letras.sort((a, b) => a.dias - b.dias), ajuste, liquidacion }, excluidas };
+}
+
+type PuntoLetra = { dias: number; tea: number };
+
+/** Curva ajustada con Nelson-Siegel (t en años). Con menos de 4 puntos, cuadrática sobre ln(días) como respaldo. */
+function ajustarLetras(ls: PuntoLetra[]) {
+  const ns = ajusteNelsonSiegel(ls.map((l) => ({ x: l.dias / 365, y: l.tea })));
+  if (ns) return { f: (dias: number) => ns.f(dias / 365), desvio: ns.desvio };
+  const q = ajusteCuadratico(ls.map((l) => ({ x: Math.log(l.dias), y: l.tea })));
+  return q ? { f: (dias: number) => q.f(Math.log(dias)), desvio: q.desvio } : null;
+}
+
+/**
+ * Letras que se alejan de la curva más de `desviosAtipico` desvíos (con un piso de 0,4 puntos por desvío).
+ * Cada letra del medio se compara con la curva armada SIN ella: si no, Nelson-Siegel se dobla para pasar cerca del
+ * punto raro y el desvío no lo delata (el 18/12/2026, S16F7 a 21,6 % entre letras de 27 % y 28 % dibujaba una U).
+ * Las de las puntas se comparan con la curva completa: sin ellas, la curva tendría que extrapolar.
+ */
+export function atipicas<T extends PuntoLetra>(ls: T[]): T[] {
+  if (ls.length < 6) return [];
+  const k = pais.lecaps.desviosAtipico;
+  const orden = [...ls].sort((a, b) => a.dias - b.dias);
+  const completa = ajustarLetras(orden);
+  return orden.filter((l, i) => {
+    const punta = i === 0 || i === orden.length - 1;
+    const a = punta ? completa : ajustarLetras(orden.filter((o) => o !== l));
+    return a !== null && Math.abs(l.tea - a.f(l.dias)) > k * Math.max(a.desvio, 0.004);
+  });
+}
+
+/** 49 puntos de la curva ajustada entre la letra más corta y la más larga (vacío con menos de 3 letras). */
+export function curvaAjustada(ls: PuntoLetra[]): CurvaLecaps["ajuste"] {
+  const ajuste = ls.length >= 3 ? ajustarLetras(ls) : null;
+  if (!ajuste) return [];
+  const min = Math.min(...ls.map((l) => l.dias));
+  const max = Math.max(...ls.map((l) => l.dias));
+  const puntos: CurvaLecaps["ajuste"] = [];
+  for (let i = 0; i <= 48; i++) {
+    const dias = min + ((max - min) * i) / 48;
+    const tea = ajuste.f(dias);
+    if (Number.isFinite(tea)) puntos.push({ dias, tea });
   }
-  return { curva: { letras: letras.sort((a, b) => a.dias - b.dias), ajuste: puntosAjuste, liquidacion }, excluidas };
+  return puntos;
+}
+
+/**
+ * La curva de LECAPs de una foto guardada (hace una semana), con las letras de hoy: la TEA se recalcula con el precio
+ * de ese día, el valor final de hoy y los días desde la liquidación de ese día, igual que la curva de hoy. Las letras
+ * que hoy están fuera de la curva tampoco entran.
+ */
+export function curvaDeLaFoto(
+  letras: Pick<Lecap, "ticker" | "vencimiento" | "vf" | "enCurva">[],
+  foto: FotoTasas,
+  liquidacion: string,
+): { puntos: { id: string; dias: number; tea: number }[]; ajuste: CurvaLecaps["ajuste"] } {
+  const puntos = letras.flatMap((l) => {
+    const antes = foto.letras[l.ticker];
+    if (!l.enCurva || !antes || antes.precio <= 0) return [];
+    const dias = diasEntre(liquidacion, l.vencimiento);
+    const r = dias > 0 ? rendimientoLecap(l.vf, antes.precio, dias) : null;
+    return r && enBanda(r.tea.toNumber(), banda) ? [{ id: l.ticker, dias, tea: r.tea.toNumber() }] : [];
+  });
+  return { puntos, ajuste: curvaAjustada(puntos) };
+}
+
+/** La curva de LECAPs de hace una semana (la última foto guardada con 7 días o más), para dibujarla punteada. */
+export async function curvaLecapsAnterior(curva: CurvaLecaps, hoy = hoyAR()): Promise<{ fecha: string; puntos: { id: string; dias: number; tea: number }[]; ajuste: CurvaLecaps["ajuste"] } | null> {
+  const fecha = fotoDeReferencia(Object.keys(HISTORIAL_TASAS), hoy);
+  if (!fecha) return null;
+  const feriados = await cargarFeriados();
+  const { puntos, ajuste } = curvaDeLaFoto(curva.letras, HISTORIAL_TASAS[fecha]!, fechaLiquidacion(fecha, "24hs", feriados));
+  return puntos.length >= 3 ? { fecha, puntos, ajuste } : null;
 }
 
 function opcionesLecap(curva: CurvaLecaps): OpcionPesos[] {

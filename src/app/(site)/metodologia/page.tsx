@@ -169,7 +169,15 @@ Cobro al vencimiento = (monto / (P / 100)) × VF / 100`}</Formula>
         <ul>
           <li>Las vencidas se excluyen. Las que vencen en {pais.lecaps.minHabilesCurva} días hábiles o menos se muestran, pero quedan fuera de la curva: su tasa anualizada explota.</li>
           <li>Las que no operaron en el día quedan fuera de la curva.</li>
-          <li>La curva se ajusta con el modelo de Nelson-Siegel. Un punto a más de {pais.lecaps.desviosAtipico} desvíos del ajuste se marca como atípico.</li>
+          <li>
+            La curva se ajusta con el modelo de Nelson-Siegel. Una letra a más de {pais.lecaps.desviosAtipico} desvíos de la curva armada sin ella se marca como atípica: queda fuera del ajuste y se dibuja hueca. Cada letra se
+            compara con la curva sin ella porque, si no, el ajuste se dobla para pasarle cerca y no la delata. Las de las puntas se comparan con la curva completa.
+          </li>
+          <li>Tramos: corto hasta 90 días, mediano de 90 a 180 y largo desde 180. Arriba de la curva va el promedio simple de la TEA de las letras de cada tramo.</li>
+          <li>
+            Hace una semana: la foto diaria de las letras que guardamos (ArgentinaDatos) de la última rueda con 7 días o más. La TEA se recalcula con el precio de ese día, el valor final de hoy y los días desde la liquidación de ese
+            día, igual que la de hoy. El cambio de cada tramo se mide con las mismas letras en las dos fechas, para que una letra nueva no lo mueva.
+          </li>
           <li>Valor final: hoy lo derivamos del precio y la TEA publicados (diferencia menor al 0,01 % contra el oficial) y lo rotulamos como estimado. Lo vamos a reemplazar por el valor oficial de cada licitación.</li>
         </ul>
       </>
@@ -280,6 +288,10 @@ Duration (Macaulay) = Σ t_i × VP(flujo_i) / P
 Valor técnico = valor residual + intereses corridos
 Paridad = P / valor técnico`}</Formula>
         <p>La TIR se resuelve con Newton-Raphson y bisección de respaldo. La curva de cada ley es un ajuste logarítmico de la TIR contra la duration.</p>
+        <p>
+          Tramos por duration: corto hasta 3 años (2029 y 2030), mediano de 3 a 5 (2038) y largo desde 5 (2035, 2041 y 2046). Arriba va el promedio simple de la TIR de cada tramo, por ley. La curva de hace una semana sale del
+          cierre de cada bono (especie D, data912) de la última rueda con 7 días o más, con la TIR calculada con la liquidación de ese día. El cambio de cada tramo se mide con los mismos bonos en las dos fechas.
+        </p>
       </>
     ),
   },

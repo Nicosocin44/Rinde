@@ -8,6 +8,7 @@ import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { obtenerBonos, obtenerMacro } from "@/lib/data";
 import { ajusteLogaritmico } from "@/lib/data/validacion";
+import { cargarBonosAnterior } from "@/lib/data/servicios/mercados";
 import { FUENTES, type BonoUsd } from "@/lib/data/types";
 import { porcentaje } from "@/lib/format";
 
@@ -15,7 +16,7 @@ export const revalidate = 30;
 export const metadata: Metadata = { title: "Bonos en dólares y ONs: TIR, duration y flujos", description: "Bonares y Globales con TIR, duration, paridad y calculadora de flujos. Obligaciones negociables." };
 
 /** Curva por ley: y = a + b·ln(duration). Redondeada para que servidor y cliente dibujen exactamente lo mismo. */
-function curva(bonos: BonoUsd[]) {
+function curva(bonos: Pick<BonoUsd, "duration" | "tir">[]) {
   if (bonos.length < 3) return [];
   const f = ajusteLogaritmico(bonos.map((b) => ({ x: b.duration, y: b.tir })));
   if (!f) return [];
@@ -27,8 +28,17 @@ function curva(bonos: BonoUsd[]) {
   }).filter((p) => Number.isFinite(p.y));
 }
 
+/** La semana anterior es un extra: si data912 tarda más de 6 s o falla, la curva va sin comparación. */
+function bonosAnteriores() {
+  return Promise.race([cargarBonosAnterior().catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), 6000))]);
+}
+
 export default async function BonosPage() {
-  const [r, m] = await Promise.all([obtenerBonos(), obtenerMacro()]);
+  const [r, m, antes] = await Promise.all([obtenerBonos(), obtenerMacro(), bonosAnteriores()]);
+  const anterior = antes && {
+    ...antes,
+    ajustes: { ny: curva(antes.bonos.filter((b) => b.ley === "Nueva York")), local: curva(antes.bonos.filter((b) => b.ley === "Argentina")) },
+  };
   return (
     <>
       <div>
@@ -52,6 +62,7 @@ export default async function BonosPage() {
               <Bonos
                 bonos={r.data.bonos}
                 ajustes={{ ny: curva(r.data.bonos.filter((b) => b.ley === "Nueva York")), local: curva(r.data.bonos.filter((b) => b.ley === "Argentina")) }}
+                anterior={anterior}
               />
             </Suspense>
             <SourceNote className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#bonos">

@@ -3,6 +3,9 @@
 import { useMemo, useState } from "react";
 import { bonoPorTicker } from "@data/ar/bonos-usd";
 import { YieldCurve } from "@/components/charts/yield-curve";
+import { BotonSemana, ResumenPlazos } from "@/components/modules/curvas/resumen-plazos";
+import { PLAZOS_BONOS, resumenPorPlazo } from "@/lib/calculos/curvas";
+import type { BonoAnterior } from "@/lib/data/servicios/mercados";
 import { DataTable, type Columna } from "@/components/ui/data-table";
 import { Delta } from "@/components/ui/delta";
 import { Destello } from "@/components/ui/destello";
@@ -15,8 +18,19 @@ import { cn } from "@/lib/cn";
 const COLOR_NY = "var(--c-accent)";
 const COLOR_LOCAL = "var(--c-text-2)";
 
-export function Bonos({ bonos, ajustes }: { bonos: BonoUsd[]; ajustes: { ny: { x: number; y: number }[]; local: { x: number; y: number }[] } }) {
+type Ajustes = { ny: { x: number; y: number }[]; local: { x: number; y: number }[] };
+
+export function Bonos({ bonos, ajustes, anterior }: { bonos: BonoUsd[]; ajustes: Ajustes; anterior: { fecha: string; bonos: BonoAnterior[]; ajustes: Ajustes } | null }) {
   const [resaltado, setResaltado] = useState<string | null>(null);
+  const [verSemana, setVerSemana] = useState(true);
+  const conSemana = verSemana && anterior !== null;
+  const tirAntes = anterior ? new Map(anterior.bonos.map((b) => [b.ticker, b.tir])) : undefined;
+  const resumenDe = (ley: BonoUsd["ley"]) =>
+    resumenPorPlazo(
+      bonos.filter((b) => b.ley === ley).map((b) => ({ id: b.ticker, x: b.duration, y: b.tir })),
+      PLAZOS_BONOS,
+      tirAntes,
+    );
 
   const columnas: Columna<BonoUsd>[] = [
     {
@@ -51,26 +65,43 @@ export function Bonos({ bonos, ajustes }: { bonos: BonoUsd[]; ajustes: { ny: { x
   return (
     <div className="flex flex-col gap-10">
       <div className="card p-4 pt-5 lg:p-6">
-        <div className="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-chico text-text-2">
+        <ResumenPlazos
+          filas={[
+            { nombre: "Globales", color: COLOR_NY, resumen: resumenDe("Nueva York") },
+            { nombre: "Bonares", color: COLOR_LOCAL, resumen: resumenDe("Argentina") },
+          ]}
+          conCambio={conSemana}
+        />
+        <div className="mt-6 mb-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-chico text-text-2">
           <span className="inline-flex items-center gap-2">
-            <span className="size-2 rounded-full" style={{ background: COLOR_NY }} /> Globales (ley Nueva York)
+            <span className="h-0.5 w-4 rounded-full" style={{ background: COLOR_NY }} aria-hidden /> Globales (ley Nueva York)
           </span>
           <span className="inline-flex items-center gap-2">
-            <span className="size-2 rounded-full" style={{ background: COLOR_LOCAL }} /> Bonares (ley argentina)
+            <span className="h-0.5 w-4 rounded-full" style={{ background: COLOR_LOCAL }} aria-hidden /> Bonares (ley argentina)
           </span>
+          {anterior && <BotonSemana activo={verSemana} onCambiar={setVerSemana} fecha={fechaCorta(anterior.fecha)} />}
         </div>
         <YieldCurve
-          alto={300}
+          alto={340}
           puntos={bonos.map((b) => ({ id: b.ticker, x: b.duration, y: b.tir, etiqueta: b.ticker, color: b.ley === "Nueva York" ? COLOR_NY : COLOR_LOCAL }))}
           ajuste={[]}
           ajustesExtra={[
-            { puntos: ajustes.ny, color: COLOR_NY },
-            { puntos: ajustes.local, color: COLOR_LOCAL },
+            { puntos: ajustes.ny, color: COLOR_NY, nombre: "Globales" },
+            { puntos: ajustes.local, color: COLOR_LOCAL, nombre: "Bonares" },
           ]}
+          plazos={PLAZOS_BONOS}
+          referencia={
+            conSemana
+              ? [
+                  { puntos: anterior.ajustes.ny, color: COLOR_NY },
+                  { puntos: anterior.ajustes.local, color: COLOR_LOCAL },
+                ]
+              : []
+          }
           seleccionado={resaltado}
           onSeleccionar={setResaltado}
           formatoY={(v) => porcentaje(v, 1)}
-          formatoX={(v) => `${numero(v, 0)} años`}
+          formatoX={(v) => `${numero(v, 0)} ${v === 1 ? "año" : "años"}`}
         />
         <p className="mt-2 text-micro">TIR contra duration (años promedio hasta cobrar los flujos). Tocá una fila para ver la ficha del bono, con sus pagos.</p>
       </div>

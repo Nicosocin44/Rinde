@@ -1,6 +1,7 @@
 import { pais } from "@/config/countries/ar";
 import { bonoPorTicker, BONOS_USD } from "@data/ar/bonos-usd";
 import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
+import { fotoDeReferencia } from "@/lib/calculos/curvas";
 import { resolverProveedor } from "@data/ar/proveedores";
 import { cronograma, d, esHabil, fechaLiquidacion, hoyAR, metricasBono, spread, sumarDias } from "@/lib/calculos";
 import * as binance from "../adapters/binance";
@@ -113,6 +114,27 @@ export async function cargarBonos() {
     if (lista.length === 0) throw new Error("Sin bonos válidos");
     return { data: { bonos: lista, ons: normalizarOns(corp).slice(0, 60), liquidacion }, ...(await momentoData912(huboRueda(bonos))), excluded: excluidos };
   });
+}
+
+export type BonoAnterior = { ticker: string; ley: BonoUsd["ley"]; duration: number; tir: number };
+
+/**
+ * Los bonos de hace una semana, para la curva punteada: el cierre de cada especie en dólares (D) de la última rueda con
+ * 7 días o más (data912, cierres diarios), con su TIR y duration calculadas con la liquidación de ese día, igual que hoy.
+ * Null si no hay historial suficiente. Un bono sin cierre ese día queda afuera.
+ */
+export async function cargarBonosAnterior(hoy = hoyAR()): Promise<{ fecha: string; bonos: BonoAnterior[] } | null> {
+  const series = (await Promise.allSettled(BONOS_USD.map((def) => d912.historico("bonds", `${def.ticker}D`)))).map((s) => (s.status === "fulfilled" ? s.value : null));
+  const fecha = fotoDeReferencia(new Set(series.flatMap((s) => s?.map((p) => p.date) ?? [])), hoy);
+  if (!fecha) return null;
+  const liquidacion = fechaLiquidacion(fecha, "24hs", await cargarFeriados());
+  const bonos = BONOS_USD.flatMap((def, i): BonoAnterior[] => {
+    const cierre = series[i]?.find((p) => p.date === fecha)?.c;
+    const m = cierre ? metricasBono(def, cierre, liquidacion) : null;
+    if (!m || !enBanda(m.tir.toNumber(), pais.bandas.tirBonoUsd)) return [];
+    return [{ ticker: def.ticker, ley: def.ley, duration: m.duration.toNumber(), tir: m.tir.toNumber() }];
+  });
+  return bonos.length >= 3 ? { fecha, bonos } : null;
 }
 
 export { bonoPorTicker };

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el botón Pro abre el cartel aunque el navegador crea que ya tenés Pro (rama `pro-boton`).
+> Escrito para los fundadores. Última actualización: viernes 18/12/2026, curvas de bonos y LECAPs más claras: tickers a la vista, tramos corto, mediano y largo, y la curva de hace una semana (rama `curvas-claras`).
 
 ## Cómo verlo
 
@@ -9,6 +9,27 @@
 3. Abrir **http://localhost:3000**.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Curvas de bonos y LECAPs más claras (rama `curvas-claras`, 18/12/2026)
+
+> Nico: "¿se podrían mejorar las curvas de los bonos? Que sean más gráficas, más prolijas y que se entiendan mejor para identificar las tasas a corto, mediano y largo plazo". Y: "hacelo también para LECAPs".
+
+- **El ticker de cada bono o letra al lado de su punto,** sin que se encimen. Antes había que pasar el mouse para saber cuál era cuál. Si un nombre no entra (pasa en el celular con puntos muy pegados), se ve al tocar el punto.
+- **Tramos corto, mediano y largo** de fondo, con su nombre arriba. LECAPs: hasta 90 días, de 90 a 180 y más de 180. Bonos, por duration: hasta 3 años (2029 y 2030), de 3 a 5 (2038) y más de 5 (2035, 2041 y 2046).
+- **Arriba del gráfico, la tasa promedio de cada tramo** y cuántos puntos subió o bajó en la semana. En bonos, una línea para Globales y otra para Bonares.
+- **La curva de hace una semana, punteada,** con un botón para apagarla. LECAPs: sale de la foto diaria de tasas que ya guardamos. Bonos: del cierre de cada bono en data912, con la TIR calculada con nuestra fórmula. Si data912 tarda más de 6 segundos, la curva de bonos se ve igual, sin la comparación.
+- **Más contraste:** líneas más gruesas y en color, degradé debajo de la curva de LECAPs, puntos más grandes y el nombre de cada curva al final de su línea ("Globales", "Bonares").
+- **La curva de LECAPs ya no hace la U por una letra rara.** El 18/12 a la tarde, S16F7 cerró a 102,49 (+1 % en el día) y rendía 21,6 % entre letras de 27 % y 28 %. El ajuste se doblaba para pasarle cerca y por eso no la marcaba como atípica. Ahora cada letra del medio se compara con la curva armada sin ella: S16F7 queda hueca, fuera de la curva, y el "Rinden entre…" de arriba no la cuenta.
+- **También cambia la ficha de cada letra** (`/activo/S16L7`, por ejemplo): la curva de abajo tiene los tickers y el color nuevos.
+- Tests: `tests/curvas.test.ts` (tramos, cambio semanal, foto de referencia, letra atípica con los datos del 18/12, TEA de la foto y tickers sin encimarse). Capturas a 375, 768 y 1440, oscuro y claro.
+
+### Decisiones para revisar
+- **Los cortes de los tramos** (90 y 180 días; 3 y 5 años de duration). En bonos usamos la duration y no el año de vencimiento, porque el eje del gráfico es la duration; con estos cortes coinciden con cómo se habla en el mercado.
+- **La curva de hace una semana arranca prendida** en las dos páginas.
+- **El cambio semanal se mide con los mismos instrumentos** en las dos fechas: una letra nueva entra en el promedio de hoy, pero no mueve el cambio.
+- **La letra atípica se sigue mostrando,** hueca y con su ticker, en vez de desaparecer del gráfico.
 
 ---
 

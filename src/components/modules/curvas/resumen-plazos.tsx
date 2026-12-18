@@ -2,13 +2,13 @@ import type { ResumenPlazo } from "@/lib/calculos/curvas";
 import { numero, porcentaje } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-/** Cuánto cambió un tramo en la semana, en puntos y con flecha (nunca solo con color). */
+/** Cuánto cambió un tramo en la semana, en puntos: verde si subió, rojo si bajó, siempre con flecha (nunca solo con color). */
 function Cambio({ valor }: { valor: number | null }) {
   if (valor === null) return null;
   const puntos = valor * 100;
   const igual = Math.abs(puntos) < 0.05;
   return (
-    <span className="tabular text-micro whitespace-nowrap">
+    <span className={cn("tabular text-micro font-medium whitespace-nowrap", igual ? "text-text-3" : puntos > 0 ? "text-gain" : "text-loss")}>
       {igual ? (
         "= 0,0"
       ) : (
@@ -25,7 +25,8 @@ function Cambio({ valor }: { valor: number | null }) {
  * La tasa promedio de cada tramo de la curva (corto, mediano y largo), arriba del gráfico. Con una sola fila (LECAPs)
  * la cifra va grande; con varias (Globales y Bonares), una línea por fila con su color.
  */
-export function ResumenPlazos({ filas, conCambio }: { filas: { nombre?: string; color?: string; resumen: ResumenPlazo[] }[]; conCambio: boolean }) {
+export function ResumenPlazos({ filas, desde }: { filas: { nombre?: string; color?: string; resumen: ResumenPlazo[] }[]; desde: string | null }) {
+  const conCambio = desde !== null;
   const plazos = filas[0]?.resumen.map((r) => r.plazo) ?? [];
   const una = filas.length === 1;
   return (
@@ -60,27 +61,7 @@ export function ResumenPlazos({ filas, conCambio }: { filas: { nombre?: string; 
           </div>
         ))}
       </div>
-      {conCambio && <p className="mt-3 text-micro">▲▼ Cuántos puntos subió o bajó la tasa promedio del tramo en la semana.</p>}
+      {conCambio && <p className="mt-3 text-micro">▲▼ Cuántos puntos subió o bajó la tasa promedio del tramo desde el {desde}.</p>}
     </div>
-  );
-}
-
-/** Botón para mostrar u ocultar la curva de hace una semana (línea punteada). */
-export function BotonSemana({ activo, onCambiar, fecha }: { activo: boolean; onCambiar: (v: boolean) => void; fecha: string }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={activo}
-      onClick={() => onCambiar(!activo)}
-      className={cn(
-        "inline-flex items-center gap-2 rounded-(--radius-chip) px-2 py-1 text-chico transition-colors focus-visible:outline-2 focus-visible:outline-accent",
-        activo ? "bg-surface-2 text-text" : "text-text-3 hover:text-text-2",
-      )}
-    >
-      <svg width="18" height="6" aria-hidden className="shrink-0">
-        <line x1="1" x2="17" y1="3" y2="3" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 3" />
-      </svg>
-      Hace una semana <span className="text-text-3">({fecha})</span>
-    </button>
   );
 }

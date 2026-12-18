@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { YieldCurve } from "@/components/charts/yield-curve";
-import { BotonSemana, ResumenPlazos } from "@/components/modules/curvas/resumen-plazos";
+import { ResumenPlazos } from "@/components/modules/curvas/resumen-plazos";
 import { PLAZOS_LECAPS, resumenPorPlazo } from "@/lib/calculos/curvas";
 import { DataTable, type Columna } from "@/components/ui/data-table";
 import { Delta } from "@/components/ui/delta";
@@ -13,8 +13,8 @@ import type { CurvaLecaps, Lecap } from "@/lib/data/types";
 import { fechaCorta, numero, pesos, porcentaje } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-/** La curva de hace una semana, con las letras de hoy (ver `curvaDeLaFoto`). */
-export type CurvaAnterior = { fecha: string; puntos: { id: string; dias: number; tea: number }[]; ajuste: { dias: number; tea: number }[] };
+/** Las letras de hoy con su TEA de hace una semana (ver `curvaDeLaFoto`), para el cambio de cada tramo. */
+export type CurvaAnterior = { fecha: string; puntos: { id: string; dias: number; tea: number }[] };
 
 /**
  * LECAPs y BONCAPs: curva + tabla con hover sincronizado. Click → la ficha de la letra, que tiene la calculadora
@@ -22,10 +22,8 @@ export type CurvaAnterior = { fecha: string; puntos: { id: string; dias: number;
  */
 export function Lecaps({ curva, anterior }: { curva: CurvaLecaps; anterior: CurvaAnterior | null }) {
   const [resaltada, setResaltada] = useState<string | null>(null);
-  const [verSemana, setVerSemana] = useState(true);
   const enCurva = curva.letras.filter((l) => l.enCurva);
   const atipicas = curva.letras.filter((l) => !l.enCurva && l.etiqueta?.startsWith("Atípica"));
-  const conSemana = verSemana && anterior !== null && anterior.ajuste.length > 0;
   const resumen = resumenPorPlazo(
     enCurva.map((l) => ({ id: l.ticker, x: l.dias, y: l.tea })),
     PLAZOS_LECAPS,
@@ -65,12 +63,11 @@ export function Lecaps({ curva, anterior }: { curva: CurvaLecaps; anterior: Curv
   return (
     <div className="flex flex-col gap-10">
       <div className="card p-4 pt-5 lg:p-6">
-        <ResumenPlazos filas={[{ resumen }]} conCambio={conSemana} />
+        <ResumenPlazos filas={[{ resumen }]} desde={anterior ? fechaCorta(anterior.fecha) : null} />
         <div className="mt-6 mb-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-chico text-text-2">
           <span className="inline-flex items-center gap-2">
             <span className="h-0.5 w-4 rounded-full bg-accent" aria-hidden /> Curva de hoy
           </span>
-          {anterior && anterior.ajuste.length > 0 && <BotonSemana activo={verSemana} onCambiar={setVerSemana} fecha={fechaCorta(anterior.fecha)} />}
           {atipicas.length > 0 && (
             <span className="inline-flex items-center gap-2 text-text-3">
               <span className="size-2 rounded-full ring-[1.5px] ring-text-3 ring-inset" aria-hidden /> Fuera de la curva
@@ -85,7 +82,6 @@ export function Lecaps({ curva, anterior }: { curva: CurvaLecaps; anterior: Curv
           ].sort((a, b) => a.x - b.x)}
           ajuste={curva.ajuste.map((p) => ({ x: p.dias, y: p.tea }))}
           plazos={PLAZOS_LECAPS}
-          referencia={conSemana ? [{ puntos: anterior.ajuste.map((p) => ({ x: p.dias, y: p.tea })), color: "var(--c-text-2)" }] : []}
           seleccionado={resaltada}
           onSeleccionar={setResaltada}
           formatoY={(v) => porcentaje(v, 1)}

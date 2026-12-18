@@ -26,7 +26,7 @@ const ANCHO_LETRA = 6.4;
 
 /**
  * Curva de rendimiento: puntos con el ticker al lado (sin encimarse), la curva ajustada suave y, si se pasan, los
- * tramos de plazo (corto, mediano y largo) de fondo y la curva de hace una semana punteada.
+ * tramos de plazo (corto, mediano y largo) de fondo.
  * Hover sincronizable con una tabla (`seleccionado` / `onSeleccionar`): el punto seleccionado crece, se pinta de accent
  * y muestra un chip con su tasa. Interacción firma 5: la curva se dibuja en 600 ms la primera vez que entra en pantalla.
  */
@@ -45,7 +45,6 @@ export function YieldCurve({
   colorAjuste,
   nombreAjuste,
   plazos = [],
-  referencia = [],
   etiquetas = !mini,
 }: {
   puntos: PuntoCurva[];
@@ -57,8 +56,6 @@ export function YieldCurve({
   nombreAjuste?: string;
   /** Tramos de plazo, en la unidad del eje X. El del medio va sombreado; cada uno con su nombre arriba. */
   plazos?: { desde: number; hasta: number; nombre: string }[];
-  /** Curvas de otra fecha (hace una semana), punteadas. */
-  referencia?: Serie[];
   /** El ticker al lado de cada punto. */
   etiquetas?: boolean;
   seleccionado?: string | null;
@@ -80,7 +77,7 @@ export function YieldCurve({
   const color = colorAjuste ?? (mini ? "var(--c-text-3)" : "var(--c-accent)");
   const m = mini ? { t: 22, r: 12, b: 12, l: 12 } : { t: plazos.length ? 36 : 28, r: 48, b: 28, l: 8 };
   const xs = puntos.map((p) => p.x);
-  const ys = [...puntos.map((p) => p.y), ...ajuste.map((p) => p.y), ...[...ajustesExtra, ...referencia].flatMap((a) => a.puntos.map((p) => p.y))];
+  const ys = [...puntos.map((p) => p.y), ...ajuste.map((p) => p.y), ...ajustesExtra.flatMap((a) => a.puntos.map((p) => p.y))];
   const dx = conMargen([Math.min(...xs), Math.max(...xs)], 0.06);
   const dy = conMargen([Math.min(...ys), Math.max(...ys)], mini ? 0.25 : 0.18);
   const x = escalaLineal(dx, [m.l, ancho - m.r]);
@@ -167,24 +164,6 @@ export function YieldCurve({
         {relleno && (
           <Mo.path d={relleno} fill={`url(#${idRelleno})`} initial={{ opacity: 0 }} animate={{ opacity: enVista ? 1 : 0 }} transition={{ delay: 0.45, duration: 0.4 }} />
         )}
-
-        {referencia.map((r, k) => {
-          const d = trazar(r.puntos);
-          return d ? (
-            <Mo.path
-              key={k}
-              d={d}
-              fill="none"
-              stroke={r.color}
-              strokeOpacity={0.5}
-              strokeWidth={1.5}
-              strokeDasharray="3 4"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: enVista ? 1 : 0 }}
-              transition={{ delay: 0.5, duration: 0.4 }}
-            />
-          ) : null;
-        })}
 
         {trazo && (
           <Mo.path

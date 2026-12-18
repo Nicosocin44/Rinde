@@ -87,7 +87,7 @@ describe("curvas: letras atípicas", () => {
   });
 });
 
-describe("curvas: la curva de LECAPs de otra foto", () => {
+describe("curvas: las letras de hoy en otra foto", () => {
   it("recalcula la TEA con el precio de ese día, el valor final de hoy y los días desde esa liquidación", () => {
     const foto: FotoTasas = {
       plazoFijo: {},
@@ -106,12 +106,11 @@ describe("curvas: la curva de LECAPs de otra foto", () => {
       { ticker: "FUERA", vencimiento: "2027-06-13", vf: 103, enCurva: false }, // hoy fuera de la curva: tampoco entra
       { ticker: "NUEVA", vencimiento: "2027-06-13", vf: 103, enCurva: true }, // no estaba en la foto
     ];
-    const { puntos, ajuste } = curvaDeLaFoto(hoy, foto, "2026-12-15");
+    const puntos = curvaDeLaFoto(hoy, foto, "2026-12-15");
     expect(puntos.map((p) => p.id)).toEqual(["A", "B", "C"]);
     expect(puntos[0]!.dias).toBe(30);
     // 100 → 103 en 30 días: (1,03)^(365/30) − 1.
     expect(puntos[0]!.tea).toBeCloseTo(Math.pow(1.03, 365 / 30) - 1, 6);
-    expect(ajuste.length).toBeGreaterThan(0);
   });
 });
 

@@ -16,7 +16,7 @@ export const revalidate = 30;
 export const metadata: Metadata = { title: "Bonos en dólares y ONs: TIR, duration y flujos", description: "Bonares y Globales con TIR, duration, paridad y calculadora de flujos. Obligaciones negociables." };
 
 /** Curva por ley: y = a + b·ln(duration). Redondeada para que servidor y cliente dibujen exactamente lo mismo. */
-function curva(bonos: Pick<BonoUsd, "duration" | "tir">[]) {
+function curva(bonos: BonoUsd[]) {
   if (bonos.length < 3) return [];
   const f = ajusteLogaritmico(bonos.map((b) => ({ x: b.duration, y: b.tir })));
   if (!f) return [];
@@ -28,17 +28,13 @@ function curva(bonos: Pick<BonoUsd, "duration" | "tir">[]) {
   }).filter((p) => Number.isFinite(p.y));
 }
 
-/** La semana anterior es un extra: si data912 tarda más de 6 s o falla, la curva va sin comparación. */
+/** La semana anterior es un extra: si data912 tarda más de 6 s o falla, los tramos van sin el cambio semanal. */
 function bonosAnteriores() {
   return Promise.race([cargarBonosAnterior().catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), 6000))]);
 }
 
 export default async function BonosPage() {
-  const [r, m, antes] = await Promise.all([obtenerBonos(), obtenerMacro(), bonosAnteriores()]);
-  const anterior = antes && {
-    ...antes,
-    ajustes: { ny: curva(antes.bonos.filter((b) => b.ley === "Nueva York")), local: curva(antes.bonos.filter((b) => b.ley === "Argentina")) },
-  };
+  const [r, m, anterior] = await Promise.all([obtenerBonos(), obtenerMacro(), bonosAnteriores()]);
   return (
     <>
       <div>

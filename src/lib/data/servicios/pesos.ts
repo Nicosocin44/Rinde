@@ -524,32 +524,31 @@ export function curvaAjustada(ls: PuntoLetra[]): CurvaLecaps["ajuste"] {
 }
 
 /**
- * La curva de LECAPs de una foto guardada (hace una semana), con las letras de hoy: la TEA se recalcula con el precio
- * de ese día, el valor final de hoy y los días desde la liquidación de ese día, igual que la curva de hoy. Las letras
- * que hoy están fuera de la curva tampoco entran.
+ * Las letras de hoy con su TEA de una foto guardada (hace una semana): se recalcula con el precio de ese día, el valor
+ * final de hoy y los días desde la liquidación de ese día, igual que la de hoy. Las que hoy están fuera de la curva
+ * tampoco entran. Sirve para el cambio semanal de cada tramo.
  */
 export function curvaDeLaFoto(
   letras: Pick<Lecap, "ticker" | "vencimiento" | "vf" | "enCurva">[],
   foto: FotoTasas,
   liquidacion: string,
-): { puntos: { id: string; dias: number; tea: number }[]; ajuste: CurvaLecaps["ajuste"] } {
-  const puntos = letras.flatMap((l) => {
+): { id: string; dias: number; tea: number }[] {
+  return letras.flatMap((l) => {
     const antes = foto.letras[l.ticker];
     if (!l.enCurva || !antes || antes.precio <= 0) return [];
     const dias = diasEntre(liquidacion, l.vencimiento);
     const r = dias > 0 ? rendimientoLecap(l.vf, antes.precio, dias) : null;
     return r && enBanda(r.tea.toNumber(), banda) ? [{ id: l.ticker, dias, tea: r.tea.toNumber() }] : [];
   });
-  return { puntos, ajuste: curvaAjustada(puntos) };
 }
 
-/** La curva de LECAPs de hace una semana (la última foto guardada con 7 días o más), para dibujarla punteada. */
-export async function curvaLecapsAnterior(curva: CurvaLecaps, hoy = hoyAR()): Promise<{ fecha: string; puntos: { id: string; dias: number; tea: number }[]; ajuste: CurvaLecaps["ajuste"] } | null> {
+/** Las letras de hace una semana (la última foto guardada con 7 días o más), para el cambio semanal de cada tramo. */
+export async function curvaLecapsAnterior(curva: CurvaLecaps, hoy = hoyAR()): Promise<{ fecha: string; puntos: { id: string; dias: number; tea: number }[] } | null> {
   const fecha = fotoDeReferencia(Object.keys(HISTORIAL_TASAS), hoy);
   if (!fecha) return null;
   const feriados = await cargarFeriados();
-  const { puntos, ajuste } = curvaDeLaFoto(curva.letras, HISTORIAL_TASAS[fecha]!, fechaLiquidacion(fecha, "24hs", feriados));
-  return puntos.length >= 3 ? { fecha, puntos, ajuste } : null;
+  const puntos = curvaDeLaFoto(curva.letras, HISTORIAL_TASAS[fecha]!, fechaLiquidacion(fecha, "24hs", feriados));
+  return puntos.length > 0 ? { fecha, puntos } : null;
 }
 
 function opcionesLecap(curva: CurvaLecaps): OpcionPesos[] {

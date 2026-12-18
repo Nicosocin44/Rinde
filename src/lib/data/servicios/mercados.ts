@@ -119,7 +119,7 @@ export async function cargarBonos() {
 export type BonoAnterior = { ticker: string; ley: BonoUsd["ley"]; duration: number; tir: number };
 
 /**
- * Los bonos de hace una semana, para la curva punteada: el cierre de cada especie en dólares (D) de la última rueda con
+ * Los bonos de hace una semana, para el cambio semanal de cada tramo: el cierre de cada especie en dólares (D) de la última rueda con
  * 7 días o más (data912, cierres diarios), con su TIR y duration calculadas con la liquidación de ese día, igual que hoy.
  * Null si no hay historial suficiente. Un bono sin cierre ese día queda afuera.
  */

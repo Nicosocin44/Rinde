@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { bonoPorTicker } from "@data/ar/bonos-usd";
 import { YieldCurve } from "@/components/charts/yield-curve";
-import { BotonSemana, ResumenPlazos } from "@/components/modules/curvas/resumen-plazos";
+import { ResumenPlazos } from "@/components/modules/curvas/resumen-plazos";
 import { PLAZOS_BONOS, resumenPorPlazo } from "@/lib/calculos/curvas";
 import type { BonoAnterior } from "@/lib/data/servicios/mercados";
 import { DataTable, type Columna } from "@/components/ui/data-table";
@@ -20,10 +20,8 @@ const COLOR_LOCAL = "var(--c-text-2)";
 
 type Ajustes = { ny: { x: number; y: number }[]; local: { x: number; y: number }[] };
 
-export function Bonos({ bonos, ajustes, anterior }: { bonos: BonoUsd[]; ajustes: Ajustes; anterior: { fecha: string; bonos: BonoAnterior[]; ajustes: Ajustes } | null }) {
+export function Bonos({ bonos, ajustes, anterior }: { bonos: BonoUsd[]; ajustes: Ajustes; anterior: { fecha: string; bonos: BonoAnterior[] } | null }) {
   const [resaltado, setResaltado] = useState<string | null>(null);
-  const [verSemana, setVerSemana] = useState(true);
-  const conSemana = verSemana && anterior !== null;
   const tirAntes = anterior ? new Map(anterior.bonos.map((b) => [b.ticker, b.tir])) : undefined;
   const resumenDe = (ley: BonoUsd["ley"]) =>
     resumenPorPlazo(
@@ -70,7 +68,7 @@ export function Bonos({ bonos, ajustes, anterior }: { bonos: BonoUsd[]; ajustes:
             { nombre: "Globales", color: COLOR_NY, resumen: resumenDe("Nueva York") },
             { nombre: "Bonares", color: COLOR_LOCAL, resumen: resumenDe("Argentina") },
           ]}
-          conCambio={conSemana}
+          desde={anterior ? fechaCorta(anterior.fecha) : null}
         />
         <div className="mt-6 mb-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-chico text-text-2">
           <span className="inline-flex items-center gap-2">
@@ -79,7 +77,6 @@ export function Bonos({ bonos, ajustes, anterior }: { bonos: BonoUsd[]; ajustes:
           <span className="inline-flex items-center gap-2">
             <span className="h-0.5 w-4 rounded-full" style={{ background: COLOR_LOCAL }} aria-hidden /> Bonares (ley argentina)
           </span>
-          {anterior && <BotonSemana activo={verSemana} onCambiar={setVerSemana} fecha={fechaCorta(anterior.fecha)} />}
         </div>
         <YieldCurve
           alto={340}
@@ -90,14 +87,6 @@ export function Bonos({ bonos, ajustes, anterior }: { bonos: BonoUsd[]; ajustes:
             { puntos: ajustes.local, color: COLOR_LOCAL, nombre: "Bonares" },
           ]}
           plazos={PLAZOS_BONOS}
-          referencia={
-            conSemana
-              ? [
-                  { puntos: anterior.ajustes.ny, color: COLOR_NY },
-                  { puntos: anterior.ajustes.local, color: COLOR_LOCAL },
-                ]
-              : []
-          }
           seleccionado={resaltado}
           onSeleccionar={setResaltado}
           formatoY={(v) => porcentaje(v, 1)}

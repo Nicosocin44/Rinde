@@ -78,6 +78,23 @@ export function variacionDesde(serie: { fecha: FechaISO; cierre: number }[], des
   return d(ultimo.cierre).div(base.cierre).minus(1).toNumber();
 }
 
+/** Los cierres contra los que se mide la variación de 1 mes y de 1 año (los mismos días que usa `rendimientos`). */
+export type BasesPeriodo = { mes: number | null; anio: number | null };
+
+export function basesDePeriodo(serie: { fecha: FechaISO; cierre: number }[], hoy: FechaISO): BasesPeriodo {
+  const base = (desde: FechaISO) => {
+    const p = cierreHasta(serie, desde);
+    return p && p.cierre > 0 ? p.cierre : null;
+  };
+  return { mes: base(sumarDias(hoy, -30)), anio: base(sumarDias(hoy, -365)) };
+}
+
+/** Variación del precio de hoy contra un cierre anterior (fracción: 0,1 = +10 %). null sin precio o sin cierre. */
+export function variacionContra(precioHoy: number | null | undefined, base: number | null): number | null {
+  if (!precioHoy || precioHoy <= 0 || !base || base <= 0) return null;
+  return d(precioHoy).div(base).minus(1).toNumber();
+}
+
 export type Rendimientos = { semana: number | null; mes: number | null; tresMeses: number | null; enElAnio: number | null; unAnio: number | null; cincoAnios: number | null };
 
 /** Rendimiento a 1 semana, 1 mes, 3 meses, en el año (desde el último cierre del año anterior), 1 año y 5 años. */

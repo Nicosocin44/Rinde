@@ -297,9 +297,20 @@ Paridad = P / valor técnico`}</Formula>
   },
   {
     id: "cedears",
-    titulo: "CEDEARs",
-    contenido: <Formula>{`MEP implícito = precio en pesos / precio en dólares (especie D)
-CCL implícito = precio en pesos / precio de la especie C`}</Formula>,
+    titulo: "CEDEARs y acciones",
+    contenido: (
+      <>
+        <Formula>{`MEP implícito = precio en pesos / precio en dólares (especie D)
+CCL implícito = precio en pesos / precio de la especie C`}</Formula>
+        <p>
+          Las columnas 1 mes y 1 año de las tablas de CEDEARs y de acciones comparan el precio de ahora, en pesos, con el cierre de hace 30 y 365 días (o el último anterior). La
+          historia es la de data912, ajustada por splits y cambios de ratio: son los mismos números que la ficha de cada activo. Si data912 no tiene la historia de un ticker, la
+          columna va con una raya.
+        </p>
+        <Formula>{`1 mes = precio de ahora / cierre en o antes de hace 30 días − 1
+1 año = precio de ahora / cierre en o antes de hace 365 días − 1`}</Formula>
+      </>
+    ),
   },
   {
     id: "inversores",

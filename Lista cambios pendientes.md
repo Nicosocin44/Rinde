@@ -62,5 +62,5 @@
 38. **Un agente para hacerle preguntas:** un chat con IA sobre los datos de la web ("¿cuánto rinde hoy un plazo fijo?", "¿qué es una LECAP?").
     - Tiene que responder con comparaciones y la cuenta a la vista, nunca "comprá X" (regla de sin asesoramiento personalizado), con el disclaimer.
     - Cuesta plata por pregunta: pensar si va en Pro o con un límite por día.
-39. **Acciones: variación mensual y anual**, además de la del día.
+39. ~~**Acciones: variación mensual y anual**, además de la del día.~~ ✅ <span style="color:red">HECHO (en el Pull Request de la rama curvas-claras: columnas "1 mes" y "1 año" en las tablas de CEDEARs y de acciones; en el celular, una línea debajo del nombre)</span>
     - En la ficha de cada acción ya está (tabla "Rendimiento": 1 semana, 1 mes, 3 meses, en el año, 1 año, 5 años). Falta en las listas de Mercados, donde hoy solo se ve la variación del día: sumar "1 mes" y "1 año" como columnas (o un selector Día / Mes / Año).

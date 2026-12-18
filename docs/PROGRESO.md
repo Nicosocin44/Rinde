@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: viernes 18/12/2026, curvas de bonos y LECAPs más claras: tickers a la vista y tramos corto, mediano y largo con su cambio en la semana (rama `curvas-claras`).
+> Escrito para los fundadores. Última actualización: viernes 18/12/2026, columnas de 1 mes y 1 año en las tablas de CEDEARs y acciones, y curvas de bonos y LECAPs más claras (rama `curvas-claras`).
 
 ## Cómo verlo
 
@@ -9,6 +9,24 @@
 3. Abrir **http://localhost:3000**.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## CEDEARs y acciones: cuánto subieron o bajaron en el mes y en el año (rama `curvas-claras`, 18/12/2026)
+
+> Santiago Bulat sugirió ver la variación mensual y anual de las acciones, además de la del día. Nico: "entran las dos, mensual y anual, en las tablas de CEDEARs y acciones".
+
+- **Dos columnas nuevas, "1 mes" y "1 año",** al lado de la del día en las tablas de CEDEARs y de acciones (panel líder y general), en verde si subió y en rojo si bajó, y se puede ordenar por ellas. La del día ahora se llama "Día" (antes "Var."), para que se distinga de las otras dos.
+- **En el celular,** una línea chica debajo del nombre: "1 mes ▲ 16,0 %   1 año ▲ 263,8 %".
+- **Son los mismos números que la ficha** de cada activo (tabla "Rendimiento"): el precio de ahora en pesos contra el cierre de hace 30 y 365 días, con la historia de data912 ajustada por splits y cambios de ratio. Se verificaron GGAL, NVDA y MU contra sus fichas: dan igual.
+- **Sin historia, va una raya.** data912 no tiene la historia de muchos CEDEARs que operan (de 409 con operaciones hoy, tiene la de 152; por ejemplo, Oracle, Moderna, Vista y Nebius no están). De las acciones, tiene 63 de 75.
+- **No hace más lenta la página.** Esos cierres no cambian en el día: se guardan 12 horas por ticker, y en cada servidor quedan en memoria hasta que cambia el día (armar la tabla tarda 4 milisegundos). La primera vez del día hay que pedir unas 480 historias: la página espera como mucho 8 segundos y lo que falte se sigue pidiendo después de mandarla. Que data912 no tenga un ticker también se guarda, así no se vuelve a pedir en cada armado; si data912 no responde, no se guarda nada y se reintenta.
+- Metodología actualizada (sección "CEDEARs y acciones"). Tests en `tests/activo.test.ts`: los cierres de 1 mes y 1 año, que den igual que la ficha, y los casos sin historia o sin precio. Capturas a 375, 768 y 1440, oscuro y claro.
+
+### Decisiones para revisar
+- **En pesos, también en los CEDEARs,** como la variación del día de la misma tabla. La ficha muestra además la variación en dólares; en la tabla serían dos columnas más.
+- **Los CEDEARs sin historia en data912 quedan con raya.** La ficha de esos CEDEARs usa la historia de la acción en EE.UU. (Yahoo, en dólares), pero eso no se puede comparar con una columna en pesos. Si molesta ver tantas rayas, se puede sumar esa historia multiplicada por el contado con liquidación de cada día.
+- **"Día" en vez de "Var."** en el encabezado de la variación diaria.
 
 ---
 

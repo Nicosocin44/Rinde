@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ajustarRatios, aPesos, cierreAnterior, conPrecioActual, cortarEnSalto, enDolares, estadoDolarImplicito, inflacionEsperadaHasta, maximaCaida, primaContraMep, rango, rendimientos, resumenBono, variacionDesde, volatilidadAnual, type Vela } from "@/lib/calculos";
+import { ajustarRatios, aPesos, basesDePeriodo, cierreAnterior, conPrecioActual, cortarEnSalto, enDolares, estadoDolarImplicito, inflacionEsperadaHasta, maximaCaida, primaContraMep, rango, rendimientos, resumenBono, variacionContra, variacionDesde, volatilidadAnual, type Vela } from "@/lib/calculos";
 
 // Golden tests de la ficha de un activo, calculados a mano.
 
@@ -32,6 +32,29 @@ describe("ficha de activo", () => {
     expect(r.semana).toBeCloseTo(100 / 95 - 1, 12);
     expect(r.mes).toBeCloseTo(100 / 90 - 1, 12);
     expect(r.cincoAnios).toBeNull();
+  });
+
+  it("columnas de 1 mes y 1 año de las tablas: los mismos cierres que la ficha, contra el precio de ahora", () => {
+    // Sin el cierre de hoy (la tabla usa el precio del panel): hace 30 días es el 18/10 → el cierre del 17/10 (90).
+    const serie = [p("2025-11-17", 50), p("2025-12-30", 80), p("2026-10-17", 90), p("2026-11-10", 95)];
+    const bases = basesDePeriodo(serie, "2026-11-17");
+    expect(bases).toEqual({ mes: 90, anio: 50 });
+    expect(variacionContra(100, bases.mes)).toBeCloseTo(100 / 90 - 1, 12);
+    expect(variacionContra(100, bases.anio)).toBeCloseTo(1, 12);
+    // Con el precio de hoy agregado a la serie da lo mismo que `rendimientos` (lo que muestra la ficha).
+    const r = rendimientos([...serie, p("2026-11-17", 100)], "2026-11-17");
+    expect(variacionContra(100, bases.mes)).toBeCloseTo(r.mes!, 12);
+    expect(variacionContra(100, bases.anio)).toBeCloseTo(r.unAnio!, 12);
+  });
+
+  it("1 mes y 1 año: sin historia tan larga, sin precio o con cierres en cero, no hay número", () => {
+    expect(basesDePeriodo([p("2026-11-01", 90)], "2026-11-17")).toEqual({ mes: null, anio: null });
+    expect(basesDePeriodo([p("2026-10-01", 0), p("2026-11-01", 90)], "2026-11-17")).toEqual({ mes: null, anio: null });
+    expect(basesDePeriodo([], "2026-11-17")).toEqual({ mes: null, anio: null });
+    expect(variacionContra(null, 90)).toBeNull();
+    expect(variacionContra(0, 90)).toBeNull();
+    expect(variacionContra(100, null)).toBeNull();
+    expect(variacionContra(-5, 90)).toBeNull();
   });
 
   it("rango de 52 semanas con mínimos y máximos del día", () => {

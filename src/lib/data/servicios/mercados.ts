@@ -1,5 +1,6 @@
 import { pais } from "@/config/countries/ar";
 import { bonoPorTicker, BONOS_USD } from "@data/ar/bonos-usd";
+import { NOMBRES_CEDEARS } from "@data/ar/cedears-nombres";
 import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
 import { resolverProveedor } from "@data/ar/proveedores";
 import { cronograma, d, esHabil, fechaLiquidacion, hoyAR, metricasBono, spread, sumarDias } from "@/lib/calculos";
@@ -24,14 +25,26 @@ const estadoData912 = (): "delayed" | "close" => (mercadoAbierto() ? "delayed" :
 const huboRueda = (panel: Panel) => panel.some((p) => (p.v ?? 0) > 0);
 
 /**
+ * De qué rueda son los precios de data912: null si es la de hoy; si no, el último día hábil anterior. Que haya volumen no
+ * alcanza: después de la medianoche y hasta que limpia los datos, data912 sigue trayendo el volumen de la rueda de ayer.
+ */
+export function ruedaAnterior(conVolumen: boolean, ahora: Date, feriados: ReadonlySet<string>): string | null {
+  const hoy = hoyAR(ahora);
+  const hora = (ahora.getUTCHours() + 24 + pais.utcOffset) % 24;
+  if (conVolumen && esHabil(hoy, feriados) && hora >= pais.mercado.abre) return null;
+  let dia = sumarDias(hoy, -1);
+  while (!esHabil(dia, feriados)) dia = sumarDias(dia, -1);
+  return dia;
+}
+
+/**
  * Hora y estado de los precios de data912. Si hoy no hubo rueda, lo que muestra es el cierre del último día hábil
  * (no el de hoy): un feriado decía "Cierre del 23 nov" con los precios del viernes 20.
  */
 async function momentoData912(rueda: boolean): Promise<{ asOf: string; status: "delayed" | "close" }> {
-  if (rueda) return { asOf: new Date().toISOString(), status: estadoData912() };
   const feriados = await cargarFeriados().catch(() => new Set<string>(pais.feriadosRespaldo));
-  let dia = sumarDias(hoyAR(), -1);
-  while (!esHabil(dia, feriados)) dia = sumarDias(dia, -1);
+  const dia = ruedaAnterior(rueda, new Date(), feriados);
+  if (!dia) return { asOf: new Date().toISOString(), status: estadoData912() };
   return { asOf: new Date(`${dia}T17:00:00-03:00`).toISOString(), status: "close" };
 }
 const precio = (p: Panel[number] | undefined) => (p && p.c && p.c > 0 ? p.c : null);
@@ -141,7 +154,7 @@ export function normalizarCedears(panel: Panel, mep: Mep, ccl: Map<string, numbe
       const usd = m?.usd_bid && m.usd_ask ? (m.usd_bid + m.usd_ask) / 2 : null;
       return {
         ticker: p.symbol,
-        nombre: meta?.nombre ?? null,
+        nombre: meta?.nombre ?? NOMBRES_CEDEARS[p.symbol] ?? null,
         sector: meta?.sector ?? null,
         precioArs: precio(p)!,
         precioUsd: usd,
@@ -252,7 +265,7 @@ export async function cargarMercados() {
     ]);
     const cclMapa = new Map(ccl.filter((c) => c.CCL_mark && c.CCL_mark > 0).map((c) => [c.ticker_ar, c.CCL_mark!]));
     const [nombresCedears, nombresAcciones] = await Promise.all([
-      nombresFaltantes(cedears, CEDEARS, ["Q13677", "Q82059"]),
+      nombresFaltantes(cedears, { ...CEDEARS, ...NOMBRES_CEDEARS }, ["Q13677", "Q82059"]),
       nombresFaltantes(acciones, { ...PANEL_LIDER, ...ACCIONES_GENERAL }, ["Q891560"]),
     ]);
     const lista = normalizarCedears(cedears, mep, cclMapa).map((c) => ({ ...c, nombre: c.nombre ?? nombresCedears[c.ticker] ?? null }));

@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/config/site";
 import { hoyAR } from "@/lib/calculos";
-import { obtenerPesos } from "@/lib/data";
+import { obtenerCotizaciones, obtenerHistoricoDolar, obtenerMercados, obtenerNoticias, obtenerPesos } from "@/lib/data";
+import { esCripto } from "@/lib/data/servicios/fichas";
+import { fechaDeCambio, type FechasDelMapa } from "@/lib/fechas-del-mapa";
 import { fichasDelSitio } from "@/lib/fichas-del-sitio";
-import { inversores } from "@/lib/inversores/datos";
+import { inversores, ultimo } from "@/lib/inversores/datos";
 
 const RUTAS = [
   "/",
@@ -18,6 +20,7 @@ const RUTAS = [
   "/pesos/lecaps",
   "/pesos/simulador",
   "/mercados/bonos",
+  "/mercados/bonos/pagos",
   "/mercados",
   "/mercados/acciones",
   "/mercados/cripto",
@@ -32,6 +35,8 @@ const RUTAS = [
   "/calculadoras/que-hubiera-pasado",
   "/calculadoras/jubilacion",
   "/calculadoras/plazo-fijo",
+  "/calculadoras/plazo-fijo-dolares",
+  "/calculadoras/plazo-fijo-uva",
   "/calculadoras/tasas",
   "/calculadoras/inflacion",
   "/calculadoras/metas",
@@ -46,12 +51,30 @@ const RUTAS = [
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Las letras de la curva de hoy suman las licitaciones nuevas. Si las tasas no responden, quedan las de la tabla.
   // El mapa se rearma con las tasas (cada 15 minutos como mucho): una LECAP que vence sale sola y una nueva entra.
-  const pesos = await obtenerPesos().catch(() => null);
+  const [pesos, dolar, historico, mercados, noticias] = await Promise.all([
+    obtenerPesos().catch(() => null),
+    obtenerCotizaciones().catch(() => null),
+    obtenerHistoricoDolar().catch(() => null),
+    obtenerMercados().catch(() => null),
+    obtenerNoticias().catch(() => null),
+  ]);
+  const hoy = hoyAR();
   const letrasDelDia = pesos?.ok ? pesos.data.curva.letras : [];
-  const fichas = fichasDelSitio(hoyAR(), letrasDelDia).map((t) => `/activo/${t}`);
+  const fechas: FechasDelMapa = {
+    hoy,
+    dolar: dolar?.ok ? dolar.asOf : null,
+    historico: historico?.ok ? historico.asOf : null,
+    rueda: mercados?.ok ? mercados.asOf : null,
+    cuentas: pesos?.ok ? pesos.data.estados.cuentas.asOf : null,
+    fondos: pesos?.ok ? pesos.data.estados.fondos.asOf : null,
+    caucion: pesos?.ok ? pesos.data.estados.cauciones.asOf : null,
+    noticias: noticias?.ok ? (noticias.data.noticias[0]?.fecha ?? null) : null,
+    inversores: Object.fromEntries(inversores().map((i) => [i.slug, ultimo(i).presentado])),
+  };
+  const fichas = fichasDelSitio(hoy, letrasDelDia).map((t) => `/activo/${t}`);
+  // Google no mira ni la frecuencia ni la prioridad: solo la dirección y la fecha del último cambio, si es verdadera.
   return [...RUTAS, ...inversores().map((i) => `/mercados/inversores/${i.slug}`), ...fichas].map((r) => ({
     url: `${site.url}${r}`,
-    changeFrequency: r.startsWith("/dolar") || r === "/" ? "hourly" : "daily",
-    priority: r === "/" ? 1 : r.startsWith("/activo/") ? 0.6 : 0.7,
+    lastModified: fechaDeCambio(r, fechas, esCripto),
   }));
 }

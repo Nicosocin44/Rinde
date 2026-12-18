@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { tituloAccion, tituloBono, tituloLetra } from "@/lib/activos/titulos";
+import { tituloAccion, tituloBono, tituloCripto, tituloLetra, tituloSinDatos } from "@/lib/activos/titulos";
 import { FichaAccion } from "@/components/modules/activo/ficha-accion";
 import { FichaBonoVista } from "@/components/modules/activo/ficha-bono";
 import { FichaCriptoVista } from "@/components/modules/activo/ficha-cripto";
@@ -61,21 +61,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function titulos(c: Exclude<NonNullable<Awaited<ReturnType<typeof cargar>>>, { clase: "vencida" }>): Metadata {
-  if (!c.r.ok) return { title: "Activo" };
+  if (!c.r.ok) return tituloSinDatos(c.ticker, c.clase);
   switch (c.clase) {
-    case "cripto": {
-      const x = c.r.data.cripto;
-      const titulo = x.nombre.includes(x.simbolo) ? x.nombre : `${x.nombre} (${x.simbolo})`;
-      return { title: `${titulo} hoy: precio en pesos y dólares`, description: `${x.nombre}: precio en pesos y en dólares, dónde comprarlo más barato, gráfico, rendimiento y noticias.` };
-    }
-    case "bono": {
-      const b = c.r.data.bono;
-      return tituloBono(b);
-    }
-    case "lecap": {
-      const l = c.r.data.letra;
-      return tituloLetra(l);
-    }
+    case "cripto":
+      return tituloCripto(c.r.data.cripto);
+    case "bono":
+      return tituloBono(c.r.data.bono);
+    case "lecap":
+      return tituloLetra(c.r.data.letra);
     default:
       return tituloAccion(c.r.data);
   }

@@ -14,6 +14,7 @@ import { EscenaProblema } from "@/components/modules/inicio/historia/problema";
 import { EscenaRespuesta } from "@/components/modules/inicio/historia/respuesta";
 import { DondeRinde } from "@/components/modules/pesos/donde-rinde";
 import { DatosEstructurados } from "@/components/ui/datos-estructurados";
+import { Enlace } from "@/components/ui/enlace";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { site } from "@/config/site";
@@ -89,6 +90,10 @@ export default async function Inicio() {
           estado={pesosR.ok ? pesosR.status : "stale"}
           metodologia="/metodologia#donde-rinde"
         />
+        <p className="mt-6 max-w-2xl text-pretty text-text-2">
+          También podés ver cada una por separado: <Enlace href="/pesos/billeteras">billeteras virtuales</Enlace>, <Enlace href="/pesos/plazo-fijo">plazo fijo banco por banco</Enlace>,{" "}
+          <Enlace href="/pesos/lecaps">LECAPs</Enlace>, <Enlace href="/pesos/caucion">caución</Enlace> y <Enlace href="/pesos/fci">fondos money market</Enlace>.
+        </p>
       </section>
 
       {/* La historia. */}

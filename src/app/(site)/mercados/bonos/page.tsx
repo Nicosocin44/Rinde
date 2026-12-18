@@ -4,15 +4,21 @@ import { Bonos, TablaOns } from "@/components/modules/bonos/bonos";
 import { RankingBrokers } from "@/components/modules/brokers/ranking-brokers";
 import { Desplegable } from "@/components/modules/pesos/excluidos";
 import { Respuesta } from "@/components/modules/pesos/respuesta";
+import { Enlace } from "@/components/ui/enlace";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
-import { obtenerBonos, obtenerMacro } from "@/lib/data";
+import { fechasDePago } from "@/lib/bonos/pagos";
+import { hoyAR } from "@/lib/calculos";
+import { obtenerBonos, obtenerFeriados, obtenerMacro } from "@/lib/data";
 import { ajusteLogaritmico } from "@/lib/data/validacion";
 import { FUENTES, type BonoUsd } from "@/lib/data/types";
-import { porcentaje } from "@/lib/format";
+import { diaYMes, porcentaje } from "@/lib/format";
 
 export const revalidate = 30;
-export const metadata: Metadata = { title: "Bonos en dólares y ONs: TIR, duration y flujos", description: "Bonares y Globales con TIR, duration, paridad y calculadora de flujos. Obligaciones negociables." };
+export const metadata: Metadata = {
+  title: "Bonos en dólares hoy: precio, TIR y cuánto pagan",
+  description: "Cotización del AL30, el GD30 y los demás Bonares y Globales: precio, TIR, paridad y calculadora de cobros. Y las obligaciones negociables que operaron hoy.",
+};
 
 /** Curva por ley: y = a + b·ln(duration). Redondeada para que servidor y cliente dibujen exactamente lo mismo. */
 function curva(bonos: BonoUsd[]) {
@@ -28,7 +34,8 @@ function curva(bonos: BonoUsd[]) {
 }
 
 export default async function BonosPage() {
-  const [r, m] = await Promise.all([obtenerBonos(), obtenerMacro()]);
+  const [r, m, feriados] = await Promise.all([obtenerBonos(), obtenerMacro(), obtenerFeriados()]);
+  const pago = fechasDePago(hoyAR(), feriados, 1)[0];
   return (
     <>
       <div>
@@ -45,6 +52,12 @@ export default async function BonosPage() {
                 <>
                   Los de ley Nueva York (Globales) suelen rendir menos que los de ley argentina (Bonares) porque se perciben más protegidos.
                   {m.ok && m.data.riesgoPais && ` El riesgo país está en ${m.data.riesgoPais.valor} puntos.`}
+                  {pago && (
+                    <>
+                      {" "}
+                      El próximo pago es el {diaYMes(pago.fecha)}: mirá <Enlace href="/mercados/bonos/pagos">cuánto paga cada bono</Enlace> con los nominales que tenés.
+                    </>
+                  )}
                 </>
               }
             />
@@ -54,7 +67,7 @@ export default async function BonosPage() {
                 ajustes={{ ny: curva(r.data.bonos.filter((b) => b.ley === "Nueva York")), local: curva(r.data.bonos.filter((b) => b.ley === "Argentina")) }}
               />
             </Suspense>
-            <SourceNote className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#bonos">
+            <SourceNote conFuente className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#bonos">
               <span aria-hidden>·</span>
               <span>Precio de la especie en dólares (D), por 100 nominales originales · liquidación 24 h</span>
             </SourceNote>

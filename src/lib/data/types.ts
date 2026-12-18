@@ -36,6 +36,7 @@ export const FUENTES = {
   wikipedia: { id: "wikipedia", name: "Wikipedia", url: "https://es.wikipedia.org" },
   binance: { id: "binance", name: "Binance", url: "https://www.binance.com" },
   yahoo: { id: "yahoo", name: "Yahoo Finance", url: "https://finance.yahoo.com" },
+  finanzas: { id: "finanzas", name: "Secretaría de Finanzas", url: "https://www.argentina.gob.ar/economia/finanzas/licitaciones" },
   indec: { id: "indec", name: "INDEC", url: "https://www.indec.gob.ar/indec/web/Calendario-Fecha-0" },
   fed: { id: "fed", name: "Reserva Federal", url: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" },
   nasdaq: { id: "nasdaq", name: "Nasdaq", url: "https://www.nasdaq.com/market-activity/earnings" },

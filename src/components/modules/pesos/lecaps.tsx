@@ -132,7 +132,7 @@ export function CalculadoraLecap({ l, liquidacion }: { l: Lecap; liquidacion: st
           { etiqueta: "Valor final", valor: numero(l.vf, 3) },
         ]}
         resultado={pesos(c.cobro.toNumber())}
-        fuente="Precio: data912 (BYMA, con demora). Valor final: tabla propia"
+        fuente={`Precio: data912 (BYMA, con demora). Valor final: ${l.vfEstimado ? "estimado" : "Secretaría de Finanzas"}`}
         ancla="/metodologia#lecaps"
       />
       <p className="text-micro">

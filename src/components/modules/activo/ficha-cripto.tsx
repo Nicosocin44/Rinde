@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Preguntas } from "@/components/modules/preguntas";
 import { PageHeader } from "@/components/shell/page-header";
 import { SourceNote } from "@/components/ui/frescura";
 import { ProviderMark } from "@/components/ui/provider-mark";
@@ -6,6 +7,7 @@ import { aPesos, compactar, hoyAR, maximaCaida, primaContraMep, rango, rendimien
 import type { FichaCripto } from "@/lib/data/servicios/fichas";
 import { FUENTES, type EstadoDato } from "@/lib/data/types";
 import { dolares, fechaCorta, numero, pesos, porcentaje } from "@/lib/format";
+import { preguntasCripto } from "@/lib/preguntas/cripto";
 import { BotonComparar } from "./comparar-boton";
 import { AvisoActivo, SeguirActivo } from "./seguir";
 import type { SerieGrafico } from "./grafico";
@@ -141,7 +143,7 @@ export function FichaCriptoVista({ f, asOf, estado }: { f: FichaCripto; asOf: st
               Dónde comprar más barato
             </h2>
             <Link href={estable ? `/dolar/comprar?activo=${c.simbolo}` : "/mercados/cripto"} className="text-chico text-text-2 underline decoration-border-strong decoration-dotted underline-offset-4 hover:text-text">
-              Ver el ranking completo
+              {estable ? "Ver dónde conviene comprar dólares hoy" : "Ver el precio en todos los exchanges"}
             </Link>
           </div>
           <div className="relative overflow-x-auto">
@@ -174,6 +176,12 @@ export function FichaCriptoVista({ f, asOf, estado }: { f: FichaCripto; asOf: st
           <p className="mt-2 text-micro text-text-3">Precios finales con comisiones, según CriptoYa. Ordenado solo por precio de compra.</p>
         </section>
       )}
+
+      <Preguntas
+        id="preguntas-cripto"
+        titulo={c.simbolo === "USDT" ? "El dólar cripto, en pocas palabras" : `Comprar ${c.simbolo === "USDC" ? "USDC" : c.nombre} desde Argentina`}
+        preguntas={preguntasCripto({ cripto: c, precioUsd, mep: f.mep })}
+      />
 
       <TablaRendimiento
         anio={hoy.slice(0, 4)}
@@ -208,6 +216,7 @@ export function FichaCriptoVista({ f, asOf, estado }: { f: FichaCripto; asOf: st
       <Parecidos titulo="Otras cripto" items={OTRAS.filter((o) => o.ticker !== c.simbolo).map((o) => ({ ticker: o.ticker, nombre: o.nombre, valor: "Ver ficha" }))} />
 
       <SourceNote
+        conFuente
         className="mt-12"
         fuentes={[FUENTES.criptoya, ...(estable ? [] : [FUENTES.binance]), FUENTES.argentinadatos, ...(f.acerca ? [FUENTES.wikipedia] : [])]}
         actualizado={asOf}

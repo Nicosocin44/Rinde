@@ -8,7 +8,7 @@ import { FUENTES } from "@/lib/data/types";
 import { fechaCorta, porcentaje } from "@/lib/format";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Fondos money market: rendimiento hoy", description: "Rendimiento de los fondos de dinero en pesos, calculado desde la cuotaparte." };
+export const metadata: Metadata = { title: "Fondos money market: rendimiento hoy", description: "Cuánto rinden hoy los fondos money market en pesos, calculado con el valor de la cuotaparte de cada uno, para comparar con billeteras y plazos fijos." };
 
 export default async function Fondos() {
   const r = await obtenerPesos();
@@ -31,7 +31,7 @@ export default async function Fondos() {
         }
       />
       <TablaFondos fondos={fondos} />
-      <SourceNote className="mt-6" fuentes={[FUENTES.cnv, FUENTES.argentinadatos]} actualizado={r.data.estados.fondos.asOf} estado="close" metodologia="/metodologia#fci">
+      <SourceNote conFuente className="mt-6" fuentes={[FUENTES.cnv, FUENTES.argentinadatos]} actualizado={r.data.estados.fondos.asOf} estado="close" metodologia="/metodologia#fci">
         <span aria-hidden>·</span>
         <span>Una clase por fondo (la de acceso minorista)</span>
       </SourceNote>

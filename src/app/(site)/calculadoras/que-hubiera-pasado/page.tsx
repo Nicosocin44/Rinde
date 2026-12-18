@@ -16,7 +16,7 @@ export default async function Page() {
   const r = await obtenerQueHubiera();
   return (
     <>
-      <h2 className="mb-8 text-h2">Si hace un tiempo ponías tu plata en algo, ¿cuánto tendrías hoy?</h2>
+      <h1 className="mb-8 text-h2">Si hace un tiempo ponías tu plata en algo, ¿cuánto tendrías hoy?</h1>
       {r.ok ? (
         <QueHubiera datos={r.data} activos={ACTIVOS_QH.map((a) => ({ ticker: a.ticker, nombre: a.nombre }))} />
       ) : (

@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { HistorialPlazoFijo } from "@/components/modules/pesos/historial-tasas";
 import { Respuesta } from "@/components/modules/pesos/respuesta";
 import { TablaPlazoFijo } from "@/components/modules/pesos/tablas";
+import { Preguntas } from "@/components/modules/preguntas";
+import { Enlace } from "@/components/ui/enlace";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { interesPlazoFijo } from "@/lib/calculos";
 import { obtenerPesos } from "@/lib/data";
 import { FUENTES } from "@/lib/data/types";
 import { pesos } from "@/lib/format";
+import { preguntasPlazoFijo } from "@/lib/preguntas/pesos";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Plazo fijo: tasas por banco hoy", description: "Tasa de plazo fijo de cada banco a 30, 60, 90, 180 y 365 días, con la TEA y lo que ganás." };
+export const metadata: Metadata = {
+  title: "Tasas de plazo fijo hoy, banco por banco",
+  description: "Qué banco paga más por un plazo fijo hoy: la tasa de cada uno a 30, 60, 90, 180 y 365 días, si hace falta ser cliente y cómo fue cambiando.",
+};
 
 export default async function PlazoFijo() {
   const r = await obtenerPesos();
@@ -29,16 +34,19 @@ export default async function PlazoFijo() {
           tna && (
             <>
               Con $ 1.000.000 a 30 días cobrás {pesos(interesPlazoFijo(1_000_000, tna, 30).toNumber())} de intereses.{" "}
-              <Link href="/calculadoras/plazo-fijo" className="text-accent hover:underline">
-                Calculá con tu monto
-              </Link>
+              <Enlace href="/calculadoras/plazo-fijo">Calculá cuánto te da con tu monto</Enlace>.
             </>
           )
         }
       />
       <TablaPlazoFijo bancos={bancos} />
+      <p className="mt-6 max-w-2xl text-pretty text-text-2">
+        Son las tasas en pesos. También podés hacer la cuenta de un <Enlace href="/calculadoras/plazo-fijo-uva">plazo fijo UVA</Enlace>, que sigue a la inflación, o de un{" "}
+        <Enlace href="/calculadoras/plazo-fijo-dolares">plazo fijo en dólares</Enlace>.
+      </p>
       <HistorialPlazoFijo />
-      <SourceNote className="mt-6" fuentes={[FUENTES.argentinadatos, FUENTES.bcra]} actualizado={r.data.estados.plazosFijos.asOf} estado={r.data.estados.plazosFijos.ok ? "close" : "stale"} metodologia="/metodologia#plazo-fijo">
+      <Preguntas id="preguntas-plazo-fijo" titulo="Antes de hacer un plazo fijo" preguntas={preguntasPlazoFijo(bancos)} />
+      <SourceNote conFuente className="mt-8" fuentes={[FUENTES.argentinadatos, FUENTES.bcra]} actualizado={r.data.estados.plazosFijos.asOf} estado={r.data.estados.plazosFijos.ok ? "close" : "stale"} metodologia="/metodologia#plazo-fijo">
         <span aria-hidden>·</span>
         <span>Tasas informadas al BCRA por cada banco · depósitos garantizados por SEDESA</span>
       </SourceNote>

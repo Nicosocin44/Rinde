@@ -9,7 +9,7 @@ import { FUENTES } from "@/lib/data/types";
 import { fechaCorta } from "@/lib/format";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Caución: tasas por plazo", description: "Cuánto paga hoy la caución colocadora en pesos a cada plazo, cuánto te queda en mano y en qué brokers podés colocar." };
+export const metadata: Metadata = { title: "Tasa de caución hoy: cuánto paga cada plazo", description: "Cuánto paga hoy la caución colocadora en pesos a cada plazo, cuánto te queda en mano y en qué brokers podés colocar." };
 
 export default async function CaucionPage() {
   const r = await obtenerPesos();
@@ -34,7 +34,7 @@ export default async function CaucionPage() {
         contexto="La caución colocadora se opera desde un broker: le prestás plata a otro inversor que deja títulos en garantía, y el mercado garantiza la devolución. Los plazos van de 1 día a unos meses."
       />
       <TablaCauciones cauciones={lista} />
-      <SourceNote className="mt-6" fuentes={[FUENTES[fuente ?? "argentinadatos"]]} actualizado={ultimaRueda} estado={vigente ? "close" : "stale"} metodologia="/metodologia#caucion" />
+      <SourceNote conFuente className="mt-6" fuentes={[FUENTES[fuente ?? "argentinadatos"]]} actualizado={ultimaRueda} estado={vigente ? "close" : "stale"} metodologia="/metodologia#caucion" />
       {/* Cuánto cobra cada broker por colocar en caución (punto 32). */}
       <RankingBrokers clase="caucion" titulo="Dónde colocar en caución" />
     </>

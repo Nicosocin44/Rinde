@@ -37,6 +37,8 @@ Fuente externa ──► Adapter (fetch + timeout + reintento) ──► Schema 
 | Histórico del dólar | **ArgentinaDatos** | `GET https://api.argentinadatos.com/v1/cotizaciones/dolares` y por casa | — |
 | Dólar por app, banco y exchange (USD, USDT, USDC) y comisiones | **CriptoYa** | Base `https://criptoya.com/api`: cotización por exchange, cotización general, comisiones de retiro, dólar y bancos. Paths en `docs.criptoya.com/argentina`. **Límite: 120 req/min; actualiza cada minuto** | comparadolar.ar (no se conoce API pública: evaluar contacto) |
 | Plazo fijo por banco | **ArgentinaDatos** | Doc: *finanzas → tasas → plazo fijo* (también UVA con pago periódico, UVA precancelable y depósitos a 30 días) | BCRA (comparador de tasas) |
+| Plazo fijo en dólares, promedio de todos los bancos | **BCRA** v4.0 | Variables 1213 (30 días) y 1214 (60 días o más), en % y por día hábil. Saltan mucho: se promedian cinco días | — |
+| Plazo fijo en dólares y UVA, por banco | **ArgentinaDatos** | `/finanzas/tasas/plazoFijoUsd` (3 bancos), `plazoFijoUvaPagoPeriodico` (1) y `plazoFijoPrecancelable` (4, en UVA) al 17/12/2026. **No están todos:** falta el Nación en dólares, que paga más. Nunca decir "el que más paga". El Provincia coincide con su tarifario oficial | — |
 | Rendimientos de billeteras cripto (USDT, USDC, ARS) | **ArgentinaDatos** | `GET /v1/finanzas/rendimientos` y `/{entidad}` (buenbit, fiwind, letsbit, belo, lemoncash, ripio) | CriptoYa |
 | Cuentas remuneradas en pesos (Ualá, Naranja X, etc.) | **Tabla manual** `data/ar/cuentas-remuneradas.ts` | Con "verificado el dd/mm" visible | Buscar fuente estructurada (fase 2) |
 | Cuentas remuneradas en USD | **ArgentinaDatos** | Doc: *finanzas → tasas → cuentas remuneradas USD* | — |
@@ -64,8 +66,10 @@ Fuente externa ──► Adapter (fetch + timeout + reintento) ──► Schema 
 
 | Archivo | Contenido | Fuente |
 |---|---|---|
-| `data/ar/lecaps.ts` | ticker, tipo (LECAP / BONCAP), fecha de emisión, vencimiento, TEM de emisión, **valor final por 100 VN**, `vfEstimado` | Comunicados de licitación del Ministerio de Economía. Si no se encuentra el valor oficial, estimarlo con la TEM de emisión y marcar `vfEstimado: true` (la UI lo indica) |
-| `data/ar/bonos-usd.ts` | AL/GD y demás soberanos USD (incluidos los emitidos en 2025–2026 que coticen): ley, cronograma de cupones y amortizaciones | Prospectos oficiales. Verificar contra al menos una fuente pública |
+| `data/ar/lecaps.ts` | ticker, tipo (LECAP / BONCAP), vencimiento, **valor final por 100 VN**, `vfEstimado` | Sale de `licitaciones.ts` (§5.3); un test lo verifica |
+| `data/ar/licitaciones.ts` | Por letra: fecha de emisión, TEM que capitaliza, cada licitación (precio de corte, TIREA, monto) y una nota propia | Comunicados "Llamado a licitación" y "Resultado de la licitación" de la Secretaría de Finanzas (argentina.gob.ar/noticias). **Se carga a mano en cada licitación, dos por mes** |
+| `data/ar/bonos-usd.ts` | AL/GD y demás soberanos USD (incluidos los emitidos en 2025–2026 que coticen): ley, cronograma de cupones y amortizaciones | Anexos del Decreto 676/2020; `tests/pagos-bonos.test.ts` compara los 11 bonos |
+| `data/ar/depositos.ts` | Plazos mínimos y tope de la garantía de los depósitos | Textos ordenados del BCRA. **Cambian por comunicación:** revisarlos cuando salga una |
 | `data/ar/bonos-cer.ts` | Ticker, vencimiento, CER base, cronograma | Prospectos |
 | `data/ar/proveedores.ts` | id, nombre, tipo, regulador (BCRA / CNV / PSP), garantía de depósitos, opera 24/7, sitio, color del monograma | Investigación propia |
 | `data/ar/calendario.ts` | Fechas de publicación del IPC (INDEC) y licitaciones del Tesoro | Calendarios oficiales |
@@ -120,6 +124,8 @@ Todas en `src/lib/calculos/`, con decimal.js, documentadas con JSDoc y con un ej
 - Tasa real: `r = (1 + nominal) / (1 + inflación) − 1`
 - **Comparaciones del comparador y del simulador: siempre en TEA**, para que plazo fijo, billetera y LECAP sean comparables.
 - Ganancia en el período para el widget "¿Dónde rinde más?": `G = monto × ((1 + TEA)^(d/365) − 1)`.
+- Dólares contra pesos: la suba del dólar que los iguala es `(1 + TNA_pesos × d/365) / (1 + TNA_dólares × d/365) − 1`.
+- **UVA:** del 16 de un mes al 15 del siguiente sube con la inflación del mes anterior, repartida por día. El BCRA la publica hasta el 15 que viene; después, `UVA_final = última UVA × Π(1 + π_esperada)^(fracción del tramo)`. Cobro: `C × UVA_final / UVA_hoy × (1 + TNA_extra × d/365)`. Verificado con las UVA publicadas: menos de 0,1 % de diferencia.
 - Diferencia mensual para los insights: `ΔG_mes = monto × ((1 + TEA_b)^(30/365) − (1 + TEA_a)^(30/365))`.
 
 ### 5.2 FCI money market (desde la cuotaparte)
@@ -136,6 +142,8 @@ Con `VF` = valor final por 100 VN, `P` = precio por 100 VN y `d` = días corrido
 - TEA (TIREA): `(VF / P)^(365/d) − 1`
 - TEM: `(VF / P)^(30/d) − 1`
 - Calculadora: "pongo $X hoy" → nominales = `X / (P/100)` → cobro al vencimiento = `nominales × VF/100`.
+- **Valor final oficial:** `VF = 100 × (1 + TEM de emisión)^(n/30)`, con `n` = días 30/360 de la emisión al vencimiento (la base que fija cada llamado). Verificado con las TIREA oficiales de siete reaperturas: `(VF/P)^(360/n) − 1` da lo mismo al centésimo.
+- **Historia de la tasa:** solo con ruedas que se liquidan al día siguiente. Un viernes o la víspera de un feriado, `d` es varios días más corto y la TEA de la misma letra da de 1 a 3 puntos más.
 
 ### 5.4 Bonos CER
 

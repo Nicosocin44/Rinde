@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { GARANTIA_DEPOSITOS } from "@data/ar/depositos";
 import { pais } from "@/config/countries/ar";
 import { Documento, Formula, type Seccion } from "@/components/modules/contenido/documento";
 import { PageHeader } from "@/components/shell/page-header";
 import { site } from "@/config/site";
 import { FUENTES } from "@/lib/data/types";
+import { pesos } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Metodología: fuentes, fórmulas y criterios", description: "De dónde sale cada número, cómo lo calculamos y cómo ordenamos los rankings." };
 
@@ -14,7 +16,8 @@ const FUENTES_TABLA = [
   { f: FUENTES.data912, que: "Precios de BYMA con demora: LECAPs, BONCAPs, bonos, ONs, CEDEARs, acciones, MEP y CCL implícitos, históricos diarios", frec: "Cada 1 a 15 minutos" },
   { f: FUENTES.criptoya, que: "Dólar por banco y casa de cambio; USDT, USDC, BTC y ETH por exchange, con comisiones", frec: "Cada minuto" },
   { f: FUENTES.comparadolar, que: "Dólar oficial por banco, billetera y casa de cambio (las que CriptoYa no tiene o tiene desactualizadas)", frec: "Cada 1 a 5 minutos" },
-  { f: FUENTES.bcra, que: "Estadísticas monetarias v4.0 (reservas, BADLAR, TAMAR, CER, UVA)", frec: "Cada 6 horas" },
+  { f: FUENTES.finanzas, que: "Licitaciones del Tesoro: emisión, tasa, precio de corte y montos de cada LECAP y BONCAP", frec: "En cada licitación (a mano)" },
+  { f: FUENTES.bcra, que: "Estadísticas monetarias v4.0 (reservas, BADLAR, TAMAR, CER, UVA y tasas de los plazos fijos en dólares)", frec: "Cada 6 horas" },
   { f: { name: "Binance", url: "https://www.binance.com" }, que: "Histórico semanal de BTC y ETH en dólares (para valuar carteras)", frec: "Diario" },
 ];
 
@@ -122,8 +125,45 @@ Tasa real                                        = (1 + nominal) / (1 + inflaci�
         <p>Usamos la TNA que cada banco informa al BCRA. La columna principal es la tasa para clientes a 30 días; también mostramos la de no clientes cuando existe.</p>
         <Formula>{`Intereses = capital × TNA × días / 365`}</Formula>
         <p>
-          Los depósitos en pesos están cubiertos por la garantía de SEDESA hasta {new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(pais.garantiaDepositos.monto)} por persona y
-          por entidad (valor revisado el {pais.garantiaDepositos.revisado.split("-").reverse().join("/")}).
+          Los depósitos están cubiertos por la garantía de SEDESA hasta {pesos(GARANTIA_DEPOSITOS, 0)} por persona y por entidad, sumando capital, intereses y ajustes (
+          <a href="https://www.bcra.gob.ar/archivos/Pdfs/texord/t-seggar.pdf" target="_blank" rel="noopener noreferrer">
+            norma del Banco Central
+          </a>
+          , vigente desde el 01/04/2026 y revisada el 17/12/2026).
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "plazo-fijo-dolares",
+    titulo: "Plazo fijo en dólares",
+    contenido: (
+      <>
+        <p>
+          La tasa que sugerimos es el promedio de todos los bancos, que publica el Banco Central todos los días: a 30 días (variable 1213) o a 60 días o más (variable 1214). Como cambia mucho de un día a otro, promediamos los
+          últimos cinco días informados. La tabla por banco sale de ArgentinaDatos, que hoy reúne solo algunos: por eso no decimos cuál es el que más paga.
+        </p>
+        <Formula>{`Intereses = capital × TNA × días / 365
+Suba del dólar que iguala = (1 + TNA en pesos × días / 365) / (1 + TNA en dólares × días / 365) − 1`}</Formula>
+        <p>La comparación usa la mejor TNA en pesos de hoy para el mismo plazo. No cuenta la diferencia entre el precio de compra y el de venta del dólar.</p>
+      </>
+    ),
+  },
+  {
+    id: "plazo-fijo-uva",
+    titulo: "Plazo fijo UVA",
+    contenido: (
+      <>
+        <p>
+          La UVA la publica el Banco Central (variable 31) hasta el 15 del mes que viene. Del 16 de un mes al 15 del siguiente sube con la inflación del mes anterior, repartida por día. De ahí en adelante la proyectamos con la
+          inflación mensual que elijas; sugerimos el promedio de los próximos meses del REM.
+        </p>
+        <Formula>{`UVA final = última UVA publicada × (1 + inflación mensual)^(tramos del 16 al 15 que faltan)
+Cobro = monto × (UVA final / UVA de hoy) × (1 + TNA extra × días / 365)
+Inflación que iguala: la que hace que el cobro sea el de un plazo fijo común al mismo plazo`}</Formula>
+        <p>
+          El interés extra lo pone cada banco, así que en la calculadora arranca en 0 % y lo cambiás vos. La tabla por banco sale de ArgentinaDatos y no los tiene a todos. Dejamos afuera las tasas en las que la TNA y la TEA que informa
+          la fuente no coinciden entre sí.
         </p>
       </>
     ),
@@ -170,7 +210,14 @@ Cobro al vencimiento = (monto / (P / 100)) × VF / 100`}</Formula>
           <li>Las vencidas se excluyen. Las que vencen en {pais.lecaps.minHabilesCurva} días hábiles o menos se muestran, pero quedan fuera de la curva: su tasa anualizada explota.</li>
           <li>Las que no operaron en el día quedan fuera de la curva.</li>
           <li>La curva se ajusta con el modelo de Nelson-Siegel. Un punto a más de {pais.lecaps.desviosAtipico} desvíos del ajuste se marca como atípico.</li>
-          <li>Valor final: hoy lo derivamos del precio y la TEA publicados (diferencia menor al 0,01 % contra el oficial) y lo rotulamos como estimado. Lo vamos a reemplazar por el valor oficial de cada licitación.</li>
+          <li>
+            Valor final: 100 × (1 + tasa mensual de emisión)^(días / 30), con la tasa y la fecha que publicó la Secretaría de Finanzas y meses de 30 días, como fija cada emisión. Con ese valor, la
+            tasa de cada reapertura nos da la misma que informó el Ministerio. Si una letra es tan nueva que todavía no la cargamos, lo derivamos del precio y la TEA publicados y dice «estimado».
+          </li>
+          <li>
+            Cómo cambió la tasa de cada letra: con los cierres que guardamos desde el 18 de noviembre de 2026. Comparamos solo las ruedas que se pagan al día siguiente: un viernes o antes de un feriado, la
+            misma letra muestra una tasa más alta porque se paga varios días después.
+          </li>
         </ul>
       </>
     ),
@@ -274,12 +321,16 @@ Brecha = tipo de cambio / oficial − 1`}</Formula>
     titulo: "Bonos en dólares",
     contenido: (
       <>
-        <p>Usamos el precio de la especie en dólares MEP (terminada en D), por 100 nominales originales, que en BYMA incluye el cupón corrido. Los flujos salen de los prospectos del canje 2020.</p>
+        <p>Usamos el precio de la especie en dólares MEP (terminada en D), por 100 nominales originales, que en BYMA incluye el cupón corrido. Los flujos salen de las condiciones de emisión del canje 2020 (anexos del Decreto 676/2020).</p>
         <Formula>{`TIR: resolver P = Σ flujo_i / (1 + TIR)^(t_i)   (t_i en años, actual/365, desde la liquidación)
 Duration (Macaulay) = Σ t_i × VP(flujo_i) / P
 Valor técnico = valor residual + intereses corridos
 Paridad = P / valor técnico`}</Formula>
         <p>La TIR se resuelve con Newton-Raphson y bisección de respaldo. La curva de cada ley es un ajuste logarítmico de la TIR contra la duration.</p>
+        <p>
+          En los pagos de cada bono, el interés es la tasa del tramo sobre el capital que falta devolver, con meses de 30 días y años de 360. Si la fecha no es hábil, mostramos el primer día hábil que sigue, sin sumar intereses
+          por la espera.
+        </p>
       </>
     ),
   },

@@ -6,7 +6,10 @@ import { obtenerCripto } from "@/lib/data";
 import { FUENTES } from "@/lib/data/types";
 
 export const revalidate = 30;
-export const metadata: Metadata = { title: "Cripto: Bitcoin, Ether, USDT y USDC en pesos", description: "Precio de las principales criptomonedas en pesos y dólares, y dónde conviene comprarlas." };
+export const metadata: Metadata = {
+  title: "Criptomonedas hoy: precio en pesos y dónde comprar",
+  description: "Cotización de Bitcoin, Ethereum, USDT y USDC hoy en pesos y en dólares, y en qué exchange sale más barata cada una, con las comisiones incluidas.",
+};
 
 export default async function CriptoPage() {
   const r = await obtenerCripto();
@@ -14,7 +17,7 @@ export default async function CriptoPage() {
   return (
     <>
       <VistaCripto criptos={r.data} />
-      <SourceNote className="mt-6" fuentes={[FUENTES.criptoya]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#dolar" />
+      <SourceNote conFuente className="mt-6" fuentes={[FUENTES.criptoya]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#dolar" />
     </>
   );
 }

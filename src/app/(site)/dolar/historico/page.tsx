@@ -7,7 +7,7 @@ import { obtenerHistoricoDolar } from "@/lib/data";
 import { FUENTES, type PuntoSerie } from "@/lib/data/types";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Histórico del dólar y brecha", description: "Evolución del dólar MEP, oficial y blue, y de la brecha cambiaria." };
+export const metadata: Metadata = { title: "Dólar histórico: MEP, blue y oficial, con la brecha", description: "A cuánto estuvo el dólar MEP, el blue y el oficial en cada fecha, en un gráfico, con la brecha cambiaria entre el MEP y el oficial." };
 
 /** Para no mandar miles de puntos: diario los últimos 2 años, semanal antes. */
 function compactar(serie: PuntoSerie[]): SerieCompacta {
@@ -21,7 +21,7 @@ export default async function Historico() {
   return (
     <>
       <HistoricoDolar series={{ mep: compactar(r.data.mep), oficial: compactar(r.data.oficial), blue: compactar(r.data.blue) }} brecha={compactar(r.data.brecha)} />
-      <SourceNote className="mt-6" fuentes={[FUENTES.argentinadatos]} actualizado={r.asOf} estado={r.status} />
+      <SourceNote conFuente className="mt-6" fuentes={[FUENTES.argentinadatos]} actualizado={r.asOf} estado={r.status} />
     </>
   );
 }

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el botón Pro abre el cartel aunque el navegador crea que ya tenés Pro (rama `pro-boton`).
+> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, Google conoce 216 CEDEARs más (rama `mapa-cedears`).
 
 ## Cómo verlo
 
@@ -11,6 +11,23 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## Google conoce 216 CEDEARs más (rama `mapa-cedears`, 16/12/2026)
+
+> En Search Console, la ficha de NBIS aparecía seguido en Google sin estar en el mapa del sitio. Faltaban casi todas: el mapa solo tenía los 61 de la lista curada.
+
+- **El mapa del sitio pasa de 197 a 413 direcciones.** Entran los CEDEARs con 20 operaciones o más en la rueda del 16/12, entre ellos Micron, ASML, IBM, Anthropic, SpaceX y los fondos por sector. Están en `data/ar/cedears-nombres.ts`.
+- **Cada uno con su nombre,** del listado oficial de BYMA. Lista aparte de la curada, porque de esa salen los sectores, el calendario y qué empresa nombra cada noticia.
+- **Corregido: fichas con los datos de otra empresa.** Algunos códigos de BYMA son de otra empresa en Estados Unidos. La ficha de TEN (Tenaris) decía "Tenneco" y buscaba el precio y los balances de una naviera. Ahora hay 13 equivalencias más, verificadas por precio: precio en pesos × ratio ÷ precio allá da el mismo dólar en todas.
+- **Logos:** Tenaris tenía el de Tenneco y Adecoagro el de otra empresa. Tenaris y Bank of America llevan el suyo; Adecoagro queda con el monograma hasta tener el correcto.
+- **Descripciones:** los 45 fondos nuevos tienen la suya, escrita por nosotros. La de Bank of America decía "miniaturadeimagen", un resto de Wikipedia: ahora un texto así se descarta y se usa el perfil de la empresa.
+- **Tests:** 7 nuevos. Comprueban que cada CEDEAR esté en el listado de BYMA, que no haya nombres repetidos y que no entren las especies en dólares (GOGLD es GOOGL).
+
+### Decisiones para revisar
+- **El corte de 20 operaciones** es de una sola rueda. Los otros 140, más o menos, casi no se operan: sus fichas andan, pero no se las avisamos a Google.
+
+### Queda pendiente
+- **En las tablas de /mercados aparecen especies en dólares como si fueran pesos:** GOGLD figura a "$ 4,93" y en acciones pasa con TGN4D, TGSUD y TECOD. Ya estaba así antes de este cambio.
 
 ## El botón Pro abre el cartel aunque el navegador crea que ya tenés Pro (rama `pro-boton`, 16/12/2026)
 
@@ -31,6 +48,56 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **El nombre ya estaba declarado** en el Inicio desde el 16/12 ("Rinde"; si Google no lo acepta, "Dónde Rinde"), como pide Google.
 - **Pero había un error del 15/12:** el Inicio publicado decía que su dirección era `/index` (el nombre que usa Vercel por dentro) en vez de la raíz del sitio. Google toma el nombre del sitio de la raíz, así que lo podía confundir. Ahora la dirección va escrita. Miramos otras nueve páginas en vivo y están bien.
 - **Lo decide Google:** puede tardar de unos días a varias semanas. Si en un mes sigue el dominio, la alternativa es poner "Dónde Rinde" como nombre principal, que coincide con la dirección web.
+
+## Subir posiciones en Google (rama `seo-posicionamiento`, 17/12/2026)
+
+> Benja: "Que Rinde suba posiciones en Google y gane más clics orgánicos. Trabajá con datos, no con suposiciones".
+
+El análisis, el antes y el después de cada título, la competencia y el plan de 8 semanas están en `docs/seo-posicionamiento.md`. Nuestras cifras de búsqueda no se suben: el repositorio es público.
+
+- **Títulos y descripciones nuevos** en 12 páginas y en todas las fichas, con las palabras que la gente busca. En las fichas de empresas, primero el nombre: "Arm Holdings (ARM) hoy: acción y CEDEAR en pesos".
+- **Tres páginas nuevas:** cuánto pagan los bonos en dólares y cuándo, plazo fijo en dólares y plazo fijo UVA. Las dos últimas muestran lo que publica cada banco.
+- **Preguntas con la respuesta calculada** en plazo fijo, billeteras, LECAPs y cripto.
+- **Enlaces entre páginas:** el pie tiene cuatro columnas con las páginas que más se buscan, y el Inicio, Dólar y Bonos llevan a ellas.
+- **Corregido: la garantía de los depósitos.** Metodología decía $ 25.000.000 y desde el 01/04/2026 son $ 50.000.000 (BCRA, "A" 8407).
+- **Los cronogramas de los 11 bonos,** verificados con los anexos del Decreto 676/2020.
+- **Contraste:** el texto gris de las filas destacadas no llegaba al mínimo de accesibilidad.
+- **`scripts/seo-oportunidades.py`** rehace el análisis con cada export de Search Console.
+- **Tests:** pagos de bonos, UVA, dólares, tasas por banco, preguntas y títulos.
+
+### Decisiones para revisar
+- **Cada página de datos dice su fuente y el día, en una sola línea.** Cambia el pedido del 18/11 de no mostrar fuentes. Es para que confíe quien llega desde Google sin conocernos.
+- **`/pesos` lleva a Billeteras de forma permanente.** Si algún día vuelve a ser una página, Google va a tardar en notarlo.
+- **En los CEDEARs, el título empieza con la empresa** y ya no con "CEDEAR": se busca mucho más así.
+- **Sin la marca de preguntas frecuentes para Google:** dejó de mostrarlas el 7/5/2026.
+- **En dólares y UVA no decimos qué banco paga más:** la fuente no los tiene a todos, y el Nación, que falta, paga más en dólares.
+
+### Queda pendiente
+- **Las fichas se arman de cero en cada visita,** aunque tienen puesto que se guarden 30 segundos. Guardarlas las hace más rápidas y baja el consumo de Vercel. A cambio, si nadie abrió una en un rato, la primera persona ve el precio anterior unos segundos. Está probado en local: falta decidirlo.
+
+## Auditoría SEO: Google ya lee el sitio entero (rama `seo-tecnico`, 17/12/2026)
+
+> Benja: "Necesito que Rinde indexe bien en Google y empiece a posicionar mejor".
+
+El detalle, con el antes y el después, lo pendiente y la checklist de Search Console, está en `docs/seo-auditoria.md`.
+
+- **Las páginas "sin indexar" de Search Console no son un problema:** archivos, versiones con parámetros, dos direcciones que no existen y dos páginas que ya están en Google.
+- **"Dónde comprar" y "Noticias" vienen completas en la página.** Antes se dibujaban con JavaScript y Google las leía casi vacías.
+- **Los precios se leen de corrido.** Antes cada dígito llevaba escondida la columna del 0 al 9. Los dígitos vuelven a rodar cuando cambia el precio.
+- **Cada página tiene su título principal y sus migas,** y las fichas le dan a Googlebot el título y la dirección oficial arriba de todo.
+- **Ninguna ficha queda sin un link:** hay un índice de la A a la Z en CEDEARs y en Acciones.
+- **El mapa del sitio dice cuándo cambió cada página,** solo donde la fecha es cierta.
+- **De madrugada, Mercados muestra el cierre de la última rueda.** A las 00:31 decía "Cierre del 17 dic" con precios del 16.
+- **Tests:** mapa del sitio, fechas, cifra animada, buscadores y feriados.
+
+### Decisiones para revisar
+- **Hay dos renglones nuevos a la vista:** "CEDEARs de la A a la Z" y "Acciones de la A a la Z". Vienen cerrados y se abren al tocarlos.
+- **Googlebot espera a que la página esté completa** para recibir el título arriba. A las personas no les cambia nada.
+- **`/pesos` sigue redirigiendo de forma temporal.** Conviene que sea definitiva: Google todavía muestra la dirección vieja.
+- **Si primero entra la rama `mapa-cedears`,** el índice tiene que sumar los mismos CEDEARs. Un test avisa si falta.
+
+### Para arreglar aparte
+- **El historial de tasas perdió el 1 y el 14 de diciembre.** GitHub corrió la tarea pasadas las 11 del día siguiente y esa rueda quedó sin guardar. Se arregla con varias corridas por día.
 
 ## Alertas por mail para Rinde Pro (rama `alertas-mail`, 16/12/2026)
 
@@ -89,6 +156,25 @@ Sin aviso legal ni lista de fuentes en el PDF ni en el mail, como pidieron. Las 
 - **Un PDF por usuario,** armado a las 10 con su cartera. Cada uno tarda alrededor de 1 segundo (medido en la compu): alcanza para unos 500 usuarios Pro por corrida, que dura hasta 13 minutos. Con más, hay que repartirlo en tandas.
 - **Remitente:** `Rinde <info@donderinde.com.ar>`, y las respuestas van a info@.
 - **Sin Claude,** el título son las cifras ("MEP +0,4 %, blue +2,1 % y Merval +4,3 %") y las noticias van con su título original.
+
+## Cada LECAP tiene su propia historia (rama `fichas-lecaps`, 17/12/2026)
+
+> Las fichas de letras son de las páginas mejor ubicadas en Google, pero casi todo su texto era igual entre una y otra.
+
+- **Datos oficiales de las diez letras vigentes** (`data/ar/licitaciones.ts`): fecha de emisión, tasa que capitalizan, precio de corte y monto de cada licitación, leídos de los comunicados de la Secretaría de Finanzas.
+- **El valor final ya no es estimado.** Sale de la tasa de emisión con la base 30/360 que fija el Tesoro. Contra el que teníamos cambia menos de 0,002 %. Con él, la TIREA de siete reaperturas da la misma que publicó el Ministerio, al centésimo (`tests/letras.test.ts`).
+- **Arreglado: la S16A7 y la S31G7** (emitidas el 15/12) daban «No pudimos traer los datos» y no estaban en /pesos/lecaps. ArgentinaDatos todavía no las publicaba y nosotros no las teníamos cargadas.
+- **Cada ficha suma:** cómo cambió su tasa (con nuestros cierres guardados), cómo salió al mercado, y cuatro respuestas con sus números: qué es y qué dice su nombre, cuánto paga y qué día, qué pasa si se vende antes y cómo está contra la anterior y la siguiente. La curva dice cuánto paga de más o de menos para su plazo.
+- **La descripción para Google** lleva el vencimiento y lo que paga cada letra.
+- **Cómo se compara la tasa:** solo entre ruedas que se pagan al día siguiente. El viernes 4/12, antes de un feriado largo, la S29E7 parecía saltar a 32,5 %; era el calendario.
+- **Medido** (frases de cinco palabras, sin contar los números): el parecido máximo entre dos fichas bajó de 80–92 % a 65–76 %. La meta de la estrategia es menos de 60 %: no se llegó. Lo que queda en común es sobre todo el ranking de brokers y las noticias, que son los mismos para todas.
+
+### Decisiones para revisar
+
+- **Cargar cada licitación a mano,** dos veces por mes: una letra en `data/ar/lecaps.ts` y `data/ar/licitaciones.ts`, con una nota de una o dos frases. Si no se carga, la letra aparece recién cuando ArgentinaDatos la publica, y sin la sección «Cómo salió al mercado».
+- **Los BONCAP muestran algunas licitaciones, no todas:** las que pudimos leer y verificar. Por eso no decimos cuántas veces se reofrecieron.
+- **Salió el bloque «Qué es una LECAP»** (era igual en las diez): lo explica la primera pregunta.
+- **Noticias: tres en lugar de seis,** y solo si el título habla de tasas de verdad. Se colaban una tasa municipal al campo y Bitcoin.
 
 ## El cierre anterior de las fichas, siempre de acuerdo con la variación (rama `cierre-anterior`, 16/12/2026)
 
@@ -253,7 +339,7 @@ Mirando el informe de indexación de Google encontramos que la página de una LE
 
 ### Decisiones para revisar
 
-- Al final de la vida de cada letra conviene que esté en `data/ar/lecaps.ts`, así su página dice cuánto pagó. Hoy faltan S16F7 y S16L7, las de las últimas licitaciones.
+- Al final de la vida de cada letra conviene que esté en `data/ar/lecaps.ts`, así su página dice cuánto pagó. (S16F7, S16L7, S16A7 y S31G7 se sumaron el 17/12/2026.)
 
 ## Las fichas de los bonos muestran el precio de hoy (rama `precio-bonos-hoy`, 15/12/2026)
 
@@ -1724,7 +1810,7 @@ Todo funciona con **datos reales** salvo donde se indica. Cada número muestra s
 
 **De ejemplo (rotulados "Datos de ejemplo"):** la **cartera de demostración** (cantidades inventadas, pero los precios de compra son los cierres reales de cada fecha) y las **alertas de ejemplo** de Inicio. Motivo: muestran el producto a quien todavía no cargó nada.
 
-**Estimados (rotulados):** el **valor final de las LECAPs** (lo derivamos del precio y la tasa publicados, con menos de 0,01 % de diferencia; falta cargar el oficial de cada licitación) y la valuación de billeteras con la TNA que carga la persona.
+**Estimados (rotulados):** la valuación de billeteras con la TNA que carga la persona.
 
 **Desactualizados (rotulados):** la **caución**: la fuente informa la última rueda del 05/11. La mostramos con un aviso y la sacamos del comparador.
 
@@ -1786,7 +1872,7 @@ Capturas finales: `.shots/final/` (29 pantallas × celular y escritorio × dark 
 4. **"La mejor tasa sin plazo" exige que rinda al menos $1.000.000.** Por eso Fiwind (23 % con tope de $750.000) no figura como "la mejor": una tasa alta con tope chico engaña. En el widget sí aparece, con la aclaración del tope.
 5. **"¿Dónde rinde más?" muestra máximo 2 opciones por tipo y 1 por proveedor**, para que el top 5 no sean cinco plazos fijos casi iguales. "Hoy" se muestra como ganancia de un mes.
 6. **Dólar:** excluimos bancos con cotización de más de 30 horas y exchanges de más de 2 horas. El MEP vía broker y los P2P van en "condiciones especiales".
-7. **Valor final de las LECAPs estimado** desde el precio y la TEA de ArgentinaDatos (y rotulado), hasta cargar los comunicados oficiales.
+7. **Valor final de las LECAPs:** desde el 17/12/2026 sale de los comunicados oficiales. Solo una letra todavía no cargada se estima (y se rotula).
 8. **Bonos:** tomamos el precio de la especie en dólares (D) como precio sucio (con cupón corrido), que es como cotiza BYMA. Solo cargué los bonos del canje 2020; faltan AN29, AO27/28/29 y BOPREAL.
 9. **Cartera:** las billeteras y plazos fijos se valúan con la TNA que carga la persona (estimación); las letras sin histórico, a la tasa de compra. Si un CEDEAR tuvo cambio de ratio, usamos solo la historia posterior.
 10. **Diseño** (reemplazado por el rediseño del 17/11: ahora el wordmark es "rinde" en minúscula con un punto sol, en Bricolage Grotesque): el wordmark eran tres barras crecientes + "Rinde" en Satoshi; el gris terciario del modo claro lo oscurecí (de `#6B717A` a `#61676F`) para cumplir contraste, y lo actualicé en DISENO.md.

@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { navPrincipal, navSecundaria, site } from "@/config/site";
+import { navSecundaria, site, type NavItem } from "@/config/site";
 import { FUENTES } from "@/lib/data/types";
 import { Wordmark } from "./wordmark";
 
 /** Las fuentes de datos, en un solo lugar (desde el 18/11/2026 no se escriben en cada pantalla). */
-const FUENTES_PIE = [FUENTES.dolarapi, FUENTES.argentinadatos, FUENTES.bcra, FUENTES.cnv, FUENTES.byma, FUENTES.data912, FUENTES.criptoya, FUENTES.comparadolar, FUENTES.binance, FUENTES.sec, FUENTES.yahoo, FUENTES.nasdaq, FUENTES.indec, FUENTES.fed].map((f) => ({ nombre: f.name, url: f.url }));
+const FUENTES_PIE = [FUENTES.dolarapi, FUENTES.argentinadatos, FUENTES.bcra, FUENTES.cnv, FUENTES.finanzas, FUENTES.byma, FUENTES.data912, FUENTES.criptoya, FUENTES.comparadolar, FUENTES.binance, FUENTES.sec, FUENTES.yahoo, FUENTES.nasdaq, FUENTES.indec, FUENTES.fed].map((f) => ({ nombre: f.name, url: f.url }));
 
 function IconoInstagram({ className }: { className?: string }) {
   return (
@@ -19,12 +19,43 @@ function IconoInstagram({ className }: { className?: string }) {
 /** Las redes con usuario en `site.redes`. Para sumar otra (X, TikTok): su usuario en `site.ts` y una línea acá, con su ícono. */
 const REDES = [{ red: "Instagram", usuario: site.redes.instagram, url: `https://www.instagram.com/${site.redes.instagram}/`, Icono: IconoInstagram }].filter((r) => r.usuario);
 
+/**
+ * Las páginas que más se buscan, con el nombre con el que se las busca: es el único lugar desde donde todo el sitio
+ * enlaza a todas (docs/seo-posicionamiento.md, "Enlaces internos").
+ */
+const DOLAR_Y_MERCADOS: NavItem[] = [
+  { href: "/dolar", label: "Dólar hoy" },
+  { href: "/dolar/comprar", label: "Dónde comprar dólares" },
+  { href: "/dolar/conversor", label: "Pesos a dólares" },
+  { href: "/mercados", label: "CEDEARs" },
+  { href: "/mercados/bonos", label: "Bonos en dólares" },
+  { href: "/mercados/bonos/pagos", label: "Pagos de los bonos" },
+  { href: "/mercados/cripto", label: "Criptomonedas" },
+  { href: "/noticias", label: "Noticias" },
+];
+const PESOS: NavItem[] = [
+  { href: "/pesos/billeteras", label: "Billeteras virtuales" },
+  { href: "/pesos/plazo-fijo", label: "Tasas de plazo fijo" },
+  { href: "/pesos/lecaps", label: "LECAPs" },
+  { href: "/pesos/caucion", label: "Caución" },
+  { href: "/pesos/fci", label: "Fondos money market" },
+  { href: "/pesos/simulador", label: "Simulador de inversiones" },
+];
+const CALCULADORAS: NavItem[] = [
+  { href: "/calculadoras/inflacion", label: "Calculadora de inflación" },
+  { href: "/calculadoras/plazo-fijo", label: "Calculadora de plazo fijo" },
+  { href: "/calculadoras/tasas", label: "TNA, TEA y TEM" },
+  { href: "/calculadoras/interes-compuesto", label: "Interés compuesto" },
+  { href: "/calculadoras/metas", label: "Metas de ahorro" },
+  { href: "/calculadoras", label: "Todas las calculadoras" },
+];
+
 /** Footer con el disclaimer siempre visible y las fuentes de los datos. */
 export function Footer() {
   return (
     <footer className="mt-24 border-t border-border bg-bg-raised pb-[calc(84px+env(safe-area-inset-bottom))] lg:mt-32 lg:pb-0">
       <div className="contenedor grid gap-10 py-12 lg:grid-cols-12 lg:py-16">
-        <div className="flex flex-col gap-4 lg:col-span-5">
+        <div className="flex flex-col gap-4 lg:col-span-4">
           <Wordmark />
           <p className="max-w-sm text-chico text-text-2">
             Comparadores neutrales del dólar, las tasas y los instrumentos argentinos, con tu cartera contra la inflación. El orden de los rankings nunca depende de acuerdos comerciales.
@@ -41,10 +72,11 @@ export function Footer() {
             </ul>
           )}
         </div>
-        <nav aria-label="Secciones" className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
-          <ListaLinks titulo="Mercado" items={[...navPrincipal.slice(1), { href: "/noticias", label: "Noticias" }]} />
-          <ListaLinks titulo="Tus herramientas" items={[{ href: "/calculadoras/metas", label: "Mis metas" }, ...navSecundaria.slice(0, 3)]} />
-          <ListaLinks titulo="Confianza" items={[navSecundaria[3]!, navSecundaria[4]!, { href: "/legal#afiliados", label: "Aviso de afiliados" }, { href: `mailto:${site.contacto}`, label: "Contacto" }]} />
+        <nav aria-label="Secciones" className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8 lg:gap-10">
+          <ListaLinks titulo="Dólar y mercados" items={DOLAR_Y_MERCADOS} />
+          <ListaLinks titulo="Tus pesos" items={PESOS} />
+          <ListaLinks titulo="Calculadoras" items={CALCULADORAS} />
+          <ListaLinks titulo={site.name} items={[...navSecundaria, { href: "/legal#afiliados", label: "Aviso de afiliados" }, { href: `mailto:${site.contacto}`, label: "Contacto" }]} />
         </nav>
       </div>
       <div className="contenedor flex flex-col gap-3 border-t border-border py-6 text-micro lg:flex-row lg:items-start lg:justify-between">
@@ -93,7 +125,8 @@ function ListaLinks({ titulo, items }: { titulo: string; items: { href: string; 
       <ul className="flex flex-col gap-2">
         {items.map((i) => (
           <li key={i.href}>
-            <Link href={i.href} className="text-chico text-text-2 transition-colors hover:text-text">
+            {/* Sin precarga: son muchas y están en todas las páginas; bajarlas por las dudas gasta datos del celular y del plan. */}
+            <Link href={i.href} prefetch={false} className="text-chico text-text-2 transition-colors hover:text-text">
               {i.label}
             </Link>
           </li>

@@ -64,6 +64,18 @@ export function flujosFuturos(def: DefinicionBono, liquidacion: FechaISO): Flujo
   return cronograma(def).filter((f) => f.fecha > liquidacion);
 }
 
+/** El próximo pago por 100 VN original. Un pago que cae hoy todavía cuenta. null si el bono ya terminó de pagar. */
+export function proximoPago(def: DefinicionBono, hoy: FechaISO): FlujoBono | null {
+  return cronograma(def).find((f) => f.fecha >= hoy) ?? null;
+}
+
+/** Lo que cobra en un pago quien tiene `nominales` (VN original). Ej.: 1.000 nominales × 8,24 cada 100 = 82,40. */
+export function cobroDeNominales(pago: { fecha: FechaISO; cupon: Num; amortizacion: Num }, nominales: Num): CobroBono {
+  const cupon = d(pago.cupon).mul(nominales).div(100);
+  const amortizacion = d(pago.amortizacion).mul(nominales).div(100);
+  return { fecha: pago.fecha, cupon, amortizacion, total: cupon.plus(amortizacion) };
+}
+
 /** Valor residual (por 100 VN original) a una fecha. */
 export function valorResidual(def: DefinicionBono, fecha: FechaISO): Dec {
   let residual = d(100);
@@ -160,11 +172,7 @@ export function calculadoraFlujos(
   liquidacion: FechaISO,
 ): { nominales: Dec; cobros: CobroBono[]; totalCobrado: Dec } {
   const nominales = d(monto).div(precio).mul(100);
-  const cobros = flujosFuturos(def, liquidacion).map((f) => {
-    const cupon = f.cupon.mul(nominales).div(100);
-    const amortizacion = f.amortizacion.mul(nominales).div(100);
-    return { fecha: f.fecha, cupon, amortizacion, total: cupon.plus(amortizacion) };
-  });
+  const cobros = flujosFuturos(def, liquidacion).map((f) => cobroDeNominales(f, nominales));
   const totalCobrado = cobros.reduce((acc, c) => acc.plus(c.total), CERO);
   return { nominales, cobros, totalCobrado };
 }

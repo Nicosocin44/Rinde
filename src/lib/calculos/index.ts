@@ -4,6 +4,7 @@ export * from "./tasas";
 export * from "./lecaps";
 export * from "./fci";
 export * from "./cer";
+export * from "./uva";
 export * from "./bonos";
 export * from "./rendimiento";
 export * from "./interes-compuesto";

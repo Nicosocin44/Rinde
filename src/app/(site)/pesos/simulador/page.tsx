@@ -7,7 +7,10 @@ import { FUENTES } from "@/lib/data/types";
 import { billeterasDeApps } from "@/lib/rankings/pesos";
 
 export const revalidate = 300;
-export const metadata: Metadata = { title: "Simulador: ¿cuánto gano con mi plata a N días?", description: "Compará billeteras, fondos, plazo fijo, caución y LECAPs para tu monto y plazo, con escenarios de inflación." };
+export const metadata: Metadata = {
+  title: "Simulador de inversiones en pesos: qué rinde más",
+  description: "Elegí el monto y los días y compará lado a lado billeteras, fondos, plazo fijo, caución y LECAPs: cuánto ganás con cada una, con la inflación descontada.",
+};
 
 export default async function SimuladorPage() {
   const [p, m] = await Promise.all([obtenerPesos(), obtenerMacro()]);
@@ -23,7 +26,7 @@ export default async function SimuladorPage() {
       </div>
       {/* Las apps que pagan con un fondo (Mercado Pago, Ualá…), para poder elegirlas como billetera: id propio, así no se pisan con el fondo. */}
       <Simulador opciones={p.data.opciones} deApps={billeterasDeApps(p.data.fondos, p.data.opciones).map((o) => ({ ...o, id: `app:${o.id}` }))} inflacionRem={inflacionRem} />
-      <SourceNote className="mt-8" fuentes={[FUENTES.argentinadatos, FUENTES.cnv, FUENTES.data912, FUENTES.bcra]} actualizado={p.asOf} estado={p.status} metodologia="/metodologia#simulador">
+      <SourceNote conFuente className="mt-8" fuentes={[FUENTES.argentinadatos, FUENTES.cnv, FUENTES.data912, FUENTES.bcra]} actualizado={p.asOf} estado={p.status} metodologia="/metodologia#simulador">
         {rem && (
           <>
             <span aria-hidden>·</span>

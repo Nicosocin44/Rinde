@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "CEDEARs: precios y dólar implícito
 export default async function Cedears() {
   const [r, c, recorridos] = await Promise.all([obtenerMercados(), obtenerCotizaciones(), obtenerRecorridosEEUU().catch(() => ({}))]);
   if (!r.ok) return <ErrorState titulo="No pudimos traer los CEDEARs." detalle={r.error} />;
-  // 1 mes y 1 año: en pesos, como la variación del día. Se piden primero los de más volumen, que son los que se ven.
+  // Mes y año: en pesos, como la variación del día. Se piden primero los de más volumen, que son los que se ven.
   const porVolumen = [...r.data.cedears].sort((a, b) => b.volumenArs - a.volumenArs);
   const variaciones = await obtenerVariacionesPeriodo("cedear", porVolumen.map((x) => ({ ticker: x.ticker, precio: x.precioArs })));
   const mep = c.ok ? (c.data.find((x) => x.id === "mep")?.venta ?? null) : null;
@@ -24,7 +24,7 @@ export default async function Cedears() {
       {/* El dólar implícito casi siempre es igual al MEP: una línea arriba de la tabla, o un aviso si se separa 2 % o más. */}
       <DolarImplicito implicito={r.data.mepPromedio} mep={mep} />
       <TablaCedears cedears={r.data.cedears} variaciones={variaciones} />
-      <SourceNote className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#cedears" />
+      <SourceNote className="mt-6" fuentes={[FUENTES.data912, FUENTES.yahoo]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#cedears" />
       <RankingBrokers clase="acciones" titulo="Dónde comprar CEDEARs" />
     </>
   );

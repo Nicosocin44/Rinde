@@ -19,7 +19,7 @@ export default async function Acciones() {
     <>
       <MervalHoy merval={merval} />
       <TablaAcciones acciones={r.data.acciones} variaciones={variaciones} />
-      <SourceNote className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} />
+      <SourceNote className="mt-6" fuentes={[FUENTES.data912, FUENTES.yahoo]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#cedears" />
       <RankingBrokers clase="acciones" titulo="Dónde comprar acciones" />
     </>
   );

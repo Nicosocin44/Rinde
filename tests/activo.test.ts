@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ajustarRatios, aPesos, basesDePeriodo, cierreAnterior, conPrecioActual, cortarEnSalto, enDolares, estadoDolarImplicito, inflacionEsperadaHasta, maximaCaida, primaContraMep, rango, rendimientos, resumenBono, variacionContra, variacionDesde, volatilidadAnual, type Vela } from "@/lib/calculos";
+import { ajustarRatios, aPesos, basesDePeriodo, cierreAnterior, cierresAjustados, conPrecioActual, cortarEnSalto, enDolares, estadoDolarImplicito, inflacionEsperadaHasta, maximaCaida, primaContraMep, rango, rendimientos, resumenBono, variacionContra, variacionDesde, variacionesDePeriodo, volatilidadAnual, type Vela } from "@/lib/calculos";
 
 // Golden tests de la ficha de un activo, calculados a mano.
 
@@ -34,27 +34,48 @@ describe("ficha de activo", () => {
     expect(r.cincoAnios).toBeNull();
   });
 
-  it("columnas de 1 mes y 1 año de las tablas: los mismos cierres que la ficha, contra el precio de ahora", () => {
+  it("columnas Mes y Año de las tablas: los mismos cierres que la ficha, contra el precio de ahora", () => {
     // Sin el cierre de hoy (la tabla usa el precio del panel): hace 30 días es el 18/10 → el cierre del 17/10 (90).
     const serie = [p("2025-11-17", 50), p("2025-12-30", 80), p("2026-10-17", 90), p("2026-11-10", 95)];
     const bases = basesDePeriodo(serie, "2026-11-17");
-    expect(bases).toEqual({ mes: 90, anio: 50 });
-    expect(variacionContra(100, bases.mes)).toBeCloseTo(100 / 90 - 1, 12);
-    expect(variacionContra(100, bases.anio)).toBeCloseTo(1, 12);
+    expect(bases).toEqual({ mes: 90, anio: 50, ultimo: 95 });
+    const v = variacionesDePeriodo(100, bases);
+    expect(v.mes).toBeCloseTo(100 / 90 - 1, 12);
+    expect(v.anio).toBeCloseTo(1, 12);
     // Con el precio de hoy agregado a la serie da lo mismo que `rendimientos` (lo que muestra la ficha).
     const r = rendimientos([...serie, p("2026-11-17", 100)], "2026-11-17");
-    expect(variacionContra(100, bases.mes)).toBeCloseTo(r.mes!, 12);
-    expect(variacionContra(100, bases.anio)).toBeCloseTo(r.unAnio!, 12);
+    expect(v.mes).toBeCloseTo(r.mes!, 12);
+    expect(v.anio).toBeCloseTo(r.unAnio!, 12);
   });
 
-  it("1 mes y 1 año: sin historia tan larga, sin precio o con cierres en cero, no hay número", () => {
-    expect(basesDePeriodo([p("2026-11-01", 90)], "2026-11-17")).toEqual({ mes: null, anio: null });
-    expect(basesDePeriodo([p("2026-10-01", 0), p("2026-11-01", 90)], "2026-11-17")).toEqual({ mes: null, anio: null });
-    expect(basesDePeriodo([], "2026-11-17")).toEqual({ mes: null, anio: null });
+  it("Mes y Año: sin historia tan larga, sin precio o con cierres en cero, no hay número", () => {
+    expect(basesDePeriodo([p("2026-11-01", 90)], "2026-11-17")).toEqual({ mes: null, anio: null, ultimo: 90 });
+    expect(basesDePeriodo([p("2026-10-01", 0), p("2026-11-01", 90)], "2026-11-17")).toEqual({ mes: null, anio: null, ultimo: 90 });
+    expect(basesDePeriodo([], "2026-11-17")).toEqual({ mes: null, anio: null, ultimo: null });
     expect(variacionContra(null, 90)).toBeNull();
     expect(variacionContra(0, 90)).toBeNull();
     expect(variacionContra(100, null)).toBeNull();
     expect(variacionContra(-5, 90)).toBeNull();
+    expect(variacionesDePeriodo(null, { mes: 90, anio: 50, ultimo: 95 })).toEqual({ mes: null, anio: null });
+  });
+
+  it("Mes y Año: si el precio de hoy se aleja más de 55 % del último cierre, la serie no es comparable", () => {
+    // Cambio de ratio de hoy que la serie todavía no tiene: 3.000 → 1.000 no es una baja de 67 %.
+    const bases = { mes: 2900, anio: 2000, ultimo: 3000 };
+    expect(variacionesDePeriodo(1000, bases)).toEqual({ mes: null, anio: null });
+    expect(variacionesDePeriodo(4800, bases)).toEqual({ mes: null, anio: null });
+    // Hasta 55 % se compara (una suba fuerte de un día es posible).
+    expect(variacionesDePeriodo(4500, bases).mes).toBeCloseTo(4500 / 2900 - 1, 12);
+    expect(variacionesDePeriodo(1400, bases).anio).toBeCloseTo(1400 / 2000 - 1, 12);
+  });
+
+  it("cierres ajustados (historia de Yahoo): un cambio de ratio entero se ajusta y un salto raro corta la serie", () => {
+    // 3 a 1 el 2/1: los cierres de antes se dividen por 3.
+    const ratio = cierresAjustados([p("2026-01-01", 3000), p("2026-01-02", 1010), p("2026-01-03", 1020)]);
+    expect(ratio.map((x) => x.cierre)).toEqual([1000, 1010, 1020]);
+    // ×2,75 no es un cambio de ratio (como MRNA en BYMA en agosto de 2026): la serie arranca después del salto.
+    const raro = cierresAjustados([p("2026-08-18", 5210), p("2026-08-19", 14310), p("2026-08-20", 14400)]);
+    expect(raro.map((x) => x.fecha)).toEqual(["2026-08-19", "2026-08-20"]);
   });
 
   it("rango de 52 semanas con mínimos y máximos del día", () => {

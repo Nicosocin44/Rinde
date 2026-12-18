@@ -25,25 +25,25 @@ function Buscador({ valor, onChange, placeholder }: { valor: string; onChange: (
   );
 }
 
-/** Columnas de 1 mes y 1 año (precio de hoy contra el cierre de hace 30 y 365 días), iguales en las dos tablas. */
+/** Columnas Mes y Año (precio de hoy contra el cierre de hace 30 y 365 días), iguales en las dos tablas. */
 function columnasPeriodo<T extends { ticker: string }>(variaciones: VariacionesPeriodo): Columna<T>[] {
   return [
-    { id: "mes", encabezado: "1 mes", alineacion: "derecha", valorOrden: (f) => variaciones[f.ticker]?.mes ?? null, celda: (f) => <Delta valor={variaciones[f.ticker]?.mes} en="tabla" className="text-chico" /> },
-    { id: "anio", encabezado: "1 año", alineacion: "derecha", valorOrden: (f) => variaciones[f.ticker]?.anio ?? null, celda: (f) => <Delta valor={variaciones[f.ticker]?.anio} en="tabla" className="text-chico" /> },
+    { id: "mes", encabezado: "Mes", alineacion: "derecha", valorOrden: (f) => variaciones[f.ticker]?.mes ?? null, celda: (f) => <Delta valor={variaciones[f.ticker]?.mes} en="tabla" className="text-chico" /> },
+    { id: "anio", encabezado: "Año", alineacion: "derecha", valorOrden: (f) => variaciones[f.ticker]?.anio ?? null, celda: (f) => <Delta valor={variaciones[f.ticker]?.anio} en="tabla" className="text-chico" /> },
   ];
 }
 
-/** En el celular, 1 mes y 1 año van en una línea debajo del nombre. Sin datos, no se muestra. */
+/** En el celular, Mes y Año van en una línea debajo del nombre. Sin datos, no se muestra. */
 function PeriodosMovil({ v }: { v: VariacionesPeriodo[string] | undefined }) {
   if (!v || (v.mes === null && v.anio === null)) return null;
   return (
     <span className="mt-1 flex flex-wrap gap-x-3 text-micro">
       <span className="inline-flex items-center gap-1">
-        <span className="text-text-3">1 mes</span>
+        <span className="text-text-3">Mes</span>
         <Delta valor={v.mes} decimales={1} />
       </span>
       <span className="inline-flex items-center gap-1">
-        <span className="text-text-3">1 año</span>
+        <span className="text-text-3">Año</span>
         <Delta valor={v.anio} decimales={1} />
       </span>
     </span>

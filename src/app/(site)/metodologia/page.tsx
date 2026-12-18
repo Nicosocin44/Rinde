@@ -303,12 +303,14 @@ Paridad = P / valor técnico`}</Formula>
         <Formula>{`MEP implícito = precio en pesos / precio en dólares (especie D)
 CCL implícito = precio en pesos / precio de la especie C`}</Formula>
         <p>
-          Las columnas 1 mes y 1 año de las tablas de CEDEARs y de acciones comparan el precio de ahora, en pesos, con el cierre de hace 30 y 365 días (o el último anterior). La
-          historia es la de data912, ajustada por splits y cambios de ratio: son los mismos números que la ficha de cada activo. Si data912 no tiene la historia de un ticker, la
-          columna va con una raya.
+          Las columnas Mes y Año de las tablas de CEDEARs y de acciones comparan el precio de ahora, en pesos, con el cierre de hace 30 y 365 días (o el último anterior). La
+          historia es la de data912, ajustada por splits y cambios de ratio, igual que en la ficha de cada activo. data912 no tiene la historia de muchos CEDEARs: para esos usamos
+          la del mismo CEDEAR en BYMA según Yahoo Finance, en pesos y con el mismo ajuste (donde están las dos, coinciden dentro de 0,5 %). Si el precio de ahora se aleja más de
+          55 % del último cierre de la historia, no comparamos: es un cambio de ratio que la historia todavía no tiene. Sin historia de hace 30 o 365 días (un CEDEAR que empezó a
+          cotizar hace poco, por ejemplo), la columna va con una raya.
         </p>
-        <Formula>{`1 mes = precio de ahora / cierre en o antes de hace 30 días − 1
-1 año = precio de ahora / cierre en o antes de hace 365 días − 1`}</Formula>
+        <Formula>{`Mes = precio de ahora / cierre en o antes de hace 30 días − 1
+Año = precio de ahora / cierre en o antes de hace 365 días − 1`}</Formula>
       </>
     ),
   },

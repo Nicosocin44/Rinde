@@ -1,50 +1,72 @@
 import { unstable_cache } from "next/cache";
 import { after } from "next/server";
-import { basesDePeriodo, hoyAR, variacionContra, type BasesPeriodo } from "@/lib/calculos";
+import { basesDePeriodo, cierresAjustados, hoyAR, variacionesDePeriodo, type BasesPeriodo } from "@/lib/calculos";
+import * as yahoo from "../adapters/yahoo";
 import { ErrorDeFuente } from "../http";
 import { velasAjustadas, type TipoActivo } from "./activo";
 
-/** Variación de 1 mes y de 1 año por ticker (fracción: 0,1 = +10 %). Un ticker sin historia no aparece. */
+/** Variación del mes y del año por ticker (fracción: 0,1 = +10 %). Un ticker sin historia no aparece. */
 export type VariacionesPeriodo = Record<string, { mes: number | null; anio: number | null }>;
 
-/** Pedidos simultáneos a data912: de a pocos, para no saturar una fuente gratuita. */
+/** Cambia cuando cambia lo que se guarda: así no se mezcla con lo guardado por una versión anterior. */
+const VERSION = "bases-periodo-v2";
+
+/** Pedidos simultáneos a las fuentes: de a pocos, para no saturar servicios gratuitos. */
 const SIMULTANEOS = 8;
 
+/** "No tengo ese ticker": data912 responde 200 con un error en vez de la serie (no pasa el schema); Yahoo, 404. */
+const noLoTiene = (e: unknown) => e instanceof ErrorDeFuente && (e.message.includes("cambió de forma") || e.message.includes("respondió 404"));
+
+/** De data912, ajustada por splits y cambios de ratio como en la ficha. null si no tiene ese ticker. */
+async function deData912(tipo: TipoActivo, ticker: string, hoy: string): Promise<BasesPeriodo | null> {
+  try {
+    const { velas } = await velasAjustadas(tipo, ticker);
+    return velas.length > 1 ? basesDePeriodo(velas, hoy) : null;
+  } catch (error) {
+    if (noLoTiene(error)) return null;
+    throw error;
+  }
+}
+
+/** De Yahoo, el mismo CEDEAR o acción en BYMA, en pesos, con el mismo ajuste. null si no lo tiene o solo tiene el día de hoy. */
+async function deYahoo(ticker: string, hoy: string): Promise<BasesPeriodo | null> {
+  try {
+    const velas = await yahoo.historicoBYMA(ticker);
+    return velas.length > 1 ? basesDePeriodo(cierresAjustados(velas), hoy) : null;
+  } catch (error) {
+    if (noLoTiene(error)) return null;
+    throw error;
+  }
+}
+
 /**
- * Los cierres de hace 30 y 365 días de un CEDEAR o una acción, con la historia ajustada por splits y cambios de ratio,
- * igual que en la ficha. No cambian en el día: se guardan 12 horas por ticker y por fecha (la caché de Next, que
- * comparten todas las instancias). Hay cientos de CEDEARs que operan y data912 no tiene la historia de todos: para
- * esos responde 200 con un error en vez de la serie, y ese "no lo tengo" también se guarda (null), así no se vuelve a
- * pedir en cada armado. Si data912 no responde, tira error y no se guarda nada.
+ * Los cierres de hace 30 y 365 días de un CEDEAR o una acción. Primero data912 (la fuente de la ficha); data912 no tiene
+ * la historia de muchos CEDEARs que operan, y para esos, la del mismo CEDEAR en BYMA según Yahoo. No cambian en el día:
+ * se guardan 12 horas por ticker y por fecha (la caché de Next, que comparten todas las instancias). Que ninguna fuente
+ * tenga el ticker también se guarda (null), así no se vuelve a pedir en cada armado. Si una fuente no responde, tira
+ * error y no se guarda nada.
  */
 const basesDelTicker = unstable_cache(
-  async (tipo: TipoActivo, ticker: string, hoy: string): Promise<BasesPeriodo | null> => {
-    try {
-      const { velas } = await velasAjustadas(tipo, ticker);
-      return velas.length > 0 ? basesDePeriodo(velas, hoy) : null;
-    } catch (error) {
-      if (error instanceof ErrorDeFuente && error.message.includes("cambió de forma")) return null;
-      throw error;
-    }
-  },
-  ["bases-periodo-v1"],
+  async (tipo: TipoActivo, ticker: string, hoy: string): Promise<BasesPeriodo | null> => (await deData912(tipo, ticker, hoy)) ?? (await deYahoo(ticker, hoy)),
+  [VERSION],
   { revalidate: 43_200 },
 );
 
 /**
  * Lo ya resuelto en el día, en la memoria de la instancia: con cientos de filas, consultar la caché de Next por cada
- * una en cada armado de la página (cada 30 segundos) suma segundos. Se vacía al cambiar el día. En los tests no se usa.
+ * una en cada armado de la página (cada 30 segundos) suma segundos. Se vacía al cambiar el día (o la versión). En los tests no se usa.
  */
-type DelDia = { dia: string; bases: Map<string, BasesPeriodo | null> };
+type DelDia = { dia: string; version: string; bases: Map<string, BasesPeriodo | null> };
 const globalConDia = globalThis as typeof globalThis & { __basesPeriodo?: DelDia };
 function delDia(hoy: string): Map<string, BasesPeriodo | null> | null {
   if (process.env.NODE_ENV === "test") return null;
-  if (globalConDia.__basesPeriodo?.dia !== hoy) globalConDia.__basesPeriodo = { dia: hoy, bases: new Map() };
-  return globalConDia.__basesPeriodo.bases;
+  let actual = globalConDia.__basesPeriodo;
+  if (actual?.dia !== hoy || actual.version !== VERSION) actual = globalConDia.__basesPeriodo = { dia: hoy, version: VERSION, bases: new Map() };
+  return actual.bases;
 }
 
 /**
- * Variación de 1 mes y de 1 año de cada fila de la tabla: su precio de ahora contra el cierre de hace 30 y 365 días.
+ * Variación del mes y del año de cada fila de la tabla: su precio de ahora contra el cierre de hace 30 y 365 días.
  * Las filas se piden en el orden en que llegan (conviene pasarlas por volumen, así las primeras que se ven salen
  * primero). Espera como mucho `plazoMs`: lo que no llegó queda con "—" y se sigue pidiendo después de mandar la página,
  * así en el próximo armado ya está guardado. Nunca tira error.
@@ -59,9 +81,8 @@ export async function cargarVariacionesPeriodo(
   const salida: VariacionesPeriodo = {};
   const anotar = (f: (typeof filas)[number], b: BasesPeriodo | null) => {
     if (!b) return;
-    const mes = variacionContra(f.precio, b.mes);
-    const anio = variacionContra(f.precio, b.anio);
-    if (mes !== null || anio !== null) salida[f.ticker] = { mes, anio };
+    const v = variacionesDePeriodo(f.precio, b);
+    if (v.mes !== null || v.anio !== null) salida[f.ticker] = v;
   };
 
   const faltan: typeof filas = [];
@@ -80,7 +101,7 @@ export async function cargarVariacionesPeriodo(
         memoria?.set(`${tipo} ${f.ticker}`, b);
         anotar(f, b);
       } catch {
-        // data912 no respondió: esa fila queda con "—" y se vuelve a probar en el próximo armado.
+        // Una fuente no respondió: esa fila queda con "—" y se vuelve a probar en el próximo armado.
       }
     }
   };

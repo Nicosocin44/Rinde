@@ -2376,6 +2376,103 @@
     "fecha": "2026-12-16"
    }
   },
+  "fondos": {
+   "Adcap Ahorro Pesos Fondo de Dinero": {
+    "tna": 0.200124,
+    "vcp": 19986.16,
+    "fecha": "2026-12-16"
+   },
+   "Allaria Ahorro": {
+    "tna": 0.205182,
+    "vcp": 113089.652,
+    "fecha": "2026-12-16"
+   },
+   "Alpha Pesos": {
+    "tna": 0.200541,
+    "vcp": 108771.659,
+    "fecha": "2026-12-16"
+   },
+   "Balanz Capital Money Market": {
+    "tna": 0.191729,
+    "vcp": 13074.562,
+    "fecha": "2026-12-16"
+   },
+   "Ciclo Nova Ahorro": {
+    "tna": 0.188914,
+    "vcp": 12785.591,
+    "fecha": "2026-12-16"
+   },
+   "Cocos Ahorro": {
+    "tna": 0.185889,
+    "vcp": 2498.656,
+    "fecha": "2026-12-16"
+   },
+   "Consultatio Zero": {
+    "tna": 0.177025,
+    "vcp": 4973.266,
+    "fecha": "2026-12-16"
+   },
+   "Delta Pesos": {
+    "tna": 0.176347,
+    "vcp": 50925.781,
+    "fecha": "2026-12-16"
+   },
+   "Fima Premium": {
+    "tna": 0.182804,
+    "vcp": 88541.888,
+    "fecha": "2026-12-15"
+   },
+   "MEGAQM Pesos": {
+    "tna": 0.193606,
+    "vcp": 1751.268,
+    "fecha": "2026-12-16"
+   },
+   "Mercado Fondo": {
+    "tna": 0.1971,
+    "vcp": 26876.626,
+    "fecha": "2026-12-16"
+   },
+   "Pellegrini Liquidez Pesos": {
+    "tna": 0.215715,
+    "vcp": 1165.651,
+    "fecha": "2026-12-16"
+   },
+   "Pionero Pesos": {
+    "tna": 0.183804,
+    "vcp": 104009.656,
+    "fecha": "2026-12-16"
+   },
+   "Premier Renta CP en Pesos": {
+    "tna": 0.204035,
+    "vcp": 197224.746,
+    "fecha": "2026-12-16"
+   },
+   "SBS Ahorro Pesos": {
+    "tna": 0.198091,
+    "vcp": 164707.404,
+    "fecha": "2026-12-16"
+   },
+   "Super Ahorro $": {
+    "tna": 0.183543,
+    "vcp": 20879.499,
+    "fecha": "2026-12-16"
+   },
+   "Toronto Trust Ahorro": {
+    "tna": 0.19856,
+    "vcp": 57607.812,
+    "fecha": "2026-12-16"
+   },
+   "Ualintec Ahorro Pesos": {
+    "tna": 0.209823,
+    "vcp": 8990.193,
+    "fecha": "2026-12-16"
+   },
+   "Vinci Compass Liquidez": {
+    "tna": 0.220408,
+    "vcp": 1109.068,
+    "fecha": "2026-12-16"
+   }
+  },
   "letras": {
    "T15E7": {
     "precio": 158.1,

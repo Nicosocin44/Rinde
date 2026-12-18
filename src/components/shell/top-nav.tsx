@@ -73,7 +73,7 @@ export function TopNav() {
             <LayoutGroup id="nav">
               <ul className="flex items-center">
                 {navPrincipal.map((item) => {
-                  const activo = rutaActiva(pathname, item.href);
+                  const activo = rutaActiva(pathname, item.seccion ?? item.href);
                   return (
                     // En pantallas medianas "Inicio" se esconde (el logo ya lleva al inicio) para que entren todas las secciones.
                     <li key={item.href} className={item.href === "/" ? "hidden xl:block" : undefined}>

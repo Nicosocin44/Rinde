@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import { RankingBrokers } from "@/components/modules/brokers/ranking-brokers";
 import { DolarImplicito } from "@/components/modules/mercados/dolar-implicito";
 import { IndicesEEUU } from "@/components/modules/mercados/indices";
+import { IndiceFichas } from "@/components/modules/mercados/indice-fichas";
 import { TablaCedears } from "@/components/modules/mercados/mercados";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { obtenerCotizaciones, obtenerMercados, obtenerRecorridosEEUU } from "@/lib/data";
 import { FUENTES } from "@/lib/data/types";
+import { indiceCedears } from "@/lib/fichas-del-sitio";
 
 export const revalidate = 30;
-export const metadata: Metadata = { title: "CEDEARs: precios y dólar implícito", description: "Precio de los CEDEARs en pesos y dólares, con el MEP y el CCL implícitos." };
+export const metadata: Metadata = { title: "CEDEARs hoy: precios en pesos y en dólares", description: "El precio de hoy de los CEDEARs en pesos y en dólares, con la variación del día, el volumen y el dólar implícito de cada uno. Y qué broker cobra menos por comprarlos." };
 
 export default async function Cedears() {
   const [r, c, recorridos] = await Promise.all([obtenerMercados(), obtenerCotizaciones(), obtenerRecorridosEEUU().catch(() => ({}))]);
@@ -22,6 +24,7 @@ export default async function Cedears() {
       <DolarImplicito implicito={r.data.mepPromedio} mep={mep} />
       <TablaCedears cedears={r.data.cedears} />
       <SourceNote className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#cedears" />
+      <IndiceFichas titulo="CEDEARs de la A a la Z" fichas={indiceCedears(r.data.cedears)} />
       <RankingBrokers clase="acciones" titulo="Dónde comprar CEDEARs" />
     </>
   );

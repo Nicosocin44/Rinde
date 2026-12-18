@@ -13,7 +13,7 @@ export default async function Page() {
   if (!m.ok || m.data.inflacionMensual.length === 0) return <ErrorState titulo="No pudimos traer la inflación." />;
   return (
     <>
-      <h2 className="mb-8 text-h2">¿Cuánto valen hoy mis pesos de antes?</h2>
+      <h1 className="mb-8 text-h2">¿Cuánto valen hoy mis pesos de antes?</h1>
       <CalculadoraInflacion serie={m.data.inflacionMensual} />
       <SourceNote className="mt-6" fuentes={[FUENTES.argentinadatos]} actualizado={m.data.inflacionMensual.at(-1)?.fecha} estado="close" metodologia="/metodologia#inflacion">
         <span aria-hidden>·</span>

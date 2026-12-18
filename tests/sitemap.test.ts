@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BONOS_USD } from "@data/ar/bonos-usd";
 import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
 import { claseDeFicha } from "@/lib/data/servicios/fichas";
-import { CRIPTOS, fichasDelSitio, tickerOficial } from "@/lib/fichas-del-sitio";
+import { CRIPTOS, fichasDelSitio, indiceAcciones, indiceCedears, tickerOficial } from "@/lib/fichas-del-sitio";
 
 const HOY = "2026-12-04";
 
@@ -50,6 +50,31 @@ describe("Mapa del sitio: las fichas de los activos", () => {
     const vigentes = fichas.filter((t) => claseDeFicha(t) === "lecap");
     const esperadas = Object.keys(CEDEARS).length - 1 + Object.keys(PANEL_LIDER).length + Object.keys(ACCIONES_GENERAL).length + BONOS_USD.length + CRIPTOS.length + vigentes.length;
     expect(fichas.length).toBe(esperadas);
+  });
+});
+
+describe("Los índices de la A a la Z: ninguna ficha del mapa queda sin un link", () => {
+  it("cada CEDEAR y cada acción del mapa está en su índice", () => {
+    const enIndices = new Set([...indiceCedears(), ...indiceAcciones()].map((f) => f.ticker));
+    const otras = new Set<string>([...BONOS_USD.map((b) => b.ticker), ...CRIPTOS]);
+    const sinLink = fichasDelSitio(HOY).filter((t) => claseDeFicha(t) !== "lecap" && !otras.has(t) && !enIndices.has(t));
+    expect(sinLink).toEqual([]);
+  });
+
+  it("suma los que cotizan hoy, sin repetir y sin los que no tienen nombre", () => {
+    const fichas = indiceCedears([
+      { ticker: "NBIS", nombre: "Nebius" },
+      { ticker: "AAPL", nombre: "Apple Inc." },
+      { ticker: "XXXX", nombre: null },
+    ]);
+    expect(fichas).toContainEqual({ ticker: "NBIS", nombre: "Nebius" });
+    expect(fichas.filter((f) => f.ticker === "AAPL")).toEqual([{ ticker: "AAPL", nombre: "Apple" }]);
+    expect(fichas.some((f) => f.ticker === "XXXX")).toBe(false);
+  });
+
+  it("va por nombre", () => {
+    const nombres = indiceAcciones().map((f) => f.nombre);
+    expect(nombres).toEqual([...nombres].sort((a, b) => a.localeCompare(b, "es")));
   });
 });
 

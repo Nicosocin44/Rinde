@@ -88,23 +88,30 @@ export async function tipoDeActivo(ticker: string): Promise<TipoActivo | null> {
   return (await ubicar(ticker, m.ok ? m.data.cedears : [], m.ok ? m.data.acciones : []))?.tipo ?? null;
 }
 
-export async function velasDe(tipo: TipoActivo, ticker: string): Promise<{ velas: Vela[]; cortada: string | null; cambios: { fecha: string; veces: number }[] }> {
+export type VelasAjustadas = { velas: Vela[]; cortada: string | null; cambios: { fecha: string; veces: number }[] };
+
+export async function velasDe(tipo: TipoActivo, ticker: string): Promise<VelasAjustadas> {
   try {
-    const h = await d912.historico(tipo === "cedear" ? "cedears" : "stocks", ticker);
-    const todas: Vela[] = h
-      .filter((p) => p.c > 0)
-      .map((p) => ({ fecha: p.date.slice(0, 10), apertura: p.o ?? p.c, maximo: p.h ?? p.c, minimo: p.l ?? p.c, cierre: p.c, volumen: p.v ?? 0 }))
-      .sort((a, b) => a.fecha.localeCompare(b.fecha));
-    // Cambios de ratio y splits: los precios de antes se ajustan para que sean comparables (no se corta la historia).
-    const a = ajustarRatios(todas);
-    const velas = todas.slice(a.desde).map((v, i) => {
-      const f = a.factores[a.desde + i]!;
-      return { ...v, apertura: v.apertura * f, maximo: v.maximo * f, minimo: v.minimo * f, cierre: v.cierre * f };
-    });
-    return { velas, cortada: a.desde > 0 ? (todas[a.desde]?.fecha ?? null) : null, cambios: a.cambios.map((c) => ({ fecha: todas[c.indice]!.fecha, veces: c.veces })) };
+    return await velasAjustadas(tipo, ticker);
   } catch {
     return { velas: [], cortada: null, cambios: [] };
   }
+}
+
+/** Igual que `velasDe`, pero si data912 falla tira el error (para saber si no respondió o si no tiene ese ticker). */
+export async function velasAjustadas(tipo: TipoActivo, ticker: string): Promise<VelasAjustadas> {
+  const h = await d912.historico(tipo === "cedear" ? "cedears" : "stocks", ticker);
+  const todas: Vela[] = h
+    .filter((p) => p.c > 0)
+    .map((p) => ({ fecha: p.date.slice(0, 10), apertura: p.o ?? p.c, maximo: p.h ?? p.c, minimo: p.l ?? p.c, cierre: p.c, volumen: p.v ?? 0 }))
+    .sort((a, b) => a.fecha.localeCompare(b.fecha));
+  // Cambios de ratio y splits: los precios de antes se ajustan para que sean comparables (no se corta la historia).
+  const a = ajustarRatios(todas);
+  const velas = todas.slice(a.desde).map((v, i) => {
+    const f = a.factores[a.desde + i]!;
+    return { ...v, apertura: v.apertura * f, maximo: v.maximo * f, minimo: v.minimo * f, cierre: v.cierre * f };
+  });
+  return { velas, cortada: a.desde > 0 ? (todas[a.desde]?.fecha ?? null) : null, cambios: a.cambios.map((c) => ({ fecha: todas[c.indice]!.fecha, veces: c.veces })) };
 }
 
 /**

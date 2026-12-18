@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 16/12/2026, el botón Pro abre el cartel aunque el navegador crea que ya tenés Pro (rama `pro-boton`).
+> Escrito para los fundadores. Última actualización: viernes 18/12/2026, columnas Mes y Año en las tablas de CEDEARs y acciones, y curvas de bonos y LECAPs más claras (rama `curvas-claras`).
 
 ## Cómo verlo
 
@@ -9,6 +9,51 @@
 3. Abrir **http://localhost:3000**.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## CEDEARs y acciones: cuánto subieron o bajaron en el mes y en el año (rama `curvas-claras`, 18/12/2026)
+
+> Santiago Bulat sugirió ver la variación mensual y anual de las acciones, además de la del día. Nico: "entran las dos, mensual y anual, en las tablas de CEDEARs y acciones". Después: "sacale el número 1, que quede Mes y Año. Los CEDEARs, muchos no tienen los datos, revisá eso".
+
+- **Dos columnas nuevas, "Mes" y "Año",** al lado de la del día en las tablas de CEDEARs y de acciones (panel líder y general), en verde si subió y en rojo si bajó, y se puede ordenar por ellas. La del día ahora se llama "Día" (antes "Var."), para que se distinga de las otras dos.
+- **En el celular,** una línea chica debajo del nombre: "Mes ▲ 16,0 %   Año ▲ 263,8 %".
+- **Los números:** el precio de ahora en pesos contra el cierre de hace 30 y 365 días, con la historia ajustada por splits y cambios de ratio, igual que la tabla "Rendimiento" de la ficha. Se verificaron GGAL, NVDA y MU contra sus fichas: dan igual.
+- **Dos fuentes para la historia.** Primero data912, la de la ficha. data912 no tiene la historia de muchos CEDEARs que operan: de los 409 con operaciones hoy, tenía la de 152 (faltaban Oracle, Palantir, TSMC, ASML, Uber, Moderna y otros). Para esos usamos la del mismo CEDEAR en BYMA según Yahoo Finance, en pesos. Donde están las dos fuentes, los cierres coinciden dentro de 0,5 % (AAPL, NVDA, MU, MELI, KO, MSFT, TSLA y otros). Con las dos, tienen Mes 354 de 409 CEDEARs y 73 de 75 acciones.
+- **Los que siguen con raya** son de tres tipos:
+  - CEDEARs con menos de un mes de historia en las dos fuentes (Anthropic, desde el 20/11; INDA y CQQQ, desde el 19/11), o con menos de un año (SanDisk y Nebius, desde mayo: solo Año va con raya). Ahí no hay contra qué comparar.
+  - Unos 50 que ninguna de las dos fuentes tiene (Vista, UnitedHealth, ARM, Snowflake, Shopify, Intuitive Surgical, entre otros). Yahoo tiene solo el precio de hoy y el gráfico de BYMA por ticker no responde a pedidos de afuera.
+  - Un salto que no es un cambio de ratio entero corta la historia: Moderna se multiplicó por 2,75 en un día de agosto en BYMA, así que su Año va con raya.
+- **Un control antes de mostrar:** si el precio de ahora se aleja más de 55 % del último cierre de la historia, no se compara. Es lo que pasaría el día de un cambio de ratio que la historia todavía no tiene, y evita mostrar una baja falsa de 67 %.
+- **No hace más lenta la página.** Esos cierres no cambian en el día: se guardan 12 horas por ticker, y en cada servidor quedan en memoria hasta que cambia el día (armar la tabla tarda menos de 10 milisegundos). La primera vez del día hay que pedir unas 480 historias a data912 y unas 260 a Yahoo (8 segundos, sin bloqueos de Yahoo en la prueba). La página espera como mucho 8 segundos y lo que falte se sigue pidiendo después de mandarla. Que una fuente no tenga un ticker también se guarda, así no se vuelve a pedir en cada armado. Si una fuente no responde, no se guarda nada y se reintenta.
+- En el pie de las dos tablas, Yahoo Finance figura como fuente junto a data912. Metodología actualizada (sección "CEDEARs y acciones"). Tests en `tests/activo.test.ts`: los cierres del mes y del año, que den igual que la ficha, los casos sin historia o sin precio, el control del 55 % y el ajuste de la historia de Yahoo. Capturas a 375, 768 y 1440, oscuro y claro.
+
+### Decisiones para revisar
+- **En pesos, también en los CEDEARs,** como la variación del día de la misma tabla. La ficha muestra además la variación en dólares; en la tabla serían dos columnas más.
+- **Yahoo como segunda fuente** para la historia en pesos, con el aviso de siempre: no es una API oficial y antes del lanzamiento comercial hay que revisar sus condiciones. Las fichas de esos CEDEARs siguen igual (gráfico de la acción en EE.UU., en dólares); se podrían pasar a esta historia en pesos.
+- **Los que no tiene ninguna fuente quedan con raya.** Se podría estimar con la acción en EE.UU. multiplicada por la variación del dólar MEP, pero no sería el precio real del CEDEAR y no estaría rotulado: por ahora, no.
+- **"Día" en vez de "Var."** en el encabezado de la variación diaria.
+
+---
+
+## Curvas de bonos y LECAPs más claras (rama `curvas-claras`, 18/12/2026)
+
+> Nico: "¿se podrían mejorar las curvas de los bonos? Que sean más gráficas, más prolijas y que se entiendan mejor para identificar las tasas a corto, mediano y largo plazo". Y: "hacelo también para LECAPs".
+
+- **El ticker de cada bono o letra al lado de su punto,** sin que se encimen. Antes había que pasar el mouse para saber cuál era cuál. Si un nombre no entra (pasa en el celular con puntos muy pegados), se ve al tocar el punto.
+- **Tramos corto, mediano y largo** de fondo, con su nombre arriba. LECAPs: hasta 90 días, de 90 a 180 y más de 180. Bonos, por duration: hasta 3 años (2029 y 2030), de 3 a 5 (2038) y más de 5 (2035, 2041 y 2046).
+- **Arriba del gráfico, la tasa promedio de cada tramo** y cuántos puntos subió (▲, en verde) o bajó (▼, en rojo) en la semana. En bonos, una línea para Globales y otra para Bonares. La semana anterior sale, en LECAPs, de la foto diaria de tasas que ya guardamos; en bonos, del cierre de cada bono en data912, con la TIR calculada con nuestra fórmula. Si data912 tarda más de 6 segundos, los bonos se ven igual, sin el cambio.
+- **Sin la curva de la semana anterior dibujada.** Se probó punteada y Nico pidió sacarla: el cambio queda solo en las cifras de arriba.
+- **Más contraste:** líneas más gruesas y en color, degradé debajo de la curva de LECAPs, puntos más grandes y el nombre de cada curva al final de su línea ("Globales", "Bonares").
+- **La curva de LECAPs ya no hace la U por una letra rara.** El 18/12 a la tarde, S16F7 cerró a 102,49 (+1 % en el día) y rendía 21,6 % entre letras de 27 % y 28 %. El ajuste se doblaba para pasarle cerca y por eso no la marcaba como atípica. Ahora cada letra del medio se compara con la curva armada sin ella: S16F7 queda hueca, fuera de la curva, y el "Rinden entre…" de arriba no la cuenta.
+- **También cambia la ficha de cada letra** (`/activo/S16L7`, por ejemplo): la curva de abajo tiene los tickers y el color nuevos.
+- Tests: `tests/curvas.test.ts` (tramos, cambio semanal, foto de referencia, letra atípica con los datos del 18/12, TEA de la foto y tickers sin encimarse). Capturas a 375, 768 y 1440, oscuro y claro.
+
+### Decisiones para revisar
+- **Los cortes de los tramos** (90 y 180 días; 3 y 5 años de duration). En bonos usamos la duration y no el año de vencimiento, porque el eje del gráfico es la duration; con estos cortes coinciden con cómo se habla en el mercado.
+- **El cambio semanal en verde si la tasa sube y en rojo si baja** (pedido de Nico), como el resto de las variaciones del sitio. Ojo: en bonos, que la TIR baje quiere decir que el bono subió de precio.
+- **El cambio semanal se mide con los mismos instrumentos** en las dos fechas: una letra nueva entra en el promedio de hoy, pero no mueve el cambio.
+- **La letra atípica se sigue mostrando,** hueca y con su ticker, en vez de desaparecer del gráfico.
 
 ---
 

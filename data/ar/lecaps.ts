@@ -3,14 +3,13 @@
  *
  * `vf` = valor final por cada 100 de valor nominal: lo que paga al vencimiento.
  *
- * ORIGEN DEL VALOR FINAL (16/11/2026): no pudimos bajar los comunicados de licitación del Ministerio de
- * Economía en esta sesión, así que el VF de cada letra está DERIVADO del precio y la TEA que publica
- * ArgentinaDatos (VF = precio × (1 + TEA)^(días/365)), con una diferencia menor a 0,01 %. Por eso todas
- * llevan `vfEstimado: true`. T15E7 coincide con el valor oficial conocido (161,104).
- * Pendiente: reemplazar por el valor oficial de cada licitación y pasar `vfEstimado` a false.
+ * ORIGEN DEL VALOR FINAL (17/12/2026): la tasa y la fecha de emisión de los comunicados del Ministerio de Economía
+ * (data/ar/licitaciones.ts), capitalizadas con la base que fijan (30/360): VF = 100 × (1 + TEM)^(días/30). Un test
+ * verifica que cada `vf` salga de ahí. La S30N6, ya vencida, conserva el valor derivado de los precios.
  *
- * Si aparece una letra nueva que no está en esta tabla, el servicio deriva su VF de la misma forma
- * en tiempo real y la marca como estimada: una licitación nueva nunca deja la tabla desactualizada.
+ * Si aparece una letra nueva que no está en esta tabla, el servicio deriva su VF del precio y la TEA que publica
+ * ArgentinaDatos y la marca como estimada. Ojo: ArgentinaDatos puede tardar días en sumarla (la S16A7 y la S31G7, emitidas
+ * el 15/12/2026, no estaban el 17) y mientras tanto la letra no aparece. Hay que cargarla acá en cada licitación.
  */
 
 export type LecapEstatica = {
@@ -23,12 +22,16 @@ export type LecapEstatica = {
 
 export const LECAPS: LecapEstatica[] = [
   { ticker: "S30N6", tipo: "LECAP", vencimiento: "2026-11-30", vf: 129.889, vfEstimado: true },
-  { ticker: "T15E7", tipo: "BONCAP", vencimiento: "2027-01-15", vf: 161.104, vfEstimado: true },
-  { ticker: "S29E7", tipo: "LECAP", vencimiento: "2027-01-29", vf: 111.687, vfEstimado: true },
-  { ticker: "S26F7", tipo: "LECAP", vencimiento: "2027-02-26", vf: 108.368, vfEstimado: true },
-  { ticker: "T30A7", tipo: "BONCAP", vencimiento: "2027-04-30", vf: 157.342, vfEstimado: true },
-  { ticker: "T31Y7", tipo: "BONCAP", vencimiento: "2027-05-31", vf: 151.565, vfEstimado: true },
-  { ticker: "T30J7", tipo: "BONCAP", vencimiento: "2027-06-30", vf: 156.037, vfEstimado: true },
+  { ticker: "T15E7", tipo: "BONCAP", vencimiento: "2027-01-15", vf: 161.104, vfEstimado: false },
+  { ticker: "S29E7", tipo: "LECAP", vencimiento: "2027-01-29", vf: 111.685, vfEstimado: false },
+  { ticker: "S16F7", tipo: "LECAP", vencimiento: "2027-02-16", vf: 105.668, vfEstimado: false },
+  { ticker: "S26F7", tipo: "LECAP", vencimiento: "2027-02-26", vf: 108.368, vfEstimado: false },
+  { ticker: "S16A7", tipo: "LECAP", vencimiento: "2027-04-16", vf: 109.865, vfEstimado: false },
+  { ticker: "T30A7", tipo: "BONCAP", vencimiento: "2027-04-30", vf: 157.341, vfEstimado: false },
+  { ticker: "T31Y7", tipo: "BONCAP", vencimiento: "2027-05-31", vf: 151.563, vfEstimado: false },
+  { ticker: "T30J7", tipo: "BONCAP", vencimiento: "2027-06-30", vf: 156.037, vfEstimado: false },
+  { ticker: "S16L7", tipo: "LECAP", vencimiento: "2027-07-16", vf: 120.444, vfEstimado: false },
+  { ticker: "S31G7", tipo: "LECAP", vencimiento: "2027-08-31", vf: 124.487, vfEstimado: false },
 ];
 
 /** Patrón de tickers de capitalizables: S o T + día (2 dígitos) + mes (letra) + año (1 dígito). Ej.: S30N6, T15E7. */

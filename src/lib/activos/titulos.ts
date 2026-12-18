@@ -1,3 +1,5 @@
+import { fechaCorta, pesos } from "@/lib/format";
+
 /**
  * El título y la descripción de una ficha para Google. Arrancan con lo que la gente escribe al buscar ("cedear nvda",
  * "ggal cotización hoy", "bono al30"): el ticker, "hoy" y "cotización". No llevan el precio: Google los guarda por días
@@ -24,9 +26,9 @@ export function tituloBono({ ticker, nombre }: { ticker: string; nombre: string 
   };
 }
 
-export function tituloLetra({ ticker, tipo }: { ticker: string; tipo: "LECAP" | "BONCAP" }): TituloFicha {
+export function tituloLetra({ ticker, tipo, vencimiento, vf }: { ticker: string; tipo: "LECAP" | "BONCAP"; vencimiento: string; vf: number }): TituloFicha {
   return {
     title: `${tipo} ${ticker} hoy: tasa, precio y cuánto cobrás`,
-    description: `Cuánto rinde hoy ${tipo === "LECAP" ? "la" : "el"} ${tipo} ${ticker}: TNA, TEA, precio, valor final, calculadora de cobro y comparación con la inflación y el plazo fijo.`,
+    description: `${tipo === "LECAP" ? "La" : "El"} ${ticker} vence el ${fechaCorta(vencimiento, true)} y paga ${pesos(vf, 2)} por cada 100 nominales. Cuánto rinde hoy, calculadora de cobro y comparación con la inflación y el plazo fijo.`,
   };
 }

@@ -23,7 +23,7 @@ export default function Inversores() {
           <h2 id="mundo" className="text-h3">
             Los grandes del mundo
           </h2>
-          <p className="text-chico text-text-2">Ordenados por el tamaño de su cartera.</p>
+          <p className="text-bajada-chica">Ordenados por el tamaño de su cartera.</p>
         </div>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {mundo.map((i) => {

@@ -81,7 +81,7 @@ export function FichaBonoVista({ f, asOf, estado }: { f: FichaBono; asOf: string
             {b.precioArs && <> · {pesos(b.precioArs, 2)} en pesos</>}
           </p>
           {f.par && spreadPar !== null && (
-            <p className="max-w-2xl text-chico text-text-2">
+            <p className="max-w-2xl text-bajada-chica">
               Su par en la otra ley,{" "}
               <Link href={`/activo/${f.par.ticker}`} className="font-medium text-text underline decoration-border-strong decoration-dotted underline-offset-4">
                 {f.par.ticker}
@@ -98,7 +98,7 @@ export function FichaBonoVista({ f, asOf, estado }: { f: FichaBono; asOf: string
         <h2 id="calculadora" className="mb-1 text-h3">
           ¿Cuánto cobrás y cuándo?
         </h2>
-        <p className="mb-6 max-w-2xl text-chico text-text-2">Poné cuánto invertís en dólares y te mostramos cada pago de interés y de capital hasta el vencimiento.</p>
+        <p className="mb-6 max-w-2xl text-bajada-chica">Poné cuánto invertís en dólares y te mostramos cada pago de interés y de capital hasta el vencimiento.</p>
         <div className="max-w-2xl">
           <CalculadoraFlujos b={b} liquidacion={f.liquidacion} />
         </div>

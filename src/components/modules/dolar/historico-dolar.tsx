@@ -29,7 +29,7 @@ export function HistoricoDolar({ series, brecha }: { series: Record<Casa, SerieC
       </section>
       <section className="flex flex-col gap-3">
         <PriceChart serie={brecha} titulo="Brecha MEP contra oficial" rangoInicial="1A" alto={220} formato={formatoBrecha} variacionEn="puntos" tono="neutro" />
-        <p className="max-w-2xl text-chico text-text-2">
+        <p className="max-w-2xl text-bajada-chica">
           La brecha es cuánto más caro (o más barato) está el MEP que el oficial: MEP ÷ oficial − 1. Cuando es chica, comprar en el banco y en el broker cuesta parecido.
         </p>
       </section>

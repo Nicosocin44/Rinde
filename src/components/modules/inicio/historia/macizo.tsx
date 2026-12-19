@@ -27,7 +27,7 @@ export function EscenaMacizo({ monto, tea, nombre, inflacion, informeRem, meses 
       <div className="flex h-full flex-col justify-start gap-5 pt-[92px] pb-28 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-16 md:pt-24 md:pb-14">
         <div data-titulo className="flex flex-col gap-3 md:gap-6">
           <h2 className="text-h1 text-balance max-md:text-[36px]">La misma plata, dos destinos.</h2>
-          <p className="max-w-[44ch] text-[15px] leading-[22px] text-text-2 md:text-[17px] md:leading-[26px]">
+          <p className="max-w-[44ch] text-bajada">
             {pesos(monto, 0)} durante un año. En un caso queda quieta en la cuenta; en el otro, va a {nombre} al {porcentaje(tea, 1)} TEA. Con la inflación que espera el mercado ({porcentaje(inflacion, 1)} en 12 meses), todo en pesos de hoy.
           </p>
           <p className="flex items-baseline gap-3 max-md:hidden" aria-hidden>

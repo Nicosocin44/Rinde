@@ -110,7 +110,7 @@ function Cedears({ cedears, variaciones, busqueda }: { cedears: Cedear[]; variac
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <Buscador valor={q} onChange={setQ} placeholder="Buscá Apple, NVDA, MELI…" />
-        <div className="sin-scrollbar -mx-4 overflow-x-auto px-4">
+        <div className="carril -mx-4 overflow-x-auto px-4">
           <SegmentedControl etiqueta="Sector" tamano="sm" valor={sector} onChange={setSector} opciones={sectores.map((s) => ({ valor: s, etiqueta: s }))} />
         </div>
       </div>

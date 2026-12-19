@@ -47,7 +47,7 @@ export function PageHeader({
           {titulo}
           {ticker && !titulo.toUpperCase().split(/[\s()]+/).includes(ticker) && <span className="text-text-3"> {ticker}</span>}
         </h1>
-        {bajada && <div className="max-w-2xl text-[16px] leading-[24px] text-text-2 text-pretty lg:text-[17px] lg:leading-[26px]">{bajada}</div>}
+        {bajada && <div className="max-w-2xl text-bajada">{bajada}</div>}
       </div>
       {acciones && <div className="flex shrink-0 items-center gap-2">{acciones}</div>}
     </div>

@@ -392,7 +392,10 @@ export function PriceChart({
                   {esDia ? hora(scrub.fecha) : fechaCorta(scrub.fecha.slice(0, 10), true)}: <span className="font-medium text-text">{formato ? formato(scrub.valor) : `${moneda ?? ""} ${numero(scrub.valor, decimales)}`}</span>
                 </>
               ) : (
-                "Pasá el cursor para ver cada fecha"
+                <>
+                  <span className="[@media(pointer:coarse)]:hidden">Pasá el cursor para ver cada fecha</span>
+                  <span className="hidden [@media(pointer:coarse)]:inline">Tocá el gráfico para ver cada fecha</span>
+                </>
               )}
             </p>
           </div>
@@ -429,7 +432,7 @@ export function PriceChart({
             </p>
           </div>
         )}
-        <div className="sin-scrollbar flex max-w-full items-center gap-2 overflow-x-auto *:shrink-0 @min-[46rem]:shrink-0 @min-[46rem]:overflow-visible">
+        <div className="carril flex max-w-full items-center gap-2 overflow-x-auto *:shrink-0 @min-[46rem]:shrink-0 @min-[46rem]:overflow-visible @min-[46rem]:mask-none">
           {acciones}
           {!compacto && <SegmentedControl etiqueta="Tipo de gráfico" tamano="sm" valor={tipo} onChange={elegirTipo} opciones={tipos} />}
           <SegmentedControl etiqueta="Rango" tamano="sm" valor={pendiente ?? rango} onChange={elegirRango} opciones={rangos} />

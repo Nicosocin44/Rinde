@@ -1,4 +1,4 @@
-import { PageHeader } from "@/components/shell/page-header";
+import { EncabezadoCalculadoras } from "./encabezado";
 import { VolverCalculadoras } from "./volver";
 
 /**
@@ -8,8 +8,8 @@ import { VolverCalculadoras } from "./volver";
 export default function CalculadorasLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <PageHeader titulo="Calculadoras" bajada="Hacé la cuenta con tus números. Cada resultado se puede compartir y cada fórmula está a la vista." />
-      <div className="flex flex-col pt-8 lg:pt-12">
+      <EncabezadoCalculadoras />
+      <div className="flex flex-col pt-6 lg:pt-12">
         <VolverCalculadoras />
         <div>{children}</div>
       </div>

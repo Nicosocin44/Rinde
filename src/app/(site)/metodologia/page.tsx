@@ -26,7 +26,8 @@ const secciones: Seccion[] = [
     contenido: (
       <>
         <p>
-          <strong>Ningún número sin procedencia.</strong> Cada dato muestra su fuente, su hora y su estado: <em>En vivo</em>, <em>Demorado</em>, <em>Cierre</em>, <em>Desactualizado</em> o <em>Datos de ejemplo</em>.
+          <strong>Ningún número sin procedencia.</strong> Cada dato tiene su fuente y su hora: las fuentes están en esta página y al pie del sitio, y al lado de cada dato va su estado, en dos o tres palabras: <em>En vivo</em>,{" "}
+          <em>Demorado</em>, <em>Cierre</em>, <em>Desactualizado</em> o <em>Datos de ejemplo</em>.
         </p>
         <p>
           <strong>Ninguna fuente sin validación.</strong> Antes de mostrar un dato lo validamos: excluimos instrumentos vencidos, tasas fuera de un rango plausible, cotizaciones viejas, precios atípicos y filas duplicadas. Cuando

@@ -70,7 +70,7 @@ export default async function BonosPage() {
               <h2 id="ons" className="text-h2">
                 Obligaciones negociables
               </h2>
-              <p className="max-w-2xl text-text-2">
+              <p className="max-w-2xl text-bajada">
                 Deuda de empresas en dólares. Mostramos las que operaron hoy, con su precio en dólares MEP. La TIR de cada ON necesita su prospecto: la sumamos en la próxima versión.
               </p>
               <Desplegable titulo={`Ver ${r.data.ons.length} ONs con operaciones hoy`} abiertoInicial={false}>

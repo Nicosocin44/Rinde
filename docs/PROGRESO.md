@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: sábado 19/12/2026, formulario de contacto (rama `contacto-formulario`).
+> Escrito para los fundadores. Última actualización: sábado 19/12/2026, revisión visual del celular (rama `celular-revision`).
 
 ## Cómo verlo
 
@@ -11,6 +11,57 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Revisión visual del celular (rama `celular-revision`, 19/12/2026)
+
+> Puntos 6 y 16 de la lista: "Los textos en letra color gris son muy fácil de percibir que son hechos con IA, textos con otro color y tipografía, acorde al resto de la web" y "Cómo se ve la web en el celu".
+
+Se revisaron las 42 rutas a 375 px, en dark y en light, en dos rondas: `.shots/celu-antes` y `.shots/celu-despues` (458 capturas cada una, la página entera en tramos). `pnpm shots` ahora simula un celular de verdad (pantalla táctil): así aparecen los textos que dicen "Tocá" en vez de "Pasá el cursor".
+
+### Qué se veía (ronda 1)
+
+- **Lo primero que se ve:** en casi todas las pantallas es la respuesta o la cifra (MEP, la mejor tasa, la curva de LECAPs, el precio del activo). Las excepciones eran las calculadoras: el título "Calculadoras", su bajada y después el título de cada calculadora empujaban el primer campo a unos 600 px.
+- **Gris por todos lados (punto 6):** las bajadas de cada página, los párrafos debajo de las cifras y los textos de secciones, tarjetas y estados vacíos iban en letra de sistema y gris. Es el gesto más reconocible de una página "hecha por IA".
+- **Tiras cortadas:** las solapas de sección, los filtros de noticias, las categorías de Mercados, los índices y los chips se cortaban secos a mitad de palabra ("Históric", "Cripto"), con la punta redondeada del riel recortada. No se entendía que seguían.
+- **Tablas que deslizan de costado (contra la §12):** el rendimiento por período en las fichas, dónde comprar cripto en la ficha de BTC (la tercera columna cortada) y el comparador (dos columnas escondidas sin aviso).
+- **Metodología:** el encabezado de la tabla de fuentes en mayúsculas (prohibido en la §4), la tabla de tres columnas apretada en el celular y el principio "Cada dato muestra su fuente", que dejó de ser cierto el 18/11.
+- **Detalles:** en las fichas, el logo quedaba solo en una línea debajo del nombre; en los estados contables, las aclaraciones chicas tenían un interlineado muy abierto; en el comparador, el texto de búsqueda se cortaba ("…AL30, Bi").
+- **Dark y light:** los dos se ven igual de cuidados; no apareció nada que fallara en uno solo.
+
+### Qué cambió
+
+- **Nueva voz para la prosa** (`text-bajada` y `text-bajada-chica` en `globals.css`): la letra de los títulos (Bricolage), peso 500 y en tinta. La llevan la bajada de cada página (en el encabezado), las de las secciones de la portada, los párrafos debajo de las cifras héroe, los estados vacíos y de error, y las respuestas de Pesos ("Rinden entre 28,2 % y 31,5 % TEA."). Son 41 lugares del sitio. El texto largo (metodología, aprender, legal) pasa a tinta. **Regla en DISENO.md §4:** el gris queda para el dato chico (fechas, subtítulos de fila, notas al pie).
+- **Tiras que deslizan (`carril`):** en el celular corren hasta el borde de la pantalla y se esfuman del lado que todavía tiene más para ver; el esfumado sigue al dedo. Si la tira entra entera, no se esfuma nada. Está en las solapas de cada sección, los filtros de noticias, las categorías e índices de Mercados, los chips de brokers, el calendario, opciones y los plazos del gráfico.
+- **Tablas que pasan a lista en el celular:**
+  - el rendimiento de las fichas se da vuelta (una fila por período, una columna por moneda);
+  - dónde comprar cripto deja el precio de compra a la derecha y pone "Vendés a…" debajo del nombre;
+  - el comparador deja rendimiento y máxima caída como columnas y pasa la volatilidad y el precio debajo del nombre;
+  - las fuentes de Metodología pasan a una lista (nombre, qué usamos y cada cuánto).
+- **Calculadoras:** la bajada de la sección va solo en la portada de Calculadoras; dentro de cada una, el título de la calculadora sigue directo al "← Todas las calculadoras".
+- **Fichas:** el logo va al lado de la descripción ("CEDEAR · Tecnología · cotiza en BYMA…"), no solo en una línea.
+- **Metodología:** el principio dice ahora que las fuentes están en esa página y al pie, y que cada dato lleva su estado en dos o tres palabras. El encabezado de la tabla va en minúscula.
+- **Aprender:** cada definición, entera en tinta (antes la primera frase en tinta y el resto en gris).
+- DISENO.md: la regla de la prosa en §4, las tiras y las formas de pasar tablas a lista en §12, y se corrigieron dos filas de §8 que todavía decían "mayúsculas".
+
+### Revisado en el navegador (§7)
+
+En el celular: el esfumado de las solapas sigue al scroll (a la derecha al empezar, a la izquierda al final) y la solapa activa queda a la vista al navegar; el ranking de Dónde comprar se reordena al pasar a "Para vender"; el panel de contacto y el buscador abren bien; el scrub del gráfico con el dedo muestra el precio y la fecha de cada punto.
+
+### Lo que queda
+
+- **Estados contables:** siguen deslizando de costado en el celular, con la primera columna fija. Con muchos períodos por rubro no hay una lista que se lea mejor; está anotado como excepción en DISENO.md §12.
+- **Legal:** dice en pantalla "Este texto es un borrador de trabajo. Tiene que revisarlo un abogado antes del lanzamiento público (ver PRODUCTO.md §12)", con el sitio ya publicado y citando un documento interno. No lo toqué porque es texto legal: hay que decidir qué hacer (ver decisiones).
+- **Quedaron en gris a propósito:** los resúmenes de noticias, las respuestas de las preguntas frecuentes de las fichas, las ideas de la cartera, la descripción del pie, los paneles de Rindecito y Pro, y las notas al pie de gráficos y tablas. Son datos chicos o texto secundario dentro de una tarjeta.
+- Las capturas de 768 y 1440 no se revisaron en esta ronda (el foco era el celular). Lo que cambió en la compu es poco: la bajada más grande (21 px) y la prosa en tinta.
+
+### Decisiones para revisar
+
+- **La letra de las bajadas:** Bricolage 500 en tinta, a 18 px en el celular y 21 px en la compu. Si se siente pesada, la alternativa es la misma letra en peso 400.
+- **Qué queda en gris:** la regla es "dos o más líneas en gris → probablemente le corresponde la bajada". Si ven algún gris que todavía se lee "hecho por IA", se pasa con la misma clase.
+- **El texto de Legal** que dice que es un borrador (ver arriba): ¿lo sacamos ya, o esperamos la revisión del abogado?
+- **Calculadoras sin bajada adentro:** la bajada "Hacé la cuenta con tus números…" se ve solo en la portada de Calculadoras.
 
 ---
 

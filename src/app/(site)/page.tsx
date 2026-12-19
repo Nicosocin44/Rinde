@@ -90,7 +90,7 @@ export default async function Inicio() {
           estado={pesosR.ok ? pesosR.status : "stale"}
           metodologia="/metodologia#donde-rinde"
         />
-        <p className="mt-6 max-w-2xl text-pretty text-text-2">
+        <p className="mt-6 max-w-2xl text-bajada-chica">
           También podés ver cada una por separado: <Enlace href="/pesos/billeteras">billeteras virtuales</Enlace>, <Enlace href="/pesos/plazo-fijo">plazo fijo banco por banco</Enlace>,{" "}
           <Enlace href="/pesos/lecaps">LECAPs</Enlace>, <Enlace href="/pesos/caucion">caución</Enlace> y <Enlace href="/pesos/fci">fondos money market</Enlace>.
         </p>

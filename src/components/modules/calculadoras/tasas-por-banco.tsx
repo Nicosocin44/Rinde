@@ -11,7 +11,7 @@ export function TasasPorBanco({ id, titulo, bajada, plazos, bancos, conCorte = f
       <h2 id={id} className="text-h3">
         {titulo}
       </h2>
-      <p className="mt-2 mb-5 max-w-2xl text-chico text-pretty text-text-2">{bajada}</p>
+      <p className="mt-2 mb-5 max-w-2xl text-bajada-chica">{bajada}</p>
       <table className="w-full max-w-3xl text-[14px] sm:text-[15px]">
         <thead>
           <tr className="border-b border-border align-bottom text-label">

@@ -74,7 +74,7 @@ export default async function Cotizaciones() {
           <span aria-hidden>·</span>
           <span>Variación contra el cierre del día hábil anterior</span>
         </SourceNote>
-        <p className="mt-8 max-w-2xl text-pretty text-text-2">
+        <p className="mt-8 max-w-2xl text-bajada-chica">
           ¿Vas a comprar? Mirá <Enlace href="/dolar/conversor">cuántos dólares son tus pesos</Enlace> en cada uno y <Enlace href="/dolar/comprar">qué app o banco los vende más barato</Enlace>.
         </p>
       </section>

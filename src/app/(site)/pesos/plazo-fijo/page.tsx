@@ -40,7 +40,7 @@ export default async function PlazoFijo() {
         }
       />
       <TablaPlazoFijo bancos={bancos} />
-      <p className="mt-6 max-w-2xl text-pretty text-text-2">
+      <p className="mt-6 max-w-2xl text-bajada-chica">
         Son las tasas en pesos. También podés hacer la cuenta de un <Enlace href="/calculadoras/plazo-fijo-uva">plazo fijo UVA</Enlace>, que sigue a la inflación, o de un{" "}
         <Enlace href="/calculadoras/plazo-fijo-dolares">plazo fijo en dólares</Enlace>.
       </p>

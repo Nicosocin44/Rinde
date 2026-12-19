@@ -45,7 +45,7 @@ export default async function Page() {
           <h2 id="tasa-mes-a-mes" className="text-h3">
             La tasa en dólares, mes a mes
           </h2>
-          <p className="mt-2 mb-5 max-w-2xl text-chico text-text-2">La tasa promedio (TNA) que pagaron todos los bancos por los plazos fijos en dólares de cada mes.</p>
+          <p className="mt-2 mb-5 max-w-2xl text-bajada-chica">La tasa promedio (TNA) que pagaron todos los bancos por los plazos fijos en dólares de cada mes.</p>
           <table className="w-full max-w-2xl text-[15px]">
             <thead>
               <tr className="border-b border-border text-label">

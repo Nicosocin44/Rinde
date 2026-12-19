@@ -48,7 +48,7 @@ export default async function PagosPage() {
           {faltan > 1 ? `Faltan ${faltan} días.` : faltan === 1 ? "Es mañana." : "Es hoy."}
         </p>
         {al30 && (
-          <p className="max-w-xl text-text-2">
+          <p className="max-w-xl text-bajada-chica">
             El AL30 y el GD30 pagan {dolares(al30.interes + al30.capital, 2)} cada 100 nominales: {numero(al30.interes, 2)} de interés y {numero(al30.capital, 2)} de capital.
           </p>
         )}
@@ -62,7 +62,7 @@ export default async function PagosPage() {
         (Decreto 676/2020), si el Tesoro cumple con todos los pagos. No incluye comisiones ni impuestos. No es una recomendación.
       </p>
       <Preguntas id="preguntas-pagos" titulo="Cómo pagan los bonos" preguntas={preguntasPagos(f, grupos)} />
-      <p className="mt-10 text-text-2">
+      <p className="mt-10 text-bajada-chica">
         ¿Todavía no tenés?{" "}
         <Enlace href="/mercados/bonos">Mirá el precio y la TIR de cada bono en dólares</Enlace>.
       </p>

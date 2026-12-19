@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: sábado 19/12/2026, Rindecito probado con el modelo de verdad y con un latido en el botón (rama `rindecito`).
+> Escrito para los fundadores. Última actualización: sábado 19/12/2026, Rindecito lee los balances de las empresas (rama `rindecito-balances`).
 
 ## Cómo verlo
 
@@ -11,6 +11,19 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Rindecito lee los balances de las empresas (rama `rindecito-balances`, 19/12/2026)
+
+> Nico, con una captura: le preguntó "¿Cuántos ingresos reportó Micron en su último resultado?" y contestó que no tenía el dato, "cuando sí está en Rinde".
+
+- **Por qué no lo daba:** Rindecito solo tenía la búsqueda de precios. Los balances están en la ficha de cada empresa (/activo/MU, sección "Balances y resultados"), pero no tenía cómo leerlos, así que decía bien que no tenía el dato.
+- **Ahora tiene una herramienta más, `ver_balances`:** trae lo mismo que la ficha, ya calculado por el sitio: el último trimestre (ingresos, ganancias, ganancia por acción y la variación contra el mismo trimestre del año anterior), los últimos 12 meses, el último ejercicio, márgenes, ROE, caja, deuda, liquidez, dividendos y la valuación (PER, precio / ventas) cuando se puede calcular. Sale de la SEC para los CEDEARs y de la CNV para las acciones argentinas. Los ETF no tienen balances y lo dice.
+- **El mismo precio para la valuación:** la regla de qué precio usar para el PER (el de una acción en EE.UU. para los CEDEARs, el de BYMA pasado a dólares al mayorista para las acciones argentinas, nada si el balance está en pesos) pasó a una función de cálculo compartida (`precioParaValuar`). La usan la ficha y Rindecito, así no pueden dar números distintos.
+- **Sus instrucciones:** decir de qué período es cada cifra y en qué moneda, y mostrar los números sin juzgar si a la empresa le va bien o si la acción está cara o barata (eso sería una recomendación).
+- **Probado con los datos de hoy:** MU dio igual que su ficha (ingresos de 12 meses US$ 183,2 MM, +366,3 % en el último trimestre, margen neto 69,3 %, PER 7,3, deuda neta US$ 66,7 MM a favor). También YPFD (CNV, con valuación), GGAL (banco: sin ingresos) y SPY (ETF: lo avisa). Tests con los balances reales de Apple, Mercado Libre y Galicia en `tests/rindecito-balances.test.ts`. No se probó con el modelo: falta que Nico repita la pregunta en el panel.
+- Metodología (sección Rindecito) lo menciona.
 
 ---
 

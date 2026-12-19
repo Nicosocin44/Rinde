@@ -62,7 +62,7 @@ export async function POST(req: Request) {
   if (!pedido.success) return json({ error: "La pregunta no es válida (hasta 400 caracteres)." }, 400);
   const turnos = pedido.data.mensajes;
   const clave = claveDeFirma();
-  if (!clave || !process.env.ANTHROPIC_API_KEY) return json({ error: "Rindecito no está disponible en este momento." }, 503);
+  if (!clave) return json({ error: "Rindecito no está disponible en este momento." }, 503);
   // La charla alterna pregunta y respuesta, empieza y termina con una pregunta, y cada respuesta tiene que ser nuestra.
   const enOrden = turnos.every((t, i) => t.rol === (i % 2 === 0 ? "usuario" : "rindecito"));
   const firmadas = turnos.every((t) => t.rol === "usuario" || firmaValida(clave, userId, t.texto, t.firma));

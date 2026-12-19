@@ -161,6 +161,14 @@ export function mesAnio(fecha: string | Date): string {
   return `${MESES[p.m - 1]}${NBSP}${p.y}`;
 }
 
+/** El símbolo de la moneda de un balance: `US$`, `$`, `€` o el código tal cual. */
+export const simboloMoneda = (moneda: string) => (moneda === "USD" ? "US$" : moneda === "ARS" ? "$" : moneda === "EUR" ? "€" : moneda);
+
+/** Un ejercicio contable por su cierre: `2025` si cierra en diciembre; si no, `sep 2026`. */
+export function etiquetaEjercicio(fin: string): string {
+  return fin.slice(5, 7) === "12" ? fin.slice(0, 4) : mesAnio(fin);
+}
+
 export function nombreMes(fecha: string | Date): string {
   return MESES_LARGOS[partesFecha(fecha).m - 1] ?? "";
 }

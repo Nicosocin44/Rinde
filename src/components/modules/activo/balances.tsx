@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Delta } from "@/components/ui/delta";
-import { valuar, type Valuacion } from "@/lib/calculos";
+import { precioParaValuar, valuar, type Valuacion } from "@/lib/calculos";
 import { obtenerBalances, obtenerCotizaciones } from "@/lib/data";
-import { dolares, fechaCorta, mesAnio, numero, pesosCompacto, porcentaje } from "@/lib/format";
+import { dolares, etiquetaEjercicio, fechaCorta, numero, pesosCompacto, porcentaje, simboloMoneda as simbolo } from "@/lib/format";
 import { ResultadosEmpresa } from "./balances-vista";
 import { Etiqueta } from "@/components/ui/concepto";
 
@@ -32,12 +32,10 @@ export async function BalancesEmpresa({
   const [r, cot] = await Promise.all([obtenerBalances(ticker, tipo, sector), precioAccionArs ? obtenerCotizaciones() : null]);
   if (!r.ok || !r.data.resumen) return null;
   const b = r.data.resumen;
-  // Múltiplos solo con balances en dólares y el precio de una acción: en los ADR un papel puede ser varias acciones, y en
-  // pesos el precio de hoy contra un balance de hace meses engaña. CEDEARs: empresas de EE.UU. (10-K) con el precio de
-  // allá. Acciones argentinas (CNV): el precio de hoy en BYMA pasado a dólares al mayorista, como los balances.
+  // Múltiplos: el precio de una acción en dólares, si corresponde (ver precioParaValuar).
   const mayorista = cot?.ok ? (cot.data.find((x) => x.id === "mayorista")?.venta ?? null) : null;
-  const precioUsd = b.fuente === "cnv" ? (precioAccionArs && mayorista ? precioAccionArs / mayorista : null) : b.formularioAnual.startsWith("10-K") ? precioAccionUsd : null;
-  const v = b.moneda === "USD" && precioUsd ? valuar(b, precioUsd) : null;
+  const precioUsd = precioParaValuar(b, { precioAccionUsd, precioAccionArs, mayorista });
+  const v = precioUsd ? valuar(b, precioUsd) : null;
   const m = (x: number | null | undefined) => (x == null ? "—" : pesosCompacto(x, simbolo(b.moneda)));
   const anioUltimo = etiquetaEjercicio(b.anual.periodos.at(-1)!.fin);
   const u = b.ultimos12.valores;
@@ -242,12 +240,5 @@ function Crece({ valor, texto }: { valor: number; texto: string }) {
       <Delta valor={valor} decimales={1} className="text-micro" /> {texto}
     </>
   );
-}
-
-const simbolo = (moneda: string) => (moneda === "USD" ? "US$" : moneda === "ARS" ? "$" : moneda === "EUR" ? "€" : moneda);
-
-/** `2025` si el ejercicio cierra en diciembre; si no, `sep 2026`. */
-function etiquetaEjercicio(fin: string): string {
-  return fin.slice(5, 7) === "12" ? fin.slice(0, 4) : mesAnio(fin);
 }
 

@@ -18,3 +18,13 @@ export function haySesionGuardada(): boolean {
     return false;
   }
 }
+
+/**
+ * Marca en <html> si hay una sesión (`data-sesion`). El menú muestra "Entrar" o "Tu cuenta" según eso, con CSS: sin
+ * cargar Supabase y sin parpadear (el script de preferencias lo marca antes de pintar; esto lo actualiza al entrar o salir).
+ */
+export function marcarSesion(con: boolean) {
+  const d = document.documentElement.dataset;
+  if (con) d.sesion = "";
+  else delete d.sesion;
+}

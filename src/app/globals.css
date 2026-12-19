@@ -8,6 +8,8 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @custom-variant pro (&:where([data-modo="pro"], [data-modo="pro"] *));
+/* Con una sesión guardada (lo marca el script de preferencias): el menú muestra "Tu cuenta" en vez de "Entrar". */
+@custom-variant con-sesion (&:where([data-sesion], [data-sesion] *));
 
 /* ─────────── Light: "papel" ─────────── */
 :root,

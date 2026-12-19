@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { VigiaAlertas } from "@/components/modules/alertas/vigia";
 import { AnfitrionContacto } from "@/components/modules/contacto/anfitrion";
+import { AnfitrionCuenta } from "@/components/modules/cuenta/anfitrion";
 import { AnfitrionPro } from "@/components/modules/pro/anfitrion-pro";
 import { Rindecito } from "@/components/modules/rindecito/rindecito";
 import { BottomBar } from "@/components/shell/bottom-bar";
@@ -43,6 +44,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <AnfitrionPro />
         </Suspense>
         <AnfitrionContacto />
+        <AnfitrionCuenta />
         <Rindecito />
       </ToastProvider>
     </ShellProvider>

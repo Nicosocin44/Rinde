@@ -14,6 +14,22 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 ---
 
+## "Entrar" en el menú (rama `entrar-menu`, 19/12/2026)
+
+> Benja: "Sumá el botón Entrar en el menú". Antes, la cuenta solo aparecía en Mi cartera y al tocar Pro.
+
+- **En la computadora:** "Entrar" en la barra de arriba, entre el tema y Mi cartera. Con sesión, en su lugar va un ícono de persona ("Tu cuenta").
+- **En el celular:** arriba de todo en el menú "Más": "Entrar con tu mail" (con una línea de para qué sirve) o "Tu cuenta".
+- **El panel:** sin sesión, el mismo ingreso de siempre (mail, código, sin contraseña). Al entrar se queda abierto y pasa a "Tu cuenta": el mail con el que entró, Mi cartera, Rinde Pro (abre su cartel) y Cerrar sesión. Borrar la cuenta sigue en Mi cartera.
+- **Sin peso extra:** el botón no carga Supabase. El script de preferencias marca `data-sesion` en `<html>` si hay una sesión guardada y el CSS (`con-sesion:`) muestra "Entrar" o "Tu cuenta" desde el primer cuadro, sin parpadeo. El panel se descarga recién al tocarlo (`AnfitrionCuenta`, como Contacto y Pro). `useSesion` actualiza la marca al entrar o salir, y otra pestaña también la pone al día.
+- **Sin las variables de Supabase** (una copia local), el botón no aparece.
+- **Probado** con una base de prueba que no sale de la compu: sin sesión, con sesión y al cerrar sesión, a 375, 1024 y 1440 px, oscuro y claro. Sin errores en la consola.
+
+### Decisiones para revisar
+
+- **En el celular va en "Más", no en la barra de arriba**, que ya tiene el buscador y el tema. Si hace falta más a la vista, se puede sumar el ícono arriba.
+- **Si la sesión guardada venció,** el menú muestra "Tu cuenta" hasta que se abre el panel, que pide entrar de nuevo y corrige el menú.
+
 ## Cartera: rendimiento de cada mes en barras (rama `cartera-barras`, 19/12/2026)
 
 > Nico: "¿Cómo podríamos agregar un gráfico de barras para el rendimiento de la cartera, sin sobrecargar tanto la página, ya que ya tiene muchas cosas? Cuando un mes es negativo, la barra va hacia abajo y en rojo."

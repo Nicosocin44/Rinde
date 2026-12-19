@@ -10,6 +10,7 @@ import dynamic from "next/dynamic";
 // El menú "Más" se baja recién cuando se abre por primera vez.
 const Sheet = dynamic(() => import("@/components/ui/sheet").then((m) => m.Sheet), { ssr: false });
 import { cn } from "@/lib/cn";
+import { FilaCuenta } from "./boton-cuenta";
 import { ToggleModo } from "./preferencias-controles";
 import { useShell } from "./shell-context";
 import { rutaActiva } from "@/lib/rutas";
@@ -87,6 +88,7 @@ function MenuMas({ onElegir }: { onElegir: () => void }) {
   const secciones = [...navPrincipal.filter((n) => !ITEMS.some((i) => i.href === n.href)), ...navSecundaria.filter((n) => n.href !== "/cartera")];
   return (
     <div className="flex flex-col gap-6">
+      <FilaCuenta />
       <ul className="grid grid-cols-2 gap-2">
         {secciones.map((s) => (
           <li key={s.href}>

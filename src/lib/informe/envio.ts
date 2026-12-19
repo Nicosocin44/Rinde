@@ -21,6 +21,8 @@ export type Envio = {
   /** Link de baja de un clic (cabecera List-Unsubscribe, que muestran Gmail y Apple Mail). */
   baja?: { url: string; post: string };
   idempotencia?: string;
+  /** A quién va la respuesta. Por defecto, a Rinde; en el formulario de contacto, a quien escribió. */
+  responderA?: string;
 };
 
 export class ErrorDeEnvio extends Error {
@@ -43,7 +45,7 @@ export async function enviarMail(e: Envio): Promise<string> {
   const cuerpo = JSON.stringify({
     from: process.env.MAIL_REMITENTE || REMITENTE,
     to: [e.para],
-    reply_to: RESPONDER_A,
+    reply_to: e.responderA ?? RESPONDER_A,
     subject: e.asunto,
     html: e.html,
     text: e.texto,

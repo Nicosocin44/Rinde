@@ -22,7 +22,7 @@ export default async function CaucionPage() {
       {!vigente && (
         <div role="status" className="mb-10 flex flex-col gap-1 border-l-2 border-warn pl-4">
           <p className="font-medium text-warn">Datos desactualizados</p>
-          <p className="max-w-2xl text-chico text-text-2">
+          <p className="max-w-2xl text-bajada-chica">
             La última rueda que informa la fuente es del {ultimaRueda ? fechaCorta(ultimaRueda, true) : "—"}. Mostramos esas tasas como referencia, pero las sacamos del comparador hasta que vuelvan a estar al día.
           </p>
         </div>

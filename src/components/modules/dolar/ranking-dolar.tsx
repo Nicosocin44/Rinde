@@ -123,7 +123,7 @@ export function RankingDolar({ rankings }: { rankings: Record<ActivoDolar, Carga
                 {criterio === "vender" ? "Te conviene vender en " : criterio === "spread" ? "El menor spread lo tiene " : "Te conviene comprar en "}
                 {resumen.mejor.nombre}.
               </p>
-              <p className="max-w-3xl text-[17px] leading-[26px] text-text-2">
+              <p className="max-w-3xl text-bajada">
                 {criterio === "vender" ? (
                   <>
                     Por {unidad} 1.000 recibís <span className="tabular font-medium text-text">{pesos(resumen.mejor.recibisMil)}</span>

@@ -8,8 +8,8 @@ export function Respuesta({ etiqueta, fraccion, sufijo = "TNA", titulo, contexto
       <div className="flex flex-col gap-3">
         <p className="text-label">{etiqueta}</p>
         <CifraPorcentaje fraccion={fraccion} decimales={1} sufijo={sufijo} className="text-hero" />
-        <p className="text-[17px] font-medium">{titulo}</p>
-        {contexto && <div className="max-w-xl text-text-2">{contexto}</div>}
+        <p className="text-bajada font-semibold">{titulo}</p>
+        {contexto && <div className="max-w-xl text-bajada-chica">{contexto}</div>}
       </div>
       {lateral}
     </section>

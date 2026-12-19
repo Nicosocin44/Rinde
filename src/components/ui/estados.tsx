@@ -11,7 +11,7 @@ export function EmptyState({ titulo, ayuda, accion, className }: { titulo: strin
   return (
     <div className={cn("flex flex-col items-start gap-2 py-10", className)}>
       <p className="text-h3">{titulo}</p>
-      {ayuda && <p className="max-w-md text-chico text-text-2">{ayuda}</p>}
+      {ayuda && <p className="max-w-md text-bajada-chica">{ayuda}</p>}
       {accion && <div className="mt-3">{accion}</div>}
     </div>
   );
@@ -25,7 +25,7 @@ export function ErrorState({ titulo, detalle, className, compacto = false }: { t
   return (
     <div role="status" className={cn("flex flex-col gap-1", compacto ? "py-4" : "py-10", className)}>
       <p className={cn(compacto ? "text-[15px] font-medium" : "text-h3")}>{titulo}</p>
-      {detalle && <p className="max-w-md text-chico text-text-2">{detalle}</p>}
+      {detalle && <p className="max-w-md text-bajada-chica">{detalle}</p>}
     </div>
   );
 }

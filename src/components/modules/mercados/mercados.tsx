@@ -10,6 +10,7 @@ import { Delta } from "@/components/ui/delta";
 import { Destello } from "@/components/ui/destello";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { ProviderMark } from "@/components/ui/provider-mark";
+import type { VariacionesPeriodo } from "@/lib/data/servicios/variaciones";
 import type { Accion, Cedear, Cripto } from "@/lib/data/types";
 import { numero, pesos, pesosCompacto, porcentaje } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -24,23 +25,48 @@ function Buscador({ valor, onChange, placeholder }: { valor: string; onChange: (
   );
 }
 
+/** Columnas Mes y Año (precio de hoy contra el cierre de hace 30 y 365 días), iguales en las dos tablas. */
+function columnasPeriodo<T extends { ticker: string }>(variaciones: VariacionesPeriodo): Columna<T>[] {
+  return [
+    { id: "mes", encabezado: "Mes", alineacion: "derecha", valorOrden: (f) => variaciones[f.ticker]?.mes ?? null, celda: (f) => <Delta valor={variaciones[f.ticker]?.mes} en="tabla" className="text-chico" /> },
+    { id: "anio", encabezado: "Año", alineacion: "derecha", valorOrden: (f) => variaciones[f.ticker]?.anio ?? null, celda: (f) => <Delta valor={variaciones[f.ticker]?.anio} en="tabla" className="text-chico" /> },
+  ];
+}
+
+/** En el celular, Mes y Año van en una línea debajo del nombre. Sin datos, no se muestra. */
+function PeriodosMovil({ v }: { v: VariacionesPeriodo[string] | undefined }) {
+  if (!v || (v.mes === null && v.anio === null)) return null;
+  return (
+    <span className="mt-1 flex flex-wrap gap-x-3 text-micro">
+      <span className="inline-flex items-center gap-1">
+        <span className="text-text-3">Mes</span>
+        <Delta valor={v.mes} decimales={1} />
+      </span>
+      <span className="inline-flex items-center gap-1">
+        <span className="text-text-3">Año</span>
+        <Delta valor={v.anio} decimales={1} />
+      </span>
+    </span>
+  );
+}
+
 /**
  * Las tablas leen lo que se busca de la dirección (?q=), y eso solo se sabe en el navegador. Mientras tanto va la misma
  * tabla sin filtro: así los precios y los links a las fichas ya vienen en la página (Google los ve) y nada salta al cargar.
  */
-export function TablaCedears({ cedears }: { cedears: Cedear[] }) {
+export function TablaCedears({ cedears, variaciones = {} }: { cedears: Cedear[]; variaciones?: VariacionesPeriodo }) {
   return (
-    <Suspense fallback={<Cedears cedears={cedears} busqueda="" />}>
-      <CedearsConBusqueda cedears={cedears} />
+    <Suspense fallback={<Cedears cedears={cedears} variaciones={variaciones} busqueda="" />}>
+      <CedearsConBusqueda cedears={cedears} variaciones={variaciones} />
     </Suspense>
   );
 }
 
-function CedearsConBusqueda({ cedears }: { cedears: Cedear[] }) {
-  return <Cedears cedears={cedears} busqueda={useSearchParams().get("q") ?? ""} />;
+function CedearsConBusqueda({ cedears, variaciones }: { cedears: Cedear[]; variaciones: VariacionesPeriodo }) {
+  return <Cedears cedears={cedears} variaciones={variaciones} busqueda={useSearchParams().get("q") ?? ""} />;
 }
 
-function Cedears({ cedears, busqueda }: { cedears: Cedear[]; busqueda: string }) {
+function Cedears({ cedears, variaciones, busqueda }: { cedears: Cedear[]; variaciones: VariacionesPeriodo; busqueda: string }) {
   const [q, setQ] = useState(busqueda);
   const [sector, setSector] = useState("Todos");
   const [todos, setTodos] = useState(false);
@@ -73,7 +99,8 @@ function Cedears({ cedears, busqueda }: { cedears: Cedear[]; busqueda: string })
     { id: "sector", encabezado: "Sector", solo: "desktop", celda: (c) => <span className="text-chico text-text-2">{c.sector ?? "—"}</span> },
     { id: "ars", encabezado: "Precio $", alineacion: "derecha", valorOrden: (c) => c.precioArs, celda: (c) => <Destello valor={c.precioArs}>{pesos(c.precioArs, 2)}</Destello> },
     { id: "usd", encabezado: "Precio US$", alineacion: "derecha", solo: "desktop", valorOrden: (c) => c.precioUsd, celda: (c) => <span className="text-text-2">{c.precioUsd ? numero(c.precioUsd, 2) : "—"}</span> },
-    { id: "var", encabezado: "Var.", alineacion: "derecha", valorOrden: (c) => c.variacion, celda: (c) => <Delta valor={c.variacion} en="tabla" className="text-chico" /> },
+    { id: "var", encabezado: "Día", alineacion: "derecha", valorOrden: (c) => c.variacion, celda: (c) => <Delta valor={c.variacion} en="tabla" className="text-chico" /> },
+    ...columnasPeriodo<Cedear>(variaciones),
     { id: "mep", encabezado: "MEP implícito", alineacion: "derecha", solo: "pro", valorOrden: (c) => c.mepImplicito, celda: (c) => <span className="text-text-2">{c.mepImplicito ? pesos(c.mepImplicito, 2) : "—"}</span> },
     { id: "ccl", encabezado: "CCL implícito", alineacion: "derecha", solo: "pro-desktop", valorOrden: (c) => c.cclImplicito, celda: (c) => <span className="text-text-2">{c.cclImplicito ? pesos(c.cclImplicito, 2) : "—"}</span> },
     { id: "vol", encabezado: "Volumen", alineacion: "derecha", solo: "desktop", valorOrden: (c) => c.volumenArs, celda: (c) => <span className="text-chico text-text-3">{c.volumenArs > 0 ? pesosCompacto(c.volumenArs) : "—"}</span> },
@@ -83,7 +110,7 @@ function Cedears({ cedears, busqueda }: { cedears: Cedear[]; busqueda: string })
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <Buscador valor={q} onChange={setQ} placeholder="Buscá Apple, NVDA, MELI…" />
-        <div className="sin-scrollbar -mx-4 overflow-x-auto px-4">
+        <div className="carril -mx-4 overflow-x-auto px-4">
           <SegmentedControl etiqueta="Sector" tamano="sm" valor={sector} onChange={setSector} opciones={sectores.map((s) => ({ valor: s, etiqueta: s }))} />
         </div>
       </div>
@@ -95,15 +122,20 @@ function Cedears({ cedears, busqueda }: { cedears: Cedear[]; busqueda: string })
         enlace={(c) => `/activo/${encodeURIComponent(c.ticker)}`}
         ordenPorDefecto={{ columna: "vol", direccion: "desc" }}
         filaMovil={(c) => (
-          <span className="flex items-center gap-3">
+          <span className="flex items-start gap-3">
             <ProviderMark activo={c.ticker} sigla={c.ticker.slice(0, 2)} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[15px] font-medium">{c.nombre ?? c.ticker}</span>
-              <span className="block font-mono text-[12px] text-text-3">{c.ticker}</span>
-            </span>
-            <span className="text-right">
-              <span className="tabular block text-[15px] font-medium"><Destello valor={c.precioArs}>{pesos(c.precioArs, 2)}</Destello></span>
-              <Delta valor={c.variacion} className="text-micro" />
+              <span className="flex items-center gap-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-medium">{c.nombre ?? c.ticker}</span>
+                  <span className="block font-mono text-[12px] text-text-3">{c.ticker}</span>
+                </span>
+                <span className="text-right">
+                  <span className="tabular block text-[15px] font-medium"><Destello valor={c.precioArs}>{pesos(c.precioArs, 2)}</Destello></span>
+                  <Delta valor={c.variacion} className="text-micro" />
+                </span>
+              </span>
+              <PeriodosMovil v={variaciones[c.ticker]} />
             </span>
           </span>
         )}
@@ -118,19 +150,19 @@ function Cedears({ cedears, busqueda }: { cedears: Cedear[]; busqueda: string })
 }
 
 /** Igual que la de CEDEARs: la tabla sin filtro viene en la página. */
-export function TablaAcciones({ acciones }: { acciones: Accion[] }) {
+export function TablaAcciones({ acciones, variaciones = {} }: { acciones: Accion[]; variaciones?: VariacionesPeriodo }) {
   return (
-    <Suspense fallback={<Acciones acciones={acciones} busqueda="" />}>
-      <AccionesConBusqueda acciones={acciones} />
+    <Suspense fallback={<Acciones acciones={acciones} variaciones={variaciones} busqueda="" />}>
+      <AccionesConBusqueda acciones={acciones} variaciones={variaciones} />
     </Suspense>
   );
 }
 
-function AccionesConBusqueda({ acciones }: { acciones: Accion[] }) {
-  return <Acciones acciones={acciones} busqueda={useSearchParams().get("q") ?? ""} />;
+function AccionesConBusqueda({ acciones, variaciones }: { acciones: Accion[]; variaciones: VariacionesPeriodo }) {
+  return <Acciones acciones={acciones} variaciones={variaciones} busqueda={useSearchParams().get("q") ?? ""} />;
 }
 
-function Acciones({ acciones, busqueda }: { acciones: Accion[]; busqueda: string }) {
+function Acciones({ acciones, variaciones, busqueda }: { acciones: Accion[]; variaciones: VariacionesPeriodo; busqueda: string }) {
   const [panel, setPanel] = useState<"líder" | "general">("líder");
   const [q, setQ] = useState(busqueda);
   const filas = acciones.filter((a) => a.panel === panel && (!q || a.ticker.toLowerCase().includes(q.toLowerCase()) || (a.nombre ?? "").toLowerCase().includes(q.toLowerCase())));
@@ -150,7 +182,8 @@ function Acciones({ acciones, busqueda }: { acciones: Accion[]; busqueda: string
       ),
     },
     { id: "precio", encabezado: "Precio", alineacion: "derecha", valorOrden: (a) => a.precio, celda: (a) => <Destello valor={a.precio}>{pesos(a.precio, 2)}</Destello> },
-    { id: "var", encabezado: "Var.", alineacion: "derecha", valorOrden: (a) => a.variacion, celda: (a) => <Delta valor={a.variacion} en="tabla" className="text-chico" /> },
+    { id: "var", encabezado: "Día", alineacion: "derecha", valorOrden: (a) => a.variacion, celda: (a) => <Delta valor={a.variacion} en="tabla" className="text-chico" /> },
+    ...columnasPeriodo<Accion>(variaciones),
     { id: "vol", encabezado: "Volumen", alineacion: "derecha", solo: "desktop", valorOrden: (a) => a.volumen, celda: (a) => <span className="text-chico text-text-3">{a.volumen > 0 ? pesosCompacto(a.volumen) : "—"}</span> },
   ];
   return (
@@ -175,15 +208,20 @@ function Acciones({ acciones, busqueda }: { acciones: Accion[]; busqueda: string
         enlace={(a) => `/activo/${encodeURIComponent(a.ticker)}`}
         ordenPorDefecto={{ columna: "vol", direccion: "desc" }}
         filaMovil={(a) => (
-          <span className="flex items-center justify-between gap-3">
+          <span className="flex items-start gap-3">
             <ProviderMark activo={a.ticker} sigla={a.ticker.slice(0, 2)} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[15px] font-medium">{a.nombre ?? a.ticker}</span>
-              <span className="block font-mono text-[12px] text-text-3">{a.ticker}</span>
-            </span>
-            <span className="text-right">
-              <span className="tabular block text-[15px] font-medium"><Destello valor={a.precio}>{pesos(a.precio, 2)}</Destello></span>
-              <Delta valor={a.variacion} className="text-micro" />
+              <span className="flex items-center gap-3">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-medium">{a.nombre ?? a.ticker}</span>
+                  <span className="block font-mono text-[12px] text-text-3">{a.ticker}</span>
+                </span>
+                <span className="text-right">
+                  <span className="tabular block text-[15px] font-medium"><Destello valor={a.precio}>{pesos(a.precio, 2)}</Destello></span>
+                  <Delta valor={a.variacion} className="text-micro" />
+                </span>
+              </span>
+              <PeriodosMovil v={variaciones[a.ticker]} />
             </span>
           </span>
         )}

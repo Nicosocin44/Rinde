@@ -97,7 +97,7 @@ export function Hero({
           <div>
             <p className="font-display text-[19px] font-bold tracking-[-0.02em]">El dólar MEP</p>
             {mep ? (
-              <p className="mt-1.5 text-[15px] leading-[22px] text-text-2">
+              <p className="mt-1.5 text-bajada-chica">
                 <Delta valor={mep.variacion} className="mr-1.5 font-semibold" />
                 en el día. Oficial a {oficial ? pesos(oficial.venta, 0) : "—"}
                 {mep.brecha !== null && <>, una brecha de {porcentaje(mep.brecha, 1)}</>}.
@@ -111,7 +111,7 @@ export function Hero({
         <Link href="#donde-rinde" className="llegar group" style={{ "--i": 1 } as React.CSSProperties}>
           <p className="font-display text-[19px] font-bold tracking-[-0.02em]">La mejor tasa</p>
           {mejorLiquida ? (
-            <p className="mt-1.5 text-[15px] leading-[22px] text-text-2">
+            <p className="mt-1.5 text-bajada-chica">
               {mejorLiquida.nombre}, con la plata disponible cuando quieras.
               {mejorA30 && (
                 <>
@@ -126,7 +126,7 @@ export function Hero({
         </Link>
         <div className="llegar md:col-span-2 lg:col-span-1" style={{ "--i": 2 } as React.CSSProperties}>
           <p className="font-display text-[19px] font-bold tracking-[-0.02em]">Qué pasó hoy</p>
-          <p className="mt-1.5 text-[15px] leading-[22px] text-pretty text-text-2">{resumen.length ? resumen.join(" ") : "Todavía no hay movimientos para resumir."}</p>
+          <p className="mt-1.5 text-bajada-chica">{resumen.length ? resumen.join(" ") : "Todavía no hay movimientos para resumir."}</p>
         </div>
       </div>
 

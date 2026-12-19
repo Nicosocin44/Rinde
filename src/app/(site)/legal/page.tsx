@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BotonContacto } from "@/components/modules/contacto/boton";
 import { Documento, type Seccion } from "@/components/modules/contenido/documento";
 import { PageHeader } from "@/components/shell/page-header";
 import { PRO_ACTIVO, pro } from "@/config/pro";
@@ -72,8 +73,13 @@ const secciones: Seccion[] = [
           sos, y solo recibe la página visitada: nunca lo que cargás en la web ni lo que va en la dirección después del “?”.
         </p>
         <p>
+          <strong>Si nos escribís desde Contacto,</strong> tu nombre, tu mail, el motivo, tu consulta y la página desde la que escribiste nos llegan por mail. Los envía Resend, nuestro proveedor de mails. No
+          los guardamos en la base de datos y los usamos solo para responderte.
+        </p>
+        <p>
           Podés borrar tu cuenta y la cartera guardada en ella vos mismo, cuando quieras: en Mi cartera, &ldquo;Borrar mi cuenta&rdquo;. Se borran en el momento y no se pueden
-          recuperar. También podés pedirnos ver, corregir o borrar tus datos, según la Ley 25.326 de Protección de Datos Personales. Escribinos a{" "}
+          recuperar. También podés pedirnos ver, corregir o borrar tus datos, según la Ley 25.326 de Protección de Datos Personales. Escribinos desde{" "}
+          <BotonContacto className="underline underline-offset-2">Contacto</BotonContacto> o a{" "}
           <a href={`mailto:${site.contacto}`} className="underline underline-offset-2">
             {site.contacto}
           </a>
@@ -100,6 +106,11 @@ const secciones: Seccion[] = [
               </p>
               <p>
                 Los códigos promocionales dan Pro sin pagar por el tiempo que diga cada código, son personales y no se cambian por dinero. Pro no cambia los datos ni el orden de los rankings: solo muestra más detalle.
+              </p>
+              <p>
+                <strong>Rindecito, el asistente de Rinde Pro,</strong> funciona con Claude, de Anthropic. Lo que le preguntás viaja a Anthropic para que arme la respuesta; Anthropic no lo usa para entrenar sus modelos.
+                Nosotros no guardamos tus preguntas ni sus respuestas: la charla queda solo en tu navegador mientras la pestaña está abierta. Guardamos únicamente cuántas preguntas hiciste cada día, para el límite diario. No le
+                escribas datos personales (DNI, CBU, claves). Sus respuestas son comparaciones con los datos del sitio, no asesoramiento personalizado.
               </p>
             </>
           ),

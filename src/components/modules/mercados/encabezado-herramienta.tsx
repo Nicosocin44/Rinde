@@ -3,7 +3,7 @@ export function EncabezadoHerramienta({ titulo, bajada }: { titulo: string; baja
   return (
     <div className="flex flex-col gap-2">
       <h2 className="text-h2 text-balance">{titulo}</h2>
-      <p className="max-w-2xl text-text-2 text-pretty">{bajada}</p>
+      <p className="max-w-2xl text-bajada">{bajada}</p>
     </div>
   );
 }

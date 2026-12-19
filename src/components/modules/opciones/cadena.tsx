@@ -73,7 +73,7 @@ function Volatilidad({ v, cadena }: { v: VencimientoOpciones; cadena: CadenaOpci
         ))}
       </dl>
       {diferencia !== null && (
-        <p className="max-w-3xl text-chico text-text-2">
+        <p className="max-w-3xl text-bajada-chica">
           Las primas descuentan que {cadena.subyacente.ticker} se mueva un <span className="font-medium text-text">{porcentaje(v.viCercana, 1)} anual</span>; en las últimas 20 ruedas se movió un{" "}
           <span className="font-medium text-text">{porcentaje(d20, 1)}</span>.{" "}
           {Math.abs(diferencia) < 0.03 ? "Están en línea." : diferencia > 0 ? "El mercado espera más movimiento que el reciente." : "El mercado espera menos movimiento que el reciente."}

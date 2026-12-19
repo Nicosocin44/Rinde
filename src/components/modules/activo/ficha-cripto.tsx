@@ -115,7 +115,7 @@ export function FichaCriptoVista({ f, asOf, estado }: { f: FichaCripto; asOf: st
           </div>
         }
         bajada={
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="flex items-center gap-3">
             <ProviderMark activo={c.simbolo} sigla={c.simbolo.slice(0, 2)} tamano={32} />
             <span>{estable ? "Stablecoin: una moneda digital que vale un dólar" : "Criptomoneda"} · se compra en exchanges y billeteras</span>
           </span>
@@ -145,13 +145,13 @@ export function FichaCriptoVista({ f, asOf, estado }: { f: FichaCripto; asOf: st
             </Link>
           </div>
           <div className="relative overflow-x-auto">
-            <table className="w-full min-w-[480px] text-[15px]">
+            <table className="w-full text-[15px] md:min-w-[480px]">
               <thead>
                 <tr className="text-left text-micro text-text-3">
                   <th className="pb-2 font-normal">Exchange</th>
                   <th className="pb-2 text-right font-normal">Comprás a</th>
-                  <th className="pb-2 text-right font-normal">Vendés a</th>
-                  <th className="pb-2 text-right font-normal">Diferencia</th>
+                  <th className="hidden pb-2 text-right font-normal md:table-cell">Vendés a</th>
+                  <th className="hidden pb-2 text-right font-normal md:table-cell">Diferencia</th>
                 </tr>
               </thead>
               <tbody>
@@ -160,12 +160,16 @@ export function FichaCriptoVista({ f, asOf, estado }: { f: FichaCripto; asOf: st
                     <td className="py-3 pr-3">
                       <span className="flex items-center gap-2.5">
                         <ProviderMark proveedorId={e.id} sigla={e.nombre.slice(0, 2)} tamano={24} />
-                        <span className="font-medium">{e.nombre}</span>
+                        <span className="min-w-0">
+                          <span className="block font-medium">{e.nombre}</span>
+                          {/* En el celular, la venta va debajo del nombre (y la diferencia, solo en la compu): la tabla entra sin deslizar (DISENO.md §12). */}
+                          <span className="tabular block text-micro text-text-3 md:hidden">Vendés a {pesos(e.vendes, estable ? 2 : 0)}</span>
+                        </span>
                       </span>
                     </td>
                     <td className="tabular py-3 text-right font-medium">{pesos(e.compras, estable ? 2 : 0)}</td>
-                    <td className="tabular py-3 text-right text-text-2">{pesos(e.vendes, estable ? 2 : 0)}</td>
-                    <td className="tabular py-3 text-right text-text-2">{porcentaje(e.spread, 2)}</td>
+                    <td className="tabular hidden py-3 text-right text-text-2 md:table-cell">{pesos(e.vendes, estable ? 2 : 0)}</td>
+                    <td className="tabular hidden py-3 text-right text-text-2 md:table-cell">{porcentaje(e.spread, 2)}</td>
                   </tr>
                 ))}
               </tbody>

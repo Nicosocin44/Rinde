@@ -51,6 +51,8 @@ describe("Rindecito · reglas", () => {
     expect(t).toContain(FUERA_DE_TEMA);
     expect(t).toMatch(/Nunca digas "comprá", "vendé"/);
     expect(t).toMatch(/valen para toda la conversación/);
+    // El historial le llega sin las llamadas a herramientas: sin esta línea "corregía" cuentas que estaban bien.
+    expect(t).toMatch(/No las corrijas ni las pongas en duda/);
     // Siempre iguales y sin los datos del día: así la caché las reusa entre preguntas.
     expect(instrucciones()).toBe(t);
     expect(t).not.toContain("Foto del día");

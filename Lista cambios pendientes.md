@@ -59,7 +59,7 @@
 37. **Que no sea solo un comparador: poder abrir la cuenta o suscribir desde la web.** Por ejemplo, en un plazo fijo, un botón que te lleve a la web del banco para hacerlo. Lo mismo para billeteras, brokers y exchanges.
     - Encaja con los afiliados (`partners.ts`): el link de afiliado va rotulado ("Enlace de afiliado") y nunca cambia el orden de los rankings.
     - Donde no haya afiliado, el link va igual a la web de la entidad, sin rotular.
-38. **Un agente para hacerle preguntas:** un chat con IA sobre los datos de la web ("¿cuánto rinde hoy un plazo fijo?", "¿qué es una LECAP?").
+38. ~~**Un agente para hacerle preguntas:** un chat con IA sobre los datos de la web ("¿cuánto rinde hoy un plazo fijo?", "¿qué es una LECAP?").~~ ✅ <span style="color:red">HECHO (en la rama rindecito): Rindecito, un botón abajo a la derecha, solo para Rinde Pro, con 10 preguntas por día.</span>
     - Tiene que responder con comparaciones y la cuenta a la vista, nunca "comprá X" (regla de sin asesoramiento personalizado), con el disclaimer.
     - Cuesta plata por pregunta: pensar si va en Pro o con un límite por día.
 39. ~~**Acciones: variación mensual y anual**, además de la del día.~~ ✅ <span style="color:red">HECHO (en el Pull Request de la rama curvas-claras: columnas "Mes" y "Año" en las tablas de CEDEARs y de acciones; en el celular, una línea debajo del nombre)</span>

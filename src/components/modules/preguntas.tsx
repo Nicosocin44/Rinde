@@ -3,7 +3,7 @@ import type { Pregunta } from "@/lib/activos/preguntas";
 
 /**
  * Preguntas frecuentes a la vista, en dos columnas: nada de acordeones, que esconden la respuesta. Las respuestas salen
- * de `lib/activos/preguntas`, `lib/activos/letras` y `lib/preguntas`, con los números de hoy.
+ * de `lib/activos/preguntas` y `lib/preguntas`, con los números de hoy.
  */
 export function Preguntas({ id, titulo, preguntas, children }: { id: string; titulo: string; preguntas: Pregunta[]; children?: ReactNode }) {
   if (preguntas.length === 0) return null;

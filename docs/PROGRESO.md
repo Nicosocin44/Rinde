@@ -363,24 +363,19 @@ Sin aviso legal ni lista de fuentes en el PDF ni en el mail, como pidieron. Las 
 - **Remitente:** `Rinde <info@donderinde.com.ar>`, y las respuestas van a info@.
 - **Sin Claude,** el título son las cifras ("MEP +0,4 %, blue +2,1 % y Merval +4,3 %") y las noticias van con su título original.
 
-## Cada LECAP tiene su propia historia (rama `fichas-lecaps`, 17/12/2026)
+## El valor final oficial de cada LECAP (rama `fichas-lecaps`, 17/12/2026)
 
-> Las fichas de letras son de las páginas mejor ubicadas en Google, pero casi todo su texto era igual entre una y otra.
+> Empezó como "cada LECAP con su propia historia" para Google. El 19/12, Benja pidió sacar de las fichas las secciones nuevas y dejarlas como en el sitio publicado: queda el valor final oficial.
 
 - **Datos oficiales de las diez letras vigentes** (`data/ar/licitaciones.ts`): fecha de emisión, tasa que capitalizan, precio de corte y monto de cada licitación, leídos de los comunicados de la Secretaría de Finanzas.
 - **El valor final ya no es estimado.** Sale de la tasa de emisión con la base 30/360 que fija el Tesoro. Contra el que teníamos cambia menos de 0,002 %. Con él, la TIREA de siete reaperturas da la misma que publicó el Ministerio, al centésimo (`tests/letras.test.ts`).
 - **Arreglado: la S16A7 y la S31G7** (emitidas el 15/12) daban «No pudimos traer los datos» y no estaban en /pesos/lecaps. ArgentinaDatos todavía no las publicaba y nosotros no las teníamos cargadas.
-- **Cada ficha suma:** cómo cambió su tasa (con nuestros cierres guardados), cómo salió al mercado, y cuatro respuestas con sus números: qué es y qué dice su nombre, cuánto paga y qué día, qué pasa si se vende antes y cómo está contra la anterior y la siguiente. La curva dice cuánto paga de más o de menos para su plazo.
+- **Las fichas quedan como en el sitio publicado** (pedido de Benja, 19/12/2026): sin «Cómo cambió su tasa», «Cómo salió al mercado» ni las preguntas de cada letra. Siguen «Qué es una LECAP» y las noticias de siempre.
 - **La descripción para Google** lleva el vencimiento y lo que paga cada letra.
-- **Cómo se compara la tasa:** solo entre ruedas que se pagan al día siguiente. El viernes 4/12, antes de un feriado largo, la S29E7 parecía saltar a 32,5 %; era el calendario.
-- **Medido** (frases de cinco palabras, sin contar los números): el parecido máximo entre dos fichas bajó de 80–92 % a 65–76 %. La meta de la estrategia es menos de 60 %: no se llegó. Lo que queda en común es sobre todo el ranking de brokers y las noticias, que son los mismos para todas.
 
 ### Decisiones para revisar
 
-- **Cargar cada licitación a mano,** dos veces por mes: una letra en `data/ar/lecaps.ts` y `data/ar/licitaciones.ts`, con una nota de una o dos frases. Si no se carga, la letra aparece recién cuando ArgentinaDatos la publica, y sin la sección «Cómo salió al mercado».
-- **Los BONCAP muestran algunas licitaciones, no todas:** las que pudimos leer y verificar. Por eso no decimos cuántas veces se reofrecieron.
-- **Salió el bloque «Qué es una LECAP»** (era igual en las diez): lo explica la primera pregunta.
-- **Noticias: tres en lugar de seis,** y solo si el título habla de tasas de verdad. Se colaban una tasa municipal al campo y Bitcoin.
+- **Cargar cada licitación a mano,** dos veces por mes: una letra en `data/ar/lecaps.ts` y `data/ar/licitaciones.ts`, leída de los comunicados. Si no se carga, la letra aparece recién cuando ArgentinaDatos la publica, con el valor final estimado.
 
 ## El cierre anterior de las fichas, siempre de acuerdo con la variación (rama `cierre-anterior`, 16/12/2026)
 

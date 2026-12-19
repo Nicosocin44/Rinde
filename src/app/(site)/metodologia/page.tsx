@@ -224,10 +224,6 @@ Cobro al vencimiento = (monto / (P / 100)) × VF / 100`}</Formula>
             Valor final: 100 × (1 + tasa mensual de emisión)^(días / 30), con la tasa y la fecha que publicó la Secretaría de Finanzas y meses de 30 días, como fija cada emisión. Con ese valor, la
             tasa de cada reapertura nos da la misma que informó el Ministerio. Si una letra es tan nueva que todavía no la cargamos, lo derivamos del precio y la TEA publicados y dice «estimado».
           </li>
-          <li>
-            Cómo cambió la tasa de cada letra: con los cierres que guardamos desde el 18 de noviembre de 2026. Comparamos solo las ruedas que se pagan al día siguiente: un viernes o antes de un feriado, la
-            misma letra muestra una tasa más alta porque se paga varios días después.
-          </li>
         </ul>
       </>
     ),

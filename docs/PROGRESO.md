@@ -14,6 +14,14 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 ---
 
+## La cuenta de X en el pie (rama `x-pie`, 19/12/2026)
+
+> Benja: "Acabamos de abrir una cuenta de X, conectala. Se llama donderinde el usuario".
+
+- **@donderinde** en el pie, al lado de Instagram (`site.redes.x`). La X va un poco más chica que el ícono de Instagram: es un glifo lleno y así pesan lo mismo.
+- **Para Google:** el Inicio suma `https://x.com/donderinde` en `sameAs`, junto a Instagram.
+- **Al compartir un link en X,** la tarjeta dice que el sitio es @donderinde (`twitter:site`).
+
 ## Cartera: rendimiento de cada mes en barras (rama `cartera-barras`, 19/12/2026)
 
 > Nico: "¿Cómo podríamos agregar un gráfico de barras para el rendimiento de la cartera, sin sobrecargar tanto la página, ya que ya tiene muchas cosas? Cuando un mes es negativo, la barra va hacia abajo y en rojo."

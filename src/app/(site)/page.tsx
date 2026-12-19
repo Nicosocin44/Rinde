@@ -52,7 +52,7 @@ export default async function Inicio() {
         datos={{
           "@graph": [
             { "@type": "WebSite", name: site.name, alternateName: ["Dónde Rinde", "donderinde.com.ar"], url: `${site.url}/`, inLanguage: site.locale },
-            { "@type": "Organization", name: site.name, url: `${site.url}/`, logo: `${site.url}/iconos/512`, email: site.contacto, sameAs: [`https://www.instagram.com/${site.redes.instagram}/`] },
+            { "@type": "Organization", name: site.name, url: `${site.url}/`, logo: `${site.url}/iconos/512`, email: site.contacto, sameAs: [`https://www.instagram.com/${site.redes.instagram}/`, `https://x.com/${site.redes.x}`] },
           ],
         }}
       />

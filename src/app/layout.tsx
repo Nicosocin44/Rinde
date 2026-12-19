@@ -22,7 +22,8 @@ export const metadata: Metadata = {
   // son la misma página. "./" es la ruta de la página que se está viendo (el Inicio y la ficha de un activo ponen la suya).
   alternates: { canonical: "./" },
   openGraph: { type: "website", locale: "es_AR", siteName: site.name },
-  twitter: { card: "summary_large_image" },
+  // Al compartir un link en X, la tarjeta dice que el sitio es nuestra cuenta.
+  twitter: { card: "summary_large_image", site: `@${site.redes.x}` },
   appleWebApp: { capable: true, title: site.name, statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
   // Google Search Console (https://www.donderinde.com.ar/): prueba que la web es nuestra. No es secreto, y si se

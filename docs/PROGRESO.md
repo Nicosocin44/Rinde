@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: sábado 19/12/2026, Rindecito probado con el modelo de verdad y con un latido en el botón (rama `rindecito`).
+> Escrito para los fundadores. Última actualización: sábado 19/12/2026, el ojo de /cartera oculta los saldos (rama `cartera-saldos`).
 
 ## Cómo verlo
 
@@ -11,6 +11,25 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## El ojo de /cartera oculta los saldos (rama `cartera-saldos`, 19/12/2026)
+
+> Nico, con la demo "Rinde - Interacciones", punto 04 "Privacidad de saldos": "Tocá el ojo para ocultar todos los importes de la cartera y volvé a tocarlo para mostrarlos." Para mirar la cartera en un lugar público; la composición se sigue entendiendo. "Una máscara de ancho constante evita dar pistas sobre la cantidad de dígitos."
+
+- **El ojo:** al lado de la variación del día, debajo del total. Tocado, se tacha y todos los importes de la cartera pasan a `$ ••••` (o `US$ ••••`): el total, la variación del día en plata, la distribución, cada posición, las ideas, las comisiones, los cobros, el gráfico (eje, encabezado y cursor) y el detalle de cada movimiento. Siempre cuatro puntos, tenga el número tres dígitos o diez.
+- **Qué sigue a la vista:** los porcentajes (la variación del día, la composición, cuánto rinde cada posición, si le ganás a la inflación) y el gráfico con su forma. Así se entiende cómo está armada la cartera sin saber cuánto hay.
+- **En el total grande** los puntos son cuatro círculos dibujados, no la letra: con la tipografía del número salían manchas. El renglón no cambia de alto al ocultar, así la página no salta.
+- **Se recuerda:** si lo dejás oculto y volvés otro día, sigue oculto (se guarda en el navegador; no viaja a ningún servidor). Si tenés dos pestañas abiertas, cambia en las dos.
+- **Accesibilidad:** el botón dice "Ocultar saldos" o "Mostrar saldos" y avisa si está activo; el lector de pantalla lee "Saldo oculto" en lugar de los puntos.
+- Tests: `tests/saldos-ocultos.test.ts` (la máscara con cada formato de importe del sitio, también los cortos como "$ 15 mil" y "$ 2,5 M") y un e2e en `tests/e2e/cartera.spec.ts` (ocultar, recargar y que siga oculto, volver a mostrar). Capturas a 375, 768 y 1440, claro y oscuro.
+
+### Decisiones para revisar
+- **También se ocultan las cantidades y el costo de compra** de cada posición: con la cantidad y el precio de hoy cualquiera saca el monto. Se dice "unidades" en vez de "1 unidad" para no delatar que es una sola.
+- **El precio del MEP queda a la vista** ("al MEP de $ 1.234,50") porque es un dato de mercado, no tuyo. Lo mismo el precio de hoy en el formulario de carga, que además usás para escribir.
+- **Solo en /cartera.** No se ocultan los montos de las calculadoras (metas incluidas), que escribís vos. Se puede sumar.
+- **El ojo va en el renglón de la variación del día y no al lado del total:** en el celular, con un total largo no había lugar y quedaba cortado contra el borde.
 
 ---
 

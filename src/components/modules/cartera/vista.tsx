@@ -17,12 +17,13 @@ import { movimientosACsv } from "@/lib/cartera/repositorio";
 import { cobros, comisionesPagadas } from "@/lib/cartera/resumenes";
 import type { PosicionValuada } from "@/lib/calculos";
 import { generarIdeas } from "@/lib/insights/reglas";
-import { dinero, fechaCorta, numero } from "@/lib/format";
+import { dinero, fechaCorta, MASCARA, numero } from "@/lib/format";
 import { CuentaCartera } from "./cuenta";
 import { ImportarCartera } from "./importar";
 import { Comparacion, Distribucion, HeroCartera, Ideas, Posiciones, type Unidad } from "./partes";
 import { FormMovimiento } from "./form-movimiento";
 import { CobrosCartera, ComisionesCartera, idsParaNoticias, NoticiasCartera } from "./resumenes";
+import { useSaldos } from "./saldos";
 import { useCartera } from "./use-cartera";
 
 const MOV: Record<string, string> = { compra: "Compra", venta: "Venta", deposito: "Depósito", retiro: "Retiro", cupon: "Cupón", dividendo: "Dividendo", interes: "Interés" };
@@ -36,6 +37,7 @@ export function CarteraVista() {
   const [detalle, setDetalle] = useState<PosicionValuada | null>(null);
   const [importando, setImportando] = useState(false);
   const toast = useToast();
+  const { oculto, m } = useSaldos();
   const conCuenta = sesion.estado === "con";
 
   // Al iniciar sesión, lo que había en este navegador se suma a la cuenta.
@@ -212,7 +214,9 @@ export function CarteraVista() {
         </div>
         {serie.length > 2 && (
           <PriceChart
-            key={unidad}
+            // Con los saldos ocultos, el eje, el valor y el cursor dicen "$ ••••": se ve la forma, no las cifras.
+            key={`${unidad}-${oculto}`}
+            formato={oculto ? () => `${unidad === "USD" ? "US$" : "$"}\u00a0${MASCARA}` : undefined}
             serie={serie}
             titulo={unidad === "USD" ? "Valor en dólares MEP" : unidad === "REAL" ? "Valor en pesos constantes" : "Valor en pesos"}
             rangoInicial="Max"
@@ -277,29 +281,29 @@ export function CarteraVista() {
       <Sheet abierto={detalle !== null} onCambio={(v) => !v && setDetalle(null)} titulo={detalle?.activo.nombre ?? ""} descripcion={detalle ? `${detalle.activo.ticker ?? ""} · ${movimientos.length} ${movimientos.length === 1 ? "movimiento" : "movimientos"}` : undefined}>
         {detalle && (
           <ul className="flex flex-col">
-            {movimientos.map((m) => (
-              <li key={m.id} className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-0">
+            {movimientos.map((mov) => (
+              <li key={mov.id} className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-0">
                 <div className="min-w-0">
                   <p className="text-[15px] font-medium">
-                    {MOV[m.tipo]}
-                    {fechaDeTenencia(m.nota) && " al precio promedio"}
+                    {MOV[mov.tipo]}
+                    {fechaDeTenencia(mov.nota) && " al precio promedio"}
                   </p>
-                  <p className="text-chico text-text-3">{fechaCorta(m.fecha, true)}</p>
+                  <p className="text-chico text-text-3">{fechaCorta(mov.fecha, true)}</p>
                   {/* Una compra armada con "Mis Instrumentos" de Balanz: el total al precio promedio, no una compra real. */}
-                  {fechaDeTenencia(m.nota) && (
+                  {fechaDeTenencia(mov.nota) && (
                     <p className="mt-1 text-micro text-text-3">
-                      De la tenencia de Balanz al {fechaCorta(fechaDeTenencia(m.nota)!, true)}. Para ver cada compra, importá el Excel «Movimientos» de Balanz desde tu primera compra.
+                      De la tenencia de Balanz al {fechaCorta(fechaDeTenencia(mov.nota)!, true)}. Para ver cada compra, importá el Excel «Movimientos» de Balanz desde tu primera compra.
                     </p>
                   )}
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="tabular whitespace-nowrap text-[15px]">
-                    {["billetera", "plazo_fijo", "fci", "efectivo_usd"].includes(detalle.activo.tipo) || m.tipo === "cupon" || m.tipo === "dividendo"
-                      ? dinero(Number(m.cantidad) * Number(m.precio), detalle.activo.moneda)
-                      : `${numero(Number(m.cantidad), 6, 0)} a ${dinero(Number(m.precio), detalle.activo.moneda)}`}
+                    {["billetera", "plazo_fijo", "fci", "efectivo_usd"].includes(detalle.activo.tipo) || mov.tipo === "cupon" || mov.tipo === "dividendo"
+                      ? m(dinero(Number(mov.cantidad) * Number(mov.precio), detalle.activo.moneda))
+                      : `${oculto ? MASCARA : numero(Number(mov.cantidad), 6, 0)} a ${m(dinero(Number(mov.precio), detalle.activo.moneda))}`}
                   </p>
                   {estado === "propia" && (
-                    <button type="button" onClick={() => borrar(m.id)} className="text-micro hover:text-loss">
+                    <button type="button" onClick={() => borrar(mov.id)} className="text-micro hover:text-loss">
                       Borrar
                     </button>
                   )}

@@ -1,0 +1,211 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import type { DatosPesos } from "@/lib/data/servicios/pesos";
+import type { BonoUsd, CotizacionDolar, Envelope, OpcionPesos } from "@/lib/data/types";
+import { dolares, pesos } from "@/lib/format";
+import { aplicarEvento } from "@/lib/rindecito/cliente";
+import { firmaValida, firmar } from "@/lib/rindecito/firma";
+import { bloques, pedazos, rutaValida } from "@/lib/rindecito/formato";
+import { armarFoto, type EntradaFoto } from "@/lib/rindecito/foto";
+import { ESQUEMAS, HERRAMIENTAS, calcularGanancia, convertirMoneda, interesCompuesto } from "@/lib/rindecito/herramientas";
+import { FUERA_DE_TEMA, PAGINAS, RINDECITO, instrucciones } from "@/lib/rindecito/reglas";
+
+const sobre = <T>(data: T, status: Envelope<T>["status"] = "live"): { ok: true } & Envelope<T> => ({
+  ok: true,
+  data,
+  source: [],
+  asOf: "2026-12-18T16:30:00-03:00",
+  fetchedAt: "2026-12-18T16:30:00-03:00",
+  status,
+});
+
+const opcion = (id: string, tea: number, extra: Partial<OpcionPesos> = {}): OpcionPesos => ({
+  id,
+  nombre: id,
+  proveedorId: id,
+  tipo: "billetera",
+  tna: tea * 0.85,
+  tea,
+  tem: tea / 13,
+  plazoDias: null,
+  liquidez: "inmediata",
+  tope: null,
+  condicionEspecial: false,
+  garantia: "Sin garantía",
+  riesgo: "bajo",
+  asOf: "2026-12-18",
+  fuenteId: "argentinadatos",
+  ...extra,
+});
+
+describe("Rindecito · reglas", () => {
+  it("usa un modelo que no es Opus (pedido de Nico) y tiene topes", () => {
+    expect(RINDECITO.modelo).toBe("claude-haiku-5-5");
+    expect(RINDECITO.preguntasPorDia).toBe(10);
+    expect(RINDECITO.largoPregunta).toBe(400);
+  });
+
+  it("las instrucciones traen la respuesta fija para lo que no es de Rinde y la regla de no recomendar", () => {
+    const t = instrucciones();
+    expect(t).toContain(FUERA_DE_TEMA);
+    expect(t).toMatch(/Nunca digas "comprá", "vendé"/);
+    expect(t).toMatch(/valen para toda la conversación/);
+    // Siempre iguales y sin los datos del día: así la caché las reusa entre preguntas.
+    expect(instrucciones()).toBe(t);
+    expect(t).not.toContain("Foto del día");
+  });
+
+  it("cada página que puede nombrar existe en el sitio", () => {
+    for (const ruta of Object.keys(PAGINAS)) {
+      expect(existsSync(join(__dirname, "..", "src", "app", "(site)", ...ruta.split("/").filter(Boolean), "page.tsx")), ruta).toBe(true);
+    }
+  });
+});
+
+describe("Rindecito · foto del día", () => {
+  const base: EntradaFoto = { ahora: new Date("2026-12-18T19:30:00Z"), dolar: null, pesos: null, macro: null, bonos: null, mercados: null, cripto: null, merval: null };
+
+  it("sin datos, cada bloque lo dice (no inventa nada)", () => {
+    const foto = armarFoto(base);
+    expect(foto).toContain("18 de diciembre");
+    expect(foto).toContain("16:30");
+    expect(foto.match(/Sin datos en este momento/g)?.length).toBe(6);
+  });
+
+  it("el dólar va con compra, venta, variación, brecha y estado", () => {
+    const mep = { id: "mep", nombre: "MEP", descripcion: "", compra: 1180, venta: 1190.5, variacion: 0.0123, brecha: 0.05, serie: [], asOf: "" } as CotizacionDolar;
+    const foto = armarFoto({ ...base, dolar: sobre([mep]) });
+    expect(foto).toContain(`## Dólar [En vivo]`);
+    expect(foto).toContain(`MEP: compra ${pesos(1180)} · venta ${pesos(1190.5)}`);
+    expect(foto).toContain("brecha 5,0");
+  });
+
+  it("las tasas comparables van de mayor a menor TEA y las con condiciones, aparte", () => {
+    const datos = {
+      opciones: [opcion("Billetera A", 0.3), opcion("Cuenta con requisitos", 0.5, { condicionEspecial: true, condicion: "plan sueldo" }), opcion("Fondo B", 0.34, { tipo: "fci" })],
+      plazosFijos: [],
+      fondos: [],
+      cauciones: { lista: [], vigente: false, ultimaRueda: null, fuente: null },
+      curva: { letras: [], ajuste: [], liquidacion: "2026-12-21" },
+      estados: { cuentas: { ok: true, asOf: null }, fondos: { ok: true, asOf: null }, plazosFijos: { ok: true, asOf: null }, cauciones: { ok: true, asOf: null }, lecaps: { ok: true, asOf: null } },
+    } as DatosPesos;
+    const foto = armarFoto({ ...base, pesos: sobre(datos) });
+    const ranking = foto.slice(foto.indexOf("## Dónde rinden"), foto.indexOf("## Tasas con condiciones"));
+    expect(ranking.indexOf("Fondo B")).toBeLessThan(ranking.indexOf("Billetera A"));
+    expect(ranking).not.toContain("Cuenta con requisitos");
+    expect(foto).toContain("Cuenta con requisitos: TNA");
+    expect(foto).toContain("condición: plan sueldo");
+  });
+
+  it("los bonos van de menor a mayor duration", () => {
+    const bono = (ticker: string, duration: number) => ({ ticker, nombre: ticker, ley: "Nueva York", vencimiento: "2030-07-09", precioUsd: 60, tir: 0.1, duration, variacion: null }) as BonoUsd;
+    const foto = armarFoto({ ...base, bonos: sobre({ bonos: [bono("GD35", 6), bono("GD30", 2)] }, "close") });
+    expect(foto.indexOf("GD30")).toBeLessThan(foto.indexOf("GD35"));
+    expect(foto).toMatch(/\[Cierre del 18\sdic\]/);
+  });
+});
+
+describe("Rindecito · herramientas (golden, a mano)", () => {
+  it("calcular_ganancia: TEA 30 % y TNA 30 % de plazo fijo, $ 1.000.000 a 30 días", () => {
+    const r = calcularGanancia({
+      monto: 1_000_000,
+      dias: 30,
+      opciones: [
+        { nombre: "Billetera", tasa: 30, tipo: "tea" },
+        { nombre: "Plazo fijo", tasa: 30, tipo: "tna" },
+      ],
+    });
+    // 1.000.000 × 0,30 × 30 / 365 = 24.657,53 · 1.000.000 × (1,30^(30/365) − 1) = 21.798,37
+    expect(r.opciones.map((o) => o.nombre)).toEqual(["Plazo fijo", "Billetera"]);
+    expect(r.opciones[0]!.ganancia).toBe(pesos(24657.53));
+    expect(r.opciones[1]!.ganancia).toBe(pesos(21798.37));
+    expect(r.opciones[1]!.diferencia_con_la_que_mas_rinde).toBe(pesos(2859.16));
+    expect(r.opciones[0]!.monto_final).toBe(pesos(1024657.53));
+  });
+
+  it("calcular_ganancia: con tope, rinde solo hasta el tope", () => {
+    const r = calcularGanancia({ monto: 2_000_000, dias: 30, opciones: [{ nombre: "Cuenta", tasa: 35, tipo: "tea", tope: 500_000 }] });
+    // 500.000 × (1,35^(30/365) − 1) = 12.486,43
+    expect(r.opciones[0]!.ganancia).toBe(pesos(12486.43));
+  });
+
+  it("interes_compuesto: TEM 2 % por 12 meses, con y sin aporte", () => {
+    // 100.000 × 1,02^(365/30) = 127.243,45 (meses de 30 días sobre un año de 365, como en la calculadora)
+    expect(interesCompuesto({ capital_inicial: 100_000, aporte_mensual: 0, tasa: 2, tipo: "tem", meses: 12 }).monto_final).toBe(pesos(127243.45));
+    // 12 aportes de 10.000 al final de cada mes a i = 1,02^(365/360) − 1
+    const r = interesCompuesto({ capital_inicial: 0, aporte_mensual: 10_000, tasa: 2, tipo: "tem", meses: 12 });
+    expect(r.monto_final).toBe(pesos(134332.71));
+    expect(r.total_aportado).toBe(pesos(120000));
+    expect(r.intereses).toBe(pesos(14332.71));
+  });
+
+  it("convertir_moneda: de pesos a dólares con la venta y de dólares a pesos con la compra", () => {
+    const mep = { id: "mep", nombre: "MEP", compra: 1180, venta: 1200 } as CotizacionDolar;
+    expect(convertirMoneda({ monto: 118_000, de: "ARS", dolar: "mep" }, mep).resultado).toBe(dolares(98.33));
+    expect(convertirMoneda({ monto: 1000, de: "USD", dolar: "mep" }, mep).resultado).toBe(pesos(1_180_000));
+    expect(convertirMoneda({ monto: 1000, de: "USD", dolar: "mep" }, undefined)).toHaveProperty("error");
+  });
+
+  it("los esquemas rechazan entradas raras", () => {
+    expect(ESQUEMAS.buscar_activo.safeParse({ ticker: "GGAL" }).success).toBe(true);
+    expect(ESQUEMAS.buscar_activo.safeParse({ ticker: "../../etc" }).success).toBe(false);
+    expect(ESQUEMAS.calcular_ganancia.safeParse({ monto: 1000, dias: 30, opciones: [] }).success).toBe(false);
+    expect(ESQUEMAS.calcular_ganancia.safeParse({ monto: -5, dias: 30, opciones: [{ nombre: "x", tasa: 30, tipo: "tea" }] }).success).toBe(false);
+    expect(ESQUEMAS.interes_compuesto.safeParse({ capital_inicial: 1, aporte_mensual: 1, tasa: 2, tipo: "tem", meses: 9999 }).success).toBe(false);
+  });
+
+  it("cada herramienta declarada tiene su esquema y streaming de la entrada", () => {
+    expect(HERRAMIENTAS.map((h) => h.name).sort()).toEqual(Object.keys(ESQUEMAS).sort());
+    for (const h of HERRAMIENTAS) expect(h.eager_input_streaming).toBe(true);
+  });
+});
+
+describe("Rindecito · firma de las respuestas", () => {
+  it("solo vale para el mismo texto y la misma persona", () => {
+    const f = firmar("clave", "u1", "Hola");
+    expect(firmaValida("clave", "u1", "Hola", f)).toBe(true);
+    expect(firmaValida("clave", "u1", "Hola!", f)).toBe(false);
+    expect(firmaValida("clave", "u2", "Hola", f)).toBe(false);
+    expect(firmaValida("otra", "u1", "Hola", f)).toBe(false);
+    expect(firmaValida("clave", "u1", "Hola", "x")).toBe(false);
+  });
+});
+
+describe("Rindecito · formato de las respuestas", () => {
+  it("negrita, listas y párrafos", () => {
+    const b = bloques("Con **$ 1.000.000** a 30 días:\n- En A ganás $ 24.000\n- En B, $ 26.000\n\nMirá /pesos/simulador.");
+    expect(b[0]).toEqual({ tipo: "parrafo", pedazos: [{ tipo: "texto", texto: "Con " }, { tipo: "negrita", texto: "$\u00a01.000.000" }, { tipo: "texto", texto: " a 30 días:" }] });
+    expect(b[1]).toMatchObject({ tipo: "lista", ordenada: false, items: [[{ texto: "En A ganás $\u00a024.000" }], [{ texto: "En B, $\u00a026.000" }]] });
+    expect(b[2]).toEqual({ tipo: "parrafo", pedazos: [{ tipo: "texto", texto: "Mirá " }, { tipo: "ruta", ruta: "/pesos/simulador" }, { tipo: "texto", texto: "." }] });
+  });
+
+  it("solo vuelve link las rutas que existen", () => {
+    expect(rutaValida("/pesos/lecaps")).toBe(true);
+    expect(rutaValida("/activo/BRK.B")).toBe(true);
+    expect(rutaValida("/admin")).toBe(false);
+    expect(pedazos("Andá a /activo/GGAL.")).toEqual([{ tipo: "texto", texto: "Andá a " }, { tipo: "ruta", ruta: "/activo/GGAL" }, { tipo: "texto", texto: "." }]);
+    expect(pedazos("TNA/TEA y 1/2")).toEqual([{ tipo: "texto", texto: "TNA/TEA y 1/2" }]);
+    expect(pedazos("mirá https://x.com/dolar")).toEqual([{ tipo: "texto", texto: "mirá https://x.com/dolar" }]);
+  });
+
+  it("una negrita a medio escribir no muestra los asteriscos", () => {
+    expect(pedazos("Ganás **$ 24.")).toEqual([{ tipo: "texto", texto: "Ganás $\u00a024." }]);
+  });
+
+  it("los eventos del streaming arman el texto", () => {
+    let t = aplicarEvento("", { t: "Hola" });
+    t = aplicarEvento(t, { t: " mundo" });
+    expect(t).toBe("Hola mundo");
+    expect(aplicarEvento(t, { r: 6 })).toBe("Hola");
+    expect(aplicarEvento(t, { fin: true, texto: "Final", firma: "f", quedan: 3 })).toBe("Final");
+  });
+});
+
+describe("Rindecito · espacios duros", () => {
+  it("el signo de pesos y el de porcentaje no se separan de la cifra", async () => {
+    const { espaciosDuros } = await import("@/lib/rindecito/formato");
+    expect(espaciosDuros("ganás $ 20.721 y US$ 5 al 24,5 %")).toBe("ganás $\u00a020.721 y US$\u00a05 al 24,5\u00a0%");
+    expect(espaciosDuros("cuesta $ − nada")).toBe("cuesta $\u00a0− nada");
+  });
+});

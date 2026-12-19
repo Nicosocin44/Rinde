@@ -21,6 +21,8 @@ export function Sheet({
   children,
   ancho = 480,
   lado,
+  accion,
+  pie,
 }: {
   abierto: boolean;
   onCambio: (abierto: boolean) => void;
@@ -30,6 +32,10 @@ export function Sheet({
   ancho?: number;
   /** Forzar posición; por defecto abajo en mobile y a la derecha en desktop. */
   lado?: "abajo" | "derecha";
+  /** Un botón chico en el encabezado, al lado de cerrar. */
+  accion?: ReactNode;
+  /** Lo que queda fijo abajo, fuera del scroll (por ejemplo, el campo de una charla). */
+  pie?: ReactNode;
 }) {
   const esDesktop = useEsDesktop();
   const posicion = lado ?? (esDesktop ? "derecha" : "abajo");
@@ -83,16 +89,24 @@ export function Sheet({
                       <Dialog.Description className="sr-only">{titulo}</Dialog.Description>
                     )}
                   </div>
-                  <Dialog.Close
-                    aria-label="Cerrar"
-                    className="-mt-1 -mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-(--radius-control) text-text-2 hover:bg-surface-2 hover:text-text"
-                  >
-                    <X className="size-[18px]" />
-                  </Dialog.Close>
+                  <div className="-mt-1 -mr-2 flex shrink-0 items-center gap-1">
+                    {accion}
+                    <Dialog.Close
+                      aria-label="Cerrar"
+                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-(--radius-control) text-text-2 hover:bg-surface-2 hover:text-text"
+                    >
+                      <X className="size-[18px]" />
+                    </Dialog.Close>
+                  </div>
                 </header>
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6" onPointerDown={(e) => e.stopPropagation()}>
+                <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-5", pie ? "pb-3" : "pb-6")} onPointerDown={(e) => e.stopPropagation()}>
                   {children}
                 </div>
+                {pie && (
+                  <div className="shrink-0 border-t border-border px-5 pt-3 pb-4" onPointerDown={(e) => e.stopPropagation()}>
+                    {pie}
+                  </div>
+                )}
               </m.div>
             </Dialog.Content>
           </Dialog.Portal>

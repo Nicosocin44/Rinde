@@ -101,6 +101,11 @@ const secciones: Seccion[] = [
               <p>
                 Los códigos promocionales dan Pro sin pagar por el tiempo que diga cada código, son personales y no se cambian por dinero. Pro no cambia los datos ni el orden de los rankings: solo muestra más detalle.
               </p>
+              <p>
+                <strong>Rindecito, el asistente de Rinde Pro,</strong> funciona con Claude, de Anthropic. Lo que le preguntás viaja a Anthropic para que arme la respuesta; Anthropic no lo usa para entrenar sus modelos.
+                Nosotros no guardamos tus preguntas ni sus respuestas: la charla queda solo en tu navegador mientras la pestaña está abierta. Guardamos únicamente cuántas preguntas hiciste cada día, para el límite diario. No le
+                escribas datos personales (DNI, CBU, claves). Sus respuestas son comparaciones con los datos del sitio, no asesoramiento personalizado.
+              </p>
             </>
           ),
         },

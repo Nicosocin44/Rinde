@@ -1,0 +1,45 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useState } from "react";
+import { PRO_ACTIVO } from "@/config/pro";
+import { Monograma } from "./monograma";
+
+// El panel (y con él Supabase) se descarga recién cuando alguien pasa el mouse o toca el botón.
+const cargarPanel = () => import("./panel").then((m) => m.PanelRindecito);
+const PanelRindecito = dynamic(cargarPanel, { ssr: false });
+
+/**
+ * El botón de Rindecito: siempre abajo a la derecha. En el celular va arriba de la barra inferior, alineado con su
+ * borde; en la compu, a 24 px de las esquinas, y al pasar el mouse se estira y dice su nombre.
+ */
+export function Rindecito() {
+  const [montado, setMontado] = useState(false);
+  const [abierto, setAbierto] = useState(false);
+  if (!PRO_ACTIVO) return null;
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label="Rindecito, el asistente de Rinde Pro"
+        data-rindecito
+        onPointerEnter={() => void cargarPanel()}
+        onClick={() => {
+          setMontado(true);
+          setAbierto(true);
+        }}
+        className="group fixed right-3 bottom-[calc(86px+env(safe-area-inset-bottom))] z-40 flex h-[52px] items-center rounded-full bg-inverse text-on-inverse shadow-(--shadow-overlay) transition-transform duration-(--duration-micro) ease-(--ease-standard) active:scale-[0.97] lg:right-6 lg:bottom-6"
+      >
+        <span className="flex size-[52px] shrink-0 items-center justify-center">
+          <Monograma className="-mt-0.5 text-[27px]" />
+        </span>
+        <span className="hidden max-w-0 overflow-hidden font-display text-[15px] font-semibold tracking-[-0.01em] whitespace-nowrap opacity-0 transition-[max-width,opacity,padding] duration-(--duration-base) ease-(--ease-standard) group-hover:max-w-32 group-hover:pr-5 group-hover:opacity-100 group-focus-visible:max-w-32 group-focus-visible:pr-5 group-focus-visible:opacity-100 lg:block">
+          Rindecito
+        </span>
+      </button>
+      {montado && <PanelRindecito abierto={abierto} onCambio={setAbierto} />}
+    </>
+  );
+}

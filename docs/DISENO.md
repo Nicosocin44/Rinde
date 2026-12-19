@@ -294,7 +294,9 @@ Consecuencias concretas:
 | **Sheet** | Mobile: desde abajo con *handle*, arrastre para cerrar y radio 20 arriba. Desktop: panel lateral derecho de 480 px |
 | **Input de dinero** | Formatea en vivo (`$ 1.000.000`), acepta "1M" o "500k", sin flechas nativas, con teclado numérico en mobile |
 | **Slider** | Riel de 4 px, thumb de 20 px con sombra mínima, valor flotante al arrastrar |
-| **Toast** | Abajo al centro en mobile y abajo a la derecha en desktop. Una línea. Sin íconos de colores |
+| **Toast** | Abajo al centro en mobile (arriba del botón de Rindecito) y abajo a la derecha en desktop (arriba del botón). Una línea. Sin íconos de colores |
+| **Rindecito (botón)** | Círculo de 52 px en `inverse` con el monograma: la "r" del logotipo en Bricolage extra negrita con su punto sol (tipografía, no un ícono). Siempre visible, abajo a la derecha: en mobile, 12 px arriba de la barra inferior y alineado con su borde derecho; en desktop, a 24 px de las esquinas, y al pasar el mouse se estira en píldora con "Rindecito" y el punto crece (como en el logotipo). Press `scale(0.97)`. Sin latidos ni brillos para llamar la atención. Abre un Sheet (desde el 18/12/2026) |
+| **Rindecito (panel)** | Sheet con título "Rindecito", "Nueva charla" en el encabezado y el campo fijo abajo (píldora con borde, botón de enviar `inverse` de 40 px). Preguntas a la derecha en burbuja `surface-2`; respuestas a la izquierda sin caja, en 15 px, con **cifras en negrita** y rutas del sitio como links. Pie: "Es una comparación, no una recomendación." y las preguntas que quedan hoy. Sin Pro: estado tipográfico con el monograma y "Ver Rinde Pro" |
 | **Skeleton** | Misma forma que el contenido final, brillo muy sutil (opacidad de 4 % a 8 %). Nunca spinners para contenido |
 | **EmptyState** | Tipográfico: una frase, una línea de ayuda y un botón. Sin ilustraciones |
 | **PartnerCTA** | Botón secundario "Abrir cuenta en X" + micro "Enlace de afiliado". Nunca dentro de la celda del ranking; va en el detalle del proveedor |

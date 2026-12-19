@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: viernes 18/12/2026, columnas Mes y Año en las tablas de CEDEARs y acciones, y curvas de bonos y LECAPs más claras (rama `curvas-claras`).
+> Escrito para los fundadores. Última actualización: viernes 18/12/2026, Rindecito, el asistente de IA de Rinde Pro (rama `rindecito`).
 
 ## Cómo verlo
 
@@ -11,6 +11,33 @@
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## Rindecito, el asistente de IA de Rinde Pro (rama `rindecito`, 18/12/2026)
+
+> Nico, con una captura del botón de IA de Mercado Pago: "un botoncito chiquitito circular o con alguna forma buena a la derecha abajo de la pantalla, que esté siempre. Al tocarlo se abre el asistente de IA. Se va a llamar Rindecito. No quiero que se use para cualquier otra cosa que no tenga que ver con la página, ni que se use mucho. Un modelo que no sea Opus 5.5, más barato. Solo para el plan Pro."
+
+- **El botón:** un círculo tinta (claro en el modo oscuro) con la "r" del logotipo y su punto sol, en chico. Está en todas las páginas, abajo a la derecha: en el celular, justo arriba de la barra inferior y alineado con ella; en la compu, en la esquina, y al pasar el mouse se estira y dice "Rindecito". No late ni brilla para llamar la atención (regla de movimiento). Los avisos (toasts) pasaron arriba del botón para no taparlo.
+- **El panel:** se abre desde abajo en el celular y a la derecha en la compu, como los otros paneles. Arranca con cuatro preguntas de ejemplo; las respuestas salen mientras se escriben, con las cifras en negrita y las páginas del sitio como links (al tocarlas, te lleva y cierra el panel). Abajo, siempre: "Es una comparación, no una recomendación." y cuántas preguntas te quedan hoy. La charla queda guardada mientras la pestaña está abierta.
+- **Solo Pro:** el botón lo ve todo el mundo; sin cuenta o sin Pro, el panel explica qué es y lleva al cartel de Pro. El servidor revisa la sesión y el plan en cada pregunta: no alcanza con tocar el navegador.
+- **El modelo:** Claude Haiku 5.5, el más barato de Anthropic (US$ 0,10 por millón de tokens de entrada y US$ 0,50 de salida). Una pregunta cuesta alrededor de US$ 0,003: con el tope de 10 por día, una cuenta Pro no puede gastar más de US$ 1 por mes (Pro cuesta $ 5.000).
+- **Para qué no sirve:** sus instrucciones fijas le dicen que solo hable de lo que está en Rinde y de finanzas personales en la Argentina, y que ante cualquier otra cosa conteste siempre la misma frase ("Solo puedo ayudarte con lo que está en Rinde…"). No tiene internet ni ninguna herramienta que haga otra cosa que leer datos del sitio o hacer cuentas. Las respuestas vuelven firmadas por el servidor: nadie puede inventar en el historial una respuesta suya para "convencerlo".
+- **Cuánto se usa:** 10 preguntas por día por cuenta (las que quedan fuera de tema cuentan igual), de hasta 400 caracteres, 6 por charla y como mucho 4 consultas a datos por pregunta. Además, un tope de todo el sitio de 3.000 preguntas por día: si algo anda mal, Rindecito se frena hasta el día siguiente. Si una respuesta falla, la pregunta se devuelve.
+- **De dónde saca los números:** una "foto del día" con lo mismo que muestra el sitio (dólares, las mejores tasas de cada tipo, plazo fijo por banco, caución, LECAPs, inflación y REM, riesgo país, bonos, los 20 CEDEARs más operados, el panel líder, el Merval y cripto), cada bloque con su estado ("Cierre del 18 dic", "En vivo"). Para cualquier otro ticker, o la variación del mes y del año, la pide en el momento. Las cuentas (cuánto gano, interés compuesto, pesos a dólares) las hace con las mismas fórmulas de las calculadoras, nunca de cabeza. No lee `partners.ts`: el test de neutralidad ahora también revisa la carpeta de Rindecito.
+- **Probado:** la foto con los datos reales de hoy y la búsqueda con GGAL, NVDA, AL30D, S29E7, BTC y un ticker que no existe. Tests en `tests/rindecito.test.ts` (cuentas calculadas a mano, firma, formato, foto). Capturas a 375, 768 y 1440, claro y oscuro, de cada estado (sin Pro, bienvenida, charla, sin preguntas). **Falta probarlo con el modelo de verdad** (ver abajo).
+- Metodología (sección "Rindecito") y Legal (privacidad, dentro de Rinde Pro) actualizadas.
+
+### Para encenderlo
+1. Aplicar la migración nueva (`pnpm db:migrar`): crea la tabla `rindecito_uso` con el conteo diario. Sin esa tabla, Rindecito contesta "no está disponible".
+2. `ANTHROPIC_API_KEY` ya está en Vercel (la usa el informe). Conviene ponerle en la consola de Anthropic un límite de gasto mensual.
+
+### Decisiones para revisar
+- **El botón lo ve todo el mundo,** también quien no tiene Pro: es una vidriera de Pro. Se puede mostrar solo a los Pro.
+- **10 preguntas por día y 6 por charla.** Se pueden cambiar en un minuto (`src/lib/rindecito/reglas.ts`).
+- **Si cerrás el panel a mitad de una respuesta, la pregunta cuenta** (ya se gastó). Si falla el modelo o la conexión, no cuenta.
+- **No guardamos las preguntas** (solo cuántas hizo cada uno por día). Sin eso no podemos ver qué pregunta la gente ni corregir respuestas malas; se podría guardar un registro anónimo.
+- **Esfuerzo alto** en el modelo: en Haiku cuesta poco más y cumple mejor las reglas. 
+- **El botón tapa un poco** la última columna de las tablas en el celular mientras scrolleás, como el de Mercado Pago. Se podría esconder al bajar y mostrar al subir, pero pediste que esté siempre.
+- **El texto de privacidad** dice que Anthropic no usa las preguntas para entrenar (así es en sus condiciones para empresas). Revisarlo antes del lanzamiento comercial.
 
 ## CEDEARs y acciones: cuánto subieron o bajaron en el mes y en el año (rama `curvas-claras`, 18/12/2026)
 

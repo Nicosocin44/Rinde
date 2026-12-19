@@ -4,6 +4,7 @@ import { Documento, Formula, type Seccion } from "@/components/modules/contenido
 import { PageHeader } from "@/components/shell/page-header";
 import { site } from "@/config/site";
 import { FUENTES } from "@/lib/data/types";
+import { RINDECITO } from "@/lib/rindecito/reglas";
 
 export const metadata: Metadata = { title: "Metodología: fuentes, fórmulas y criterios", description: "De dónde sale cada número, cómo lo calculamos y cómo ordenamos los rankings." };
 
@@ -614,6 +615,31 @@ Monto actualizado = monto × índice destino / índice origen   (índice = produ
         <Formula>{`Rendimiento en la semana (tasa) = (1 + TEA)^(días / 365) − 1
 Inflación en la semana = (1 + inflación mensual)^(días / 30) − 1
 Ganancia con $ 1.000.000 a 30 días = monto × TNA × 30 / 365`}</Formula>
+      </>
+    ),
+  },
+  {
+    id: "rindecito",
+    titulo: "Rindecito, el asistente de Rinde Pro",
+    contenido: (
+      <>
+        <p>
+          Rindecito contesta con Claude Haiku, un modelo de IA de Anthropic. No busca en internet: lee una foto de lo que muestra {site.name} en ese momento (dólares, tasas en pesos, LECAPs, bonos, los CEDEARs más operados,
+          el panel líder y cripto), con la hora y el estado de cada dato, y puede pedir el precio de un activo puntual con su variación del mes y del año. Las cuentas no las hace de cabeza: usa las mismas fórmulas que las
+          calculadoras del sitio.
+        </p>
+        <ul>
+          <li>Solo responde sobre lo que está en {site.name} y sobre finanzas personales en la Argentina. Si le preguntás otra cosa, te lo dice y no contesta.</li>
+          <li>Compara, no recomienda: muestra la cuenta de cada opción, ordenada solo por lo que rinde o cuesta, y no sabe qué empresas tienen acuerdos con nosotros.</li>
+          <li>
+            Hasta {RINDECITO.preguntasPorDia} preguntas por día por cuenta (las que quedan fuera de tema cuentan igual), de hasta {RINDECITO.largoPregunta} caracteres y {RINDECITO.preguntasPorCharla} por charla. Si la
+            respuesta falla, la pregunta no se descuenta.
+          </li>
+          <li>Puede equivocarse. Si un número te importa, confirmalo en la página que te indica.</li>
+        </ul>
+        <Formula>{`Ganancia con TEA = monto × ((1 + TEA)^(días / 365) − 1)
+Ganancia de un plazo fijo = monto × TNA × días / 365
+Interés compuesto = capital × (1 + i)^meses + aporte × ((1 + i)^meses − 1) / i,  con i = (1 + TEA)^(1/12) − 1`}</Formula>
       </>
     ),
   },

@@ -35,7 +35,7 @@ Se leyeron 103 de las 197 direcciones del mapa, con todos los tipos de página. 
 | Problema | Antes | Ahora |
 |---|---|---|
 | Título, descripción y dirección oficial de las fichas, para Googlebot | Llegaban al final de la página | Arriba, donde Google los busca |
-| Fichas sin ningún link desde el sitio | 42, y otras 10 a cuatro clics | 0: hay un índice "CEDEARs de la A a la Z" y otro de acciones |
+| Fichas sin ningún link desde el sitio | 42, y otras 10 a cuatro clics | Sin cambio: el índice de la A a la Z se sacó (19/12/2026). Siguen en el mapa del sitio |
 | Título principal (h1) repetido | 4 páginas de Dólar, 6 de Pesos, 11 de Mercados y 8 de Calculadoras | Uno propio por página |
 | Mapa del sitio sin fecha de cambio | 0 de 197 | 180 de 197. Las demás no tienen una fecha cierta, y va sin fecha antes que con una inventada |
 | Migas (en qué sección está cada página) | Solo en las fichas | En todas las páginas internas |
@@ -89,8 +89,6 @@ Nuestro límite es 2,5 s. El costo del arreglo: `/noticias` pesa más (de 48 a 7
 8. **El historial de tasas perdió dos días hábiles** (1 y 14 de diciembre). GitHub corrió la tarea tan tarde que ya era la rueda siguiente, y la anterior quedó sin guardar. Se arregla corriéndola varias veces por día, como la de caución.
 
 **Queda como está:** `/cartera`, `/alertas` y parte de `/calculadoras/metas` llegan con poco texto porque muestran datos guardados en el navegador de cada persona.
-
-**Al integrar:** esta rama puede chocar con la que suma los CEDEARs que faltan al mapa (`mapa-cedears`). Cuando esa entre, el índice de la A a la Z tiene que sumar los mismos nombres; un test avisa si falta.
 
 ## Checklist para hacer a mano en Search Console
 

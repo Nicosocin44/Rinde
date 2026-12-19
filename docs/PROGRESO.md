@@ -249,13 +249,12 @@ El detalle, con el antes y el después, lo pendiente y la checklist de Search Co
 - **"Dónde comprar" y "Noticias" vienen completas en la página.** Antes se dibujaban con JavaScript y Google las leía casi vacías.
 - **Los precios se leen de corrido.** Antes cada dígito llevaba escondida la columna del 0 al 9. Los dígitos vuelven a rodar cuando cambia el precio.
 - **Cada página tiene su título principal y sus migas,** y las fichas le dan a Googlebot el título y la dirección oficial arriba de todo.
-- **Ninguna ficha queda sin un link:** hay un índice de la A a la Z en CEDEARs y en Acciones.
+- **Sin índice de la A a la Z:** se hizo uno en CEDEARs y en Acciones para que ninguna ficha quedara sin un link, y Benja pidió sacarlo el 19/12/2026 (no sumar nada que se vea). Las fichas que no tienen link igual están en el mapa del sitio.
 - **El mapa del sitio dice cuándo cambió cada página,** solo donde la fecha es cierta.
 - **De madrugada, Mercados muestra el cierre de la última rueda.** A las 00:31 decía "Cierre del 17 dic" con precios del 16.
 - **Tests:** mapa del sitio, fechas, cifra animada, buscadores y feriados.
 
 ### Decisiones para revisar
-- **Hay dos renglones nuevos a la vista:** "CEDEARs de la A a la Z" y "Acciones de la A a la Z". Vienen cerrados y se abren al tocarlos.
 - **Googlebot espera a que la página esté completa** para recibir el título arriba. A las personas no les cambia nada.
 - **`/pesos` sigue redirigiendo de forma temporal.** Conviene que sea definitiva: Google todavía muestra la dirección vieja.
 - **Si primero entra la rama `mapa-cedears`,** el índice tiene que sumar los mismos CEDEARs. Un test avisa si falta.

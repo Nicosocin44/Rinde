@@ -564,6 +564,36 @@
   .cinta { animation: none; }
 }
 
+/* Botón de Rindecito: cada 3,6 s el punto sol late y sale del círculo una onda que se agranda y se apaga; después,
+   pausa (pedido de Nico, 19/12/2026: "movimiento constante, para que se entienda que hay algo ahí"). Segunda
+   excepción a "nada se mueve en loop". Solo transform y opacity. Se frena al pasar el mouse (el botón se estira y dice
+   su nombre) y con prefers-reduced-motion queda quieto. */
+.rindecito-onda {
+  opacity: 0;
+  animation: rindecito-onda 3.6s var(--ease-standard) 1.2s infinite;
+}
+.rindecito-sol {
+  animation: rindecito-sol 3.6s var(--ease-standard) 1.2s infinite;
+}
+@keyframes rindecito-onda {
+  0% { transform: scale(1); opacity: 0; }
+  8% { transform: scale(1.06); opacity: 1; }
+  55%, 100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes rindecito-sol {
+  0%, 32%, 100% { transform: scale(1); }
+  12% { transform: scale(1.6); }
+}
+@media (hover: hover) {
+  [data-rindecito]:hover .rindecito-onda,
+  [data-rindecito]:hover .rindecito-sol { animation: none; }
+}
+[data-rindecito]:focus-visible .rindecito-onda,
+[data-rindecito]:focus-visible .rindecito-sol { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rindecito-onda, .rindecito-sol { animation: none; }
+}
+
 /* Titular que sube palabra por palabra al cargar (el único movimiento que no dispara el usuario). */
 .palabra {
   display: inline-block;

@@ -32,8 +32,10 @@ export function Rindecito() {
         }}
         className="group fixed right-3 bottom-[calc(86px+env(safe-area-inset-bottom))] z-40 flex h-[52px] items-center rounded-full bg-inverse text-on-inverse shadow-(--shadow-overlay) transition-transform duration-(--duration-micro) ease-(--ease-standard) active:scale-[0.97] lg:right-6 lg:bottom-6"
       >
+        {/* La onda que sale del círculo cada 3,6 s (con el latido del punto). Es un hijo: el botón no se mueve. */}
+        <span aria-hidden className="rindecito-onda pointer-events-none absolute inset-0 rounded-full border-2 border-sol" />
         <span className="flex size-[52px] shrink-0 items-center justify-center">
-          <Monograma className="-mt-0.5 text-[27px]" />
+          <Monograma late className="-mt-0.5 text-[27px]" />
         </span>
         <span className="hidden max-w-0 overflow-hidden font-display text-[15px] font-semibold tracking-[-0.01em] whitespace-nowrap opacity-0 transition-[max-width,opacity,padding] duration-(--duration-base) ease-(--ease-standard) group-hover:max-w-32 group-hover:pr-5 group-hover:opacity-100 group-focus-visible:max-w-32 group-focus-visible:pr-5 group-focus-visible:opacity-100 lg:block">
           Rindecito

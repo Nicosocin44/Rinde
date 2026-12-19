@@ -1,12 +1,14 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: sábado 19/12/2026, Rindecito probado con el modelo de verdad (rama `rindecito`).
+> Escrito para los fundadores. Última actualización: sábado 19/12/2026, Rindecito probado con el modelo de verdad y con un latido en el botón (rama `rindecito`).
 
 ## Cómo verlo
 
 1. Si la compu no tiene pnpm: `npm install -g pnpm` (una sola vez).
 2. En la carpeta del proyecto: `pnpm install` y después `pnpm dev`.
 3. Abrir **http://localhost:3000**.
+
+Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
@@ -16,7 +18,7 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 > Nico, con una captura del botón de IA de Mercado Pago: "un botoncito chiquitito circular o con alguna forma buena a la derecha abajo de la pantalla, que esté siempre. Al tocarlo se abre el asistente de IA. Se va a llamar Rindecito. No quiero que se use para cualquier otra cosa que no tenga que ver con la página, ni que se use mucho. Un modelo que no sea Opus 5.5, más barato. Solo para el plan Pro."
 
-- **El botón:** un círculo tinta (claro en el modo oscuro) con la "r" del logotipo y su punto sol, en chico. Está en todas las páginas, abajo a la derecha: en el celular, justo arriba de la barra inferior y alineado con ella; en la compu, en la esquina, y al pasar el mouse se estira y dice "Rindecito". No late ni brilla para llamar la atención (regla de movimiento). Los avisos (toasts) pasaron arriba del botón para no taparlo.
+- **El botón:** un círculo tinta (claro en el modo oscuro) con la "r" del logotipo y su punto sol, en chico. Está en todas las páginas, abajo a la derecha: en el celular, justo arriba de la barra inferior y alineado con ella; en la compu, en la esquina, y al pasar el mouse se estira y dice "Rindecito". Cada 3,6 s el punto sol late y del círculo sale un anillo amarillo que se agranda y se apaga, con una pausa entre latidos (pedido de Nico, 19/12/2026: "un poco de movimiento constante, para que se entienda que hay algo ahí"; quedó como segunda excepción a "nada se mueve en loop" en `DISENO.md` §7). Al pasar el mouse se frena y, si el sistema pide menos movimiento, queda quieto. Los avisos (toasts) pasaron arriba del botón para no taparlo.
 - **El panel:** se abre desde abajo en el celular y a la derecha en la compu, como los otros paneles. Arranca con cuatro preguntas de ejemplo; las respuestas salen mientras se escriben, con las cifras en negrita y las páginas del sitio como links (al tocarlas, te lleva y cierra el panel). Abajo, siempre: "Es una comparación, no una recomendación." y cuántas preguntas te quedan hoy. La charla queda guardada mientras la pestaña está abierta.
 - **Solo Pro:** el botón lo ve todo el mundo; sin cuenta o sin Pro, el panel explica qué es y lleva al cartel de Pro. El servidor revisa la sesión y el plan en cada pregunta: no alcanza con tocar el navegador.
 - **El modelo:** Claude Haiku 5.5, el más barato de Anthropic (US$ 0,10 por millón de tokens de entrada y US$ 0,50 de salida). Medido con 11 preguntas reales: US$ 0,01 en total, alrededor de US$ 0,001 cada una (de US$ 0,0001 si queda fuera de tema a US$ 0,003 si hace cuentas). Con el tope de 10 por día, una cuenta Pro no llega a gastar US$ 0,50 por mes (Pro cuesta $ 5.000).
@@ -40,6 +42,7 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **No guardamos las preguntas** (solo cuántas hizo cada uno por día). Sin eso no podemos ver qué pregunta la gente ni corregir respuestas malas; se podría guardar un registro anónimo.
 - **Esfuerzo alto** en el modelo: en Haiku cuesta poco más y cumple mejor las reglas. A cambio, cuando hace cuentas tarda unos 10 segundos en escribir la primera palabra (lo simple, de 1 a 4 segundos). Con esfuerzo medio sería más rápido; habría que probar que siga cumpliendo las reglas.
 - **Largo de las respuestas:** le pedimos hasta 120 palabras; las que comparan cinco opciones llegan a unas 150. Se puede bajar el pedido a 100.
+- **El latido no para nunca.** Se podría frenar después de que alguien abrió Rindecito una vez (ya sabe que está), o latir solo los primeros segundos de cada página.
 - **El botón tapa un poco** la última columna de las tablas en el celular mientras scrolleás, como el de Mercado Pago. Se podría esconder al bajar y mostrar al subir, pero pediste que esté siempre.
 - **El texto de privacidad** dice que Anthropic no usa las preguntas para entrenar (así es en sus condiciones para empresas). Revisarlo antes del lanzamiento comercial.
 

@@ -1,10 +1,6 @@
 import { bonoPorTicker } from "@data/ar/bonos-usd";
 import { LECAPS } from "@data/ar/lecaps";
-import { emisionPorTicker, type EmisionLetra } from "@data/ar/licitaciones";
 import { WIKIPEDIA } from "@data/ar/wikipedia";
-import { HISTORIAL_TASAS } from "@data/historico/tasas";
-import { preguntasLetra, ruedasDeLetra, type RuedaLetra } from "@/lib/activos/letras";
-import type { Pregunta } from "@/lib/activos/preguntas";
 import { cortarEnSalto, hoyAR, inflacionEsperadaHasta, resumenBono, type ResumenBono, type Vela } from "@/lib/calculos";
 import { CRIPTOS } from "@/lib/fichas-del-sitio";
 import type { Noticia } from "@/lib/noticias";
@@ -16,7 +12,6 @@ import { conRespaldo } from "../cache";
 import { mercadoAbierto } from "../freshness";
 import { FUENTES, type BonoUsd, type Cripto, type CurvaLecaps, type Lecap, type PuntoSerie } from "../types";
 import { cargarCotizaciones } from "./dolar";
-import { cargarFeriados } from "./feriados";
 import { cargarMacro } from "./macro";
 import { cargarBonos, cargarCripto } from "./mercados";
 import { cargarNoticias } from "./noticias";
@@ -125,27 +120,12 @@ export type FichaLetra = {
   plazoFijo: { nombre: string; tea: number; plazoDias: number } | null;
   /** Las letras de vencimiento más cercano, para comparar. */
   vecinas: Lecap[];
-  /** Los cierres que guardamos y el de hoy, para ver cómo cambió su tasa. */
-  ruedas: RuedaLetra[];
-  /** Cómo la colocó el Tesoro. null = una letra nueva que todavía no cargamos en data/ar/licitaciones.ts. */
-  emision: EmisionLetra | null;
-  preguntas: Pregunta[];
   noticias: Noticia[];
 };
 
-/** Casi ninguna noticia nombra una letra: del mercado que la mueve van pocas, porque son las mismas en todas. */
-const NOTICIAS_DEL_MERCADO = 3;
-/** "Tasas" también es un impuesto municipal: el título tiene que hablar de plata a interés o de quien la fija. */
-const SOBRE_TASAS = /lecap|boncap|licitaci[oó]n|tesoro|plazos? fijos?|tasas? de inter[eé]s|bcra|banco central|inflaci[oó]n|cauci[oó]n|bonos|deuda|billeteras|en pesos/i;
-
 export async function cargarFichaLetra(ticker: string) {
   return conRespaldo<FichaLetra>(`ficha:lecap:${ticker}`, [FUENTES.data912, FUENTES.argentinadatos], async () => {
-    const [pesos, macro, noticias, feriados] = await Promise.all([
-      cargarPesos(),
-      cargarMacro(),
-      noticiasDe((n) => n.mercados.includes("tasas")).then((p) => noticiasDeActivo({ tipo: "lecap", ticker, nombre: null }, [], p)),
-      cargarFeriados(),
-    ]);
+    const [pesos, macro, noticias] = await Promise.all([cargarPesos(), cargarMacro(), noticiasDe((n) => n.mercados.includes("tasas")).then((p) => noticiasDeActivo({ tipo: "lecap", ticker, nombre: null }, [], p))]);
     if (!pesos.ok) throw new Error("No pudimos traer las letras");
     const { curva } = pesos.data;
     const letra = curva.letras.find((l) => l.ticker === ticker);
@@ -162,10 +142,7 @@ export async function cargarFichaLetra(ticker: string) {
         informeRem: rem?.informe ?? null,
         plazoFijo: pf ? { nombre: pf.nombre, tea: pf.tea, plazoDias: pf.plazoDias ?? 30 } : null,
         vecinas: curva.letras.filter((l) => l.ticker !== ticker && l.enCurva).sort((a, b) => Math.abs(a.dias - letra.dias) - Math.abs(b.dias - letra.dias)).slice(0, 4).sort((a, b) => a.dias - b.dias),
-        ruedas: ruedasDeLetra(HISTORIAL_TASAS, letra, hoyAR(), feriados),
-        emision: emisionPorTicker.get(ticker) ?? null,
-        preguntas: preguntasLetra(letra, curva.letras.filter((l) => l.enCurva || l.ticker === ticker), feriados),
-        noticias: [...noticias.filter((n) => !n.indirecta), ...noticias.filter((n) => n.indirecta && SOBRE_TASAS.test(n.titulo)).slice(0, NOTICIAS_DEL_MERCADO)],
+        noticias,
       },
       asOf: pesos.asOf,
       status: estado(),

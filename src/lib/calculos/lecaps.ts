@@ -79,12 +79,6 @@ export function temDeLicitacion(vf: Num, precio: Num, liquidacion: FechaISO, ven
   return d(vf).div(precio).pow(d(30).div(dias360(liquidacion, vencimiento))).minus(1);
 }
 
-/** Cuánto cambiaría el precio de hoy (fracción) si la TEA se moviera de golpe esos puntos (0,05 = 5 puntos). */
-export function cambioDePrecio(tea: Num, dias: Num, puntos: Num): Dec {
-  const t = d(dias).div(DIAS_ANIO);
-  return d(1).plus(tea).div(d(1).plus(tea).plus(puntos)).pow(t).minus(1);
-}
-
 /** VF implícito en un precio y una TEA publicados por una fuente: P × (1 + TEA)^(d/365). */
 export function valorFinalImplicito(precio: Num, tea: Num, dias: Num): Dec {
   return d(precio).mul(d(1).plus(tea).pow(d(dias).div(DIAS_ANIO)));

@@ -43,7 +43,7 @@ async function Dividendo({ a, ratio }: { a: FichaActivo; ratio: RatioCedear }) {
   return ultimo && <Respuesta {...preguntaDividendo(a.ticker, ultimo, ratio)} />;
 }
 
-export function Respuesta({ pregunta, respuesta }: Pregunta) {
+function Respuesta({ pregunta, respuesta }: Pregunta) {
   return (
     <div className="flex flex-col gap-1.5 border-t border-border py-4">
       <h3 className="text-[15px] font-medium">{pregunta}</h3>

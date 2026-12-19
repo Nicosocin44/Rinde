@@ -138,7 +138,6 @@ Con `VF` = valor final por 100 VN, `P` = precio por 100 VN y `d` = días corrido
 - TEM: `(VF / P)^(30/d) − 1`
 - Calculadora: "pongo $X hoy" → nominales = `X / (P/100)` → cobro al vencimiento = `nominales × VF/100`.
 - **Valor final oficial:** `VF = 100 × (1 + TEM de emisión)^(n/30)`, con `n` = días 30/360 de la emisión al vencimiento (la base que fija cada llamado). Verificado con las TIREA oficiales de siete reaperturas: `(VF/P)^(360/n) − 1` da lo mismo al centésimo.
-- **Historia de la tasa:** solo con ruedas que se liquidan al día siguiente. Un viernes o la víspera de un feriado, `d` es varios días más corto y la TEA de la misma letra da de 1 a 3 puntos más.
 
 ### 5.4 Bonos CER
 

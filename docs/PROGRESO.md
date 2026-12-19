@@ -25,9 +25,11 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **De dónde saca los números:** una "foto del día" con lo mismo que muestra el sitio (dólares, las mejores tasas de cada tipo, plazo fijo por banco, caución, LECAPs, inflación y REM, riesgo país, bonos, los 20 CEDEARs más operados, el panel líder, el Merval y cripto), cada bloque con su estado ("Cierre del 18 dic", "En vivo"). Para cualquier otro ticker, o la variación del mes y del año, la pide en el momento. Las cuentas (cuánto gano, interés compuesto, pesos a dólares) las hace con las mismas fórmulas de las calculadoras, nunca de cabeza. No lee `partners.ts`: el test de neutralidad ahora también revisa la carpeta de Rindecito.
 - **Probado:** la foto con los datos reales de hoy y la búsqueda con GGAL, NVDA, AL30D, S29E7, BTC y un ticker que no existe. Tests en `tests/rindecito.test.ts` (cuentas calculadas a mano, firma, formato, foto). Capturas a 375, 768 y 1440, claro y oscuro, de cada estado (sin Pro, bienvenida, charla, sin preguntas). **Falta probarlo con el modelo de verdad** (ver abajo).
 - Metodología (sección "Rindecito") y Legal (privacidad, dentro de Rinde Pro) actualizadas.
+- **Caución: la fecha de la rueda ya no puede ser posterior a hoy.** De noche, ArgentinaDatos anota las cauciones con la fecha en que se liquidan (el viernes 18 a la noche, las del lunes 21), con montos mínimos. Como el sitio se queda con la fuente de la rueda más nueva, esa le ganaba a la rueda completa de BYMA y /pesos/caucion decía "Cierre del 21 dic" el 18. Ahora una rueda futura no cuenta y vuelve a ganar BYMA ("Cierre del 18 dic"). Test en `tests/caucion-byma.test.ts`.
+- **Sin Pro, el panel quedó más corto:** el título, una línea de qué hace y el botón (pedido de Nico: sacar las tres líneas "Hasta 10 preguntas por día · Solo sobre lo que está en Rinde · Compara, no recomienda").
 
 ### Para encenderlo
-1. Aplicar la migración nueva (`pnpm db:migrar`): crea la tabla `rindecito_uso` con el conteo diario. Sin esa tabla, Rindecito contesta "no está disponible".
+1. ~~Aplicar la migración nueva (`pnpm db:migrar`)~~ Hecho el 18/12/2026: la tabla `rindecito_uso` con el conteo diario ya está en la base. Probada dentro de una transacción que se deshizo: corta en 10, devuelve bien, respeta el tope total y solo la puede usar el servidor.
 2. `ANTHROPIC_API_KEY` ya está en Vercel (la usa el informe). Conviene ponerle en la consola de Anthropic un límite de gasto mensual.
 
 ### Decisiones para revisar

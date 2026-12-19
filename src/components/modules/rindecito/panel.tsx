@@ -315,11 +315,6 @@ function SoloPro({ sinSesion, onVerPro }: { sinSesion: boolean; onVerPro: () => 
       <p className="mt-1.5 max-w-sm text-chico text-text-2">
         Preguntale dónde rinde más tu plata, cuánto está el MEP o qué es una LECAP, y te contesta con los números del día y la cuenta a la vista.
       </p>
-      <ul className="mt-5 flex flex-col gap-1.5 text-chico text-text-2">
-        <li>Hasta {RINDECITO.preguntasPorDia} preguntas por día.</li>
-        <li>Solo sobre lo que está en Rinde.</li>
-        <li>Compara, no recomienda.</li>
-      </ul>
       <div className="mt-7">
         <Button variante="primario" tamano="md" onClick={onVerPro}>
           {sinSesion ? "Entrar o hacerme Pro" : "Ver Rinde Pro"}

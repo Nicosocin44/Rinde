@@ -347,6 +347,10 @@ export function caucionesGuardadas(archivo: unknown, feriados: ReadonlySet<strin
 /**
  * De las fuentes que respondieron, la de la rueda más reciente (a igual rueda, la primera de la lista: BYMA). Vigente si
  * esa rueda tiene, como mucho, `caucionMaxHabiles` días hábiles de atraso.
+ *
+ * Una rueda posterior a hoy no cuenta: de noche ArgentinaDatos anota las operaciones con la fecha en que se liquidan
+ * (el viernes a la noche, la del lunes), con montos mínimos. Le ganaba a la rueda completa de BYMA y el sitio mostraba
+ * "Cierre del 21 dic" el 18.
  */
 export function elegirCauciones(
   candidatas: { fuente: FuenteCaucion; datos: CaucionesDeFuente | null }[],
@@ -355,7 +359,7 @@ export function elegirCauciones(
 ): (CaucionesDeFuente & { fuente: FuenteCaucion; vigente: boolean }) | null {
   let mejor: { fuente: FuenteCaucion; datos: CaucionesDeFuente } | null = null;
   for (const c of candidatas) {
-    if (!c.datos?.ultimaRueda || c.datos.cauciones.length === 0) continue;
+    if (!c.datos?.ultimaRueda || c.datos.cauciones.length === 0 || c.datos.ultimaRueda > hoy) continue;
     if (!mejor || c.datos.ultimaRueda > mejor.datos.ultimaRueda!) mejor = { fuente: c.fuente, datos: c.datos };
   }
   if (!mejor) return null;

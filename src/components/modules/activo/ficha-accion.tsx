@@ -262,7 +262,6 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
       />
 
       <SourceNote
-        conFuente
         className="mt-12"
         fuentes={[FUENTES.data912, FUENTES.dolarapi, FUENTES.argentinadatos, ...(a.acerca?.fuente === "wikipedia" ? [FUENTES.wikipedia] : []), ...(p ? [FUENTES.wikidata] : [])]}
         actualizado={asOf}

@@ -77,7 +77,7 @@ Nuestro límite es 2,5 s. El costo del arreglo: `/noticias` pesa más (de 48 a 7
 **Para decidir entre los dos**
 
 1. ✔ *Hecho en `seo-posicionamiento`.* **`/pesos`: ¿redirección definitiva?** Hoy es temporal "por si vuelve", y Google conserva la página vieja en sus resultados. Definitiva, la reemplaza por Billeteras. Recomendación: sí.
-2. ✔ *Hecho en `seo-posicionamiento`.* **Fuente y fecha a la vista.** Desde el 18/11 las fuentes van solo en el pie y en Metodología. Recomendación: una línea por página, no por widget. Además, Metodología todavía dice que cada dato muestra su fuente, y ya no es así.
+2. ✘ *Descartado por Benja el 19/12/2026 (no sumar nada que se vea).* **Fuente y fecha a la vista.** Desde el 18/11 las fuentes van solo en el pie y en Metodología. Recomendación: una línea por página, no por widget. Además, Metodología todavía dice que cada dato muestra su fuente, y ya no es así.
 3. **Página "Sobre Rinde".** No existe, y es lo primero que mira alguien que duda si creernos. Necesita información de ustedes.
 
 **Técnico**

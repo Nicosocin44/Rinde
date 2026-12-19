@@ -21,7 +21,7 @@ export default async function Historico() {
   return (
     <>
       <HistoricoDolar series={{ mep: compactar(r.data.mep), oficial: compactar(r.data.oficial), blue: compactar(r.data.blue) }} brecha={compactar(r.data.brecha)} />
-      <SourceNote conFuente className="mt-6" fuentes={[FUENTES.argentinadatos]} actualizado={r.asOf} estado={r.status} />
+      <SourceNote className="mt-6" fuentes={[FUENTES.argentinadatos]} actualizado={r.asOf} estado={r.status} />
     </>
   );
 }

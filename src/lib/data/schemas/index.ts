@@ -39,19 +39,6 @@ export const adPlazoFijoSchema = z.array(
   }),
 );
 
-/** /v1/finanzas/tasas/plazoFijoUsd y plazoFijoUvaPagoPeriodico: los pocos bancos que reúne la fuente, con sus tramos. */
-export const adPlazoFijoTramosSchema = z.array(
-  z.object({
-    entidad: z.string(),
-    tasas: z.array(z.object({ plazoMinDias: num, plazoMaxDias: numNulo, tna: num, tea: num })),
-  }),
-);
-
-/** /v1/finanzas/tasas/plazoFijoPrecancelable (todos en UVA): una fila por banco y plazo. */
-export const adPrecancelablesUvaSchema = z.array(
-  z.object({ entidad: z.string(), plazoMinDias: num, plazoMaxDias: numNulo, tna: num, tea: num, tnaPrecancelacion: numNulo }),
-);
-
 /** /v1/finanzas/fci/otros/ultimo: billeteras y cuentas remuneradas. */
 export const adCuentasSchema = z.array(
   z.object({

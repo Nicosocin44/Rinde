@@ -6,12 +6,8 @@ import type { DefinicionBono } from "@/lib/calculos/bonos";
  * cupón step-up sobre el valor residual (base 30/360).
  *
  * Verificación (16/11/2026): con los precios de mercado, las TIR resultantes quedan entre 10 % y 13 %,
- * consistentes con un riesgo país de ~830 puntos.
- *
- * Verificación de los flujos (17/12/2026): las cuotas de capital, las tasas de cada tramo y la base 30/360 son las de los
- * anexos del Decreto 676/2020 (Bonares: dec676-4.pdf; Globales: dec676-2.pdf, en
- * https://servicios.infoleg.gob.ar/infolegInternet/anexos/340000-344999/341150/). Los pagos de enero de 2027 coinciden
- * además con los que publica Docta Capital. tests/pagos-bonos.test.ts lo verifica bono por bono.
+ * consistentes con un riesgo país de ~830 puntos. Pendiente: contrastar cada flujo contra una segunda
+ * fuente pública antes del lanzamiento comercial.
  *
  * No incluidos todavía: AN29, AO27, AO28, AO29 y BOPREAL (emitidos después; falta cargar sus prospectos).
  */

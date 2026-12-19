@@ -1,5 +1,5 @@
 import type { EstadoDato, Fuente } from "@/lib/data/types";
-import { enumerar, fechaCorta } from "@/lib/format";
+import { fechaCorta } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { EstadoDiscreto } from "./estado-dato";
 
@@ -35,22 +35,16 @@ export function FreshnessBadge({ estado, asOf, className }: { estado: EstadoDato
 
 /**
  * Lo que queda al pie de cada dato. Desde el 18/11/2026 (pedido de los fundadores) las fuentes no se escriben en cada
- * widget: están en el pie del sitio y en /metodologia. Acá queda el estado, corto: un punto y "En vivo", "Demorado 20
- * min · 16:29" o "Cierre del 18 nov".
- *
- * `conFuente` (17/12/2026, para quien llega desde Google): una sola línea por página que además dice de dónde sale el
- * dato y de qué día es. Va en la nota principal de la página, nunca en más de una. `metodologia` y `children` se
- * mantienen para no cambiar cada pantalla, pero no se muestran.
+ * pantalla: están en el pie del sitio y en /metodologia. Acá solo queda el estado, corto: un punto y "En vivo",
+ * "Demorado 20 min · 16:29" o "Cierre del 18 nov". `fuentes`, `metodologia` y `children` se mantienen para
+ * no cambiar cada pantalla, pero ya no se muestran.
  */
 export function SourceNote({
-  fuentes,
-  conFuente = false,
   actualizado,
   estado,
   className,
 }: {
   fuentes: Pick<Fuente, "name" | "url">[];
-  conFuente?: boolean;
   actualizado?: string | null;
   estado?: EstadoDato;
   metodologia?: string | false;
@@ -58,21 +52,9 @@ export function SourceNote({
   children?: React.ReactNode;
 }) {
   if (!estado) return null;
-  // "Cierre del 17 dic" ya trae el día; "En vivo" y "Demorado" traen, como mucho, la hora.
-  const dia = actualizado && (estado === "live" || estado === "delayed") ? actualizado : null;
   return (
-    <p className={cn("flex flex-wrap items-center gap-x-1.5", className)}>
+    <p className={cn("flex items-center", className)}>
       <EstadoDiscreto estado={estado} asOf={actualizado} />
-      {conFuente && (
-        <span className="text-micro">
-          {dia && (
-            <>
-              · <time dateTime={dia}>{fechaCorta(dia, true)}</time>{" "}
-            </>
-          )}
-          · Fuente: {enumerar(fuentes.map((f) => f.name))}
-        </span>
-      )}
     </p>
   );
 }

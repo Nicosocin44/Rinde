@@ -20,9 +20,6 @@ export const VARIABLES_BCRA = {
   cer: 30,
   uva: 31,
   tamar: 44,
-  /** Plazo fijo en dólares, TNA promedio de todos los bancos: a 30 días y a 60 o más (verificadas el 17/12/2026, moneda "ME"). */
-  plazoFijoDolares30: 1213,
-  plazoFijoDolares60: 1214,
 } as const;
 
 export async function serieBcra(idVariable: number, desde: string, hasta: string) {

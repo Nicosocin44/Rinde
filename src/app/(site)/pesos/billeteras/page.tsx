@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Respuesta } from "@/components/modules/pesos/respuesta";
 import { TablaOpciones } from "@/components/modules/pesos/tablas";
-import { Preguntas } from "@/components/modules/preguntas";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { gananciaPeriodo } from "@/lib/calculos";
@@ -9,7 +8,6 @@ import { obtenerPesos } from "@/lib/data";
 import { FUENTES } from "@/lib/data/types";
 import { billeterasDeApps } from "@/lib/rankings/pesos";
 import { pesos, pesosCompacto } from "@/lib/format";
-import { preguntasBilleteras } from "@/lib/preguntas/pesos";
 
 export const revalidate = 3600;
 export const metadata: Metadata = {
@@ -40,11 +38,10 @@ export default async function Billeteras() {
         }
       />
       <TablaOpciones opciones={opciones} etiqueta="Billeteras y cuentas remuneradas" />
-      <SourceNote conFuente className="mt-6" fuentes={[FUENTES.argentinadatos, FUENTES.cnv]} actualizado={r.data.estados.cuentas.asOf} estado="close" metodologia="/metodologia#tasas">
+      <SourceNote className="mt-6" fuentes={[FUENTES.argentinadatos, FUENTES.cnv]} actualizado={r.data.estados.cuentas.asOf} estado="close" metodologia="/metodologia#tasas">
         <span aria-hidden>·</span>
         <span>Las apps que pagan con un fondo money market muestran la tasa de ese fondo</span>
       </SourceNote>
-      <Preguntas id="preguntas-billeteras" titulo="Antes de elegir una billetera" preguntas={preguntasBilleteras(opciones)} />
     </>
   );
 }

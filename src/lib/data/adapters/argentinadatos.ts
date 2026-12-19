@@ -11,8 +11,6 @@ import {
   adHistoricoDolarSchema,
   adLetrasSchema,
   adPlazoFijoSchema,
-  adPlazoFijoTramosSchema,
-  adPrecancelablesUvaSchema,
   adRemSchema,
   adRiesgoPaisSchema,
   adSerieSchema,
@@ -56,21 +54,6 @@ export function riesgoPais() {
 
 export function plazosFijos() {
   return traerJson(`${BASE}/finanzas/tasas/plazoFijo`, adPlazoFijoSchema, { fuente: FUENTE, revalidate: revalidar("tasas") });
-}
-
-/** Plazo fijo en dólares de algunos bancos (3 al 17/12/2026). Faltan otros que también lo publican, como el Nación. */
-export function plazosFijosDolares() {
-  return traerJson(`${BASE}/finanzas/tasas/plazoFijoUsd`, adPlazoFijoTramosSchema, { fuente: FUENTE, revalidate: revalidar("tasas") });
-}
-
-/** Plazo fijo UVA que paga el interés cada 30 días (solo el Banco Nación al 17/12/2026). */
-export function plazosFijosUvaPeriodicos() {
-  return traerJson(`${BASE}/finanzas/tasas/plazoFijoUvaPagoPeriodico`, adPlazoFijoTramosSchema, { fuente: FUENTE, revalidate: revalidar("tasas") });
-}
-
-/** Plazo fijo UVA precancelable (4 bancos al 17/12/2026). */
-export function plazosFijosUvaPrecancelables() {
-  return traerJson(`${BASE}/finanzas/tasas/plazoFijoPrecancelable`, adPrecancelablesUvaSchema, { fuente: FUENTE, revalidate: revalidar("tasas") });
 }
 
 /** Billeteras y cuentas remuneradas en pesos (el endpoint se llama "fci/otros"). */

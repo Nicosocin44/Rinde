@@ -43,8 +43,6 @@ const BASE: ItemBusqueda[] = [
   { id: "c-ic", titulo: "Interés compuesto", grupo: "Calculadoras", href: "/calculadoras/interes-compuesto" },
   { id: "c-jub", titulo: "Jubilación", grupo: "Calculadoras", href: "/calculadoras/jubilacion" },
   { id: "c-pf", titulo: "Calculadora de plazo fijo", grupo: "Calculadoras", href: "/calculadoras/plazo-fijo" },
-  { id: "c-pfu", titulo: "Plazo fijo UVA", grupo: "Calculadoras", href: "/calculadoras/plazo-fijo-uva" },
-  { id: "c-pfd", titulo: "Plazo fijo en dólares", grupo: "Calculadoras", href: "/calculadoras/plazo-fijo-dolares" },
   { id: "c-tasas", titulo: "Conversor de tasas", detalle: "TNA ↔ TEA ↔ TEM", grupo: "Calculadoras", href: "/calculadoras/tasas" },
   { id: "c-infl", titulo: "Inflación: ¿cuánto valen hoy?", grupo: "Calculadoras", href: "/calculadoras/inflacion", claves: "ipc" },
   { id: "c-conv", titulo: "Conversor de dólares", grupo: "Calculadoras", href: "/dolar/conversor" },

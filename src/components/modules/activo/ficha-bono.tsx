@@ -2,13 +2,12 @@ import Link from "next/link";
 import { CalculadoraFlujos } from "@/components/modules/bonos/bonos";
 import { PageHeader } from "@/components/shell/page-header";
 import { Delta } from "@/components/ui/delta";
-import { Enlace } from "@/components/ui/enlace";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { compactar, conPrecioActual, d, hoyAR, maximaCaida, rango, rendimientos, sumarDias, volatilidadAnual } from "@/lib/calculos";
 import type { FichaBono } from "@/lib/data/servicios/fichas";
 import { FUENTES, type EstadoDato } from "@/lib/data/types";
-import { diaYMes, fechaCorta, numero, pesos, porcentaje } from "@/lib/format";
+import { fechaCorta, numero, pesos, porcentaje } from "@/lib/format";
 import { BotonComparar } from "./comparar-boton";
 import { AvisoActivo, SeguirActivo } from "./seguir";
 import { GraficoFicha } from "./grafico-ficha";
@@ -99,15 +98,7 @@ export function FichaBonoVista({ f, asOf, estado }: { f: FichaBono; asOf: string
         <h2 id="calculadora" className="mb-1 text-h3">
           ¿Cuánto cobrás y cuándo?
         </h2>
-        <p className="mb-6 max-w-2xl text-bajada-chica">
-          Poné cuánto invertís en dólares y te mostramos cada pago de interés y de capital hasta el vencimiento.
-          {b.proximoPago && (
-            <>
-              {" "}
-              Si ya lo tenés, mirá <Enlace href="/mercados/bonos/pagos">cuánto pagan los bonos el {diaYMes(b.proximoPago.fecha)}</Enlace> con tus nominales.
-            </>
-          )}
-        </p>
+        <p className="mb-6 max-w-2xl text-bajada-chica">Poné cuánto invertís en dólares y te mostramos cada pago de interés y de capital hasta el vencimiento.</p>
         <div className="max-w-2xl">
           <CalculadoraFlujos b={b} liquidacion={f.liquidacion} />
         </div>
@@ -158,7 +149,7 @@ export function FichaBonoVista({ f, asOf, estado }: { f: FichaBono; asOf: string
         items={f.otros.map((o) => ({ ticker: o.ticker, nombre: o.nombre, valor: `${porcentaje(o.tir, 2)} TIR`, detalle: <span className="text-text-3">{numero(o.duration, 1)} años de duration</span>, logo: false }))}
       />
 
-      <SourceNote conFuente className="mt-12" fuentes={[FUENTES.data912]} actualizado={asOf} estado={estado} metodologia="/metodologia#bonos">
+      <SourceNote className="mt-12" fuentes={[FUENTES.data912]} actualizado={asOf} estado={estado} metodologia="/metodologia#bonos">
         <span aria-hidden>·</span>
         <span>Flujos según el prospecto del canje 2020 · liquidación {fechaCorta(f.liquidacion, true)}</span>
       </SourceNote>

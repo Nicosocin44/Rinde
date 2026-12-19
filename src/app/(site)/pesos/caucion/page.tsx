@@ -34,7 +34,7 @@ export default async function CaucionPage() {
         contexto="La caución colocadora se opera desde un broker: le prestás plata a otro inversor que deja títulos en garantía, y el mercado garantiza la devolución. Los plazos van de 1 día a unos meses."
       />
       <TablaCauciones cauciones={lista} />
-      <SourceNote conFuente className="mt-6" fuentes={[FUENTES[fuente ?? "argentinadatos"]]} actualizado={ultimaRueda} estado={vigente ? "close" : "stale"} metodologia="/metodologia#caucion" />
+      <SourceNote className="mt-6" fuentes={[FUENTES[fuente ?? "argentinadatos"]]} actualizado={ultimaRueda} estado={vigente ? "close" : "stale"} metodologia="/metodologia#caucion" />
       {/* Cuánto cobra cada broker por colocar en caución (punto 32). */}
       <RankingBrokers clase="caucion" titulo="Dónde colocar en caución" />
     </>

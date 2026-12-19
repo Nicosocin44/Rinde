@@ -4,7 +4,6 @@ import { Sparkline } from "@/components/charts/sparkline";
 import { Cifra } from "@/components/ui/cifra";
 import { Delta } from "@/components/ui/delta";
 import { Destello } from "@/components/ui/destello";
-import { Enlace } from "@/components/ui/enlace";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { obtenerCotizaciones } from "@/lib/data";
@@ -70,13 +69,10 @@ export default async function Cotizaciones() {
             <FilaDolar key={c.id} c={c} destacado={c.id === "mep"} />
           ))}
         </ul>
-        <SourceNote conFuente className="mt-5" fuentes={[FUENTES.dolarapi, FUENTES.argentinadatos]} actualizado={r.asOf} estado={r.status}>
+        <SourceNote className="mt-5" fuentes={[FUENTES.dolarapi, FUENTES.argentinadatos]} actualizado={r.asOf} estado={r.status}>
           <span aria-hidden>·</span>
           <span>Variación contra el cierre del día hábil anterior</span>
         </SourceNote>
-        <p className="mt-8 max-w-2xl text-bajada-chica">
-          ¿Vas a comprar? Mirá <Enlace href="/dolar/conversor">cuántos dólares son tus pesos</Enlace> en cada uno y <Enlace href="/dolar/comprar">qué app o banco los vende más barato</Enlace>.
-        </p>
       </section>
     </div>
   );

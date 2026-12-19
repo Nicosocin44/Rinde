@@ -3,6 +3,8 @@
 > Rama `seo-posicionamiento`, 17/12/2026. Sigue a `docs/seo-auditoria.md`, que se ocupó de que Google pueda leer el sitio. Esto es para que lo elija.
 >
 > **Este repositorio es público: acá no hay cifras nuestras de Search Console.** Quedan en la compu de cada uno, en `seo-data/`, junto con la tabla completa que arma el script.
+>
+> **19/12/2026: no se suma nada que se vea.** Benja decidió que esta rama solo traiga lo que trabaja por detrás: títulos, descripciones, la redirección de `/pesos` y el script. Las preguntas, la línea de fuente y día, los enlaces nuevos y las tres páginas nuevas se hicieron y se sacaron; quedan en el historial de la rama. Abajo figuran como propuestas, no como hechos.
 
 ## Cómo se repite el análisis
 
@@ -74,8 +76,8 @@ Regla: la palabra que se busca va primero, hasta 60 caracteres con "· Rinde", y
 
 **Contenido**
 
-- **Preguntas con respuesta calculada** en plazo fijo, su calculadora, billeteras, LECAPs, criptomonedas y las páginas nuevas. Los números salen de los mismos datos de la página, nunca escritos a mano.
-- **Fuente y día:** una línea por página, en las 15 páginas de datos y en las fichas.
+- *(Sacado el 19/12.)* **Preguntas con respuesta calculada** en plazo fijo, su calculadora, billeteras, LECAPs, criptomonedas y las páginas nuevas. Los números salen de los mismos datos de la página, nunca escritos a mano.
+- *(Sacado el 19/12.)* **Fuente y día:** una línea por página, en las 15 páginas de datos y en las fichas.
 - **En el conversor y en inflación no se agregó nada a la vista,** por pedido de Benja.
 
 **Datos estructurados.** BreadcrumbList en todas las páginas internas, revisado en cada tipo. Sin FAQPage: [Google dejó de mostrar las preguntas frecuentes](https://www.searchenginejournal.com/google-drops-faq-rich-results-from-search/574429/) el 7/5/2026.
@@ -88,6 +90,8 @@ Regla: la palabra que se busca va primero, hasta 60 caracteres con "· Rinde", y
 | cripto | `/activo/BTC` y `/mercados/cripto` | Bitcoin por un lado; todas las criptomonedas y dónde comprarlas por el otro |
 
 ## Enlaces internos
+
+*Propuesta, sacada el 19/12: el sitio sigue con los enlaces que ya tenía.*
 
 | Desde | Hacia | Con qué texto |
 |---|---|---|
@@ -102,13 +106,13 @@ Regla: la palabra que se busca va primero, hasta 60 caracteres con "· Rinde", y
 
 ## Páginas nuevas
 
-Las tres primeras están hechas. Ninguna comparte más del 16 % del texto con sus vecinas.
+Las tres primeras se hicieron y se sacaron el 19/12 (no sumar nada que se vea). El código está en el historial de la rama.
 
 | # | Página | Qué busca la persona | Qué tiene que no está en otra nuestra | Esfuerzo |
 |---|---|---|---|---|
-| 1 | `/mercados/bonos/pagos` ✔ | Cuánto paga el AL30, cuándo y cuánto me toca | Próximos pagos de los 11 bonos, con tus nominales. Verificado con el Decreto 676/2020 | Hecho |
-| 2 | `/calculadoras/plazo-fijo-dolares` ✔ | Cuánto paga un plazo fijo en dólares | Promedio del BCRA mes a mes, tres bancos y cuánto tiene que subir el dólar para empatar con pesos | Hecho |
-| 3 | `/calculadoras/plazo-fijo-uva` ✔ | Si conviene UVA o común | La inflación que los empata y el interés extra de cinco bancos | Hecho |
+| 1 | `/mercados/bonos/pagos` | Cuánto paga el AL30, cuándo y cuánto me toca | Próximos pagos de los 11 bonos, con tus nominales. Verificado con el Decreto 676/2020 | Sacada el 19/12 |
+| 2 | `/calculadoras/plazo-fijo-dolares` | Cuánto paga un plazo fijo en dólares | Promedio del BCRA mes a mes, tres bancos y cuánto tiene que subir el dólar para empatar con pesos | Sacada el 19/12 |
+| 3 | `/calculadoras/plazo-fijo-uva` | Si conviene UVA o común | La inflación que los empata y el interés extra de cinco bancos | Sacada el 19/12 |
 | 4 | Ratios de CEDEARs | Cuántos CEDEARs son una acción | Todos los ratios en una tabla, con buscador | Bajo |
 | 5 | Feriados y horario de la bolsa 2027 | Si hoy hay mercado y a qué hora abre | BYMA y Wall Street juntos | Bajo |
 | 6 | Simulador de caución | Cuánto queda después de la comisión | La tasa neta según cada broker | Bajo |
@@ -134,20 +138,20 @@ PageSpeed Insights, celular, sobre la versión publicada el 17/12/2026 (todavía
 
 Google considera bueno un LCP de hasta 2,5 s y un CLS de hasta 0,1. **El INP no se puede medir así:** sale de visitas reales, y todavía no hay suficientes.
 
-- **Arreglado:** el contraste en la fila destacada de las tablas y los enlaces que solo se distinguían por el color.
+- **Arreglado:** el contraste en la fila destacada de las tablas.
 - **Para decidir aparte: las fichas se arman de cero en cada visita.** Tienen puesto que se guarden 30 segundos, pero falta una función para que Next lo respete. Por eso Bitcoin a veces tarda. Lo probamos en local y la segunda visita respondió en 0,15 s. No entró en esta rama porque, sin visitas por un rato, la primera persona vería un precio viejo durante unos segundos.
 
 ## Plan de 8 semanas
 
 | Semana | Qué hacer | Cómo se sabe si anduvo |
 |---|---|---|
-| 1 (21/12) | Publicar #100, #102, #104 y esta rama. Reenviar el mapa y pedir la indexación de las tres páginas nuevas, billeteras, plazo fijo y LECAPs | El mapa dice "Correcto" |
-| 2 (28/12) | Anotar los pagos del 9 de enero: es cuando más se busca "cuánto paga el AL30". Historia en Instagram con el enlace | La página de pagos está en Google antes del 9/1 |
+| 1 (21/12) | Publicar #100, #102, #104 y esta rama. Reenviar el mapa y pedir la indexación de billeteras, plazo fijo y LECAPs | El mapa dice "Correcto" |
+| 2 (28/12) | Ver en Search Console que Google ya muestra los títulos nuevos | Los títulos nuevos aparecen en los resultados |
 | 3 (04/01) | Decidir si las fichas se guardan. Cargar las letras de la primera licitación | PageSpeed de Bitcoin sin saltos |
 | 4 (11/01) | Nuevo export y `--antes`. Revisar los títulos de las páginas que ganaron apariciones y no clics | Más clics con las mismas apariciones |
 | 5 (18/01) | Ratios de CEDEARs y feriados de la bolsa | Indexadas |
 | 6 (25/01) | Simulador de caución. Página "Sobre Rinde", con quiénes somos | Publicadas |
-| 7 (01/02) | Contarles a medios y a sitios de finanzas sobre los datos que solo tenemos nosotros: historia de tasas y pagos de bonos | Primeros enlaces de otros sitios |
+| 7 (01/02) | Contarles a medios y a sitios de finanzas sobre los datos que solo tenemos nosotros: la historia de las tasas | Primeros enlaces de otros sitios |
 | 8 (08/02) | Tercer export. Seguir con lo que subió y dejar lo que no se movió | Tabla comparada |
 
 **Lo que más pesa a partir de ahora no está en el código:** que otros sitios nos enlacen. Es un sitio de menos de un mes compitiendo con diarios y bancos en "plazo fijo" o "dólar". Donde podemos ganar antes es en búsquedas más puntuales.

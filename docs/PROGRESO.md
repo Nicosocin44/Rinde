@@ -261,22 +261,19 @@ En el celular: el esfumado de las solapas sigue al scroll (a la derecha al empez
 
 El análisis, el antes y el después de cada título, la competencia y el plan de 8 semanas están en `docs/seo-posicionamiento.md`. Nuestras cifras de búsqueda no se suben: el repositorio es público.
 
+> **19/12/2026, Benja: no sumar nada que se vea.** Se sacaron de esta rama las tres páginas nuevas (pagos de los bonos, plazo fijo en dólares y plazo fijo UVA), las preguntas con números, la línea de fuente y día en cada página y los enlaces nuevos del pie y del Inicio, Dólar y Bonos. También el índice de la A a la Z (rama `seo-tecnico`). Queda lo que trabaja por detrás. El código sacado sigue en el historial de la rama (commits `35563f6` a `4c8861c`).
+
 - **Títulos y descripciones nuevos** en 12 páginas y en todas las fichas, con las palabras que la gente busca. En las fichas de empresas, primero el nombre: "Arm Holdings (ARM) hoy: acción y CEDEAR en pesos".
-- **Tres páginas nuevas:** cuánto pagan los bonos en dólares y cuándo, plazo fijo en dólares y plazo fijo UVA. Las dos últimas muestran lo que publica cada banco.
-- **Preguntas con la respuesta calculada** en plazo fijo, billeteras, LECAPs y cripto.
-- **Enlaces entre páginas:** el pie tiene cuatro columnas con las páginas que más se buscan, y el Inicio, Dólar y Bonos llevan a ellas.
-- **Corregido: la garantía de los depósitos.** Metodología decía $ 25.000.000 y desde el 01/04/2026 son $ 50.000.000 (BCRA, "A" 8407).
-- **Los cronogramas de los 11 bonos,** verificados con los anexos del Decreto 676/2020.
+- **Corregido: la garantía de los depósitos.** Metodología decía $ 25.000.000 y desde el 01/04/2026 son $ 50.000.000 (BCRA, "A" 8407). Está en `src/config/countries/ar.ts`.
+- **Los títulos ocultos de cada página** (los que lee Google) dicen lo que se busca: "billeteras virtuales", "criptomonedas", "simulador de inversiones".
 - **Contraste:** el texto gris de las filas destacadas no llegaba al mínimo de accesibilidad.
 - **`scripts/seo-oportunidades.py`** rehace el análisis con cada export de Search Console.
-- **Tests:** pagos de bonos, UVA, dólares, tasas por banco, preguntas y títulos.
+- **Tests:** títulos y descripciones (`tests/titulos-fichas.test.ts`).
 
 ### Decisiones para revisar
-- **Cada página de datos dice su fuente y el día, en una sola línea.** Cambia el pedido del 18/11 de no mostrar fuentes. Es para que confíe quien llega desde Google sin conocernos.
 - **`/pesos` lleva a Billeteras de forma permanente.** Si algún día vuelve a ser una página, Google va a tardar en notarlo.
 - **En los CEDEARs, el título empieza con la empresa** y ya no con "CEDEAR": se busca mucho más así.
 - **Sin la marca de preguntas frecuentes para Google:** dejó de mostrarlas el 7/5/2026.
-- **En dólares y UVA no decimos qué banco paga más:** la fuente no los tiene a todos, y el Nación, que falta, paga más en dólares.
 
 ### Queda pendiente
 - **Las fichas se arman de cero en cada visita,** aunque tienen puesto que se guarden 30 segundos. Guardarlas las hace más rápidas y baja el consumo de Vercel. A cambio, si nadie abrió una en un rato, la primera persona ve el precio anterior unos segundos. Está probado en local: falta decidirlo.

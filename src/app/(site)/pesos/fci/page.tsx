@@ -31,7 +31,7 @@ export default async function Fondos() {
         }
       />
       <TablaFondos fondos={fondos} />
-      <SourceNote conFuente className="mt-6" fuentes={[FUENTES.cnv, FUENTES.argentinadatos]} actualizado={r.data.estados.fondos.asOf} estado="close" metodologia="/metodologia#fci">
+      <SourceNote className="mt-6" fuentes={[FUENTES.cnv, FUENTES.argentinadatos]} actualizado={r.data.estados.fondos.asOf} estado="close" metodologia="/metodologia#fci">
         <span aria-hidden>·</span>
         <span>Una clase por fondo (la de acceso minorista)</span>
       </SourceNote>

@@ -55,14 +55,6 @@ export function tasaReal(nominal: Num, inflacion: Num): Dec {
 }
 
 /**
- * Cuánto tiene que subir el dólar para que un plazo fijo en dólares termine igual que uno en pesos al mismo plazo:
- * (1 + TNA pesos × d/365) / (1 + TNA dólares × d/365) − 1. Ej.: 24 % contra 2 % a 30 días → 1,81 %.
- */
-export function subaDelDolarQueIguala(tnaPesos: Num, tnaDolares: Num, dias: Num): Dec {
-  return UNO.plus(interesPlazoFijo(1, tnaPesos, dias)).div(UNO.plus(interesPlazoFijo(1, tnaDolares, dias))).minus(1);
-}
-
-/**
  * Ganancia en un período de `dias` a una TEA dada: monto × ((1 + TEA)^(d/365) − 1).
  * Es la cuenta del widget "¿Dónde rinde más tu plata?".
  */

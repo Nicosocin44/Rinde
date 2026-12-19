@@ -155,22 +155,10 @@ export function fechaCorta(fecha: string | Date, conAnio: boolean | "auto" = "au
   return `${p.d}${NBSP}${MESES[p.m - 1]}${mostrar ? `${NBSP}${p.y}` : ""}`;
 }
 
-/** "BCRA, CNV e INDEC". Delante del sonido "i", la "y" pasa a "e". */
-export function enumerar(partes: string[]): string {
-  const ultima = partes.at(-1) ?? "";
-  return partes.length < 2 ? ultima : `${partes.slice(0, -1).join(", ")} ${/^h?i(?![aeou])/i.test(ultima) ? "e" : "y"} ${ultima}`;
-}
-
 /** `nov 2026`. */
 export function mesAnio(fecha: string | Date): string {
   const p = partesFecha(fecha);
   return `${MESES[p.m - 1]}${NBSP}${p.y}`;
-}
-
-/** `9 de enero` o, con `soloMes`, `enero de 2027`. */
-export function diaYMes(fecha: string | Date, soloMes = false): string {
-  const p = partesFecha(fecha);
-  return soloMes ? `${MESES_LARGOS[p.m - 1]} de ${p.y}` : `${p.d} de ${MESES_LARGOS[p.m - 1]}`;
 }
 
 /** El símbolo de la moneda de un balance: `US$`, `$`, `€` o el código tal cual. */

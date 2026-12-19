@@ -5,14 +5,12 @@ import { RankingBrokers } from "@/components/modules/brokers/ranking-brokers";
 import { Lecaps } from "@/components/modules/pesos/lecaps";
 import { Excluidos } from "@/components/modules/pesos/excluidos";
 import { Respuesta } from "@/components/modules/pesos/respuesta";
-import { Preguntas } from "@/components/modules/preguntas";
 import { ErrorState, Skeleton } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { obtenerPesos } from "@/lib/data";
 import { curvaLecapsAnterior } from "@/lib/data/servicios/pesos";
 import { FUENTES } from "@/lib/data/types";
 import { porcentaje } from "@/lib/format";
-import { preguntasLecaps } from "@/lib/preguntas/pesos";
 
 export const revalidate = 30;
 export const metadata: Metadata = {
@@ -52,11 +50,10 @@ export default async function LecapsPage() {
       <Suspense fallback={<Skeleton className="h-[360px] w-full rounded-(--radius-card)" />}>
         <Lecaps curva={curva} anterior={anterior} />
       </Suspense>
-      <SourceNote conFuente className="mt-6" fuentes={[FUENTES.data912, FUENTES.argentinadatos]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#lecaps">
+      <SourceNote className="mt-6" fuentes={[FUENTES.data912, FUENTES.argentinadatos]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#lecaps">
         <span aria-hidden>·</span>
         <span>Días contados desde la liquidación en 24 h</span>
       </SourceNote>
-      <Preguntas id="preguntas-lecaps" titulo="Cómo funcionan las LECAPs" preguntas={preguntasLecaps(curva.letras, r.data.plazosFijos)} />
       {/* Cuánto cobra cada broker por comprar letras (punto 32). Cocos y SBS las cobran anual: el orden cambia con el plazo. */}
       <RankingBrokers clase="letras" titulo="Dónde comprar LECAPs" />
       <div className="mt-10">

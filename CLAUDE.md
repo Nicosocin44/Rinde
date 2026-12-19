@@ -89,7 +89,7 @@ tests/
 ## Reglas no negociables
 
 1. **Dinero nunca en float.** decimal.js en todos los cálculos. Formato siempre con Intl `es-AR`: `$ 1.234.567,89`, `24,50 %`, `+0,25 %`.
-2. **Ningún número sin procedencia, pero sin notas en pantalla.** Cada dato tiene fuente, hora y estado en el código (el `Envelope`). En pantalla, desde el 18/11/2026 (pedido de los fundadores), las fuentes no se escriben en cada widget: están en el pie del sitio y en /metodologia. Desde el 17/12/2026, para quien llega desde Google, cada página de datos lleva **una sola línea** con la fuente y el día (`SourceNote conFuente`), nunca más de una. El estado queda corto: un punto y dos o tres palabras ("En vivo", "Demorado 20 min · 16:29", "Cierre del 18 nov"), con `EstadoDiscreto`. Jamás inventar un valor. Los datos de ejemplo que alguien podría confundir con los suyos (la cartera y la meta de ejemplo) siguen rotulados; los del Inicio, que son una demostración, no.
+2. **Ningún número sin procedencia, pero sin notas en pantalla.** Cada dato tiene fuente, hora y estado en el código (el `Envelope`). En pantalla, desde el 18/11/2026 (pedido de los fundadores), las fuentes no se escriben en cada widget: están en el pie del sitio y en /metodologia. El estado queda corto: un punto y dos o tres palabras ("En vivo", "Demorado 20 min · 16:29", "Cierre del 18 nov"), con `EstadoDiscreto`. Jamás inventar un valor. Los datos de ejemplo que alguien podría confundir con los suyos (la cartera y la meta de ejemplo) siguen rotulados; los del Inicio, que son una demostración, no.
 3. **Cada fuente externa entra por un adapter** con schema Zod, timeout, caché y fallback. Si una fuente falla, ese widget se degrada con elegancia (último dato válido con su hora, o un estado de error diseñado). **Nunca se cae la página entera.** Cada módulo va dentro de su propio error boundary.
 4. **Validación de sanidad antes de mostrar.** Se excluyen instrumentos vencidos, tasas fuera de rango plausible y filas duplicadas. Ver `DATOS_Y_FORMULAS.md` §4. La competencia muestra una LECAP vencida con 13.426 % de TEM que rompe el gráfico: eso no nos puede pasar.
 5. **Los cálculos son funciones puras** en `src/lib/calculos/`, con golden tests. Si en esta carpeta ya existe un `src/lib/calculos.ts` de un proyecto anterior (con TWR y TIR testeadas), reutilizalo: migralo a la estructura nueva sin cambiar resultados y conservá sus tests.
@@ -125,4 +125,4 @@ tests/
 - [ ] Revisada en capturas a 375, 768 y 1440 px, en dark y en light.
 - [ ] Pasa el checklist de `DISENO.md` §13.
 - [ ] La lógica tiene tests y pasan. `typecheck`, `lint` y `build` limpios.
-- [ ] Cada dato tiene su fuente en el pie y en /metodologia; lleva su estado corto ("En vivo", "Demorado", "Cierre"). Una línea por página, no más, dice la fuente y el día.
+- [ ] Cada dato tiene su fuente en el pie y en /metodologia; lleva su estado corto ("En vivo", "Demorado", "Cierre").

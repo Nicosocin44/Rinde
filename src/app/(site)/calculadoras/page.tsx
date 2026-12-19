@@ -26,7 +26,7 @@ const GRUPOS: { titulo: string; calculadoras: Calculadora[] }[] = [
     titulo: "Para invertir",
     calculadoras: [
       { href: "/calculadoras/que-hubiera-pasado", titulo: "¿Qué hubiera pasado si…?", pregunta: "Si hace un año ponía mi plata en algo, ¿cuánto tendría hoy?", ejemplo: "$ 1.000.000 en dólar, plazo fijo, una acción o bitcoin" },
-      { href: "/calculadoras/plazo-fijo", titulo: "Plazo fijo", pregunta: "¿Cuánto me da en pesos, en UVA o en dólares?", ejemplo: "$ 1.000.000 a 30 días" },
+      { href: "/calculadoras/plazo-fijo", titulo: "Plazo fijo", pregunta: "¿Cuánto cobro y le gano a la inflación?", ejemplo: "$ 1.000.000 a 30 días" },
       { href: "/pesos/simulador", titulo: "Simulador de inversiones", pregunta: "Pongo $ X a N días: ¿qué me conviene?", ejemplo: "Todas las alternativas lado a lado" },
     ],
   },

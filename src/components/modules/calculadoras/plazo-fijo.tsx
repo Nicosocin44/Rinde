@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { Cifra } from "@/components/ui/cifra";
 import { CompartirResultado } from "@/components/ui/compartir";
-import { Enlace } from "@/components/ui/enlace";
 import { MetricExplainer } from "@/components/ui/metric-explainer";
 import { MoneyInput, NumberField } from "@/components/ui/money-input";
 import { SegmentedControl } from "@/components/ui/segmented";
@@ -44,7 +43,7 @@ export function CalculadoraPlazoFijo({ tnaSugerida, bancoSugerido, inflacionMens
             />
           </div>
           <p className="text-micro">
-            Sugerimos la mejor TNA a 30 días de hoy ({bancoSugerido}); mirá <Enlace href="/pesos/plazo-fijo">cuánto paga cada banco</Enlace>. La inflación esperada sale del REM del BCRA ({porcentaje(inflacionMensual, 1)} por mes).
+            Sugerimos la mejor TNA a 30 días de hoy ({bancoSugerido}). La inflación esperada sale del REM del BCRA ({porcentaje(inflacionMensual, 1)} por mes).
           </p>
         </>
       }

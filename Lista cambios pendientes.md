@@ -64,3 +64,4 @@
     - Cuesta plata por pregunta: pensar si va en Pro o con un límite por día.
 39. ~~**Acciones: variación mensual y anual**, además de la del día.~~ ✅ <span style="color:red">HECHO (en el Pull Request de la rama curvas-claras: columnas "Mes" y "Año" en las tablas de CEDEARs y de acciones; en el celular, una línea debajo del nombre)</span>
     - En la ficha de cada acción ya está (tabla "Rendimiento": 1 semana, 1 mes, 3 meses, en el año, 1 año, 5 años). Falta en las listas de Mercados, donde hoy solo se ve la variación del día: sumar "1 mes" y "1 año" como columnas (o un selector Día / Mes / Año).
+40. Arreglar la parte de contacto al final de la web (el pie). Hoy es el link "Contacto" en la columna "Confianza", que abre el programa de mail con info@donderinde.com.ar.

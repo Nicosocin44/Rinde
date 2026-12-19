@@ -48,6 +48,43 @@ export function serieTwr(puntos: PuntoValuacion[]): { fecha: FechaISO; acumulado
   return serie;
 }
 
+export type RendimientoMes = {
+  /** "AAAA-MM". */
+  mes: string;
+  /** Desde qué punto y hasta cuál se midió: el primer y el último mes pueden ser parciales. */
+  desde: FechaISO;
+  hasta: FechaISO;
+  /** null si en todo el mes no hubo capital expuesto (la cartera estaba en cero). */
+  rendimiento: Dec | null;
+};
+
+/**
+ * Rendimiento de cada mes calendario con la misma cuenta que el TWR: encadena los subperíodos que terminan en ese mes,
+ * así un aporte no se cuenta como ganancia. Para que cada subperíodo caiga entero en un mes, los puntos tienen que
+ * incluir el último día de cada mes (`finesDeMes`). El primer mes arranca en el primer punto y el último termina en el
+ * último, así que pueden ser parciales.
+ * Ej.: 100 el 31/1 y 110 el 28/2 → febrero +10 %; aporte de 50 el 10/3 (queda en 160) y 168 el 31/3 → marzo +5 %.
+ */
+export function rendimientosMensuales(puntos: PuntoValuacion[]): RendimientoMes[] {
+  const meses: { mes: string; desde: FechaISO; hasta: FechaISO; factor: Dec; expuesto: boolean }[] = [];
+  for (let i = 1; i < puntos.length; i++) {
+    const p = puntos[i]!;
+    const base = d(puntos[i - 1]!.valor).plus(p.flujo);
+    const expuesto = base.gt(0);
+    const factor = expuesto ? d(p.valor).div(base) : UNO;
+    const mes = p.fecha.slice(0, 7);
+    const actual = meses.at(-1);
+    if (actual && actual.mes === mes) {
+      actual.factor = actual.factor.mul(factor);
+      actual.hasta = p.fecha;
+      actual.expuesto ||= expuesto;
+    } else {
+      meses.push({ mes, desde: puntos[i - 1]!.fecha, hasta: p.fecha, factor, expuesto });
+    }
+  }
+  return meses.map(({ factor, expuesto, ...m }) => ({ ...m, rendimiento: expuesto ? factor.minus(1) : null }));
+}
+
 export type FlujoFechado = {
   fecha: FechaISO;
   /** Aportes negativos, retiros y valor final positivos. */

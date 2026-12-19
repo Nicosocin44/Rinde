@@ -5,7 +5,7 @@ import { TablaAcciones } from "@/components/modules/mercados/mercados";
 import { MervalHoy } from "@/components/modules/mercados/indices";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
-import { obtenerMercados, obtenerMerval } from "@/lib/data";
+import { obtenerMercados, obtenerMerval, obtenerVariacionesPeriodo } from "@/lib/data";
 import { FUENTES } from "@/lib/data/types";
 import { indiceAcciones } from "@/lib/fichas-del-sitio";
 
@@ -15,11 +15,13 @@ export const metadata: Metadata = { title: "Acciones argentinas hoy: Merval, pan
 export default async function Acciones() {
   const [r, merval] = await Promise.all([obtenerMercados(), obtenerMerval().catch(() => null)]);
   if (!r.ok) return <ErrorState titulo="No pudimos traer las acciones." detalle={r.error} />;
+  const porVolumen = [...r.data.acciones].sort((a, b) => b.volumen - a.volumen);
+  const variaciones = await obtenerVariacionesPeriodo("accion", porVolumen.map((x) => ({ ticker: x.ticker, precio: x.precio })));
   return (
     <>
       <MervalHoy merval={merval} />
-      <TablaAcciones acciones={r.data.acciones} />
-      <SourceNote className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} />
+      <TablaAcciones acciones={r.data.acciones} variaciones={variaciones} />
+      <SourceNote className="mt-6" fuentes={[FUENTES.data912, FUENTES.yahoo]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#cedears" />
       <IndiceFichas titulo="Acciones de la A a la Z" fichas={indiceAcciones(r.data.acciones)} />
       <RankingBrokers clase="acciones" titulo="Dónde comprar acciones" />
     </>

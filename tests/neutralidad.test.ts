@@ -104,7 +104,7 @@ describe("10. neutralidad de los rankings", () => {
 
   it("ningún archivo de rankings, datos, insights ni cálculos importa el registro de afiliados", () => {
     const raiz = join(__dirname, "..", "src", "lib");
-    const carpetas = ["rankings", "data", "insights", "calculos"].map((c) => join(raiz, c));
+    const carpetas = ["rankings", "data", "insights", "calculos", "rindecito"].map((c) => join(raiz, c));
     const archivos: string[] = [];
     const recorrer = (dir: string) => {
       for (const nombre of readdirSync(dir)) {

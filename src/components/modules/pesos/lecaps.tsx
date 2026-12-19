@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { YieldCurve } from "@/components/charts/yield-curve";
+import { ResumenPlazos } from "@/components/modules/curvas/resumen-plazos";
+import { PLAZOS_LECAPS, resumenPorPlazo } from "@/lib/calculos/curvas";
 import { DataTable, type Columna } from "@/components/ui/data-table";
 import { Delta } from "@/components/ui/delta";
 import { MetricExplainer } from "@/components/ui/metric-explainer";
@@ -11,13 +13,22 @@ import type { CurvaLecaps, Lecap } from "@/lib/data/types";
 import { fechaCorta, numero, pesos, porcentaje } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
+/** Las letras de hoy con su TEA de hace una semana (ver `curvaDeLaFoto`), para el cambio de cada tramo. */
+export type CurvaAnterior = { fecha: string; puntos: { id: string; dias: number; tea: number }[] };
+
 /**
  * LECAPs y BONCAPs: curva + tabla con hover sincronizado. Click → la ficha de la letra, que tiene la calculadora
  * ("si pongo $X hoy, al vencimiento cobro $Y").
  */
-export function Lecaps({ curva }: { curva: CurvaLecaps }) {
+export function Lecaps({ curva, anterior }: { curva: CurvaLecaps; anterior: CurvaAnterior | null }) {
   const [resaltada, setResaltada] = useState<string | null>(null);
   const enCurva = curva.letras.filter((l) => l.enCurva);
+  const atipicas = curva.letras.filter((l) => !l.enCurva && l.etiqueta?.startsWith("Atípica"));
+  const resumen = resumenPorPlazo(
+    enCurva.map((l) => ({ id: l.ticker, x: l.dias, y: l.tea })),
+    PLAZOS_LECAPS,
+    anterior ? new Map(anterior.puntos.map((p) => [p.id, p.tea])) : undefined,
+  );
 
   const columnas: Columna<Lecap>[] = [
     {
@@ -52,15 +63,33 @@ export function Lecaps({ curva }: { curva: CurvaLecaps }) {
   return (
     <div className="flex flex-col gap-10">
       <div className="card p-4 pt-5 lg:p-6">
+        <ResumenPlazos filas={[{ resumen }]} desde={anterior ? fechaCorta(anterior.fecha) : null} />
+        <div className="mt-6 mb-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-chico text-text-2">
+          <span className="inline-flex items-center gap-2">
+            <span className="h-0.5 w-4 rounded-full bg-accent" aria-hidden /> Curva de hoy
+          </span>
+          {atipicas.length > 0 && (
+            <span className="inline-flex items-center gap-2 text-text-3">
+              <span className="size-2 rounded-full ring-[1.5px] ring-text-3 ring-inset" aria-hidden /> Fuera de la curva
+            </span>
+          )}
+        </div>
         <YieldCurve
-          alto={320}
-          puntos={enCurva.map((l) => ({ id: l.ticker, x: l.dias, y: l.tea, etiqueta: l.ticker, fechaX: l.vencimiento }))}
+          alto={340}
+          puntos={[
+            ...enCurva.map((l) => ({ id: l.ticker, x: l.dias, y: l.tea, etiqueta: l.ticker, fechaX: l.vencimiento })),
+            ...atipicas.map((l) => ({ id: l.ticker, x: l.dias, y: l.tea, etiqueta: l.ticker, fechaX: l.vencimiento, hueco: true })),
+          ].sort((a, b) => a.x - b.x)}
           ajuste={curva.ajuste.map((p) => ({ x: p.dias, y: p.tea }))}
+          plazos={PLAZOS_LECAPS}
           seleccionado={resaltada}
           onSeleccionar={setResaltada}
           formatoY={(v) => porcentaje(v, 1)}
         />
-        <p className="mt-2 text-micro">Cada punto es una letra: días al vencimiento contra TEA. La línea es la curva ajustada. Tocá un punto o una fila.</p>
+        <p className="mt-2 text-micro">
+          Cada punto es una letra: días al vencimiento contra TEA. La línea es la curva ajustada
+          {atipicas.length > 0 ? "; los puntos huecos rinden muy distinto que las letras de plazo parecido y no entran en ella" : ""}. Tocá un punto o una fila.
+        </p>
       </div>
 
       <DataTable

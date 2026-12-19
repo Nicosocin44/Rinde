@@ -19,7 +19,7 @@ const SOLAPAS = [
 export function SubnavOpciones() {
   const ruta = usePathname();
   return (
-    <nav aria-label="Opciones" className="sin-scrollbar -mx-4 overflow-x-auto px-4">
+    <nav aria-label="Opciones" className="carril -mx-4 overflow-x-auto px-4">
       <ul className="inline-flex h-11 items-stretch rounded-full bg-surface-2 p-1">
         {SOLAPAS.map((s) => {
           const activa = ruta === s.href;
@@ -114,7 +114,7 @@ export function EncabezadoVencimiento({ titulo, id, cadena, v, onElegir, childre
       </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         {children}
-        <div className="sin-scrollbar -mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+        <div className="carril -mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
           <SegmentedControl
             etiqueta="Vencimiento"
             valor={v.fecha}

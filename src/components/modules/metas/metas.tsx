@@ -492,7 +492,7 @@ function TarjetaMeta({
             </tbody>
           </table>
           {e.comparacion && referencia && (
-            <p className="max-w-2xl text-chico text-text-2">
+            <p className="max-w-2xl text-bajada-chica">
               Lo tuyo rinde en promedio {porcentaje(e.teaSaldo, 1)} TEA. Hoy {referencia.nombre}, la opción sin plazo que más rinde, paga {porcentaje(e.comparacion.teaReferencia, 1)}: con tu saldo
               serían <span className="tabular font-medium text-text">{$(e.comparacion.extraPorMes)}</span> más por mes.
             </p>

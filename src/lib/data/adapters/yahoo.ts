@@ -165,3 +165,22 @@ export async function historicoDiario(ticker: string): Promise<VelaYahoo[]> {
   if (!res?.timestamp) return [];
   return aVelas(res.timestamp, res.indicators.quote[0] ?? {});
 }
+
+/**
+ * Cierres diarios en pesos de los últimos 2 años de un CEDEAR o una acción en BYMA (símbolo con ".BA"). Para los que no
+ * tienen historia en data912. Verificado el 18/12/2026: cubre 202 de los 257 CEDEARs que operaron ese día sin historia
+ * en data912, y donde están las dos fuentes, los cierres coinciden dentro de 0,5 %. Si Yahoo no conoce el símbolo
+ * responde 404. Caché de 6 horas.
+ */
+export async function historicoBYMA(ticker: string): Promise<VelaYahoo[]> {
+  const simbolo = `${ticker.replace(/\./g, "-")}.BA`;
+  const r = await traerJson(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(simbolo)}?range=2y&interval=1d`, diarioSchema, {
+    fuente: "yahoo",
+    revalidate: 21_600,
+    timeoutMs: 9000,
+    headers: { "user-agent": "Mozilla/5.0" },
+  });
+  const res = r.chart.result?.[0];
+  if (!res?.timestamp) return [];
+  return aVelas(res.timestamp, res.indicators.quote[0] ?? {});
+}

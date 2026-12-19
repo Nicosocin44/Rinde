@@ -20,7 +20,7 @@ export function EscenaAlertas({ alertas }: { alertas: AlertaDemo[] }) {
       <div className="flex h-full flex-col justify-start gap-6 pt-[92px] pb-28 md:grid md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] md:items-center md:gap-16 md:pt-24 md:pb-14">
         <div data-titulo className="flex flex-col gap-3 md:gap-5">
           <h2 className="text-h1 text-balance max-md:text-[36px]">Te avisamos antes.</h2>
-          <p className="max-w-[40ch] text-[15px] leading-[22px] text-text-2 md:text-[18px] md:leading-[28px]">
+          <p className="max-w-[40ch] text-bajada">
             Si el dólar pasa un valor, si una billetera sube la tasa o si una letra rinde más que el plazo fijo. Vos ponés la condición; nosotros miramos el mercado.
           </p>
           <div className="mt-1">

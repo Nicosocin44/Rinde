@@ -41,7 +41,7 @@ export function EscenaProblema({ piezas }: { piezas: Pieza[] }) {
       <div className="flex h-full flex-col gap-5 pt-24 pb-28 md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-center md:gap-12 md:pt-20 md:pb-12">
         <div className="flex flex-col gap-3 md:gap-4 lg:gap-6">
           <h2 className="text-h1 text-balance max-md:text-[36px]">Tu plata está repartida y no sabés si rinde.</h2>
-          <p className="max-w-[42ch] text-[15px] leading-[22px] text-text-2 md:text-[16px] md:leading-[25px] lg:text-[19px] lg:leading-[29px]">
+          <p className="max-w-[42ch] text-bajada">
             Un poco en la billetera, un plazo fijo que vence, dólares guardados, algún CEDEAR. Cada lugar tiene su app y su forma de mostrar la tasa, y ninguno te dice si le estás ganando a la inflación.
           </p>
           <p data-cierre className="hidden font-display text-[22px] leading-[1.15] font-bold tracking-[-0.02em] md:block lg:text-[28px]">

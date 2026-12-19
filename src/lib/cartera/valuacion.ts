@@ -5,10 +5,12 @@ import {
   derivarPosiciones,
   diasEntre,
   esCuenta,
+  finesDeMes,
   inflacionAcumulada,
   nivelEnFecha,
   puntosDeValuacion,
   reexpresar,
+  rendimientosMensuales,
   resumenRendimiento,
   serieTwr,
   sumarDias,
@@ -18,6 +20,7 @@ import {
   type ContextoValuacion,
   type Movimiento,
   type PosicionValuada,
+  type RendimientoMes,
   type ResumenRendimiento,
 } from "@/lib/calculos";
 import type { PreciosCartera } from "@/lib/data/servicios/cartera";
@@ -68,7 +71,8 @@ const ETIQUETA_TIPO: Record<Activo["tipo"], string> = {
   efectivo_usd: "Dólares",
 };
 
-export function analizarCartera(activosLista: Activo[], movimientos: Movimiento[], precios: PreciosCartera, hoy: string): AnalisisCartera {
+/** Lo que comparten el análisis y el rendimiento por mes: el precio de cada activo, el MEP y el IPC a cualquier fecha. */
+function prepararValuacion(activosLista: Activo[], movimientos: Movimiento[], precios: PreciosCartera, hoy: string) {
   const activos = new Map(activosLista.map((a) => [a.id, a]));
   const ordenados = [...movimientos].sort((a, b) => a.fecha.localeCompare(b.fecha));
   const inicio = ordenados[0]?.fecha ?? null;
@@ -108,12 +112,18 @@ export function analizarCartera(activosLista: Activo[], movimientos: Movimiento[
     return { precios: mapa, mep: mepEn(f) };
   };
 
-  const posiciones = valuarPosiciones(derivarPosiciones(movimientos, activos, hoy), activos, contextoEn(hoy), hoy);
-  const total = totalArs(posiciones).toNumber();
-
   // Índice de precios (IPC) para pesos constantes; se proyecta el último mes publicado hasta hoy.
   const indice = construirIndice(precios.ipc.map(([f, v]) => ({ fecha: f, valor: v * 100 })));
   const nivelIpc = (f: string) => nivelEnFecha(indice, f)?.toNumber() ?? null;
+
+  return { activos, inicio, mepHoy, mepEn, contextoEn, nivelIpc };
+}
+
+export function analizarCartera(activosLista: Activo[], movimientos: Movimiento[], precios: PreciosCartera, hoy: string): AnalisisCartera {
+  const { activos, inicio, mepHoy, mepEn, contextoEn, nivelIpc } = prepararValuacion(activosLista, movimientos, precios, hoy);
+
+  const posiciones = valuarPosiciones(derivarPosiciones(movimientos, activos, hoy), activos, contextoEn(hoy), hoy);
+  const total = totalArs(posiciones).toNumber();
 
   // Puntos semanales (más las fechas con movimientos) para la serie y el TWR.
   const semanas: string[] = [];
@@ -195,3 +205,22 @@ export function analizarCartera(activosLista: Activo[], movimientos: Movimiento[
 }
 
 export { inflacionAcumulada };
+
+/** Un mes de la cartera, en números (para el gráfico de barras). */
+export type MesCartera = { mes: string; desde: string; hasta: string; rendimiento: number | null };
+
+/**
+ * Rendimiento de cada mes (TWR: sin contar aportes ni retiros), en pesos, en dólares MEP y en pesos constantes. Va
+ * aparte del análisis: valúa la cartera en cada fin de mes y se calcula recién cuando alguien abre las barras.
+ */
+export function rendimientoMensualCartera(activosLista: Activo[], movimientos: Movimiento[], precios: PreciosCartera, hoy: string): Record<"ARS" | "USD" | "REAL", MesCartera[]> {
+  const { activos, inicio, mepEn, contextoEn, nivelIpc } = prepararValuacion(activosLista, movimientos, precios, hoy);
+  if (!inicio) return { ARS: [], USD: [], REAL: [] };
+  const puntos = puntosDeValuacion(movimientos, activos, contextoEn, [...finesDeMes(inicio, hoy), hoy]);
+  const enNumeros = (meses: RendimientoMes[]) => meses.map((m) => ({ ...m, rendimiento: m.rendimiento?.toNumber() ?? null }));
+  return {
+    ARS: enNumeros(rendimientosMensuales(puntos)),
+    USD: enNumeros(rendimientosMensuales(reexpresar(puntos, (f) => mepEn(f)))),
+    REAL: enNumeros(rendimientosMensuales(reexpresar(puntos, (f) => nivelIpc(f)))),
+  };
+}

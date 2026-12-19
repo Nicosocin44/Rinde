@@ -92,6 +92,21 @@ describe("de qué fuente sale la caución", () => {
     expect(r?.vigente).toBe(false);
   });
 
+  it("una rueda posterior a hoy no cuenta (ArgentinaDatos de noche, con la fecha de liquidación)", () => {
+    const delLunes = normalizarCauciones([{ plazo: 17, montoContado: 8183, tasaActual: 22.1, fechaOperacion: "2026-11-30", fechaActualizacion: "2026-11-28T02:27:38.852Z" }]);
+    const r = elegirCauciones(
+      [
+        { fuente: "byma", datos: byma },
+        { fuente: "argentinadatos", datos: delLunes },
+      ],
+      hoy,
+      feriados,
+    );
+    expect(r?.fuente).toBe("byma");
+    expect(r?.ultimaRueda).toBe(byma.ultimaRueda);
+    expect(elegirCauciones([{ fuente: "argentinadatos", datos: delLunes }], hoy, feriados)).toBeNull();
+  });
+
   it("a igual rueda gana la primera (BYMA), y sin datos de ninguna no hay caución", () => {
     const misma = { ...ad, ultimaRueda: "2026-11-27" };
     expect(

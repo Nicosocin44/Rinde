@@ -71,7 +71,7 @@ export default async function Inicio() {
           <h2 id="titulo-rinde" className="text-h1 text-balance">
             ¿Dónde rinde más tu plata?
           </h2>
-          <p className="max-w-[46ch] text-[16px] leading-[25px] text-text-2 lg:text-[18px] lg:leading-[28px]">
+          <p className="max-w-[46ch] text-bajada">
             Billeteras, cuentas, fondos, plazos fijos y letras del Tesoro en la misma tasa (TEA) y en pesos que ganás. El orden es por ganancia: ningún acuerdo comercial lo cambia.
           </p>
         </div>

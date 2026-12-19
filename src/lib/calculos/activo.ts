@@ -78,6 +78,44 @@ export function variacionDesde(serie: { fecha: FechaISO; cierre: number }[], des
   return d(ultimo.cierre).div(base.cierre).minus(1).toNumber();
 }
 
+/**
+ * Los cierres contra los que se miden las variaciones del mes y del año de las tablas (los mismos días que usa
+ * `rendimientos`), y el último cierre de la serie, para comprobar que es comparable con el precio de hoy.
+ */
+export type BasesPeriodo = { mes: number | null; anio: number | null; ultimo: number | null };
+
+export function basesDePeriodo(serie: { fecha: FechaISO; cierre: number }[], hoy: FechaISO): BasesPeriodo {
+  const base = (desde: FechaISO) => {
+    const p = cierreHasta(serie, desde);
+    return p && p.cierre > 0 ? p.cierre : null;
+  };
+  const ultimo = serie.at(-1)?.cierre;
+  return { mes: base(sumarDias(hoy, -30)), anio: base(sumarDias(hoy, -365)), ultimo: ultimo && ultimo > 0 ? ultimo : null };
+}
+
+/** Cierres ajustados por cambios de ratio y splits (`ajustarRatios`). Antes de un salto que no se puede explicar, la serie se corta. */
+export function cierresAjustados(serie: { fecha: FechaISO; cierre: number }[]): { fecha: FechaISO; cierre: number }[] {
+  const a = ajustarRatios(serie);
+  return serie.slice(a.desde).map((p, i) => ({ fecha: p.fecha, cierre: p.cierre * a.factores[a.desde + i]! }));
+}
+
+/** Variación del precio de hoy contra un cierre anterior (fracción: 0,1 = +10 %). null sin precio o sin cierre. */
+export function variacionContra(precioHoy: number | null | undefined, base: number | null): number | null {
+  if (!precioHoy || precioHoy <= 0 || !base || base <= 0) return null;
+  return d(precioHoy).div(base).minus(1).toNumber();
+}
+
+/**
+ * Variación del mes y del año del precio de hoy. Si el precio de hoy se aleja más de 55 % del último cierre de la serie
+ * (el umbral de un cambio de ratio), la serie no es comparable: hubo un cambio de ratio que todavía no tiene, o es de
+ * otra especie. Entonces no hay número.
+ */
+export function variacionesDePeriodo(precioHoy: number | null | undefined, bases: BasesPeriodo, umbral = 0.55): { mes: number | null; anio: number | null } {
+  const salto = variacionContra(precioHoy, bases.ultimo);
+  if (salto === null || Math.abs(salto) > umbral) return { mes: null, anio: null };
+  return { mes: variacionContra(precioHoy, bases.mes), anio: variacionContra(precioHoy, bases.anio) };
+}
+
 export type Rendimientos = { semana: number | null; mes: number | null; tresMeses: number | null; enElAnio: number | null; unAnio: number | null; cincoAnios: number | null };
 
 /** Rendimiento a 1 semana, 1 mes, 3 meses, en el año (desde el último cierre del año anterior), 1 año y 5 años. */

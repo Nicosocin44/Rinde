@@ -1,4 +1,6 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { BotonContacto } from "@/components/modules/contacto/boton";
 import { navPrincipal, navSecundaria, site } from "@/config/site";
 import { FUENTES } from "@/lib/data/types";
 import { Wordmark } from "./wordmark";
@@ -44,7 +46,7 @@ export function Footer() {
         <nav aria-label="Secciones" className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
           <ListaLinks titulo="Mercado" items={[...navPrincipal.slice(1), { href: "/noticias", label: "Noticias" }]} />
           <ListaLinks titulo="Tus herramientas" items={[{ href: "/calculadoras/metas", label: "Mis metas" }, ...navSecundaria.slice(0, 3)]} />
-          <ListaLinks titulo="Confianza" items={[navSecundaria[3]!, navSecundaria[4]!, { href: "/legal#afiliados", label: "Aviso de afiliados" }, { href: `mailto:${site.contacto}`, label: "Contacto" }]} />
+          <ListaLinks titulo="Confianza" items={[navSecundaria[3]!, navSecundaria[4]!, { href: "/legal#afiliados", label: "Aviso de afiliados" }]} extra={<BotonContacto className={CLASE_LINK} />} />
         </nav>
       </div>
       <div className="contenedor flex flex-col gap-3 border-t border-border py-6 text-micro lg:flex-row lg:items-start lg:justify-between">
@@ -86,18 +88,22 @@ export function Footer() {
   );
 }
 
-function ListaLinks({ titulo, items }: { titulo: string; items: { href: string; label: string }[] }) {
+const CLASE_LINK = "text-chico text-text-2 transition-colors hover:text-text";
+
+/** `extra`: un último renglón que no es un link (Contacto abre el formulario, sin salir de la página). */
+function ListaLinks({ titulo, items, extra }: { titulo: string; items: { href: string; label: string }[]; extra?: ReactNode }) {
   return (
     <div>
       <p className="mb-3 text-label">{titulo}</p>
       <ul className="flex flex-col gap-2">
         {items.map((i) => (
           <li key={i.href}>
-            <Link href={i.href} className="text-chico text-text-2 transition-colors hover:text-text">
+            <Link href={i.href} className={CLASE_LINK}>
               {i.label}
             </Link>
           </li>
         ))}
+        {extra && <li>{extra}</li>}
       </ul>
     </div>
   );

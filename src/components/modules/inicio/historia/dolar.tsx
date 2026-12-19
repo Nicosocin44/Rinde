@@ -35,7 +35,7 @@ export function EscenaDolar({ proveedores, asOf, estado }: { proveedores: Provee
       <div className="flex h-full flex-col justify-start gap-6 pt-[92px] pb-28 md:justify-center md:gap-10 md:pt-24 md:pb-14">
         <div data-titulo className="grid gap-2 md:grid-cols-[minmax(0,1.5fr)_minmax(0,0.7fr)] md:items-end md:gap-12">
           <h2 className="text-h1 text-balance max-md:text-[36px]">El dólar más barato, app por app.</h2>
-          <p className="max-w-[44ch] text-[15px] leading-[22px] text-text-2 max-md:hidden md:text-[17px] md:leading-[26px]">
+          <p className="max-w-[44ch] max-md:hidden text-bajada">
             Bancos, billeteras y exchanges, con el precio final que pagás: comisiones incluidas. Ordenados de más barato a más caro para comprar.
           </p>
         </div>

@@ -26,7 +26,7 @@ export default async function OpcionesLayout({ children }: { children: React.Rea
           <Cifra valor={s.precio} className="text-hero" />
           <Delta valor={s.variacion} className="text-[17px]" />
         </div>
-        <p className="max-w-2xl text-text-2">Las opciones de {s.ticker} son las más operadas de BYMA. La cadena de cada vencimiento, las tasas en pesos que se pueden armar con ellas y una calculadora de estrategias.</p>
+        <p className="max-w-2xl text-bajada">Las opciones de {s.ticker} son las más operadas de BYMA. La cadena de cada vencimiento, las tasas en pesos que se pueden armar con ellas y una calculadora de estrategias.</p>
       </section>
       <div className="mb-10 lg:mb-14">
         <SubnavOpciones />

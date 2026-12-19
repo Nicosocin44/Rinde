@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { TARIFARIOS_BROKERS } from "@data/ar/comisiones-brokers";
 import { pais } from "@/config/countries/ar";
+import { BarrasRendimiento } from "@/components/charts/barras-rendimiento";
 import { PriceChart } from "@/components/charts/price-chart";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/estados";
@@ -14,16 +15,20 @@ import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { fechaDeTenencia } from "@/lib/cartera/brokers/balanz";
 import { movimientosACsv } from "@/lib/cartera/repositorio";
+import { rendimientoMensualCartera } from "@/lib/cartera/valuacion";
 import { cobros, comisionesPagadas } from "@/lib/cartera/resumenes";
 import type { PosicionValuada } from "@/lib/calculos";
 import { generarIdeas } from "@/lib/insights/reglas";
-import { dinero, fechaCorta, numero } from "@/lib/format";
+import { dinero, fechaCorta, MASCARA, numero } from "@/lib/format";
 import { CuentaCartera } from "./cuenta";
 import { ImportarCartera } from "./importar";
 import { Comparacion, Distribucion, HeroCartera, Ideas, Posiciones, type Unidad } from "./partes";
 import { FormMovimiento } from "./form-movimiento";
 import { CobrosCartera, ComisionesCartera, idsParaNoticias, NoticiasCartera } from "./resumenes";
+import { useSaldos } from "./saldos";
 import { useCartera } from "./use-cartera";
+
+type Grafico = "linea" | "barras";
 
 const MOV: Record<string, string> = { compra: "Compra", venta: "Venta", deposito: "Depósito", retiro: "Retiro", cupon: "Cupón", dividendo: "Dividendo", interes: "Interés" };
 
@@ -32,10 +37,13 @@ export function CarteraVista() {
   const forzado = params.get("estado");
   const { datos, estado, precios, errorPrecios, analisis, recargar, guardar, repo, sesion, subidos } = useCartera();
   const [unidad, setUnidad] = useState<Unidad>("ARS");
+  const [grafico, setGrafico] = useState<Grafico>("linea");
+  const [todosLosMeses, setTodosLosMeses] = useState(false);
   const [cargar, setCargar] = useState(params.get("cargar") === "1");
   const [detalle, setDetalle] = useState<PosicionValuada | null>(null);
   const [importando, setImportando] = useState(false);
   const toast = useToast();
+  const { oculto, m } = useSaldos();
   const conCuenta = sesion.estado === "con";
 
   // Al iniciar sesión, lo que había en este navegador se suma a la cuenta.
@@ -60,6 +68,12 @@ export function CarteraVista() {
       objetivoPesos: datos?.ajustes?.objetivoPesos ? datos.ajustes.objetivoPesos / 100 : null,
     });
   }, [analisis, precios, datos]);
+
+  // El rendimiento de cada mes: valúa la cartera en cada fin de mes, así que se calcula recién al abrir las barras.
+  const mensual = useMemo(
+    () => (grafico === "barras" && analisis && datos && precios ? rendimientoMensualCartera(datos.activos, datos.movimientos, precios, analisis.hoy) : null),
+    [grafico, analisis, datos, precios],
+  );
 
   // La columna de al lado de las posiciones: comisiones, cobros y noticias.
   const resumenes = useMemo(() => {
@@ -174,6 +188,19 @@ export function CarteraVista() {
   if (!analisis) return <EsqueletoCartera />;
 
   const serie = analisis.serie.map((p) => [p.fecha, unidad === "USD" ? p.usd : unidad === "REAL" ? (p.real ?? p.ars) : p.ars] as [string, number]);
+  // Línea: el valor de la cartera. Barras: cuánto rindió cada mes (sin contar aportes), verde para arriba y rojo para abajo.
+  const selectorGrafico = (
+    <SegmentedControl
+      etiqueta="Tipo de gráfico"
+      tamano="sm"
+      valor={grafico}
+      onChange={setGrafico}
+      opciones={[
+        { valor: "linea", etiqueta: "Línea" },
+        { valor: "barras", etiqueta: "Barras" },
+      ]}
+    />
+  );
   const movimientos = detalle ? (datos?.movimientos ?? []).filter((m) => m.activoId === detalle.activoId).sort((a, b) => b.fecha.localeCompare(a.fecha)) : [];
 
   return (
@@ -210,9 +237,36 @@ export function CarteraVista() {
             ]}
           />
         </div>
-        {serie.length > 2 && (
+        {serie.length > 2 && grafico === "barras" && mensual ? (
+          <BarrasRendimiento
+            key={`${unidad}-${todosLosMeses}`}
+            meses={todosLosMeses ? mensual[unidad] : mensual[unidad].slice(-12)}
+            hoy={analisis.hoy}
+            titulo={unidad === "USD" ? "Rendimiento de cada mes, en dólares MEP" : unidad === "REAL" ? "Rendimiento de cada mes, descontada la inflación" : "Rendimiento de cada mes, en pesos"}
+            alto={240}
+            acciones={
+              <>
+                {selectorGrafico}
+                {mensual[unidad].length > 12 && (
+                  <SegmentedControl
+                    etiqueta="Meses"
+                    tamano="sm"
+                    valor={todosLosMeses ? "todos" : "12"}
+                    onChange={(v) => setTodosLosMeses(v === "todos")}
+                    opciones={[
+                      { valor: "12", etiqueta: "1A" },
+                      { valor: "todos", etiqueta: "Máx" },
+                    ]}
+                  />
+                )}
+              </>
+            }
+          />
+        ) : serie.length > 2 ? (
           <PriceChart
-            key={unidad}
+            // Con los saldos ocultos, el eje, el valor y el cursor dicen "$ ••••": se ve la forma, no las cifras.
+            key={`${unidad}-${oculto}`}
+            formato={oculto ? () => `${unidad === "USD" ? "US$" : "$"}\u00a0${MASCARA}` : undefined}
             serie={serie}
             titulo={unidad === "USD" ? "Valor en dólares MEP" : unidad === "REAL" ? "Valor en pesos constantes" : "Valor en pesos"}
             rangoInicial="Max"
@@ -220,8 +274,9 @@ export function CarteraVista() {
             decimales={unidad === "USD" ? 2 : 0}
             alto={240}
             compacto
+            acciones={selectorGrafico}
           />
-        )}
+        ) : null}
         <div className="flex flex-wrap items-center justify-between gap-4">
           {acciones}
           <div className="flex flex-col gap-1 sm:items-end">
@@ -277,29 +332,29 @@ export function CarteraVista() {
       <Sheet abierto={detalle !== null} onCambio={(v) => !v && setDetalle(null)} titulo={detalle?.activo.nombre ?? ""} descripcion={detalle ? `${detalle.activo.ticker ?? ""} · ${movimientos.length} ${movimientos.length === 1 ? "movimiento" : "movimientos"}` : undefined}>
         {detalle && (
           <ul className="flex flex-col">
-            {movimientos.map((m) => (
-              <li key={m.id} className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-0">
+            {movimientos.map((mov) => (
+              <li key={mov.id} className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-0">
                 <div className="min-w-0">
                   <p className="text-[15px] font-medium">
-                    {MOV[m.tipo]}
-                    {fechaDeTenencia(m.nota) && " al precio promedio"}
+                    {MOV[mov.tipo]}
+                    {fechaDeTenencia(mov.nota) && " al precio promedio"}
                   </p>
-                  <p className="text-chico text-text-3">{fechaCorta(m.fecha, true)}</p>
+                  <p className="text-chico text-text-3">{fechaCorta(mov.fecha, true)}</p>
                   {/* Una compra armada con "Mis Instrumentos" de Balanz: el total al precio promedio, no una compra real. */}
-                  {fechaDeTenencia(m.nota) && (
+                  {fechaDeTenencia(mov.nota) && (
                     <p className="mt-1 text-micro text-text-3">
-                      De la tenencia de Balanz al {fechaCorta(fechaDeTenencia(m.nota)!, true)}. Para ver cada compra, importá el Excel «Movimientos» de Balanz desde tu primera compra.
+                      De la tenencia de Balanz al {fechaCorta(fechaDeTenencia(mov.nota)!, true)}. Para ver cada compra, importá el Excel «Movimientos» de Balanz desde tu primera compra.
                     </p>
                   )}
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="tabular whitespace-nowrap text-[15px]">
-                    {["billetera", "plazo_fijo", "fci", "efectivo_usd"].includes(detalle.activo.tipo) || m.tipo === "cupon" || m.tipo === "dividendo"
-                      ? dinero(Number(m.cantidad) * Number(m.precio), detalle.activo.moneda)
-                      : `${numero(Number(m.cantidad), 6, 0)} a ${dinero(Number(m.precio), detalle.activo.moneda)}`}
+                    {["billetera", "plazo_fijo", "fci", "efectivo_usd"].includes(detalle.activo.tipo) || mov.tipo === "cupon" || mov.tipo === "dividendo"
+                      ? m(dinero(Number(mov.cantidad) * Number(mov.precio), detalle.activo.moneda))
+                      : `${oculto ? MASCARA : numero(Number(mov.cantidad), 6, 0)} a ${m(dinero(Number(mov.precio), detalle.activo.moneda))}`}
                   </p>
                   {estado === "propia" && (
-                    <button type="button" onClick={() => borrar(m.id)} className="text-micro hover:text-loss">
+                    <button type="button" onClick={() => borrar(mov.id)} className="text-micro hover:text-loss">
                       Borrar
                     </button>
                   )}

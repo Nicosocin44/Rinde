@@ -10,6 +10,7 @@ import type { Activo, PosicionValuada } from "@/lib/calculos/cartera";
 import type { ResumenCobros, ResumenComisiones } from "@/lib/cartera/resumenes";
 import type { NoticiaDeCartera } from "@/lib/data/servicios/noticias-activo";
 import { dinero, dolares, fechaCorta, hora, pesos, porcentaje } from "@/lib/format";
+import { useSaldos } from "./saldos";
 
 /** Bloques de la columna de Mi cartera: comisiones, cobros y noticias. */
 
@@ -26,6 +27,7 @@ function Titulo({ id, children }: { id: string; children: React.ReactNode }) {
 // ───────────────────────── Comisiones ─────────────────────────
 
 export function ComisionesCartera({ resumen }: { resumen: ResumenComisiones | null }) {
+  const { m } = useSaldos();
   if (!resumen) return null;
   const broker = resumen.masBarato ? proveedorPorId(resumen.masBarato.proveedorId) : undefined;
   return (
@@ -38,13 +40,13 @@ export function ComisionesCartera({ resumen }: { resumen: ResumenComisiones | nu
       ) : (
         <div className="flex flex-col gap-4 border-t border-border pt-4">
           <div>
-            <p className="tabular text-cifra">{pesos(resumen.total)}</p>
+            <p className="tabular text-cifra">{m(pesos(resumen.total))}</p>
             <p className="mt-1 text-chico text-text-2">
               en comisiones y derechos, en {resumen.operaciones === 1 ? "1 operación" : `${resumen.operaciones} operaciones`}: el <span className="tabular font-medium text-text">{porcentaje(resumen.total / resumen.operado, 2)}</span> de lo que operaste.
               {resumen.esteAnio > 0 && resumen.esteAnio < resumen.total && (
                 <>
                   {" "}
-                  Este año, <span className="tabular font-medium text-text">{pesos(resumen.esteAnio)}</span>.
+                  Este año, <span className="tabular font-medium text-text">{m(pesos(resumen.esteAnio))}</span>.
                 </>
               )}
             </p>
@@ -53,8 +55,8 @@ export function ComisionesCartera({ resumen }: { resumen: ResumenComisiones | nu
             <div className="flex items-start gap-3 rounded-(--radius-card) bg-accent-soft px-3.5 py-3">
               <ProviderMark proveedorId={broker.id} tamano={28} />
               <p className="text-chico text-text-2">
-                En <span className="font-medium text-text">{broker.nombre}</span> habrías pagado unos <span className="tabular font-medium text-text">{pesos(resumen.masBarato.total)}</span>:{" "}
-                <span className="tabular font-medium text-gain">{pesos(resumen.total - resumen.masBarato.total)} menos</span>. Con su tarifa para quien recién empieza, el IVA y los mismos derechos de mercado.
+                En <span className="font-medium text-text">{broker.nombre}</span> habrías pagado unos <span className="tabular font-medium text-text">{m(pesos(resumen.masBarato.total))}</span>:{" "}
+                <span className="tabular font-medium text-gain">{m(pesos(resumen.total - resumen.masBarato.total))} menos</span>. Con su tarifa para quien recién empieza, el IVA y los mismos derechos de mercado.
               </p>
             </div>
           )}
@@ -72,7 +74,8 @@ export function ComisionesCartera({ resumen }: { resumen: ResumenComisiones | nu
 // ───────────────────────── Dividendos y cupones ─────────────────────────
 
 export function CobrosCartera({ resumen }: { resumen: ResumenCobros | null }) {
-  const montos = (m: { ARS: number; USD: number }) => [m.ARS > 0 && pesos(m.ARS), m.USD > 0 && dolares(m.USD)].filter(Boolean).join(" y ");
+  const { m } = useSaldos();
+  const montos = (x: { ARS: number; USD: number }) => m([x.ARS > 0 && pesos(x.ARS), x.USD > 0 && dolares(x.USD)].filter(Boolean).join(" y "));
   return (
     <section aria-labelledby="titulo-cobros" className="flex flex-col gap-5" data-testid="cobros-cartera">
       <Titulo id="titulo-cobros">Dividendos y cupones</Titulo>
@@ -81,7 +84,7 @@ export function CobrosCartera({ resumen }: { resumen: ResumenCobros | null }) {
       ) : (
         <div className="flex flex-col gap-4 border-t border-border pt-4">
           <p className="text-chico text-text-2">
-            Este año cobraste <span className="tabular font-medium text-text">{montos(resumen.esteAnio) || pesos(0)}</span>
+            Este año cobraste <span className="tabular font-medium text-text">{montos(resumen.esteAnio) || m(pesos(0))}</span>
             {montos(resumen.total) !== montos(resumen.esteAnio) && (
               <>
                 ; desde que empezaste, <span className="tabular font-medium text-text">{montos(resumen.total)}</span>
@@ -99,7 +102,7 @@ export function CobrosCartera({ resumen }: { resumen: ResumenCobros | null }) {
                     {g.cobros === 1 ? "1 cobro" : `${g.cobros} cobros`} · el último, el {fechaCorta(g.ultimo, true)}
                   </span>
                 </span>
-                <span className="tabular text-[15px] font-medium">{dinero(g.monto, g.activo.moneda)}</span>
+                <span className="tabular text-[15px] font-medium">{m(dinero(g.monto, g.activo.moneda))}</span>
               </li>
             ))}
           </ul>

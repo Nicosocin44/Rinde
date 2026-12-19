@@ -98,7 +98,7 @@ export function DondeRinde({ opciones, montoInicial = 1_000_000, compacto = fals
         <EmptyState titulo="No hay opciones para esa combinación." ayuda="Probá con otro plazo o sin la condición de liquidez." />
       ) : (
         <div className="flex flex-col">
-          <p className="mb-5 max-w-3xl text-[17px] leading-[26px] text-text-2 text-pretty lg:text-[19px] lg:leading-[28px]" aria-live="polite">
+          <p className="mb-5 max-w-3xl text-bajada" aria-live="polite">
             Con <span className="tabular font-medium text-text">{pesos(monto)}</span>, lo que más rinde {plazo === 0 ? "con la plata disponible" : `a ${dias} días`} es{" "}
             <span className="font-medium text-text">{mejor.opcion.nombre}</span>: ganás{" "}
             <span className="tabular font-medium text-text">{pesos(mejor.ganancia)}</span>

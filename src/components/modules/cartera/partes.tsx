@@ -10,27 +10,50 @@ import { SegmentedControl } from "@/components/ui/segmented";
 import type { AnalisisCartera } from "@/lib/cartera/valuacion";
 import type { PosicionValuada } from "@/lib/calculos";
 import { DISCLAIMER_IDEAS, type Idea } from "@/lib/insights/reglas";
-import { delta, dinero, dolares, mesAnio, numero, pesos, pesosCompacto, porcentaje, puntos } from "@/lib/format";
+import { delta, dinero, dolares, MASCARA, mesAnio, numero, ocultarMontos, pesos, pesosCompacto, porcentaje, puntos } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { BotonSaldos, ImporteOculto, useSaldos } from "./saldos";
 
 export type Unidad = "ARS" | "USD" | "REAL";
 
 /** La respuesta grande: cuánto vale tu cartera, con la variación del día. */
 export function HeroCartera({ a, unidad }: { a: AnalisisCartera; unidad: Unidad }) {
+  const { oculto } = useSaldos();
   const valor = unidad === "USD" ? a.totalUsd : unidad === "REAL" ? a.totalReal : a.totalArs;
+  const moneda = unidad === "USD" ? "US$" : "$";
   return (
     <div className="flex flex-col gap-2" data-testid="total-cartera">
-      <Cifra valor={valor} moneda={unidad === "USD" ? "US$" : "$"} decimales={unidad === "USD" ? 2 : 0} className="text-hero" />
+      {oculto ? (
+        // Como la cifra: el signo de moneda chico y arriba. La máscara son cuatro puntos dibujados: con la letra, a este
+        // tamaño salen manchas o cuadrados. Ocupan un renglón entero (1lh), así el alto no cambia al ocultar.
+        <span className="tabular inline-flex items-baseline whitespace-nowrap text-hero">
+          <span className="mr-[0.14em] self-start pt-[0.12em] text-[0.6em] leading-none font-medium">{moneda}</span>
+          <span aria-hidden className="flex h-[1lh] items-center gap-[0.14em] pl-[0.04em]">
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className="size-[0.17em] rounded-full bg-current" />
+            ))}
+          </span>
+          <span className="sr-only">Saldo oculto</span>
+        </span>
+      ) : (
+        <Cifra valor={valor} moneda={moneda} decimales={unidad === "USD" ? 2 : 0} className="text-hero" />
+      )}
+      {/* El ojo va en este renglón y no al lado del total: en el celular, un total largo no le deja lugar. */}
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
         {a.variacionDia && unidad !== "REAL" ? (
           <>
-            <Delta valor={unidad === "USD" ? a.variacionDia.monto / a.mep : a.variacionDia.monto} tipo="pesos" decimales={unidad === "USD" ? 2 : 0} className="font-medium" />
+            {oculto ? (
+              <ImporteOculto moneda={moneda} className="font-medium" />
+            ) : (
+              <Delta valor={unidad === "USD" ? a.variacionDia.monto / a.mep : a.variacionDia.monto} tipo="pesos" decimales={unidad === "USD" ? 2 : 0} className="font-medium" />
+            )}
             <span className="text-text-2">hoy ({delta(a.variacionDia.fraccion, 2)})</span>
           </>
         ) : unidad === "REAL" && a.inicio ? (
           <span className="text-text-2">En pesos de {mesAnio(a.inicio)}, descontada la inflación.</span>
         ) : null}
         {unidad === "USD" && <span className="text-text-2">· al MEP de {pesos(a.mep, 2)}</span>}
+        <BotonSaldos className="-my-3 -ml-1" />
       </p>
     </div>
   );
@@ -86,6 +109,7 @@ export function Comparacion({ a }: { a: AnalisisCartera }) {
 }
 
 export function Distribucion({ a }: { a: AnalisisCartera }) {
+  const { m } = useSaldos();
   const [vista, setVista] = useState<"tipo" | "moneda">("tipo");
   const [activo, setActivo] = useState<string | null>(null);
   const lista = vista === "tipo" ? a.distribucion.porTipo : a.distribucion.porMoneda;
@@ -116,7 +140,7 @@ export function Distribucion({ a }: { a: AnalisisCartera }) {
           onActivo={setActivo}
           centro={
             <>
-              <span className="tabular text-[22px] font-medium tracking-[-0.02em]">{sel ? porcentaje(sel.fraccion, 0) : pesosCompacto(a.totalArs)}</span>
+              <span className="tabular text-[22px] font-medium tracking-[-0.02em]">{sel ? porcentaje(sel.fraccion, 0) : m(pesosCompacto(a.totalArs))}</span>
               <span className="max-w-[120px] text-micro">{sel ? sel.etiqueta : "total"}</span>
             </>
           }
@@ -131,7 +155,7 @@ export function Distribucion({ a }: { a: AnalisisCartera }) {
             >
               <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: CATEGORICOS[i % CATEGORICOS.length] }} />
               <span className="min-w-0 flex-1 truncate text-[15px]">{d.etiqueta}</span>
-              <span className="tabular text-chico text-text-2">{pesosCompacto(d.valor)}</span>
+              <span className="tabular text-chico text-text-2">{m(pesosCompacto(d.valor))}</span>
               <span className="tabular w-12 text-right text-[15px] font-medium">{porcentaje(d.fraccion, 0)}</span>
             </li>
           ))}
@@ -142,6 +166,7 @@ export function Distribucion({ a }: { a: AnalisisCartera }) {
 }
 
 export function Ideas({ ideas }: { ideas: Idea[] }) {
+  const { m } = useSaldos();
   if (ideas.length === 0) return null;
   return (
     <section aria-labelledby="titulo-ideas" className="flex flex-col gap-4">
@@ -151,8 +176,8 @@ export function Ideas({ ideas }: { ideas: Idea[] }) {
       <ul className="grid gap-3 md:grid-cols-2">
         {ideas.map((i) => (
           <li key={i.id} className="card flex flex-col gap-2 p-5">
-            <p className="text-[16px] leading-[22px] font-semibold tracking-[-0.01em] text-pretty">{i.titulo}</p>
-            <p className="text-chico text-text-2 text-pretty">{i.cuenta}</p>
+            <p className="text-[16px] leading-[22px] font-semibold tracking-[-0.01em] text-pretty">{m(i.titulo)}</p>
+            <p className="text-chico text-text-2 text-pretty">{m(i.cuenta)}</p>
             <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
               {i.enlace ? (
                 <Link href={i.enlace.href} className="text-chico font-medium text-accent hover:underline">
@@ -171,6 +196,7 @@ export function Ideas({ ideas }: { ideas: Idea[] }) {
 }
 
 export function Posiciones({ posiciones, total, onElegir }: { posiciones: PosicionValuada[]; total: number; onElegir: (p: PosicionValuada) => void }) {
+  const { oculto, m } = useSaldos();
   return (
     <section aria-labelledby="titulo-pos" className="flex flex-col gap-4">
       <h2 id="titulo-pos" className="text-h3">
@@ -187,14 +213,14 @@ export function Posiciones({ posiciones, total, onElegir }: { posiciones: Posici
                   <span className="block truncate text-[15px] font-medium">{p.activo.nombre}</span>
                   <span className="block truncate text-chico text-text-3">
                     {p.activo.ticker ? `${p.activo.ticker} · ` : ""}
-                    {cantidadLegible(p)}
+                    {cantidadLegible(p, oculto)}
                     {p.sinPrecio && <span className="text-warn"> · sin precio: valuado al costo</span>}
                   </span>
                 </span>
                 <span className="text-right">
-                  <span className="tabular block text-[15px] font-medium">{usd ? dolares(p.valor.toNumber()) : pesos(p.valorArs.toNumber())}</span>
+                  <span className="tabular block text-[15px] font-medium">{m(usd ? dolares(p.valor.toNumber()) : pesos(p.valorArs.toNumber()))}</span>
                   <span className="tabular block text-micro md:hidden">{porcentaje(p.valorArs.toNumber() / total, 1)} de la cartera</span>
-                  {usd && <span className="tabular hidden text-micro md:block">{pesos(p.valorArs.toNumber())}</span>}
+                  {usd && <span className="tabular hidden text-micro md:block">{m(pesos(p.valorArs.toNumber()))}</span>}
                 </span>
                 <span className="hidden text-right md:block">
                   <Delta valor={p.variacion?.toNumber() ?? null} className="text-chico" />
@@ -210,11 +236,13 @@ export function Posiciones({ posiciones, total, onElegir }: { posiciones: Posici
   );
 }
 
-function cantidadLegible(p: PosicionValuada): string {
+/** Con los saldos ocultos, la cantidad también (con el precio de hoy, delata el monto) y el costo. */
+function cantidadLegible(p: PosicionValuada, oculto = false): string {
   const t = p.activo.tipo;
+  const cantidad = (texto: string) => (oculto ? MASCARA : texto);
   if (t === "billetera" || t === "plazo_fijo" || t === "fci") return p.activo.tna ? `${porcentaje(p.activo.tna, 1)} TNA` : "Saldo";
   if (t === "efectivo_usd") return "Efectivo";
-  if (t === "lecap" || t === "bono" || t === "on") return `${numero(p.cantidad.toNumber(), 0)} nominales`;
-  if (t === "cripto") return `${numero(p.cantidad.toNumber(), 6, 0)} ${p.activo.ticker ?? ""}`;
-  return `${numero(p.cantidad.toNumber(), 0)} ${p.cantidad.eq(1) ? "unidad" : "unidades"} · costo ${dinero(p.costoPromedio.toNumber(), p.activo.moneda)}`;
+  if (t === "lecap" || t === "bono" || t === "on") return `${cantidad(numero(p.cantidad.toNumber(), 0))} nominales`;
+  if (t === "cripto") return `${cantidad(numero(p.cantidad.toNumber(), 6, 0))} ${p.activo.ticker ?? ""}`;
+  return `${cantidad(numero(p.cantidad.toNumber(), 0))} ${!oculto && p.cantidad.eq(1) ? "unidad" : "unidades"} · costo ${oculto ? ocultarMontos(dinero(p.costoPromedio.toNumber(), p.activo.moneda)) : dinero(p.costoPromedio.toNumber(), p.activo.moneda)}`;
 }

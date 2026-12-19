@@ -61,7 +61,35 @@ export function TablaRendimiento({ filas, anio, nota }: { filas: [string, Rendim
       <h2 id="rendimiento" className="mb-4 text-h3">
         Rendimiento
       </h2>
-      <div className="relative overflow-x-auto">
+      {/* En el celular, dada vuelta: una fila por período y una columna por moneda (son una o dos), para que entre sin
+          deslizar de costado (DISENO.md §12). */}
+      <table className="w-full text-[15px] md:hidden">
+        <thead>
+          <tr className="text-micro text-text-3">
+            <th className="pb-2 font-normal" />
+            {filas.map(([fila]) => (
+              <th key={fila} className="pb-2 pl-3 text-right align-bottom font-normal">
+                {fila}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {columnas.map(([k, e]) => (
+            <tr key={k} className="border-t border-border">
+              <th scope="row" className="py-3 pr-3 text-left text-chico font-normal text-text-2">
+                {e}
+              </th>
+              {filas.map(([fila, valores]) => (
+                <td key={fila} className="tabular py-3 pl-3 text-right">
+                  {valores[k] === null ? <span className="text-text-3">—</span> : <Delta valor={valores[k]} en="tabla" />}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="relative hidden overflow-x-auto md:block">
         <table className="w-full min-w-[560px] text-[15px]">
           <thead>
             <tr className="text-left text-micro text-text-3">

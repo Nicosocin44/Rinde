@@ -505,3 +505,15 @@ export function valuar(r: ResumenBalances, precioAccion: number): Valuacion | nu
     rendimientoFlujoLibre: div(u.flujoLibre, capitalizacion),
   };
 }
+
+/**
+ * El precio de una acción en dólares para los múltiplos, o null si no corresponde. Solo con balances en dólares y el
+ * precio de una acción: en los ADR un papel puede ser varias acciones, y en pesos el precio de hoy contra un balance de
+ * hace meses engaña. SEC: solo empresas de EE.UU. (10-K), con el precio de allá. CNV: el precio de hoy en BYMA pasado a
+ * dólares al mayorista, como los balances. Lo usan la ficha del activo y Rindecito.
+ */
+export function precioParaValuar(r: ResumenBalances, p: { precioAccionUsd: number | null; precioAccionArs: number | null; mayorista: number | null }): number | null {
+  if (r.moneda !== "USD") return null;
+  if (r.fuente === "cnv") return p.precioAccionArs && p.mayorista ? d(p.precioAccionArs).div(p.mayorista).toNumber() : null;
+  return r.formularioAnual.startsWith("10-K") ? p.precioAccionUsd : null;
+}

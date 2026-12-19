@@ -169,6 +169,8 @@ Reemplazan las tablas de arriba, que quedan como referencia histórica.
 | Cifra gigante (escenas) | 96 · 200 | 800 | −0,06em, tabular |
 | Cifra héroe | 60 · 96 | 700 | −0,045em, tabular |
 | Cifra card | 32 · 40 | 700 | −0,035em, tabular |
+| Bajada (`text-bajada`) | 18/25 · 21/29, en Bricolage y en tinta | 500 | −0,012em |
+| Bajada chica (`text-bajada-chica`) | 16/23 · 17/25, en Bricolage y en tinta | 500 | −0,008em |
 | Cuerpo | 16/24 (17–21 en la portada) | 400 | 0 |
 | Chico | 14/20 | 400/500 | 0 |
 | Label | 12/16, **en minúscula normal** (no mayúsculas) | 600 | +0,01em, color `text-3` |
@@ -178,6 +180,8 @@ Reemplazan las tablas de arriba, que quedan como referencia histórica.
 - Los títulos van en peso 800 con tracking negativo: el titular es parte del diseño, no un contenedor neutro.
 - **No se resalta una sola palabra del titular** con otro color o en itálica: es una de las marcas más claras de "hecho por IA".
 - **Las etiquetas no van en mayúsculas** ni hay etiquetas decorativas arriba de cada título. Si una etiqueta no informa algo, se saca.
+- **La prosa que acompaña a un título o a una cifra protagonista va en la voz de los títulos y en tinta, no en gris** (pedido de Nico, 19/12/2026: "los textos en letra color gris son muy fácil de percibir que son hechos con IA"). Es la bajada de cada página (`text-bajada`) y la de secciones, tarjetas, estados vacíos y respuestas héroe (`text-bajada-chica`). La jerarquía la dan el tamaño y el peso, no el gris. El texto largo (`.prosa`: metodología, aprender, legal) también va en tinta.
+- **El gris queda para el dato chico:** fechas, horas, subtítulos de fila, unidades, notas al pie de un gráfico, la línea de "Es una comparación, no una recomendación". Si un párrafo de dos o más líneas está en gris, probablemente le corresponde la bajada.
 - Signo de moneda más chico: `$` al 60 % del tamaño de la cifra, alineado arriba. **En las cifras grandes, el signo, la coma, los decimales y el "%" van del mismo color que el número** (pedido de los fundadores, 18/11/2026). En las cifras chicas de tablas, el signo y los decimales pueden ir atenuados.
 - Números siempre alineados a la derecha en tablas.
 - Formato `es-AR` en todos lados: `$ 1.234,56`, `24,5 %`, `+0,25 %`, `16 nov`, `hace 2 min`.
@@ -215,7 +219,7 @@ Reemplazan las tablas de arriba, que quedan como referencia histórica.
 ### Plantilla de página
 ```
 [Título grande]                              [acciones]
-[Subtítulo de una línea, text-2]
+[Bajada: una o dos líneas, text-bajada]
 [Respuesta héroe: cifra grande + delta + contexto + sparkline]
 [Controles: segmentado / filtros]
 [Ranking o gráfico principal]
@@ -235,7 +239,8 @@ Reemplazan las tablas de arriba, que quedan como referencia histórica.
 - Nada de efectos decorativos que no cuenten algo.
 
 Consecuencias concretas:
-- **Cinta de cotizaciones (única excepción, pedida por los fundadores el 17/11/2026):** gira sola y continua, como una rueda (referencia: la franja de rulo.com.ar). Con `prefers-reduced-motion` queda quieta.
+- **Cinta de cotizaciones (primera excepción, pedida por los fundadores el 17/11/2026):** gira sola y continua, como una rueda (referencia: la franja de rulo.com.ar). Con `prefers-reduced-motion` queda quieta.
+- **Botón de Rindecito (segunda excepción, pedida por los fundadores el 19/12/2026, "para que se entienda que hay algo ahí"):** cada 3,6 s el punto sol de la "r" late (crece a 1,6 y vuelve) y del círculo sale un anillo fino en `sol` que se agranda a 1,55 y se apaga; después, pausa. Es un latido con pausa, no un brillo que recorre el borde ni algo que flota: el botón en sí no se mueve. Se frena al pasar el mouse y con el foco, y con `prefers-reduced-motion` queda quieto.
 - **Punto "En vivo":** late **una vez** cuando llega un dato nuevo y después queda quieto (antes latía cada 2 s).
 - **Prohibido:** elementos que flotan, gradientes que giran, brillos que recorren bordes y skeletons con barrido infinito. Los skeletons quedan quietos con opacidad fija.
 - **Herramientas:** todo lo atado al scroll se hace con **GSAP + ScrollTrigger**. Motion queda para las microinteracciones (botones, solapas, sheets, indicadores que se deslizan). **Lenis** (scroll suave) va solo en la home, nunca en tablas ni en la app.
@@ -280,11 +285,11 @@ Consecuencias concretas:
 | **Button** | Píldora en Bricolage semibold, en alturas 40 / 48 / 56. Al pasar el mouse, un relleno sube desde abajo (primario: tinta → sol; sol: sol → tinta; secundario: borde → relleno invertido). Si lleva `flecha`, la flecha dentro de un círculo sale en diagonal y entra una nueva. Al presionar baja a `scale(0.97)` |
 | **SegmentedControl** | Riel en píldora `surface-2` y un "thumb" en píldora `inverse` que se desliza. Teclado: flechas |
 | **Card** | `surface` + hairline + radio 14 + padding 20/24. Sin sombra. Hover (si es clickeable): borde `border-strong` y press |
-| **Stat** | Label (mayúsculas, `text-3`) → cifra → delta + contexto en una línea → sparkline opcional |
+| **Stat** | Label (en minúscula, `text-3`) → cifra → delta + contexto en una línea → sparkline opcional |
 | **Delta** | `+0,25 %` con ▲ en `gain`, `−0,10 %` con ▼ en `loss`. Fondo `gain`/`loss` al 10 % solo en tablas |
 | **NumberTicker** | Ver interacción firma 1. Acepta formato es-AR y `decimal.js` |
 | **Sparkline** | 80×24 px, trazo 1,5, sin ejes, con punto final |
-| **DataTable** | Encabezado pegajoso, label en mayúsculas `text-3`, filas de 52 px, sin cebra, hover `surface-2`, números a la derecha y tabulares, columnas ordenables (flecha que rota), la fila "mejor" con `accent-soft` y la etiqueta "Mejor". En mobile se convierte en lista |
+| **DataTable** | Encabezado pegajoso, label en minúscula `text-3`, filas de 52 px, sin cebra, hover `surface-2`, números a la derecha y tabulares, columnas ordenables (flecha que rota), la fila "mejor" con `accent-soft` y la etiqueta "Mejor". En mobile se convierte en lista |
 | **ProviderMark** | Monograma de 28 px: cuadrado de radio 8, fondo neutro y dos letras en peso 600. Mismo tamaño para todos. Los logos reales llegan después, con permiso y normalizados |
 | **FreshnessBadge** | Punto + "En vivo" / "Demorado 20 min" / "Cierre 16 nov" / "Datos de ejemplo" (este último en `warn`) |
 | **SourceNote** | Desde el 18/11/2026 solo muestra el `EstadoDiscreto`. Las fuentes están en el pie. |
@@ -293,8 +298,12 @@ Consecuencias concretas:
 | **CommandPalette (⌘K)** | Busca instrumentos (AL30, T15E7, AAPL), bancos, billeteras, calculadoras y acciones ("crear alerta"). Navegable con teclado |
 | **Sheet** | Mobile: desde abajo con *handle*, arrastre para cerrar y radio 20 arriba. Desktop: panel lateral derecho de 480 px |
 | **Input de dinero** | Formatea en vivo (`$ 1.000.000`), acepta "1M" o "500k", sin flechas nativas, con teclado numérico en mobile |
+| **Ocultar saldos (ojo)** | Solo en /cartera (desde el 19/12/2026). `IconButton` de 44 px con el ojo (abierto: se ven; tachado: ocultos), `aria-pressed`, al final del renglón de la variación del día. Oculto, todo importe se cambia por `$ ••••` / `US$ ••••`: siempre cuatro puntos, para no dar pistas de cuántos dígitos tiene. En el total grande, los puntos son círculos dibujados (con la letra, a ese tamaño salen manchas) y el renglón no cambia de alto. Las cantidades y los costos también se ocultan; los porcentajes, la composición y los precios de mercado quedan. Se recuerda en el navegador |
+| **Contacto (formulario)** | Desde el 19/12/2026. "Contacto" del pie (y de Legal) abre un Sheet, sin salir de la página. Motivo en píldoras (radio: borde `border-strong`; elegida en `inverse`), y debajo Tu nombre, Tu mail (con el de la cuenta si entró) y Tu consulta, con una línea de ayuda según el motivo. Errores en `loss`, en una línea, que se van al corregir. Botón primario a lo ancho. Enviada: estado tipográfico "Recibimos tu consulta" + "Cerrar" |
 | **Slider** | Riel de 4 px, thumb de 20 px con sombra mínima, valor flotante al arrastrar |
-| **Toast** | Abajo al centro en mobile y abajo a la derecha en desktop. Una línea. Sin íconos de colores |
+| **Toast** | Abajo al centro en mobile (arriba del botón de Rindecito) y abajo a la derecha en desktop (arriba del botón). Una línea. Sin íconos de colores |
+| **Rindecito (botón)** | Círculo de 52 px en `inverse` con el monograma: la "r" del logotipo en Bricolage extra negrita con su punto sol (tipografía, no un ícono). Siempre visible, abajo a la derecha: en mobile, 12 px arriba de la barra inferior y alineado con su borde derecho; en desktop, a 24 px de las esquinas, y al pasar el mouse se estira en píldora con "Rindecito" y el punto crece (como en el logotipo). Press `scale(0.97)`. Cada 3,6 s el punto late y sale un anillo en `sol` (ver §7, segunda excepción); se frena al pasar el mouse. Abre un Sheet (desde el 18/12/2026) |
+| **Rindecito (panel)** | Sheet con título "Rindecito", "Nueva charla" en el encabezado y el campo fijo abajo (píldora con borde, botón de enviar `inverse` de 40 px). Preguntas a la derecha en burbuja `surface-2`; respuestas a la izquierda sin caja, en 15 px, con **cifras en negrita** y rutas del sitio como links. Pie: "Es una comparación, no una recomendación." y las preguntas que quedan hoy. Sin Pro: estado tipográfico con el monograma y "Ver Rinde Pro" |
 | **Skeleton** | Misma forma que el contenido final, brillo muy sutil (opacidad de 4 % a 8 %). Nunca spinners para contenido |
 | **EmptyState** | Tipográfico: una frase, una línea de ayuda y un botón. Sin ilustraciones |
 | **PartnerCTA** | Botón secundario "Abrir cuenta en X" + micro "Enlace de afiliado". Nunca dentro de la celda del ranking; va en el detalle del proveedor |
@@ -308,10 +317,11 @@ Consecuencias concretas:
 - **Encabezado vivo:** todo gráfico tiene arriba la cifra actual + delta del período + selector de rango (1S, 1M, 3M, 1A, 5A, Máx) como control segmentado.
 - **Ejes:** solo el eje Y a la derecha, con 3–4 valores en `text-3` de 11 px. Eje X con 4–6 fechas. Sin título de ejes si el encabezado ya lo dice.
 - **Tooltip:** no es una caja flotante gigante. La información va al encabezado (scrub) y, si hace falta, a un chip chico pegado al punto.
-- **Curvas de rendimiento (LECAPs, bonos):** puntos de 6 px + curva ajustada suave (spline o Nelson-Siegel), con el ticker visible al hacer hover. **Hover sincronizado** con la tabla de al lado. El punto seleccionado crece y se pinta de `accent`.
+- **Curvas de rendimiento (LECAPs, bonos):** puntos de 9 px con el **ticker siempre al lado**, sin encimarse (si no entra, se ve al tocar el punto), y la curva ajustada suave (spline o Nelson-Siegel) en `accent`, de 2 px, con degradé debajo. De fondo, los **tramos corto, mediano y largo** con su nombre arriba (solo el del medio sombreado, sin líneas verticales). Arriba del gráfico, la tasa promedio de cada tramo con su cambio en la semana: ▲ y en verde si subió, ▼ y en rojo si bajó, en puntos. Sin la curva de la semana anterior dibujada: el cambio va solo en las cifras (pedido de Nico, 18/12/2026). Los puntos atípicos van huecos y fuera del ajuste. Con dos curvas (Globales y Bonares), cada una lleva su nombre al final; en el celular, solo en la leyenda. **Hover sincronizado** con la tabla de al lado. El punto seleccionado crece y se pinta de `accent`. (Desde el 18/12/2026: antes el ticker solo se veía con hover y no había tramos.)
 - **Comparaciones de rendimiento:** barras horizontales finas (8 px) con radio completo, ordenadas, con el valor al final de la barra. La "mejor" en `accent` y el resto en gris.
 - **Distribución de cartera:** donut fino (anillo de 14 px) con el total en el centro, o una barra apilada horizontal. Leyenda como lista con porcentajes, no como cuadraditos de color sueltos.
 - **Interés compuesto:** área apilada (aportes en gris, intereses en celeste) con la cifra final grande arriba.
+- **Rendimiento por mes (cartera):** barras verticales desde el cero, en el mismo lugar que el gráfico de valor (selector Línea / Barras en la fila de botones, sin sumar otro bloque). Para arriba en `gain` si el mes ganó, para abajo en `loss` si perdió, con la punta redondeada; el mes en curso, más tenue. El cero es la línea más marcada. Al tocar o pasar el mouse, el mes y su porcentaje van al encabezado y arriba de la barra; sin tocar nada, el encabezado dice cuántos meses dieron positivo. Crecen desde el cero al aparecer y quedan quietas.
 - **Escalas defendidas:** si un dato es atípico, se excluye y se avisa; nunca se deja que rompa la escala.
 - Lightweight Charts se usa con los colores, fuentes y crosshair de este sistema, no con su tema por defecto.
 
@@ -425,7 +435,8 @@ Consecuencias concretas:
 - Todo usable con teclado (tabs, segmentados, tablas ordenables, palette).
 - `prefers-reduced-motion` respetado (ver §7).
 - Breakpoints: 375 (diseño base), 768, 1024, 1280, 1440.
-- Las tablas no hacen scroll horizontal en mobile: se transforman en listas.
+- Las tablas no hacen scroll horizontal en mobile: se transforman en listas. Formas que ya usamos: dar vuelta la tabla cuando tiene pocas filas y muchas columnas (rendimiento por período de una ficha), o dejar las dos métricas clave como columnas y pasar el resto a una línea chica debajo del nombre (dónde comprar cripto, comparador). Excepción: los estados contables (muchos períodos por rubro) deslizan de costado con la primera columna fija, como en cualquier balance.
+- **Tiras que deslizan de costado** (solapas, filtros, chips, índices): en el celular corren hasta el borde de la pantalla (`-mx-4 px-4`) y llevan `carril`, que esfuma el lado que todavía tiene más para ver. Nunca se cortan secas a mitad de palabra.
 - Imágenes OG y de compartir: mismo sistema (grafito, cifra grande, wordmark chico), 1200×630 y 1080×1920 para historias.
 
 ---

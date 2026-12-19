@@ -79,7 +79,7 @@ export function FichaLetraVista({ f, asOf, estado }: { f: FichaLetra; asOf: stri
             ¿Le gana a la inflación?
           </h2>
           {real !== null && f.inflacionHasta !== null ? (
-            <p className="max-w-xl text-[16px] leading-[25px] text-text-2">
+            <p className="max-w-xl text-bajada">
               Hasta el vencimiento ganás <span className="tabular font-medium text-text">{porcentaje(periodo, 1)}</span> y la inflación esperada para esos días es{" "}
               <span className="tabular font-medium text-text">{porcentaje(f.inflacionHasta, 1)}</span>.{" "}
               {real >= 0 ? (
@@ -97,7 +97,7 @@ export function FichaLetraVista({ f, asOf, estado }: { f: FichaLetra; asOf: stri
         <div className="flex flex-col gap-2">
           <h2 className="text-h3">¿Y contra un plazo fijo?</h2>
           {f.plazoFijo && diferenciaPf !== null ? (
-            <p className="max-w-xl text-[16px] leading-[25px] text-text-2">
+            <p className="max-w-xl text-bajada">
               El mejor plazo fijo a {f.plazoFijo.plazoDias} días ({f.plazoFijo.nombre}) paga <span className="tabular font-medium text-text">{porcentaje(f.plazoFijo.tea, 1)} TEA</span>; {l.ticker}{" "}
               <span className="tabular font-medium text-text">{porcentaje(l.tea, 1)}</span>: {diferenciaPf === 0 ? "lo mismo." : `${numero(Math.abs(diferenciaPf), 1)} puntos ${diferenciaPf > 0 ? "más" : "menos"}.`}{" "}
               La letra se puede vender antes del vencimiento (al precio de ese día); el plazo fijo no se puede cortar.

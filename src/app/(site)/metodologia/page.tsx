@@ -4,6 +4,7 @@ import { Documento, Formula, type Seccion } from "@/components/modules/contenido
 import { PageHeader } from "@/components/shell/page-header";
 import { site } from "@/config/site";
 import { FUENTES } from "@/lib/data/types";
+import { RINDECITO } from "@/lib/rindecito/reglas";
 
 export const metadata: Metadata = { title: "Metodología: fuentes, fórmulas y criterios", description: "De dónde sale cada número, cómo lo calculamos y cómo ordenamos los rankings." };
 
@@ -26,7 +27,8 @@ const secciones: Seccion[] = [
     contenido: (
       <>
         <p>
-          <strong>Ningún número sin procedencia.</strong> Cada dato muestra su fuente, su hora y su estado: <em>En vivo</em>, <em>Demorado</em>, <em>Cierre</em>, <em>Desactualizado</em> o <em>Datos de ejemplo</em>.
+          <strong>Ningún número sin procedencia.</strong> Cada dato tiene su fuente y su hora: las fuentes están en esta página y al pie del sitio, y al lado de cada dato va su estado, en dos o tres palabras: <em>En vivo</em>,{" "}
+          <em>Demorado</em>, <em>Cierre</em>, <em>Desactualizado</em> o <em>Datos de ejemplo</em>.
         </p>
         <p>
           <strong>Ninguna fuente sin validación.</strong> Antes de mostrar un dato lo validamos: excluimos instrumentos vencidos, tasas fuera de un rango plausible, cotizaciones viejas, precios atípicos y filas duplicadas. Cuando
@@ -170,7 +172,15 @@ Cobro al vencimiento = (monto / (P / 100)) × VF / 100`}</Formula>
         <ul>
           <li>Las vencidas se excluyen. Las que vencen en {pais.lecaps.minHabilesCurva} días hábiles o menos se muestran, pero quedan fuera de la curva: su tasa anualizada explota.</li>
           <li>Las que no operaron en el día quedan fuera de la curva.</li>
-          <li>La curva se ajusta con el modelo de Nelson-Siegel. Un punto a más de {pais.lecaps.desviosAtipico} desvíos del ajuste se marca como atípico.</li>
+          <li>
+            La curva se ajusta con el modelo de Nelson-Siegel. Una letra a más de {pais.lecaps.desviosAtipico} desvíos de la curva armada sin ella se marca como atípica: queda fuera del ajuste y se dibuja hueca. Cada letra se
+            compara con la curva sin ella porque, si no, el ajuste se dobla para pasarle cerca y no la delata. Las de las puntas se comparan con la curva completa.
+          </li>
+          <li>Tramos: corto hasta 90 días, mediano de 90 a 180 y largo desde 180. Arriba de la curva va el promedio simple de la TEA de las letras de cada tramo.</li>
+          <li>
+            Cambio en la semana de cada tramo: contra la foto diaria de las letras que guardamos (ArgentinaDatos) de la última rueda con 7 días o más. La TEA de ese día se recalcula con su precio, el valor final de hoy y los días
+            desde la liquidación de ese día, igual que la de hoy. Se mide con las mismas letras en las dos fechas, para que una letra nueva no lo mueva.
+          </li>
           <li>
             Valor final: 100 × (1 + tasa mensual de emisión)^(días / 30), con la tasa y la fecha que publicó la Secretaría de Finanzas y meses de 30 días, como fija cada emisión. Con ese valor, la
             tasa de cada reapertura nos da la misma que informó el Ministerio. Si una letra es tan nueva que todavía no la cargamos, lo derivamos del precio y la TEA publicados y dice «estimado».
@@ -288,14 +298,31 @@ Duration (Macaulay) = Σ t_i × VP(flujo_i) / P
 Valor técnico = valor residual + intereses corridos
 Paridad = P / valor técnico`}</Formula>
         <p>La TIR se resuelve con Newton-Raphson y bisección de respaldo. La curva de cada ley es un ajuste logarítmico de la TIR contra la duration.</p>
+        <p>
+          Tramos por duration: corto hasta 3 años (2029 y 2030), mediano de 3 a 5 (2038) y largo desde 5 (2035, 2041 y 2046). Arriba va el promedio simple de la TIR de cada tramo, por ley, con su cambio en la semana: contra el
+          cierre de cada bono (especie D, data912) de la última rueda con 7 días o más, con la TIR calculada con la liquidación de ese día. Se mide con los mismos bonos en las dos fechas.
+        </p>
       </>
     ),
   },
   {
     id: "cedears",
-    titulo: "CEDEARs",
-    contenido: <Formula>{`MEP implícito = precio en pesos / precio en dólares (especie D)
-CCL implícito = precio en pesos / precio de la especie C`}</Formula>,
+    titulo: "CEDEARs y acciones",
+    contenido: (
+      <>
+        <Formula>{`MEP implícito = precio en pesos / precio en dólares (especie D)
+CCL implícito = precio en pesos / precio de la especie C`}</Formula>
+        <p>
+          Las columnas Mes y Año de las tablas de CEDEARs y de acciones comparan el precio de ahora, en pesos, con el cierre de hace 30 y 365 días (o el último anterior). La
+          historia es la de data912, ajustada por splits y cambios de ratio, igual que en la ficha de cada activo. data912 no tiene la historia de muchos CEDEARs: para esos usamos
+          la del mismo CEDEAR en BYMA según Yahoo Finance, en pesos y con el mismo ajuste (donde están las dos, coinciden dentro de 0,5 %). Si el precio de ahora se aleja más de
+          55 % del último cierre de la historia, no comparamos: es un cambio de ratio que la historia todavía no tiene. Sin historia de hace 30 o 365 días (un CEDEAR que empezó a
+          cotizar hace poco, por ejemplo), la columna va con una raya.
+        </p>
+        <Formula>{`Mes = precio de ahora / cierre en o antes de hace 30 días − 1
+Año = precio de ahora / cierre en o antes de hace 365 días − 1`}</Formula>
+      </>
+    ),
   },
   {
     id: "inversores",
@@ -597,6 +624,31 @@ Monto actualizado = monto × índice destino / índice origen   (índice = produ
         <Formula>{`Rendimiento en la semana (tasa) = (1 + TEA)^(días / 365) − 1
 Inflación en la semana = (1 + inflación mensual)^(días / 30) − 1
 Ganancia con $ 1.000.000 a 30 días = monto × TNA × 30 / 365`}</Formula>
+      </>
+    ),
+  },
+  {
+    id: "rindecito",
+    titulo: "Rindecito, el asistente de Rinde Pro",
+    contenido: (
+      <>
+        <p>
+          Rindecito contesta con Claude Haiku, un modelo de IA de Anthropic. No busca en internet: lee una foto de lo que muestra {site.name} en ese momento (dólares, tasas en pesos, LECAPs, bonos, los CEDEARs más operados,
+          el panel líder y cripto), con la hora y el estado de cada dato. Puede pedir el precio de un activo puntual con su variación del mes y del año, y los balances de una empresa: los mismos de su ficha, de la SEC o
+          de la CNV (ver <a href="#balances">Balances</a>). Las cuentas no las hace de cabeza: usa las mismas fórmulas que las calculadoras del sitio.
+        </p>
+        <ul>
+          <li>Solo responde sobre lo que está en {site.name} y sobre finanzas personales en la Argentina. Si le preguntás otra cosa, te lo dice y no contesta.</li>
+          <li>Compara, no recomienda: muestra la cuenta de cada opción, ordenada solo por lo que rinde o cuesta, y no sabe qué empresas tienen acuerdos con nosotros.</li>
+          <li>
+            Hasta {RINDECITO.preguntasPorDia} preguntas por día por cuenta (las que quedan fuera de tema cuentan igual), de hasta {RINDECITO.largoPregunta} caracteres y {RINDECITO.preguntasPorCharla} por charla. Si la
+            respuesta falla, la pregunta no se descuenta.
+          </li>
+          <li>Puede equivocarse. Si un número te importa, confirmalo en la página que te indica.</li>
+        </ul>
+        <Formula>{`Ganancia con TEA = monto × ((1 + TEA)^(días / 365) − 1)
+Ganancia de un plazo fijo = monto × TNA × días / 365
+Interés compuesto = capital × (1 + i)^meses + aporte × ((1 + i)^meses − 1) / i,  con i = (1 + TEA)^(1/12) − 1`}</Formula>
       </>
     ),
   },

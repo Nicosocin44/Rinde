@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { TARIFARIOS_BROKERS } from "@data/ar/comisiones-brokers";
 import { pais } from "@/config/countries/ar";
+import { BarrasRendimiento } from "@/components/charts/barras-rendimiento";
 import { PriceChart } from "@/components/charts/price-chart";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/estados";
@@ -14,6 +15,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { fechaDeTenencia } from "@/lib/cartera/brokers/balanz";
 import { movimientosACsv } from "@/lib/cartera/repositorio";
+import { rendimientoMensualCartera } from "@/lib/cartera/valuacion";
 import { cobros, comisionesPagadas } from "@/lib/cartera/resumenes";
 import type { PosicionValuada } from "@/lib/calculos";
 import { generarIdeas } from "@/lib/insights/reglas";
@@ -26,6 +28,8 @@ import { CobrosCartera, ComisionesCartera, idsParaNoticias, NoticiasCartera } fr
 import { useSaldos } from "./saldos";
 import { useCartera } from "./use-cartera";
 
+type Grafico = "linea" | "barras";
+
 const MOV: Record<string, string> = { compra: "Compra", venta: "Venta", deposito: "Depósito", retiro: "Retiro", cupon: "Cupón", dividendo: "Dividendo", interes: "Interés" };
 
 export function CarteraVista() {
@@ -33,6 +37,8 @@ export function CarteraVista() {
   const forzado = params.get("estado");
   const { datos, estado, precios, errorPrecios, analisis, recargar, guardar, repo, sesion, subidos } = useCartera();
   const [unidad, setUnidad] = useState<Unidad>("ARS");
+  const [grafico, setGrafico] = useState<Grafico>("linea");
+  const [todosLosMeses, setTodosLosMeses] = useState(false);
   const [cargar, setCargar] = useState(params.get("cargar") === "1");
   const [detalle, setDetalle] = useState<PosicionValuada | null>(null);
   const [importando, setImportando] = useState(false);
@@ -62,6 +68,12 @@ export function CarteraVista() {
       objetivoPesos: datos?.ajustes?.objetivoPesos ? datos.ajustes.objetivoPesos / 100 : null,
     });
   }, [analisis, precios, datos]);
+
+  // El rendimiento de cada mes: valúa la cartera en cada fin de mes, así que se calcula recién al abrir las barras.
+  const mensual = useMemo(
+    () => (grafico === "barras" && analisis && datos && precios ? rendimientoMensualCartera(datos.activos, datos.movimientos, precios, analisis.hoy) : null),
+    [grafico, analisis, datos, precios],
+  );
 
   // La columna de al lado de las posiciones: comisiones, cobros y noticias.
   const resumenes = useMemo(() => {
@@ -176,6 +188,19 @@ export function CarteraVista() {
   if (!analisis) return <EsqueletoCartera />;
 
   const serie = analisis.serie.map((p) => [p.fecha, unidad === "USD" ? p.usd : unidad === "REAL" ? (p.real ?? p.ars) : p.ars] as [string, number]);
+  // Línea: el valor de la cartera. Barras: cuánto rindió cada mes (sin contar aportes), verde para arriba y rojo para abajo.
+  const selectorGrafico = (
+    <SegmentedControl
+      etiqueta="Tipo de gráfico"
+      tamano="sm"
+      valor={grafico}
+      onChange={setGrafico}
+      opciones={[
+        { valor: "linea", etiqueta: "Línea" },
+        { valor: "barras", etiqueta: "Barras" },
+      ]}
+    />
+  );
   const movimientos = detalle ? (datos?.movimientos ?? []).filter((m) => m.activoId === detalle.activoId).sort((a, b) => b.fecha.localeCompare(a.fecha)) : [];
 
   return (
@@ -212,7 +237,32 @@ export function CarteraVista() {
             ]}
           />
         </div>
-        {serie.length > 2 && (
+        {serie.length > 2 && grafico === "barras" && mensual ? (
+          <BarrasRendimiento
+            key={`${unidad}-${todosLosMeses}`}
+            meses={todosLosMeses ? mensual[unidad] : mensual[unidad].slice(-12)}
+            hoy={analisis.hoy}
+            titulo={unidad === "USD" ? "Rendimiento de cada mes, en dólares MEP" : unidad === "REAL" ? "Rendimiento de cada mes, descontada la inflación" : "Rendimiento de cada mes, en pesos"}
+            alto={240}
+            acciones={
+              <>
+                {selectorGrafico}
+                {mensual[unidad].length > 12 && (
+                  <SegmentedControl
+                    etiqueta="Meses"
+                    tamano="sm"
+                    valor={todosLosMeses ? "todos" : "12"}
+                    onChange={(v) => setTodosLosMeses(v === "todos")}
+                    opciones={[
+                      { valor: "12", etiqueta: "1A" },
+                      { valor: "todos", etiqueta: "Máx" },
+                    ]}
+                  />
+                )}
+              </>
+            }
+          />
+        ) : serie.length > 2 ? (
           <PriceChart
             // Con los saldos ocultos, el eje, el valor y el cursor dicen "$ ••••": se ve la forma, no las cifras.
             key={`${unidad}-${oculto}`}
@@ -224,8 +274,9 @@ export function CarteraVista() {
             decimales={unidad === "USD" ? 2 : 0}
             alto={240}
             compacto
+            acciones={selectorGrafico}
           />
-        )}
+        ) : null}
         <div className="flex flex-wrap items-center justify-between gap-4">
           {acciones}
           <div className="flex flex-col gap-1 sm:items-end">

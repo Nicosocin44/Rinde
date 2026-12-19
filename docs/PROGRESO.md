@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: sábado 19/12/2026, revisión visual del celular (rama `celular-revision`).
+> Escrito para los fundadores. Última actualización: sábado 19/12/2026, rendimiento de cada mes en barras en la cartera (rama `cartera-barras`).
 
 ## Cómo verlo
 
@@ -11,6 +11,27 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Cartera: rendimiento de cada mes en barras (rama `cartera-barras`, 19/12/2026)
+
+> Nico: "¿Cómo podríamos agregar un gráfico de barras para el rendimiento de la cartera, sin sobrecargar tanto la página, ya que ya tiene muchas cosas? Cuando un mes es negativo, la barra va hacia abajo y en rojo."
+
+- **Dónde está:** en el mismo gráfico de la cartera. La fila de botones del gráfico suma **Línea / Barras**: Línea es el valor de la cartera (como antes) y Barras, cuánto rindió cada mes. Ocupan el mismo lugar y tienen la misma altura, así que la página no suma ningún bloque.
+- **Cómo se ve:** una barra por mes (los últimos 12; con más historia aparece "1A / Máx"), para arriba y en verde si el mes ganó, para abajo y en rojo si perdió. El mes en curso va más tenue. Sin tocar nada, el encabezado dice "6 de 12 meses en positivo"; al tocar una barra (o pasar el mouse), dice "agosto 2026: +2,5 %" y el número aparece arriba de la barra. Sigue a Pesos / Dólares / Real.
+- **La cuenta:** es el mismo rendimiento que usa la cartera (TWR): un depósito o un retiro no cuenta como ganancia ni como pérdida. Para que cada mes sea exacto, se valúa la cartera en cada fin de mes. El primer mes cuenta desde la primera compra y el mes en curso, hasta hoy. Si en un mes no había plata invertida, ese mes no tiene barra. Encadenados, los meses dan el mismo rendimiento total que muestra la cartera (hay un test que lo verifica).
+- **Sin cargar de más:** el rendimiento por mes se calcula recién la primera vez que alguien toca "Barras"; el que no lo abre no paga ese cálculo.
+- **Con los saldos ocultos** las barras se siguen viendo: son porcentajes, no montos.
+- Tests:
+  - `tests/rendimiento-mensual.test.ts` (fines de mes con bisiestos, un aporte que no cuenta como ganancia, meses parciales y negativos, que encadenados den el TWR total, un mes sin plata invertida);
+  - `tests/e2e/cartera.spec.ts` (pasar a Barras, cambiar a Dólares y volver a Línea).
+
+### Decisiones para revisar
+
+- **Los nombres del selector:** "Línea / Barras", como en la referencia y como el "Área / Línea / Velas" de las fichas. Lo que muestra cada uno lo dice el título ("Valor en pesos" / "Rendimiento de cada mes, en pesos"). La alternativa es nombrarlos por lo que muestran: "Valor / Mes a mes".
+- **12 meses por defecto**, con "Máx" solo si hay más historia. Con 3 años, "Máx" son 36 barras finas.
+- **Arranca en Línea** y no recuerda la elección al volver a entrar. Si las barras resultan lo más mirado, se puede recordar.
 
 ---
 

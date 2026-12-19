@@ -458,6 +458,33 @@
   }
 }
 
+/* Barras del rendimiento por mes: crecen desde el cero al aparecer (la positiva para arriba, la negativa para abajo)
+   y quedan quietas. Con prefers-reduced-motion, un fundido corto. */
+.barra-crece {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: barra-crece var(--duration-base) var(--ease-standard) backwards;
+}
+.barra-crece-abajo {
+  transform-origin: top;
+}
+@keyframes barra-crece {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes barra-fundido {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .barra-crece {
+    animation: barra-fundido var(--duration-micro) linear backwards;
+    animation-delay: 0ms !important;
+  }
+}
+
 /* Number ticker: la cifra se tiñe al cambiar y vuelve a su color en 600 ms. */
 .tinte-sube {
   animation: tinte-sube 600ms var(--ease-standard);

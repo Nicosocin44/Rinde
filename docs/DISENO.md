@@ -321,6 +321,7 @@ Consecuencias concretas:
 - **Comparaciones de rendimiento:** barras horizontales finas (8 px) con radio completo, ordenadas, con el valor al final de la barra. La "mejor" en `accent` y el resto en gris.
 - **Distribución de cartera:** donut fino (anillo de 14 px) con el total en el centro, o una barra apilada horizontal. Leyenda como lista con porcentajes, no como cuadraditos de color sueltos.
 - **Interés compuesto:** área apilada (aportes en gris, intereses en celeste) con la cifra final grande arriba.
+- **Rendimiento por mes (cartera):** barras verticales desde el cero, en el mismo lugar que el gráfico de valor (selector Línea / Barras en la fila de botones, sin sumar otro bloque). Para arriba en `gain` si el mes ganó, para abajo en `loss` si perdió, con la punta redondeada; el mes en curso, más tenue. El cero es la línea más marcada. Al tocar o pasar el mouse, el mes y su porcentaje van al encabezado y arriba de la barra; sin tocar nada, el encabezado dice cuántos meses dieron positivo. Crecen desde el cero al aparecer y quedan quietas.
 - **Escalas defendidas:** si un dato es atípico, se excluye y se avisa; nunca se deja que rompa la escala.
 - Lightweight Charts se usa con los colores, fuentes y crosshair de este sistema, no con su tema por defecto.
 

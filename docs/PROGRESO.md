@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: sábado 19/12/2026, el ojo de /cartera oculta los saldos (rama `cartera-saldos`).
+> Escrito para los fundadores. Última actualización: sábado 19/12/2026, formulario de contacto (rama `contacto-formulario`).
 
 ## Cómo verlo
 
@@ -11,6 +11,30 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Formulario de contacto (rama `contacto-formulario`, 19/12/2026)
+
+> Nico: "Que Contacto no redirija al usuario a algún lugar, que abra un formulario en Rinde, con nombre, motivo y un espacio para escribir su consulta. Al enviar, se manda al mail de Rinde. Como tiene la mayoría de las páginas." (Punto 40 de la lista de cambios pendientes.)
+
+- **Antes:** "Contacto", en el pie, era un link `mailto:` que abría el programa de mail de la compu o del celular, si había uno configurado.
+- **Ahora:** abre un panel en la misma página (desde abajo en el celular, a la derecha en la compu), con:
+  - **Motivo:** Una consulta, Un dato está mal, Una idea, Rinde Pro (solo si Pro está encendido), Prensa o alianzas, Otro. Cada uno cambia la línea de ayuda debajo de la consulta ("Decinos en qué página y qué dato…").
+  - **Tu nombre, Tu mail y Tu consulta** (de 10 a 3.000 caracteres). Si entraste con tu mail, ya viene puesto.
+  - Si falta algo, lo dice en una línea ("Escribí tu nombre.") y se va apenas lo corregís. Si el envío falla, lo dice y lo escrito queda. Enviada: "Recibimos tu consulta. Te respondemos a ana@mail.com."
+- **Cómo llega:** un mail a info@donderinde.com.ar (el dominio recibe los mails con ImprovMX, que los reenvía), con el asunto "Contacto · Un dato está mal · Ana Pérez", el motivo, el nombre, el mail, la página desde la que escribió y la consulta. **Se contesta con "Responder"**: la respuesta va directo a quien escribió. Lo manda Resend, como el informe y las alertas. No se guarda en ninguna base.
+- **Contra el spam:** un campo invisible que solo llenan los robots (si viene lleno, se descarta sin avisar) y un tope de 5 consultas por hora desde la misma conexión. Lo que escribe la persona se escapa antes de armar el mail.
+- **Legal (privacidad)** suma qué datos llegan por el formulario y para qué, y "Escribinos desde Contacto o a info@…".
+- Tests: `tests/contacto.test.ts` (validación, mensajes de error, el mail armado y escapado, el tope) y `tests/e2e/contacto.spec.ts` (abrirlo desde el pie sin cambiar de página, el aviso si falta algo, el envío y un envío que falla). En las pruebas el mail no sale: se intercepta. Capturas a 375, 768 y 1440, claro y oscuro.
+- **Falta probarlo de verdad:** mandar una consulta desde la vista previa de Vercel y ver que llegue a info@ y que "Responder" vaya a quien escribió.
+
+### Decisiones para revisar
+- **Se pide el mail**, aunque no estaba en el pedido: sin él no hay a quién responder.
+- **Los motivos** (los seis de arriba) se pueden cambiar en un minuto (`src/lib/contacto/reglas.ts`).
+- **El tope de 5 por hora** vive en la memoria de cada servidor: frena a un robot simple o a quien toca Enviar muchas veces, no a un ataque en serio. Si llega spam, el paso siguiente es Vercel BotID o una regla del firewall de Vercel.
+- **No prometemos un plazo de respuesta** ("en 48 horas"): se puede sumar si lo queremos cumplir.
+- **Legal sigue mostrando info@donderinde.com.ar** además del formulario, para los pedidos formales de datos personales (Ley 25.326).
 
 ---
 

@@ -11,6 +11,20 @@ const NBSP = " ";
 const MENOS = "−";
 export const SIN_DATO = "—";
 
+/** Lo que se ve en lugar de un importe con los saldos ocultos: siempre el mismo ancho, no delata cuántos dígitos tiene. */
+export const MASCARA = "••••";
+
+// Un importe formateado: signo opcional, moneda, número (con puntos y coma) y, si es compacto, su unidad (mil, M, MM, B).
+const IMPORTE = /[−-]?(US\$|\$|€)[\s ]?\d[\d.,]*(?:[\s ](?:mil|MM|M|B)(?![\p{L}\d]))?/gu;
+
+/**
+ * Cambia cada importe de un texto por la moneda y la máscara: "Tenés $ 1.234.567 y US$ 3,4 MM" → "Tenés $ •••• y
+ * US$ ••••". Para los saldos ocultos de la cartera; los porcentajes no se tocan.
+ */
+export function ocultarMontos(texto: string): string {
+  return texto.replace(IMPORTE, (_, moneda: string) => `${moneda}${NBSP}${MASCARA}`);
+}
+
 function aNumero(x: Numerico): number | null {
   if (x === null || x === undefined) return null;
   const n = typeof x === "number" ? x : typeof x === "string" ? Number(x) : x.toNumber();

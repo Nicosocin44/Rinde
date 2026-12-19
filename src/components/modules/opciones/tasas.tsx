@@ -19,7 +19,7 @@ export function VistaTasas({ cadena }: { cadena: CadenaOpciones }) {
         <EncabezadoVencimiento titulo="Tasas en pesos con opciones" id="titulo-tasas" cadena={cadena} v={v} onElegir={elegir}>
           <CampoComision comision={comision} onChange={setComision} />
         </EncabezadoVencimiento>
-        <p className="max-w-3xl text-chico text-text-2">
+        <p className="max-w-3xl text-bajada-chica">
           Todas las tasas ya descuentan tu comisión más los derechos de mercado ({porcentaje(comision, 2)} sobre cada operación; ponela según tu broker). No incluyen impuestos ni dividendos.
         </p>
         {v.comparables.length > 0 && (

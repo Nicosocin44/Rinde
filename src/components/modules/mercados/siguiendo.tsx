@@ -112,7 +112,7 @@ function SinSeguidos() {
     <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
       <Star aria-hidden className="size-6 text-text-3" />
       <p className="text-[15px] font-semibold">Todavía no seguís ningún activo</p>
-      <p className="max-w-[280px] text-chico text-text-2">Tocá «★ Seguir» en la ficha de una acción, un CEDEAR, un bono o una cripto, y lo ves acá con su precio de hoy.</p>
+      <p className="max-w-[280px] text-bajada-chica">Tocá «★ Seguir» en la ficha de una acción, un CEDEAR, un bono o una cripto, y lo ves acá con su precio de hoy.</p>
     </div>
   );
 }

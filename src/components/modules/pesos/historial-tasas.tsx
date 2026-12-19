@@ -24,13 +24,13 @@ export function HistorialPlazoFijo() {
         Cómo cambiaron las tasas
       </h2>
       {rango.dias < 2 ? (
-        <p className="mt-2 max-w-2xl text-chico text-text-2">
+        <p className="mt-2 max-w-2xl text-bajada-chica">
           Empezamos a guardar la tasa de cada banco el {fechaCorta(rango.desde, true)}, una vez por día hábil. Nadie más publica este historial: en unos días vas a ver acá si cada banco subió o
           bajó su tasa.
         </p>
       ) : (
         <>
-          <p className="mt-2 mb-5 max-w-2xl text-chico text-text-2">
+          <p className="mt-2 mb-5 max-w-2xl text-bajada-chica">
             Tasa a 30 días de los {BANCOS} bancos que más pagan hoy, desde el {fechaCorta(rango.desde, true)} ({rango.dias} días guardados).
           </p>
           <ul className="border-t border-border">

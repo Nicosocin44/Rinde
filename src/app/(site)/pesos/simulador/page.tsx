@@ -19,7 +19,7 @@ export default async function SimuladorPage() {
     <>
       <div className="mb-10 flex flex-col gap-2">
         <h2 className="text-h2">Ponés tu plata a un plazo. Te mostramos cada alternativa.</h2>
-        <p className="max-w-2xl text-text-2">La mejor de cada tipo, y podés sumar cualquier otra. Nominal (en pesos) y real (descontando la inflación supuesta), ordenadas por ganancia.</p>
+        <p className="max-w-2xl text-bajada">La mejor de cada tipo, y podés sumar cualquier otra. Nominal (en pesos) y real (descontando la inflación supuesta), ordenadas por ganancia.</p>
       </div>
       {/* Las apps que pagan con un fondo (Mercado Pago, Ualá…), para poder elegirlas como billetera: id propio, así no se pisan con el fondo. */}
       <Simulador opciones={p.data.opciones} deApps={billeterasDeApps(p.data.fondos, p.data.opciones).map((o) => ({ ...o, id: `app:${o.id}` }))} inflacionRem={inflacionRem} />

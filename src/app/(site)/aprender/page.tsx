@@ -18,7 +18,7 @@ export default function Aprender() {
           <div key={x.id} id={x.id} className="scroll-mt-[112px] border-b border-border py-6">
             <dt className="text-h3">{x.t}</dt>
             <dd className="mt-2 text-[16px] leading-[25px]">
-              <span className="font-medium">{x.corto}</span> <span className="text-text-2">{x.largo}</span>
+              <span className="font-semibold">{x.corto}</span> {x.largo}
               {x.ver && (
                 <Link href={x.ver.href} className="mt-2 block text-chico font-medium text-accent hover:underline">
                   {x.ver.etiqueta} →

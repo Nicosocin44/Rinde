@@ -80,7 +80,7 @@ export function SectionTabs({ solapas, etiqueta, sinSolapa = [] }: { solapas: So
       >
         <LayoutGroup id={`tabs-${etiqueta}`}>
           <nav aria-label={etiqueta}>
-            <div ref={contenedor} className="sin-scrollbar -mx-1 overflow-x-auto px-1">
+            <div ref={contenedor} className="carril -mx-4 overflow-x-auto px-4 md:-mx-10 md:px-10 lg:-mx-1 lg:px-1">
               <ul className="inline-flex h-12 min-w-max items-stretch rounded-full bg-surface-2 p-1">
                 {solapas.map((s) => {
                   const activo = s.href === activa;

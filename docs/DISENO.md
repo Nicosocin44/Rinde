@@ -169,6 +169,8 @@ Reemplazan las tablas de arriba, que quedan como referencia histórica.
 | Cifra gigante (escenas) | 96 · 200 | 800 | −0,06em, tabular |
 | Cifra héroe | 60 · 96 | 700 | −0,045em, tabular |
 | Cifra card | 32 · 40 | 700 | −0,035em, tabular |
+| Bajada (`text-bajada`) | 18/25 · 21/29, en Bricolage y en tinta | 500 | −0,012em |
+| Bajada chica (`text-bajada-chica`) | 16/23 · 17/25, en Bricolage y en tinta | 500 | −0,008em |
 | Cuerpo | 16/24 (17–21 en la portada) | 400 | 0 |
 | Chico | 14/20 | 400/500 | 0 |
 | Label | 12/16, **en minúscula normal** (no mayúsculas) | 600 | +0,01em, color `text-3` |
@@ -178,6 +180,8 @@ Reemplazan las tablas de arriba, que quedan como referencia histórica.
 - Los títulos van en peso 800 con tracking negativo: el titular es parte del diseño, no un contenedor neutro.
 - **No se resalta una sola palabra del titular** con otro color o en itálica: es una de las marcas más claras de "hecho por IA".
 - **Las etiquetas no van en mayúsculas** ni hay etiquetas decorativas arriba de cada título. Si una etiqueta no informa algo, se saca.
+- **La prosa que acompaña a un título o a una cifra protagonista va en la voz de los títulos y en tinta, no en gris** (pedido de Nico, 19/12/2026: "los textos en letra color gris son muy fácil de percibir que son hechos con IA"). Es la bajada de cada página (`text-bajada`) y la de secciones, tarjetas, estados vacíos y respuestas héroe (`text-bajada-chica`). La jerarquía la dan el tamaño y el peso, no el gris. El texto largo (`.prosa`: metodología, aprender, legal) también va en tinta.
+- **El gris queda para el dato chico:** fechas, horas, subtítulos de fila, unidades, notas al pie de un gráfico, la línea de "Es una comparación, no una recomendación". Si un párrafo de dos o más líneas está en gris, probablemente le corresponde la bajada.
 - Signo de moneda más chico: `$` al 60 % del tamaño de la cifra, alineado arriba. **En las cifras grandes, el signo, la coma, los decimales y el "%" van del mismo color que el número** (pedido de los fundadores, 18/11/2026). En las cifras chicas de tablas, el signo y los decimales pueden ir atenuados.
 - Números siempre alineados a la derecha en tablas.
 - Formato `es-AR` en todos lados: `$ 1.234,56`, `24,5 %`, `+0,25 %`, `16 nov`, `hace 2 min`.
@@ -215,7 +219,7 @@ Reemplazan las tablas de arriba, que quedan como referencia histórica.
 ### Plantilla de página
 ```
 [Título grande]                              [acciones]
-[Subtítulo de una línea, text-2]
+[Bajada: una o dos líneas, text-bajada]
 [Respuesta héroe: cifra grande + delta + contexto + sparkline]
 [Controles: segmentado / filtros]
 [Ranking o gráfico principal]
@@ -281,11 +285,11 @@ Consecuencias concretas:
 | **Button** | Píldora en Bricolage semibold, en alturas 40 / 48 / 56. Al pasar el mouse, un relleno sube desde abajo (primario: tinta → sol; sol: sol → tinta; secundario: borde → relleno invertido). Si lleva `flecha`, la flecha dentro de un círculo sale en diagonal y entra una nueva. Al presionar baja a `scale(0.97)` |
 | **SegmentedControl** | Riel en píldora `surface-2` y un "thumb" en píldora `inverse` que se desliza. Teclado: flechas |
 | **Card** | `surface` + hairline + radio 14 + padding 20/24. Sin sombra. Hover (si es clickeable): borde `border-strong` y press |
-| **Stat** | Label (mayúsculas, `text-3`) → cifra → delta + contexto en una línea → sparkline opcional |
+| **Stat** | Label (en minúscula, `text-3`) → cifra → delta + contexto en una línea → sparkline opcional |
 | **Delta** | `+0,25 %` con ▲ en `gain`, `−0,10 %` con ▼ en `loss`. Fondo `gain`/`loss` al 10 % solo en tablas |
 | **NumberTicker** | Ver interacción firma 1. Acepta formato es-AR y `decimal.js` |
 | **Sparkline** | 80×24 px, trazo 1,5, sin ejes, con punto final |
-| **DataTable** | Encabezado pegajoso, label en mayúsculas `text-3`, filas de 52 px, sin cebra, hover `surface-2`, números a la derecha y tabulares, columnas ordenables (flecha que rota), la fila "mejor" con `accent-soft` y la etiqueta "Mejor". En mobile se convierte en lista |
+| **DataTable** | Encabezado pegajoso, label en minúscula `text-3`, filas de 52 px, sin cebra, hover `surface-2`, números a la derecha y tabulares, columnas ordenables (flecha que rota), la fila "mejor" con `accent-soft` y la etiqueta "Mejor". En mobile se convierte en lista |
 | **ProviderMark** | Monograma de 28 px: cuadrado de radio 8, fondo neutro y dos letras en peso 600. Mismo tamaño para todos. Los logos reales llegan después, con permiso y normalizados |
 | **FreshnessBadge** | Punto + "En vivo" / "Demorado 20 min" / "Cierre 16 nov" / "Datos de ejemplo" (este último en `warn`) |
 | **SourceNote** | Desde el 18/11/2026 solo muestra el `EstadoDiscreto`. Las fuentes están en el pie. |
@@ -430,7 +434,8 @@ Consecuencias concretas:
 - Todo usable con teclado (tabs, segmentados, tablas ordenables, palette).
 - `prefers-reduced-motion` respetado (ver §7).
 - Breakpoints: 375 (diseño base), 768, 1024, 1280, 1440.
-- Las tablas no hacen scroll horizontal en mobile: se transforman en listas.
+- Las tablas no hacen scroll horizontal en mobile: se transforman en listas. Formas que ya usamos: dar vuelta la tabla cuando tiene pocas filas y muchas columnas (rendimiento por período de una ficha), o dejar las dos métricas clave como columnas y pasar el resto a una línea chica debajo del nombre (dónde comprar cripto, comparador). Excepción: los estados contables (muchos períodos por rubro) deslizan de costado con la primera columna fija, como en cualquier balance.
+- **Tiras que deslizan de costado** (solapas, filtros, chips, índices): en el celular corren hasta el borde de la pantalla (`-mx-4 px-4`) y llevan `carril`, que esfuma el lado que todavía tiene más para ver. Nunca se cortan secas a mitad de palabra.
 - Imágenes OG y de compartir: mismo sistema (grafito, cifra grande, wordmark chico), 1200×630 y 1080×1920 para historias.
 
 ---

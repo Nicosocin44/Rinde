@@ -14,8 +14,11 @@ const DOLARES = ["oficial", "mep", "ccl", "blue", "cripto", "tarjeta", "mayorist
 const monto = z.number().finite().positive().max(1e12);
 const tasa = z.number().finite().min(-100).max(2000);
 
+const ticker = z.object({ ticker: z.string().trim().regex(/^[A-Za-z0-9.]{1,12}$/) });
+
 export const ESQUEMAS = {
-  buscar_activo: z.object({ ticker: z.string().trim().regex(/^[A-Za-z0-9.]{1,12}$/) }),
+  buscar_activo: ticker,
+  ver_balances: ticker,
   calcular_ganancia: z.object({
     monto,
     dias: z.number().int().min(1).max(3650),
@@ -45,6 +48,18 @@ export const HERRAMIENTAS: Anthropic.Tool[] = [
     input_schema: {
       type: "object",
       properties: { ticker: { type: "string", description: "El ticker, por ejemplo GGAL, AAPL, AL30, S30J7 o BTC." } },
+      required: ["ticker"],
+      additionalProperties: false,
+    },
+    eager_input_streaming: true,
+  },
+  {
+    name: "ver_balances",
+    description:
+      "Trae los balances de una empresa que cotiza en Rinde (CEDEARs y acciones argentinas), los mismos de la sección \"Balances y resultados\" de su ficha: ingresos, ganancias y ganancia por acción del último trimestre y su variación contra el mismo trimestre del año anterior; los últimos 12 meses y el último ejercicio; márgenes, ROE, caja, deuda, liquidez, dividendos y, si se puede calcular, la valuación (PER, precio / ventas). Salen de la SEC (CEDEARs) o de la CNV (acciones argentinas). Usala cuando pregunten por resultados, ingresos, ganancias, márgenes, deuda, dividendos o el PER de una empresa. Los ETF no tienen balances.",
+    input_schema: {
+      type: "object",
+      properties: { ticker: { type: "string", description: "El ticker en BYMA, por ejemplo MU, AAPL, MELI, GGAL o YPFD." } },
       required: ["ticker"],
       additionalProperties: false,
     },

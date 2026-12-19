@@ -625,8 +625,8 @@ Ganancia con $ 1.000.000 a 30 días = monto × TNA × 30 / 365`}</Formula>
       <>
         <p>
           Rindecito contesta con Claude Haiku, un modelo de IA de Anthropic. No busca en internet: lee una foto de lo que muestra {site.name} en ese momento (dólares, tasas en pesos, LECAPs, bonos, los CEDEARs más operados,
-          el panel líder y cripto), con la hora y el estado de cada dato, y puede pedir el precio de un activo puntual con su variación del mes y del año. Las cuentas no las hace de cabeza: usa las mismas fórmulas que las
-          calculadoras del sitio.
+          el panel líder y cripto), con la hora y el estado de cada dato. Puede pedir el precio de un activo puntual con su variación del mes y del año, y los balances de una empresa: los mismos de su ficha, de la SEC o
+          de la CNV (ver <a href="#balances">Balances</a>). Las cuentas no las hace de cabeza: usa las mismas fórmulas que las calculadoras del sitio.
         </p>
         <ul>
           <li>Solo responde sobre lo que está en {site.name} y sobre finanzas personales en la Argentina. Si le preguntás otra cosa, te lo dice y no contesta.</li>

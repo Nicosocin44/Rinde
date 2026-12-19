@@ -1,8 +1,12 @@
+import { CEDEARS } from "@data/ar/mercados";
 import { textoEstado } from "@/components/ui/estado-dato";
+import { precioParaValuar, valuar } from "@/lib/calculos";
+import * as d912 from "@/lib/data/adapters/data912";
 import { normalizarTicker, tipoDeActivo } from "@/lib/data/servicios/activo";
 import { cargarVariacionesPeriodo } from "@/lib/data/servicios/variaciones";
-import { obtenerBonos, obtenerCotizaciones, obtenerCripto, obtenerMacro, obtenerMercados, obtenerMerval, obtenerPesos } from "@/lib/data";
+import { obtenerBalances, obtenerBonos, obtenerCotizaciones, obtenerCripto, obtenerMacro, obtenerMercados, obtenerMerval, obtenerPesos } from "@/lib/data";
 import { delta, fechaCorta, numero, pesos, porcentaje } from "@/lib/format";
+import { balancesParaRindecito } from "./balances";
 import { armarFoto } from "./foto";
 import { ESQUEMAS, calcularGanancia, convertirMoneda, interesCompuesto, type NombreHerramienta } from "./herramientas";
 
@@ -115,12 +119,49 @@ export async function buscarActivo(entrada: string): Promise<Record<string, unkn
 }
 
 /** Corre una herramienta con la entrada ya validada. Nunca tira: un error vuelve como texto para el modelo. */
+/**
+ * Los balances de una empresa, con el mismo precio para la valuación que la ficha: para un CEDEAR, el de una acción en
+ * EE.UU. (data912); para una acción argentina, el de hoy en BYMA pasado a dólares al mayorista.
+ */
+export async function verBalances(entrada: string): Promise<Record<string, unknown>> {
+  const ticker = normalizarTicker(entrada);
+  if (!ticker) return { error: "Ese ticker no es válido." };
+  const mercados = await seguro(obtenerMercados());
+  const accion = mercados?.ok ? mercados.data.acciones.find((x) => x.ticker === ticker) : undefined;
+  const esCedear = mercados?.ok ? mercados.data.cedears.some((x) => x.ticker === ticker) : false;
+  const tipo = esCedear ? "cedear" : accion ? "accion" : await tipoDeActivo(ticker).catch(() => null);
+  if (!tipo) return { error: `No encontré ${ticker} entre los CEDEARs y las acciones que muestra Rinde.` };
+  const sector = CEDEARS[ticker]?.sector ?? null;
+  const pagina = `/activo/${ticker}`;
+  if (sector === "ETF") return { error: `${ticker} es un ETF: no tiene balances propios.`, pagina };
+
+  const r = await obtenerBalances(ticker, tipo, sector);
+  if (!r.ok || !r.data.resumen) return { error: `No tengo los balances de ${ticker}: la empresa no los presenta en la SEC ni en la CNV con sus números en formato de datos.`, pagina };
+  const b = r.data.resumen;
+
+  const [usa, cot] = await Promise.all([
+    tipo === "cedear" && b.fuente === "sec" ? d912.panel("usa_stocks").catch(() => []) : Promise.resolve([]),
+    b.fuente === "cnv" ? seguro(obtenerCotizaciones()) : Promise.resolve(null),
+  ]);
+  const enUsa = usa.find((p) => p.symbol === ticker);
+  const precioUsd = precioParaValuar(b, {
+    precioAccionUsd: enUsa?.c && enUsa.c > 0 ? enUsa.c : null,
+    precioAccionArs: accion?.precio ?? null,
+    mayorista: cot?.ok ? (cot.data.find((x) => x.id === "mayorista")?.venta ?? null) : null,
+  });
+  const v = precioUsd ? valuar(b, precioUsd) : null;
+  return balancesParaRindecito(b, ticker, v && precioUsd ? { v, precioUsd } : null);
+}
+
 export async function ejecutar(nombre: NombreHerramienta, entrada: unknown): Promise<{ texto: string; error: boolean }> {
   try {
     let salida: unknown;
     switch (nombre) {
       case "buscar_activo":
         salida = await buscarActivo(ESQUEMAS.buscar_activo.parse(entrada).ticker);
+        break;
+      case "ver_balances":
+        salida = await verBalances(ESQUEMAS.ver_balances.parse(entrada).ticker);
         break;
       case "calcular_ganancia":
         salida = calcularGanancia(ESQUEMAS.calcular_ganancia.parse(entrada));

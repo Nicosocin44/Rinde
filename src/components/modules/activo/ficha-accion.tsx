@@ -130,7 +130,7 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
           </div>
         }
         bajada={
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="flex items-center gap-3">
             <ProviderMark activo={a.ticker} sigla={a.ticker.slice(0, 2)} tamano={32} />
             <span>
               {a.tipo === "cedear" ? "CEDEAR" : `Acción del panel ${a.panel}`}

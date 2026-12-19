@@ -117,7 +117,7 @@ export function RankingBrokers({ clase: claseFija, dias: diasFijos, titulo, comp
         <Titulo id="donde-comprar" className={completo ? "text-h2" : "text-h3"}>
           {titulo ?? "Cuánto cobra cada broker"}
         </Titulo>
-        <p className={cn("max-w-2xl text-text-2", !completo && "text-chico")}>
+        <p className={cn("max-w-2xl", completo ? "text-bajada" : "text-bajada-chica")}>
           {caucion ? "La comisión de cada broker por colocar en caución" : "La comisión de cada broker por comprar o vender"}, de la más barata a la más cara, con el IVA en la
           cuenta. Nadie paga por estar arriba.
         </p>
@@ -127,7 +127,7 @@ export function RankingBrokers({ clase: claseFija, dias: diasFijos, titulo, comp
         <div className="flex flex-wrap items-end gap-4">
           {!claseFija && (
             // En 375 px las cuatro opciones no entran: la franja se desliza de costado (como las solapas).
-            <div className="sin-scrollbar -mx-4 max-w-[calc(100%+2rem)] overflow-x-auto px-4 sm:mx-0 sm:max-w-none sm:overflow-visible sm:px-0">
+            <div className="carril -mx-4 max-w-[calc(100%+2rem)] overflow-x-auto px-4 sm:mx-0 sm:max-w-none sm:overflow-visible sm:px-0 sm:mask-none">
               <SegmentedControl etiqueta="Qué operás" tamano="sm" valor={claseElegida} onChange={setClase} opciones={CLASES} />
             </div>
           )}

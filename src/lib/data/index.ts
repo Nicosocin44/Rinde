@@ -13,6 +13,7 @@ import { cargarBonos, cargarCripto, cargarMercados, cargarMerval, cargarRecorrid
 import { cargarNoticias } from "./servicios/noticias";
 import { cargarOpciones } from "./servicios/opciones";
 import { cargarPesos } from "./servicios/pesos";
+import { cargarVariacionesPeriodo } from "./servicios/variaciones";
 
 /**
  * Punto de acceso a los datos desde la UI (servidor). `cache` de React deduplica dentro de un mismo
@@ -44,6 +45,7 @@ export const obtenerFichaCripto = cache(cargarFichaCripto);
 export const obtenerQueHubiera = cache(cargarQueHubiera);
 export const obtenerOpciones = cache(cargarOpciones);
 export const obtenerBalances = cache(cargarBalances);
+export const obtenerVariacionesPeriodo = cargarVariacionesPeriodo;
 
 export const obtenerPulso = cache(async () => {
   const [c, m, p] = await Promise.all([obtenerCotizaciones(), obtenerMacro(), obtenerPesos()]);

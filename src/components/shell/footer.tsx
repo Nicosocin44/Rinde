@@ -1,4 +1,6 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { BotonContacto } from "@/components/modules/contacto/boton";
 import { navSecundaria, site, type NavItem } from "@/config/site";
 import { FUENTES } from "@/lib/data/types";
 import { Wordmark } from "./wordmark";
@@ -76,7 +78,7 @@ export function Footer() {
           <ListaLinks titulo="Dólar y mercados" items={DOLAR_Y_MERCADOS} />
           <ListaLinks titulo="Tus pesos" items={PESOS} />
           <ListaLinks titulo="Calculadoras" items={CALCULADORAS} />
-          <ListaLinks titulo={site.name} items={[...navSecundaria, { href: "/legal#afiliados", label: "Aviso de afiliados" }, { href: `mailto:${site.contacto}`, label: "Contacto" }]} />
+          <ListaLinks titulo={site.name} items={[...navSecundaria, { href: "/legal#afiliados", label: "Aviso de afiliados" }]} extra={<BotonContacto className={CLASE_LINK} />} />
         </nav>
       </div>
       <div className="contenedor flex flex-col gap-3 border-t border-border py-6 text-micro lg:flex-row lg:items-start lg:justify-between">
@@ -118,7 +120,10 @@ export function Footer() {
   );
 }
 
-function ListaLinks({ titulo, items }: { titulo: string; items: { href: string; label: string }[] }) {
+const CLASE_LINK = "text-chico text-text-2 transition-colors hover:text-text";
+
+/** `extra`: un último renglón que no es un link (Contacto abre el formulario, sin salir de la página). */
+function ListaLinks({ titulo, items, extra }: { titulo: string; items: { href: string; label: string }[]; extra?: ReactNode }) {
   return (
     <div>
       <p className="mb-3 text-label">{titulo}</p>
@@ -126,11 +131,12 @@ function ListaLinks({ titulo, items }: { titulo: string; items: { href: string; 
         {items.map((i) => (
           <li key={i.href}>
             {/* Sin precarga: son muchas y están en todas las páginas; bajarlas por las dudas gasta datos del celular y del plan. */}
-            <Link href={i.href} prefetch={false} className="text-chico text-text-2 transition-colors hover:text-text">
+            <Link href={i.href} prefetch={false} className={CLASE_LINK}>
               {i.label}
             </Link>
           </li>
         ))}
+        {extra && <li>{extra}</li>}
       </ul>
     </div>
   );

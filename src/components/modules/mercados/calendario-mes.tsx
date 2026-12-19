@@ -163,7 +163,7 @@ export function CalendarioMes({ hoy, inicial }: { hoy: string; inicial: MesISO }
 
   const filtros = (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div className="sin-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="Tipo de evento">
+      <div className="carril -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="Tipo de evento">
         {FILTROS.map((f) => (
           <button
             key={f.valor}

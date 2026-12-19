@@ -19,7 +19,7 @@ export function IndicesEEUU({ indices, recorridos = {} }: { indices: IndiceEEUU[
       <h2 id="indices-eeuu" className="mb-3 text-label">
         Wall Street hoy
       </h2>
-      <ul className="sin-scrollbar relative -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:px-0">
+      <ul className="carril relative -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:px-0">
         {indices.map((i) => (
           <li key={i.ticker} className="shrink-0">
             <Link

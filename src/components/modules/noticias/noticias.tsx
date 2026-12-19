@@ -106,7 +106,7 @@ export function ListaNoticias({ noticias, medios, horas, dias }: Datos) {
   return (
     <div className="flex flex-col gap-8 lg:gap-12">
       <LeerParametro nombre="mercado" onValor={leerFiltro} />
-      <div className="sin-scrollbar -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+      <div className="carril -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
         <SegmentedControl
           etiqueta="Filtrar por mercado"
           tamano="sm"

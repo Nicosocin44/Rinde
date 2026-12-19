@@ -11,6 +11,7 @@ import { fechasDePago } from "@/lib/bonos/pagos";
 import { hoyAR } from "@/lib/calculos";
 import { obtenerBonos, obtenerFeriados, obtenerMacro } from "@/lib/data";
 import { ajusteLogaritmico } from "@/lib/data/validacion";
+import { cargarBonosAnterior } from "@/lib/data/servicios/mercados";
 import { FUENTES, type BonoUsd } from "@/lib/data/types";
 import { diaYMes, porcentaje } from "@/lib/format";
 
@@ -33,8 +34,13 @@ function curva(bonos: BonoUsd[]) {
   }).filter((p) => Number.isFinite(p.y));
 }
 
+/** La semana anterior es un extra: si data912 tarda más de 6 s o falla, los tramos van sin el cambio semanal. */
+function bonosAnteriores() {
+  return Promise.race([cargarBonosAnterior().catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), 6000))]);
+}
+
 export default async function BonosPage() {
-  const [r, m, feriados] = await Promise.all([obtenerBonos(), obtenerMacro(), obtenerFeriados()]);
+  const [r, m, anterior, feriados] = await Promise.all([obtenerBonos(), obtenerMacro(), bonosAnteriores(), obtenerFeriados()]);
   const pago = fechasDePago(hoyAR(), feriados, 1)[0];
   return (
     <>
@@ -65,6 +71,7 @@ export default async function BonosPage() {
               <Bonos
                 bonos={r.data.bonos}
                 ajustes={{ ny: curva(r.data.bonos.filter((b) => b.ley === "Nueva York")), local: curva(r.data.bonos.filter((b) => b.ley === "Argentina")) }}
+                anterior={anterior}
               />
             </Suspense>
             <SourceNote conFuente className="mt-6" fuentes={[FUENTES.data912]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#bonos">
@@ -76,7 +83,7 @@ export default async function BonosPage() {
               <h2 id="ons" className="text-h2">
                 Obligaciones negociables
               </h2>
-              <p className="max-w-2xl text-text-2">
+              <p className="max-w-2xl text-bajada">
                 Deuda de empresas en dólares. Mostramos las que operaron hoy, con su precio en dólares MEP. La TIR de cada ON necesita su prospecto: la sumamos en la próxima versión.
               </p>
               <Desplegable titulo={`Ver ${r.data.ons.length} ONs con operaciones hoy`} abiertoInicial={false}>

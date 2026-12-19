@@ -45,7 +45,7 @@ export function FichaLetraVencida({ l, hoy, vigentes }: { l: LetraVencida; hoy: 
         <h2 id="si-la-tenias" className="text-h3">
           Si la tenías
         </h2>
-        <p className="text-[16px] leading-[25px] text-text-2">
+        <p className="text-bajada">
           Una {l.tipo} paga todo junto al vencimiento: lo que pusiste más los intereses.
           {l.vf !== null && (
             <>

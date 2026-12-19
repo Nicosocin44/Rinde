@@ -328,6 +328,37 @@
   font-size: 14px;
   line-height: 20px;
 }
+/*
+ * Bajada: el párrafo que acompaña a un título (de página o de sección). En la letra de los títulos y en tinta, no en
+ * gris: los párrafos grises en letra de sistema se leían "hechos por IA" (pedido de Nico, 19/12/2026).
+ */
+@utility text-bajada {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 25px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: var(--c-text);
+  text-wrap: pretty;
+  @media (width >= 64rem) {
+    font-size: 21px;
+    line-height: 29px;
+  }
+}
+/* La misma voz, más chica: secciones secundarias, tarjetas y estados vacíos. */
+@utility text-bajada-chica {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 23px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  color: var(--c-text);
+  text-wrap: pretty;
+  @media (width >= 64rem) {
+    font-size: 17px;
+    line-height: 25px;
+  }
+}
 @utility text-label {
   font-size: 13px;
   line-height: 18px;
@@ -384,6 +415,77 @@
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/*
+ * Carril: una tira que se desliza de costado (solapas, filtros, chips). Se esfuma del lado que todavía tiene más para
+ * ver, en vez de cortarse seca a mitad de palabra: así se entiende que sigue. El esfumado lo maneja el propio scroll
+ * (scroll-driven animation); si la tira entra entera, el timeline queda inactivo y no se esfuma nada. Donde el navegador
+ * no lo soporta, la tira queda como antes. Va junto con el sangrado al borde de la pantalla (-mx-4 px-4).
+ */
+@property --carril-izq {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --carril-der {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes carril-esfumado {
+  from {
+    --carril-izq: 0px;
+    --carril-der: 36px;
+  }
+  10% {
+    --carril-izq: 36px;
+  }
+  90% {
+    --carril-der: 36px;
+  }
+  to {
+    --carril-izq: 36px;
+    --carril-der: 0px;
+  }
+}
+@utility carril {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(to right, transparent, #000 var(--carril-izq), #000 calc(100% - var(--carril-der)), transparent);
+    animation: carril-esfumado linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+/* Barras del rendimiento por mes: crecen desde el cero al aparecer (la positiva para arriba, la negativa para abajo)
+   y quedan quietas. Con prefers-reduced-motion, un fundido corto. */
+.barra-crece {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: barra-crece var(--duration-base) var(--ease-standard) backwards;
+}
+.barra-crece-abajo {
+  transform-origin: top;
+}
+@keyframes barra-crece {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes barra-fundido {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .barra-crece {
+    animation: barra-fundido var(--duration-micro) linear backwards;
+    animation-delay: 0ms !important;
   }
 }
 
@@ -580,6 +682,36 @@
   .cinta { animation: none; }
 }
 
+/* Botón de Rindecito: cada 3,6 s el punto sol late y sale del círculo una onda que se agranda y se apaga; después,
+   pausa (pedido de Nico, 19/12/2026: "movimiento constante, para que se entienda que hay algo ahí"). Segunda
+   excepción a "nada se mueve en loop". Solo transform y opacity. Se frena al pasar el mouse (el botón se estira y dice
+   su nombre) y con prefers-reduced-motion queda quieto. */
+.rindecito-onda {
+  opacity: 0;
+  animation: rindecito-onda 3.6s var(--ease-standard) 1.2s infinite;
+}
+.rindecito-sol {
+  animation: rindecito-sol 3.6s var(--ease-standard) 1.2s infinite;
+}
+@keyframes rindecito-onda {
+  0% { transform: scale(1); opacity: 0; }
+  8% { transform: scale(1.06); opacity: 1; }
+  55%, 100% { transform: scale(1.55); opacity: 0; }
+}
+@keyframes rindecito-sol {
+  0%, 32%, 100% { transform: scale(1); }
+  12% { transform: scale(1.6); }
+}
+@media (hover: hover) {
+  [data-rindecito]:hover .rindecito-onda,
+  [data-rindecito]:hover .rindecito-sol { animation: none; }
+}
+[data-rindecito]:focus-visible .rindecito-onda,
+[data-rindecito]:focus-visible .rindecito-sol { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rindecito-onda, .rindecito-sol { animation: none; }
+}
+
 /* Titular que sube palabra por palabra al cargar (el único movimiento que no dispara el usuario). */
 .palabra {
   display: inline-block;
@@ -662,9 +794,9 @@
   }
 }
 
-/* Texto largo (metodología, aprender, legal). */
+/* Texto largo (metodología, aprender, legal). En tinta, no en gris: es para leer de corrido (pedido de Nico, 19/12/2026). */
 .prosa {
-  color: var(--c-text-2);
+  color: var(--c-text);
   font-size: 17px;
   line-height: 28px;
 }
@@ -697,9 +829,9 @@
 .prosa th {
   text-align: left;
   font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--c-text-3);
   padding: 8px 12px 8px 0;
   border-bottom: 1px solid var(--c-border);
@@ -708,6 +840,48 @@
   padding: 10px 12px 10px 0;
   border-bottom: 1px solid var(--c-border);
   vertical-align: top;
+}
+/* En el celular la tabla pasa a lista (DISENO.md §12): cada fila es un bloque con la primera celda como título y la
+   última como dato chico. Los encabezados quedan para los lectores de pantalla. */
+@media (width < 48rem) {
+  .prosa thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .prosa table,
+  .prosa tbody,
+  .prosa tr,
+  .prosa td {
+    display: block;
+  }
+  .prosa table {
+    border-top: 1px solid var(--c-border);
+  }
+  .prosa tr {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--c-border);
+  }
+  .prosa td {
+    padding: 0;
+    border: 0;
+    font-size: 15px;
+    line-height: 22px;
+  }
+  .prosa td + td {
+    margin-top: 4px;
+  }
+  .prosa td:first-child {
+    font-weight: 600;
+  }
+  .prosa td:last-child:not(:first-child) {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--c-text-3);
+  }
 }
 
 /* Simple / Pro: la misma pantalla, distinta densidad. */

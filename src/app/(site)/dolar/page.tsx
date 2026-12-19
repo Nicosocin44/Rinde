@@ -40,7 +40,7 @@ export default async function Cotizaciones() {
               <Delta valor={mep.variacion} className="font-medium" />
               <span className="text-text-2">contra el cierre anterior</span>
             </div>
-            <p className="max-w-md text-text-2">
+            <p className="max-w-md text-bajada">
               Es el dólar legal más usado para ahorrar: se compra con pesos en un broker. Está {mep.brecha !== null ? porcentaje(Math.abs(mep.brecha), 1) : "—"}{" "}
               {mep.brecha !== null && mep.brecha < 0 ? "abajo" : "arriba"} del oficial{oficial ? ` (${pesos(oficial.venta, 0)})` : ""}
               {blue ? ` y el blue está a ${pesos(blue.venta, 0)}` : ""}.

@@ -102,7 +102,7 @@ export function Comparador({ tickers, datos, hoy }: { tickers: string[]; datos: 
               </li>
             ))}
           </ul>
-          <p className="max-w-2xl text-chico text-text-2">Elegí hasta {MAXIMO} activos: CEDEARs, acciones argentinas, bonos en dólares, Bitcoin o Ether. Todos arrancan en 0 % el mismo día, así se ve cuál rindió más.</p>
+          <p className="max-w-2xl text-bajada-chica">Elegí hasta {MAXIMO} activos: CEDEARs, acciones argentinas, bonos en dólares, Bitcoin o Ether. Todos arrancan en 0 % el mismo día, así se ve cuál rindió más.</p>
         </section>
       ) : (
         <>
@@ -128,19 +128,19 @@ export function Comparador({ tickers, datos, hoy }: { tickers: string[]; datos: 
 
           {activos.length > 0 && (
             <div className="relative overflow-x-auto">
-              <table className="w-full min-w-[560px] text-[15px] sm:min-w-[620px]">
+              <table className="w-full text-[15px] sm:min-w-[620px]">
                 <caption className="sr-only">Números de cada activo en el período</caption>
                 <thead>
                   <tr className="text-left text-micro text-text-3">
                     <th className="sticky left-0 z-10 bg-bg pb-2 font-normal">Activo</th>
-                    <th className="pb-2 text-right font-normal">Rendimiento</th>
-                    <th className="pb-2 text-right font-normal">
+                    <th className="pb-2 pl-3 text-right align-bottom font-normal">Rendimiento</th>
+                    <th className="pb-2 pl-3 text-right align-bottom font-normal">
                       <Etiqueta texto="Máxima caída" />
                     </th>
-                    <th className="pb-2 text-right font-normal">
+                    <th className="hidden pb-2 text-right font-normal sm:table-cell">
                       <Etiqueta texto="Volatilidad (1 año)" />
                     </th>
-                    <th className="pb-2 text-right font-normal">Precio hoy</th>
+                    <th className="hidden pb-2 text-right font-normal sm:table-cell">Precio hoy</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -148,19 +148,24 @@ export function Comparador({ tickers, datos, hoy }: { tickers: string[]; datos: 
                     const n = numeros[i];
                     return (
                       <tr key={a.ticker} className="border-t border-border">
-                        <th scope="row" className="sticky left-0 z-10 max-w-[150px] bg-bg py-3 pr-3 text-left font-normal sm:max-w-none">
+                        <th scope="row" className="sticky left-0 z-10 bg-bg py-3 pr-3 text-left font-normal">
                           <Link href={`/activo/${encodeURIComponent(a.ticker)}`} className="flex items-center gap-2.5 hover:underline">
                             <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: colorDe(tickers, a.ticker) }} />
                             <span className="min-w-0">
                               <span className="block truncate font-medium">{a.nombre}</span>
                               <span className="block font-mono text-[12px] text-text-3">{a.ticker}</span>
+                              {/* En el celular, volatilidad y precio van acá: la tabla entra sin deslizar (DISENO.md §12). */}
+                              <span className="tabular mt-0.5 block text-micro text-text-3 sm:hidden">
+                                {n?.volatilidad != null && <>Volatilidad {porcentaje(n.volatilidad, 1)} · </>}
+                                Hoy {formato(n?.ultimo ?? null)}
+                              </span>
                             </span>
                           </Link>
                         </th>
                         <td className="tabular py-3 text-right">{n?.variacion != null ? <Delta valor={n.variacion} decimales={1} en="tabla" /> : <span className="text-text-3">—</span>}</td>
                         <td className="tabular py-3 text-right">{n?.maximaCaida != null ? <span className="text-loss">{porcentaje(n.maximaCaida, 1)}</span> : <span className="text-text-3">—</span>}</td>
-                        <td className="tabular py-3 text-right">{n?.volatilidad != null ? porcentaje(n.volatilidad, 1) : <span className="text-text-3">—</span>}</td>
-                        <td className="tabular py-3 text-right">{formato(n?.ultimo ?? null)}</td>
+                        <td className="tabular hidden py-3 text-right sm:table-cell">{n?.volatilidad != null ? porcentaje(n.volatilidad, 1) : <span className="text-text-3">—</span>}</td>
+                        <td className="tabular hidden py-3 text-right sm:table-cell">{formato(n?.ultimo ?? null)}</td>
                       </tr>
                     );
                   })}
@@ -237,7 +242,7 @@ function ElegirActivos({ elegidos, onCambio }: { elegidos: string[]; onCambio: (
               agregar(opciones[0].titulo);
             }
           }}
-          placeholder={lleno ? `Máximo ${MAXIMO} activos` : "Sumá un activo: Apple, GGAL, AL30, Bitcoin…"}
+          placeholder={lleno ? `Máximo ${MAXIMO} activos` : "Sumá Apple, GGAL, AL30, Bitcoin…"}
           aria-label="Buscar un activo para comparar"
           role="combobox"
           aria-expanded={abierto && opciones.length > 0}

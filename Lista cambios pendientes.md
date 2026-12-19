@@ -3,7 +3,7 @@
 3. ~~en la home page, el scroleo hacia abajo se traba en algunas partes, hay que dalre muchas veces para que baje.~~ ✅ <span style="color:red">HECHO (en el Pull Request de la rama celular-portada-fluida: en el celular las escenas ya no quedan fijas)</span>
 4. ~~Agregar logos de las apps y bancos~~ ✅ <span style="color:red">HECHO</span>
 5. ~~Agregar logos de los activos~~ ✅ <span style="color:red">HECHO</span>
-6. Los textos en letra color girs son muy fácil de percibir que son hechos con ia, textos con otro color y tipografia, acorde al resto de la web
+6. ~~Los textos en letra color girs son muy fácil de percibir que son hechos con ia, textos con otro color y tipografia, acorde al resto de la web~~ ✅ <span style="color:red">HECHO (en la rama celular-revision): los párrafos que acompañan a un título o a una cifra van en la letra de los títulos y en tinta; el gris queda para fechas, notas y datos chicos.</span>
 7. ~~Sacar comandos de teclado como esc, las flechas, el enter, o comandos de IOS, que no hayan comandos o teclas de computadora.~~ ✅ <span style="color:red">HECHO</span>
 8. ~~Cuando se quiere scrolear para abajo en el panel de búsqueda, se scrolea la pagina web que queda en el fondo, y no el panel de búsqueda, para poder ver los sugueridos que aparecen de forma predeterminada. La barra lateral para scrolear si funciona.~~ ✅ <span style="color:red">HECHO</span>
 9. ~~Opciones de GGAL~~ ✅ <span style="color:red">HECHO (en el Pull Request de la rama opciones)</span>
@@ -13,7 +13,7 @@
 13. ~~Cambiar parte cripto~~ ✅ <span style="color:red">HECHO</span>
 14. ~~Agregar balances, resultados y métricas importantes de las empresas~~ ✅ <span style="color:red">HECHO (en el Pull Request de la rama balances)</span>
 15. ~~Calendario con empresas que presentan estados contables, decisiones de tasas en USA o ARG, datos de inflación, datos de empleo~~ ✅ <span style="color:red">HECHO (en el Pull Request de la rama calendario-semanal)</span>
-16. Como se ve la web en el celu.
+16. ~~Como se ve la web en el celu.~~ ✅ <span style="color:red">HECHO (en la rama celular-revision): revisión de todas las pantallas a 375 px, en dark y en light. Ver docs/PROGRESO.md, "Revisión visual del celular".</span>
 17. ~~Sacar las fuentes de cada dato.~~ ✅ <span style="color:red">HECHO (en el Pull Request de la rama fuentes-discretas)</span>
 18. ~~Pensar dónde poner "Siguiendo" (los activos que seguís) en Mercados. No convence: arriba de todo baja la página, y la columna al costado tampoco. Opciones: una solapa propia "★ Siguiendo", una línea fina debajo de las solapas o solo un botón ★ que abre la lista.~~ ✅ <span style="color:red">HECHO (en la rama siguiendo): botón "★ Siguiendo" debajo de "Calendario" que abre la lista con precios; vuelve el botón "★ Seguir" en cada ficha.</span>
 19. ~~Agregar todos los lgos de empresas, bancos, etc, que faltan.~~ ✅ <span style="color:red">HECHO (en la rama balances-cnv)</span>
@@ -53,3 +53,15 @@
     - ~~Un test que revise que cada dirección del mapa abre una ficha real y que no haya repetidas.~~
     - ~~**Después (Benja o Nico):** dar de alta la web en Google Search Console (gratis, una sola vez; hay que probar que el dominio es nuestro) y entregarle el mapa. Ahí se ve con qué búsquedas llega la gente.~~ ✅ <span style="color:red">HECHO (05/12/2026): Benja verificó la web en Search Console con su cuenta y envió `sitemap.xml`.</span>
     - Qué esperar: tarda días o semanas. En "GGAL cotización" compiten Rava, IOL o Ámbito; donde se puede ganar es en búsquedas puntuales ("AL30 TIR", "LECAP S30N6 tasa", "CEDEAR NVDA precio en pesos"), donde las fichas tienen más que la competencia.
+
+**Sugerencias de Santiago Bulat (18/12/2026, se las pidió Benja).** Dijo que "son detalles, está muy bien".
+
+37. **Que no sea solo un comparador: poder abrir la cuenta o suscribir desde la web.** Por ejemplo, en un plazo fijo, un botón que te lleve a la web del banco para hacerlo. Lo mismo para billeteras, brokers y exchanges.
+    - Encaja con los afiliados (`partners.ts`): el link de afiliado va rotulado ("Enlace de afiliado") y nunca cambia el orden de los rankings.
+    - Donde no haya afiliado, el link va igual a la web de la entidad, sin rotular.
+38. ~~**Un agente para hacerle preguntas:** un chat con IA sobre los datos de la web ("¿cuánto rinde hoy un plazo fijo?", "¿qué es una LECAP?").~~ ✅ <span style="color:red">HECHO (en la rama rindecito): Rindecito, un botón abajo a la derecha, solo para Rinde Pro, con 10 preguntas por día.</span>
+    - Tiene que responder con comparaciones y la cuenta a la vista, nunca "comprá X" (regla de sin asesoramiento personalizado), con el disclaimer.
+    - Cuesta plata por pregunta: pensar si va en Pro o con un límite por día.
+39. ~~**Acciones: variación mensual y anual**, además de la del día.~~ ✅ <span style="color:red">HECHO (en el Pull Request de la rama curvas-claras: columnas "Mes" y "Año" en las tablas de CEDEARs y de acciones; en el celular, una línea debajo del nombre)</span>
+    - En la ficha de cada acción ya está (tabla "Rendimiento": 1 semana, 1 mes, 3 meses, en el año, 1 año, 5 años). Falta en las listas de Mercados, donde hoy solo se ve la variación del día: sumar "1 mes" y "1 año" como columnas (o un selector Día / Mes / Año).
+40. ~~Arreglar la parte de contacto al final de la web (el pie). Hoy es el link "Contacto" en la columna "Confianza", que abre el programa de mail con info@donderinde.com.ar.~~ ✅ <span style="color:red">HECHO (rama contacto-formulario): "Contacto" abre un formulario en Rinde (motivo, nombre, mail y la consulta) y llega a info@donderinde.com.ar; se responde con "Responder".</span>

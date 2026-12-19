@@ -25,6 +25,19 @@ export function sumarDias(fecha: FechaISO, dias: number): FechaISO {
   return desdeUTC(aUTC(fecha) + dias * MS_DIA);
 }
 
+/** Último día del mes de `fecha`. Ej.: 2028-02-10 → 2028-02-29. */
+export function finDeMes(fecha: FechaISO): FechaISO {
+  const [y, m] = fecha.slice(0, 10).split("-").map(Number);
+  return desdeUTC(Date.UTC(y ?? 1970, m ?? 1, 0));
+}
+
+/** Los fines de mes desde `desde` (inclusive) hasta antes de `hasta`. Ej.: 2026-01-15 a 2026-03-31 → 31/1 y 28/2. */
+export function finesDeMes(desde: FechaISO, hasta: FechaISO): FechaISO[] {
+  const fines: FechaISO[] = [];
+  for (let f = finDeMes(desde); f < hasta; f = finDeMes(sumarDias(f, 1))) fines.push(f);
+  return fines;
+}
+
 export function sumarMeses(fecha: FechaISO, meses: number): FechaISO {
   const [y, m, dd] = fecha.slice(0, 10).split("-").map(Number);
   const base = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1 + meses, 1));

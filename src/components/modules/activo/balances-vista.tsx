@@ -129,7 +129,7 @@ export function ResultadosEmpresa({
             />
           )}
         </div>
-        <p className="max-w-3xl text-chico text-text-2">
+        <p className="max-w-3xl text-bajada-chica">
           {esAnual ? `Ejercicio ${etiquetaPeriodo(e.periodos[ultimo]!.fin, true)}` : `Trimestre cerrado en ${mesAnio(e.periodos[ultimo]!.fin)}`}:{" "}
           {!financiera && (
             <>
@@ -216,7 +216,7 @@ function Tabla({ e, anual, moneda, filas, comp }: { e: Estados; anual: boolean; 
               <tr key={f.clave} className="border-t border-border">
                 <th scope="row" className={cn("sticky left-0 z-10 max-w-[220px] min-w-[150px] bg-bg py-2.5 pr-3 text-left font-normal", f.destacada ? "font-semibold text-text" : "text-text-2")}>
                   <Etiqueta texto={f.etiqueta} />
-                  {f.ayuda && <span className="block text-[11px] font-normal text-text-3">{f.ayuda}</span>}
+                  {f.ayuda && <span className="mt-0.5 block text-[11px] leading-[14px] font-normal text-text-3">{f.ayuda}</span>}
                 </th>
                 {v.map((x, k) => (
                   <td key={e.periodos[k]!.fin} className={cn("tabular py-2.5 pl-3 text-right whitespace-nowrap", f.destacada && "font-semibold")}>

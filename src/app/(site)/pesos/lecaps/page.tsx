@@ -9,6 +9,7 @@ import { Preguntas } from "@/components/modules/preguntas";
 import { ErrorState, Skeleton } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { obtenerPesos } from "@/lib/data";
+import { curvaLecapsAnterior } from "@/lib/data/servicios/pesos";
 import { FUENTES } from "@/lib/data/types";
 import { porcentaje } from "@/lib/format";
 import { preguntasLecaps } from "@/lib/preguntas/pesos";
@@ -29,6 +30,8 @@ export default async function LecapsPage() {
   const max = Math.max(...enCurva.map((l) => l.tea));
   const corta = enCurva[0]!;
   const larga = enCurva[enCurva.length - 1]!;
+  // La foto de hace una semana es un archivo del repo: si algo falla, la curva va sin comparación.
+  const anterior = await curvaLecapsAnterior(curva).catch(() => null);
   const excluidas = (r.excluded ?? []).filter((e) => /^[ST]\d{2}[A-Z]\d$/.test(e.id));
 
   return (
@@ -47,7 +50,7 @@ export default async function LecapsPage() {
         }
       />
       <Suspense fallback={<Skeleton className="h-[360px] w-full rounded-(--radius-card)" />}>
-        <Lecaps curva={curva} />
+        <Lecaps curva={curva} anterior={anterior} />
       </Suspense>
       <SourceNote conFuente className="mt-6" fuentes={[FUENTES.data912, FUENTES.argentinadatos]} actualizado={r.asOf} estado={r.status} metodologia="/metodologia#lecaps">
         <span aria-hidden>·</span>

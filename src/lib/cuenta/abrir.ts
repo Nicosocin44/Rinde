@@ -1,5 +1,5 @@
 /**
- * Abrir el panel de la cuenta desde el menú ("Entrar" o "Tu cuenta"). El panel, y con él Supabase, se descarga recién
+ * Abrir el panel de la cuenta desde el menú ("Ingresar" o "Tu cuenta"). El panel, y con él Supabase, se descarga recién
  * cuando alguien lo pide: si se toca antes de que esté listo, el pedido queda anotado acá y se abre apenas se monta.
  */
 export const EVENTO_ABRIR_CUENTA = "rinde:abrir-cuenta";

@@ -6,7 +6,7 @@ import { useShell } from "@/components/shell/shell-context";
 import { EVENTO_ABRIR_CUENTA, tomarPedidoCuenta } from "@/lib/cuenta/abrir";
 import { CLAVE_SESION, cuentasDisponibles, marcarSesion } from "@/lib/cuenta/config";
 
-// El panel (y con él Supabase) se descarga recién cuando alguien toca "Entrar" o "Tu cuenta".
+// El panel (y con él Supabase) se descarga recién cuando alguien toca "Ingresar" o "Tu cuenta".
 const PanelCuenta = dynamic(() => import("./panel").then((m) => m.PanelCuenta), { ssr: false });
 
 /** Monta el panel de la cuenta cuando se pide desde el menú. También pone al día el menú si se entra o se sale en otra pestaña. */
@@ -19,7 +19,7 @@ export function AnfitrionCuenta() {
     if (!cuentasDisponibles) return;
     const abrir = () => {
       tomarPedidoCuenta();
-      setMasAbierto(false); // En el celular, "Entrar" está dentro del menú "Más": se cierra y queda solo el panel.
+      setMasAbierto(false); // En el celular, "Ingresá con tu mail" está dentro del menú "Más": se cierra y queda solo el panel.
       setMontado(true);
       setAbierto(true);
     };

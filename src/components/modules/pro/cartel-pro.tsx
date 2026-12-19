@@ -107,10 +107,10 @@ export function CartelPro({
         {sesion.estado === "sin" && intencion && (
           <section className="flex flex-col gap-4 border-t border-border pt-5">
             <div className="flex flex-col gap-0.5">
-              <p className="font-medium">{intencion === "pagar" ? "Antes de pagar, entrá con tu mail" : "Para canjear el código, entrá con tu mail"}</p>
+              <p className="font-medium">{intencion === "pagar" ? "Antes de pagar, ingresá con tu mail" : "Para canjear el código, ingresá con tu mail"}</p>
               <p className="text-chico text-text-2">Pro queda en tu cuenta: lo tenés en el celular y en la compu. Sin contraseña, te llega un código al mail.</p>
             </div>
-            <Ingreso alEntrar={() => toast("Entraste con tu mail")} nota="Usamos tu mail para tu cuenta y para avisarte de tu suscripción. No lo compartimos con nadie." />
+            <Ingreso alEntrar={() => toast("Ingresaste con tu mail")} nota="Usamos tu mail para tu cuenta y para avisarte de tu suscripción. No lo compartimos con nadie." />
             <button type="button" className="self-start text-chico text-text-2 underline decoration-border-strong underline-offset-4 hover:text-text" onClick={() => setIntencion(null)}>
               Volver
             </button>

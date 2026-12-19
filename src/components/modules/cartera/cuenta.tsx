@@ -1,10 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { borrarCuenta, cerrarSesion, pedirCodigo, verificarCodigo, type Sesion } from "@/lib/cuenta/sesion";
+
+/** Segundos entre un código y el siguiente: Supabase no manda otro antes, y así el botón no termina en un error. */
+const ESPERA_CODIGO = 60;
 
 const CAMPO = "h-12 w-full rounded-(--radius-control) border border-border-strong bg-surface-2 px-3.5 text-[16px] outline-none focus:border-accent";
 
@@ -57,13 +60,13 @@ export function CuentaCartera({ sesion }: { sesion: Sesion }) {
       <div className="flex flex-col gap-3 rounded-(--radius-card) border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6" data-testid="cuenta-sin-sesion">
         <div className="flex flex-col gap-0.5">
           <p className="font-medium">Guardala en tu cuenta</p>
-          <p className="text-chico text-text-2">Mirá tu cartera desde el celular o la compu. Entrás con tu mail, sin contraseña.</p>
+          <p className="text-chico text-text-2">Mirá tu cartera desde el celular o la compu. Ingresás con tu mail, sin contraseña.</p>
         </div>
         <Button variante="secundario" tamano="sm" onClick={() => setAbierto(true)} data-testid="abrir-cuenta">
-          Entrar con mi mail
+          Ingresar con mi mail
         </Button>
       </div>
-      <Sheet abierto={abierto} onCambio={setAbierto} titulo="Entrar con tu mail" descripcion="Sin contraseña: te llega un código. Si es la primera vez, la cuenta se crea sola.">
+      <Sheet abierto={abierto} onCambio={setAbierto} titulo="Ingresá con tu mail" descripcion="Sin contraseña: te llega un código. Si es la primera vez, la cuenta se crea sola.">
         <Ingreso
           alEntrar={() => {
             setAbierto(false);
@@ -124,13 +127,21 @@ function BorrarCuenta({ email, alCancelar, alBorrar }: { email: string; alCancel
   );
 }
 
-/** Entrar con el mail (código de un solo uso). Lo usan Mi cartera y el cartel de Rinde Pro. */
+/** Ingresar con el mail (código de un solo uso). Lo usan Mi cartera, el cartel de Rinde Pro y el menú. */
 export function Ingreso({ alEntrar, nota }: { alEntrar: () => void; nota?: string }) {
   const [paso, setPaso] = useState<"mail" | "codigo">("mail");
   const [email, setEmail] = useState("");
   const [codigo, setCodigo] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [espera, setEspera] = useState(0);
+  const [reenviado, setReenviado] = useState(false);
+
+  useEffect(() => {
+    if (espera <= 0) return;
+    const t = setTimeout(() => setEspera((s) => s - 1), 1000);
+    return () => clearTimeout(t);
+  }, [espera]);
 
   const enviarMail = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -139,6 +150,8 @@ export function Ingreso({ alEntrar, nota }: { alEntrar: () => void; nota?: strin
     const err = await pedirCodigo(email.trim());
     setEnviando(false);
     if (err) return setError(err);
+    setReenviado(paso === "codigo");
+    setEspera(ESPERA_CODIGO);
     setCodigo("");
     setPaso("codigo");
   };
@@ -178,7 +191,7 @@ export function Ingreso({ alEntrar, nota }: { alEntrar: () => void; nota?: strin
   return (
     <form onSubmit={enviarCodigo} className="flex flex-col gap-5">
       <p className="text-chico text-text-2">
-        Te mandamos un código a <span className="font-medium text-text">{email.trim()}</span>. Si no lo ves, fijate en spam.
+        Te mandamos {reenviado ? "otro código" : "un código"} a <span className="font-medium text-text">{email.trim()}</span>. Si no lo ves, fijate en spam.
       </p>
       <label className="flex flex-col gap-1.5">
         <span className="text-label">Código</span>
@@ -204,11 +217,11 @@ export function Ingreso({ alEntrar, nota }: { alEntrar: () => void; nota?: strin
         </p>
       )}
       <Button type="submit" variante="primario" disabled={enviando || codigo.length < 6}>
-        {enviando ? "Entrando…" : "Entrar"}
+        {enviando ? "Ingresando…" : "Ingresar"}
       </Button>
       <div className="flex flex-wrap gap-x-5 gap-y-2 text-chico text-text-2">
-        <button type="button" className="hover:text-text" disabled={enviando} onClick={() => void enviarMail()}>
-          Mandarme otro código
+        <button type="button" className="tabular hover:text-text disabled:text-text-3 disabled:hover:text-text-3" disabled={enviando || espera > 0} onClick={() => void enviarMail()}>
+          {espera > 0 ? `Mandarme otro código en ${espera} s` : "Mandarme otro código"}
         </button>
         <button
           type="button"
@@ -216,6 +229,7 @@ export function Ingreso({ alEntrar, nota }: { alEntrar: () => void; nota?: strin
           onClick={() => {
             setPaso("mail");
             setError(null);
+            setReenviado(false);
           }}
         >
           Cambiar el mail

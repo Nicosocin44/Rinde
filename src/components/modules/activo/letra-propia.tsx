@@ -10,7 +10,8 @@ import { Respuesta } from "./preguntas";
 
 /** Lo que cada LECAP o BONCAP tiene de propio: su historia reciente, cómo la colocó el Tesoro y sus preguntas. */
 
-const PARRAFO = "max-w-xl text-[16px] leading-[25px] text-pretty text-text-2";
+/** Prosa que acompaña a cada sección: en la voz de los títulos, no en gris (DISENO.md, 19/12/2026). */
+const PARRAFO = "max-w-xl text-bajada-chica";
 
 /** Cómo cambió la tasa desde que la guardamos. No va si todavía hay pocos cierres (una letra recién salida). */
 export function HistoriaLetra({ ruedas, hoy }: { ruedas: RuedaLetra[]; hoy: string }) {

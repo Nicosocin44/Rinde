@@ -67,6 +67,16 @@ export function cambiarTema(tema: Tema) {
   guardar(CLAVES.tema, tema);
 }
 
+/** El modo que eligió la persona la última vez. Puede ser Pro aunque hoy se vea Simple, si falta la copia de Pro. */
+export function modoGuardado(): Modo | null {
+  try {
+    const m = localStorage.getItem(CLAVES.modo);
+    return m === "pro" || m === "simple" ? m : null;
+  } catch {
+    return null;
+  }
+}
+
 export function cambiarModo(modo: Modo) {
   document.documentElement.dataset.modo = modo;
   guardar(CLAVES.modo, modo);

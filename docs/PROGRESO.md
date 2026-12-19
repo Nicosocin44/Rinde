@@ -14,6 +14,19 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 ---
 
+## El modo Pro vuelve solo (rama `pro-recordado`, 19/12/2026)
+
+> Benja: "Cuando salgo de la página y vuelvo a entrar tengo que volver a poner el modo Pro".
+
+- **Qué pasaba:** al cargar, el sitio pone Pro solo si el navegador tiene la copia de "tenés Pro hasta tal día" (`rinde:pro`). Si esa copia faltaba, quedaba en Simple aunque la persona hubiera elegido Pro y siguiera adentro con su mail. Al tocar Pro, se abría el cartel "Tenés Rinde Pro" y había que activarlo otra vez.
+- **Ahora:** si eligió Pro, entró con su mail y falta la copia, a los 1,5 s se le pregunta a la base. Si tiene Pro, vuelve a Pro sola; si no, queda Simple también para la próxima vez.
+- **Además:** un error al leer la sesión (sin conexión, por ejemplo) ya no borra la copia ni pasa a Simple. Antes se tomaba como si hubiera salido de la cuenta.
+- **No se pudo reproducir la causa exacta** de que la copia falte: en el sitio publicado, con la copia guardada, Pro se mantiene al recargar. Si vuelve a pasar, conviene saber en qué navegador y en qué dirección.
+- **Tests:** `tests/pro.test.ts` (cuándo se pregunta a la base).
+
+### Decisiones para revisar
+- **Al volver se ve Simple un instante** (1,5 s más lo que tarda la base) antes de pasar a Pro. Mostrar Pro sin la copia sería darlo sin verificar.
+
 ## Cartera: rendimiento de cada mes en barras (rama `cartera-barras`, 19/12/2026)
 
 > Nico: "¿Cómo podríamos agregar un gráfico de barras para el rendimiento de la cartera, sin sobrecargar tanto la página, ya que ya tiene muchas cosas? Cuando un mes es negativo, la barra va hacia abajo y en rojo."

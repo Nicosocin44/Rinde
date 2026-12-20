@@ -27,6 +27,12 @@ export type ResumenLugares = {
 /** Plata quieta: efectivo, cuenta sin interés o dólares guardados. Para la persona es lo mismo, así que va en una fila. */
 const QUIETA = new Set(["efectivo", "dolares"]);
 
+/** Cómo se llama un lugar para la persona: la plata quieta de una meta en dólares es "Dólares guardados", la cargue como la cargue. */
+export function nombreDelLugar(instrumento: Tenencia["instrumento"], moneda: "ARS" | "USD"): string {
+  if (instrumento.tea > 0 || !QUIETA.has(instrumento.tipo)) return instrumento.nombre;
+  return moneda === "USD" ? "Dólares guardados" : "Sin invertir (efectivo o cuenta)";
+}
+
 /**
  * Dónde está la plata de una meta, para mostrar: un lugar por instrumento, con lo que no rinde (sin invertir y dólares
  * guardados) junto en una sola fila, y de mayor a menor. Los lugares que quedaron en cero (se sacó todo) no van.
@@ -57,7 +63,7 @@ export function lugaresDeLaPlata(tenencias: Tenencia[], moneda: "ARS" | "USD"): 
   if (hayQuieta && Math.abs(quieta.toNumber()) >= 0.5) {
     lugares.push({
       id: "sin-rendimiento",
-      nombre: moneda === "USD" ? "Dólares guardados" : "Sin invertir (efectivo o cuenta)",
+      nombre: nombreDelLugar({ id: "", nombre: "", tipo: "efectivo", tea: 0 }, moneda),
       tipo: moneda === "USD" ? "dolares" : "efectivo",
       valor: quieta.toNumber(),
       ganancia: 0,

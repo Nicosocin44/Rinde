@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Tenencia } from "@/lib/calculos";
-import { lugaresDeLaPlata, resumenLugares } from "@/lib/metas/lugares";
+import { lugaresDeLaPlata, nombreDelLugar, resumenLugares } from "@/lib/metas/lugares";
 import { DOLARES_GUARDADOS, SIN_INVERTIR } from "@/lib/metas/instrumentos";
 
 const tenencia = (instrumento: Tenencia["instrumento"], aportado: number, valor: number, valorReal = false): Tenencia => ({
@@ -36,5 +36,12 @@ describe("Metas · dónde está tu plata", () => {
     expect(lugaresDeLaPlata([tenencia(FCI, 0, 0)], "ARS")).toEqual([]);
     expect(resumenLugares([]).rinde).toBe("nada");
     expect(resumenLugares(lugaresDeLaPlata([tenencia(FCI, 100, 110)], "ARS")).rinde).toBe("todo");
+  });
+
+  it("los movimientos usan el mismo nombre que la fila: la plata quieta de una meta en dólares es Dólares guardados", () => {
+    expect(nombreDelLugar(SIN_INVERTIR, "USD")).toBe("Dólares guardados");
+    expect(nombreDelLugar(DOLARES_GUARDADOS, "USD")).toBe("Dólares guardados");
+    expect(nombreDelLugar(SIN_INVERTIR, "ARS")).toBe("Sin invertir (efectivo o cuenta)");
+    expect(nombreDelLugar(FCI, "ARS")).toBe("Fondo X");
   });
 });

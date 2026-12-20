@@ -38,7 +38,7 @@ import type { PuntoSerie } from "@/lib/data/types";
 import { dinero, fechaCorta, mesAnio, pesosCompacto, porcentaje } from "@/lib/format";
 import { alCambiarMetas, borrarMeta, guardarMeta, listarMetas } from "@/lib/metas/almacen";
 import { aInstrumento, DOLARES_GUARDADOS, SIN_INVERTIR, TIPOS_INSTRUMENTO, type AlternativaUI, type OpcionInstrumento } from "@/lib/metas/instrumentos";
-import { lugaresDeLaPlata, resumenLugares } from "@/lib/metas/lugares";
+import { lugaresDeLaPlata, nombreDelLugar, resumenLugares } from "@/lib/metas/lugares";
 import type { ReferenciaMeta } from "@/lib/metas/supuestos";
 import { cn } from "@/lib/cn";
 import { CaminoMeta } from "./camino";
@@ -69,7 +69,8 @@ type Datos = {
 };
 
 const SUGERENCIAS = ["Un viaje", "Un auto", "Un departamento", "Estudios", "Fondo de emergencia"];
-const MOVIMIENTOS_VISIBLES = 5;
+/** Ya plegados, se ven todos al abrir; con muchos, los primeros 12 y "Ver los N". */
+const MOVIMIENTOS_VISIBLES = 12;
 /** Diferencia contra el plan que se muestra como "al día": menos del 1 % de la meta (unos pesos no son un atraso). */
 const TOLERANCIA_AL_DIA = 0.01;
 
@@ -664,14 +665,22 @@ function TarjetaMeta({
         </details>
       )}
 
+      {/* Plegados: con pocos movimientos repetían lo de "Dónde está tu plata". Con año, para no confundir diciembre con el anterior. */}
       {movimientos.length > 0 && (
-        <div>
-          <h4 className="mb-1 text-label">Movimientos</h4>
-          <ul className="text-chico">
+        <details className="group">
+          <summary className="cursor-pointer list-none text-[15px] font-medium text-text marker:hidden [&::-webkit-details-marker]:hidden">
+            <span className="underline decoration-border-strong decoration-dotted underline-offset-4 group-open:no-underline">Movimientos ({movimientos.length})</span>
+            <span aria-hidden className="ml-2 inline-block text-text-3 transition-transform group-open:rotate-90">
+              →
+            </span>
+          </summary>
+          <ul className="mt-2 text-chico">
             {visibles.map((a) => (
               <li key={a.id} className="flex min-h-9 items-center gap-3 border-b border-border py-1.5 last:border-0">
-                <span className="w-16 shrink-0 text-text-3">{fechaCorta(a.fecha)}</span>
-                <span className="min-w-0 flex-1 truncate text-text-2">{a.instrumento.nombre}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-text">{nombreDelLugar(a.instrumento, meta.moneda)}</span>
+                  <span className="block text-micro text-text-3 tabular">{fechaCorta(a.fecha, true)}</span>
+                </span>
                 <span className={cn("tabular font-medium", a.monto < 0 && "text-text-2")}>
                   {a.monto >= 0 ? "+" : "−"}
                   {$(Math.abs(a.monto))}
@@ -680,7 +689,7 @@ function TarjetaMeta({
                   <button
                     type="button"
                     onClick={() => onBorrarMovimiento(a)}
-                    aria-label={`Borrar el movimiento del ${fechaCorta(a.fecha)}`}
+                    aria-label={`Borrar el movimiento del ${fechaCorta(a.fecha, true)}`}
                     className="inline-flex size-9 shrink-0 items-center justify-center rounded-(--radius-control) text-text-3 hover:bg-surface-2 hover:text-loss"
                   >
                     <Trash2 className="size-3.5" />
@@ -694,7 +703,7 @@ function TarjetaMeta({
               {verTodo ? "Ver menos" : `Ver los ${movimientos.length}`}
             </button>
           )}
-        </div>
+        </details>
       )}
 
       {!ejemplo && (

@@ -43,6 +43,23 @@ export function etiquetasDelEje(centros: number[], textos: string[], prioridad: 
   return elegidas.sort((a, b) => a - b);
 }
 
+/**
+ * Dónde cae un mes con decimales (la fecha de la meta: 9,9 meses desde hoy) entre los centros de las barras. Interpola
+ * entre las dos barras que lo rodean. null si queda fuera del gráfico. Puro, para probarlo.
+ */
+export function posicionDeMes(meses: number[], centros: number[], mes: number): number | null {
+  for (let i = 0; i < meses.length; i++) {
+    if (meses[i] === mes) return centros[i]!;
+    if (i > 0 && meses[i - 1]! < mes && mes < meses[i]!) return centros[i - 1]! + ((mes - meses[i - 1]!) / (meses[i]! - meses[i - 1]!)) * (centros[i]! - centros[i - 1]!);
+  }
+  return null;
+}
+
+/** El margen derecho justo para que entren los números del eje (en dólares son más largos: "US$ 800"). */
+export function margenDerecho(textos: string[], anchoLetra = 6.6): number {
+  return Math.max(40, Math.ceil(Math.max(0, ...textos.map((t) => t.length)) * anchoLetra) + 14);
+}
+
 /** Una barra con las esquinas de arriba redondeadas (la base, recta sobre el eje). */
 function barra(x: number, w: number, abajo: number, arriba: number, radio: number): string {
   const h = abajo - arriba;
@@ -53,8 +70,9 @@ function barra(x: number, w: number, abajo: number, arriba: number, radio: numbe
 
 /**
  * Camino a la meta, mes a mes: cada barra es lo que tenés ese mes, partida en lo que pusiste (gris) y lo que rindió
- * (acento). La línea punteada es lo que va a costar la meta (en pesos sube con la inflación). Arriba, la fecha que
- * elegiste y el mes en que llegás. Al pasar el cursor o tocar una barra, los números de ese mes.
+ * (acento, solo si algo rinde). La línea punteada es lo que va a costar la meta (en pesos sube con la inflación) y lleva
+ * su nombre a la derecha. Una línea vertical marca la fecha que elegiste; "Llegás", el primer mes que alcanza. Al pasar
+ * el cursor o tocar una barra, los números de ese mes.
  */
 export function CaminoMeta({
   puntos,
@@ -66,7 +84,7 @@ export function CaminoMeta({
   className,
 }: {
   puntos: PuntoCamino[];
-  /** Mes (desde hoy) de la fecha de la meta. */
+  /** Meses (con decimales) desde hoy hasta la fecha de la meta: el 17/10 visto el 20/12 son 9,9. */
   mesMeta: number;
   /** Para el eje: "$ 3 M". */
   formatoY: (v: number) => string;
@@ -82,24 +100,33 @@ export function CaminoMeta({
 
   const celular = ancho < 480;
   const barras = barrasDelCamino(puntos, celular ? BARRAS_MAXIMAS.celular : BARRAS_MAXIMAS.compu);
-  const m = { t: 30, r: celular ? 50 : 60, b: 28, l: 0 };
+  const ultima = barras[barras.length - 1]!;
+  const maxY = Math.max(...barras.map((p) => Math.max(p.total, p.objetivo, p.puesto)));
+  const ticks = ticksLindos(0, maxY, 4).filter((t) => t > 0 && t <= maxY * 1.1);
+  const textoMeta = formatoY(ultima.objetivo);
+  const m = { t: 30, r: margenDerecho([...ticks.map(formatoY), textoMeta]), b: 28, l: 0 };
   const anchoUtil = Math.max(1, ancho - m.l - m.r);
   const lugar = anchoUtil / barras.length;
   const anchoBarra = Math.min(36, Math.max(4, lugar * 0.64));
   const centro = (i: number) => m.l + lugar * (i + 0.5);
-  const maxY = Math.max(...barras.map((p) => Math.max(p.total, p.objetivo, p.puesto)));
   const y = escalaLineal([0, maxY * 1.1], [alto - m.b, m.t]);
-  const ticksY = ticksLindos(0, maxY, 4).filter((t) => t > 0 && t <= maxY * 1.1);
+  const yMeta = y(ultima.objetivo);
+  // Los números del eje que chocarían con el nombre de la meta (dos renglones) no van.
+  const ticksY = ticks.filter((t) => Math.abs(y(t) - yMeta) >= 26);
+  const conRendimiento = barras.some((p) => p.ganancia > 0.5);
 
-  // Tu fecha: la barra de ese mes (o la más cercana, si hay una cada tantos meses). Llegás: la primera que alcanza.
-  const iFecha = mesMeta > 0 && mesMeta <= barras[barras.length - 1]!.mes ? barras.findIndex((p) => p.mes >= mesMeta) : -1;
+  // Tu fecha: donde cae entre las barras (el 17/10 va justo antes de la barra del 20/10). Llegás: la primera que alcanza.
+  const xFecha = mesMeta > 0 ? posicionDeMes(barras.map((p) => p.mes), barras.map((_, i) => centro(i)), mesMeta) : null;
+  const iCercana = xFecha === null ? -1 : Math.min(barras.length - 1, Math.max(0, Math.round((xFecha - m.l) / lugar - 0.5)));
   const iLlega = barras.findIndex((p) => p.mes > 0 && p.objetivo > 0 && p.total >= p.objetivo);
 
   const textos = barras.map((p) => (p.mes === 0 ? "Hoy" : etiquetaMes(p.mes)));
-  const conEtiqueta = new Set(etiquetasDelEje(barras.map((_, i) => centro(i)), textos, [0, iFecha, barras.length - 1]));
+  const conEtiqueta = new Set(etiquetasDelEje(barras.map((_, i) => centro(i)), textos, [0, barras.length - 1, iCercana]));
 
   // La línea de lo que cuesta va de borde a borde, pasando por el centro de cada barra.
-  const linea = [`M${m.l},${y(barras[0]!.objetivo)}`, ...barras.map((p, i) => `L${centro(i)},${y(p.objetivo)}`), `L${m.l + anchoUtil},${y(barras[barras.length - 1]!.objetivo)}`].join("");
+  const linea = [`M${m.l},${y(barras[0]!.objetivo)}`, ...barras.map((p, i) => `L${centro(i)},${y(p.objetivo)}`), `L${m.l + anchoUtil},${yMeta}`].join("");
+  // Para que las líneas no tapen el texto: un borde del color del fondo alrededor de las letras.
+  const halo = { paintOrder: "stroke", stroke: "var(--c-bg)", strokeWidth: 4, strokeLinejoin: "round" } as const;
 
   const elegir = (e: React.PointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -116,7 +143,7 @@ export function CaminoMeta({
           width={ancho}
           height={alto}
           role="img"
-          aria-label="Camino a la meta, mes a mes: lo que ponés, lo que rinde y lo que va a costar"
+          aria-label={`Camino a la meta, mes a mes: lo que ponés${conRendimiento ? ", lo que rinde" : ""} y lo que va a costar`}
           onPointerMove={elegir}
           onPointerDown={elegir}
           onPointerLeave={() => setActiva(null)}
@@ -131,11 +158,11 @@ export function CaminoMeta({
             </g>
           ))}
 
-          {iFecha >= 0 && (
+          {xFecha !== null && (
             <g>
-              <line x1={centro(iFecha)} x2={centro(iFecha)} y1={m.t - 8} y2={alto - m.b} stroke="var(--c-text-2)" strokeDasharray="2 3" />
-              <text x={centro(iFecha)} y={m.t - 14} textAnchor="middle" className="fill-text-2 text-[11px] font-medium">
-                {iFecha === iLlega ? "Tu fecha · llegás" : "Tu fecha"}
+              <line x1={xFecha} x2={xFecha} y1={m.t - 8} y2={alto - m.b} stroke="var(--c-text-2)" strokeDasharray="2 3" />
+              <text x={Math.min(Math.max(xFecha, m.l + 26), m.l + anchoUtil - 26)} y={m.t - 14} textAnchor="middle" className="fill-text-2 text-[11px] font-medium">
+                Tu fecha
               </text>
             </g>
           )}
@@ -155,9 +182,16 @@ export function CaminoMeta({
           })}
 
           <path d={linea} fill="none" stroke="var(--c-text)" strokeWidth={1.75} strokeDasharray="5 4" strokeLinejoin="round" />
+          {/* El nombre de la meta, a la derecha de su línea: no hace falta ir a la leyenda. */}
+          <text x={ancho - m.r + 10} y={yMeta - 4} className="fill-text-2 text-[11px] font-medium">
+            Meta
+          </text>
+          <text x={ancho - m.r + 10} y={yMeta + 10} className="fill-text text-[11px] font-semibold tabular">
+            {textoMeta}
+          </text>
 
-          {iLlega >= 0 && iLlega !== iFecha && (
-            <text x={centro(iLlega)} y={y(barras[iLlega]!.total) - 8} textAnchor="middle" className="fill-text text-[12px] font-semibold">
+          {iLlega >= 0 && (
+            <text x={centro(iLlega)} y={y(barras[iLlega]!.total) - 8} textAnchor="middle" className="fill-text text-[12px] font-semibold" {...halo}>
               Llegás
             </text>
           )}
@@ -165,13 +199,7 @@ export function CaminoMeta({
           <line x1={m.l} x2={ancho - m.r} y1={y(0)} y2={y(0)} stroke="var(--c-border-strong)" />
           {barras.map((p, i) =>
             conEtiqueta.has(i) ? (
-              <text
-                key={p.mes}
-                x={centro(i)}
-                y={alto - 8}
-                textAnchor="middle"
-                className={cn("text-[11px] tabular", i === iFecha || activa === i ? "fill-text font-semibold" : "fill-text-3")}
-              >
+              <text key={p.mes} x={centro(i)} y={alto - 8} textAnchor="middle" className={cn("text-[11px] tabular", activa === i ? "fill-text font-semibold" : "fill-text-3")}>
                 {textos[i]}
               </text>
             ) : null,
@@ -188,8 +216,12 @@ export function CaminoMeta({
             <dl className="mt-1 grid grid-cols-[auto_auto] gap-x-4 gap-y-0.5 tabular">
               <dt className="text-text-2">Pusiste</dt>
               <dd className="text-right text-text">{formatoMonto(mostrada.puesto)}</dd>
-              <dt className="text-text-2">Rindió</dt>
-              <dd className="text-right text-text">{formatoMonto(mostrada.ganancia)}</dd>
+              {conRendimiento && (
+                <>
+                  <dt className="text-text-2">Rindió</dt>
+                  <dd className="text-right text-text">{formatoMonto(mostrada.ganancia)}</dd>
+                </>
+              )}
               <dt className="font-medium text-text">Tenés</dt>
               <dd className="text-right font-medium text-text">{formatoMonto(mostrada.total)}</dd>
               <dt className="text-text-2">Cuesta</dt>
@@ -199,13 +231,16 @@ export function CaminoMeta({
         )}
       </div>
 
+      {/* "Lo que rinde" solo si algo rinde: con la plata quieta (o en dólares guardados) no hay nada azul. */}
       <figcaption className="flex flex-wrap gap-x-5 gap-y-1 text-chico text-text-2">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className="size-3 rounded-[3px] bg-text-3/50" /> Lo que ponés
         </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden className="size-3 rounded-[3px] bg-accent" /> Lo que rinde
-        </span>
+        {conRendimiento && (
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden className="size-3 rounded-[3px] bg-accent" /> Lo que rinde
+          </span>
+        )}
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className="w-5 border-t-2 border-dashed border-text" /> Lo que cuesta la meta
         </span>
@@ -219,7 +254,7 @@ export function CaminoMeta({
             <tr>
               <th scope="col">Mes</th>
               <th scope="col">Lo que pusiste</th>
-              <th scope="col">Lo que rindió</th>
+              {conRendimiento && <th scope="col">Lo que rindió</th>}
               <th scope="col">Lo que tenés</th>
               <th scope="col">Lo que cuesta la meta</th>
             </tr>
@@ -229,7 +264,7 @@ export function CaminoMeta({
               <tr key={p.mes}>
                 <th scope="row">{textos[i]}</th>
                 <td>{formatoMonto(p.puesto)}</td>
-                <td>{formatoMonto(p.ganancia)}</td>
+                {conRendimiento && <td>{formatoMonto(p.ganancia)}</td>}
                 <td>{formatoMonto(p.total)}</td>
                 <td>{formatoMonto(p.objetivo)}</td>
               </tr>

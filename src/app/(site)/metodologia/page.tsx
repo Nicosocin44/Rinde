@@ -483,6 +483,7 @@ Equivalencia en dólares = monto / dólar MEP de hoy (venta)`}</Formula>
           es lo que tendrías hoy si hubieras puesto lo que planeaste todos los meses, a la tasa del plan; si la diferencia es menor al 1 % de la meta, se muestra &quot;Vas al día&quot;. La comparación con la mejor opción de hoy solo aparece si la diferencia es de al menos un
           punto. &quot;¿Dónde rinde más lo que pongas cada mes?&quot; recalcula el plan con la mejor opción de cada tipo y ordena solo por tasa, sin mirar si es afiliado. Los
           vencimientos salen de la fecha en que pusiste la plata más el plazo de la opción. Las metas en dólares no se ajustan por inflación y, salvo que elijas otro, suponen que los dólares no rinden.
+          En &quot;Dónde está tu plata&quot;, cada lugar muestra lo que vale hoy y si rinde; la plata que no rinde (sin invertir o dólares guardados) va junta en una sola fila.
         </p>
       </>
     ),

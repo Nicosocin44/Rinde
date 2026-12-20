@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: sábado 19/12/2026, rendimiento de cada mes en barras en la cartera (rama `cartera-barras`).
+> Escrito para los fundadores. Última actualización: domingo 20/12/2026, Metas: contale tu meta a Rindecito y un gráfico mes a mes (rama `metas-rindecito`).
 
 ## Cómo verlo
 
@@ -13,6 +13,25 @@ Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
 
 ---
+
+## Metas: contale tu meta a Rindecito, un gráfico mes a mes y la respuesta primero (rama `metas-rindecito`, 20/12/2026)
+
+Pedido de Benja (con una captura de /calculadoras/metas): poder escribirle a Rindecito algo como "tengo un viaje a Bariloche en dos meses, tengo tanta plata, ¿cuánto tengo que poner?", mejorar el gráfico y que todo sea más fácil de ver.
+
+- **"Contale tu meta a Rindecito"**, arriba de todo en Metas (con metas guardadas o sin ninguna). Se escribe con las propias palabras y, al mandarla, se abre Rindecito con la pregunta ya enviada. Si la persona no tiene sesión o no es Pro, el panel muestra el aviso de Pro de siempre y la pregunta queda escrita en el campo para cuando pueda. Si ya había una charla abierta, la pregunta se suma a esa (o empieza una nueva si estaba llena). Solo aparece si Pro está encendido (`PRO_ACTIVO`), igual que el botón de Rindecito.
+- **Nueva herramienta de Rindecito, `calcular_meta`** (`lib/rindecito/herramientas.ts`): cuánto cuesta, para cuándo (en meses o un mes, "2027-03") y lo ya juntado. Usa las mismas funciones que la página (`aporteParaLlegar`, `objetivoAjustado`) y los mismos supuestos: la mejor opción sin plazo de hoy y la inflación esperada del REM, ahora en un solo lugar (`lib/metas/supuestos.ts`, lo usan la página y Rindecito). Devuelve cuánto poner por mes guardando la plata sin invertir y cuánto en la mejor opción sin plazo, con su nombre y TEA. En dólares no ajusta por inflación ni supone rendimiento. Si falta cuánto cuesta o para cuándo, Rindecito lo pregunta en vez de inventarlo. Golden tests a mano en `tests/rindecito.test.ts`.
+- **Cada meta muestra primero la respuesta**: "Para llegar en sep 2027, poné **$ 251.607** por mes" y "Con tus $ 250.000 por mes, llegás en **oct 2027**", en números grandes. Después, cómo venís, el gráfico, dónde está tu plata y los movimientos (antes "Dónde está tu plata" iba antes que el plan).
+- **"Vas al día"**: una diferencia contra el plan menor al 1 % de la meta ya no se muestra como atraso (el ejemplo decía "Vas atrasado: −$ 78" sobre una meta de $ 3 M).
+- **El gráfico ahora es de barras, una por mes** (`metas/camino.tsx`): cada barra es lo que tenés ese mes, partida en lo que pusiste (gris) y lo que rindió (acento); la línea punteada es lo que cuesta la meta. Arriba, "Tu fecha" y "Llegás" marcan el mes que elegiste y el mes en que llegás. Al pasar el mouse o tocar una barra, el detalle de ese mes (pusiste, rindió, tenés, cuesta). Con muchos meses, una barra cada tantos (hasta 14 en el celular y 26 en la compu). Las etiquetas del eje ya no se enciman en el celular (antes "ago 2027" y "oct 2027" se pisaban). Para lectores de pantalla, una tabla oculta con los mismos números.
+
+Probado con cuentas falsas en la compu (nada sale de la máquina y no llama a la IA: la respuesta de Rindecito es simulada): sin sesión se abre el aviso de Pro; con Pro la pregunta sale sola y se ve la respuesta; con una charla abierta, se suma a esa. Capturas a 375, 768 y 1440, en claro y oscuro. typecheck, lint, tests y build limpios.
+
+### Decisiones para revisar
+
+- **La caja es de Pro**, como Rindecito. Una persona sin Pro la ve, escribe y se encuentra con el aviso de Pro. La caja lo avisa abajo ("Rindecito es parte de Rinde Pro"). La alternativa sería dejar una pregunta gratis por día solo para metas.
+- **Rindecito compara dos casos**: guardar la plata sin invertir y la opción sin plazo que más rinde hoy (el mismo supuesto de la página). No elige por la persona.
+- **"Vas al día" con menos del 1 % de diferencia.** Se puede subir o bajar (`TOLERANCIA_AL_DIA` en `metas.tsx`).
+- **Si la persona llega tarde, el mes en que llega va en amarillo** (el color de aviso), para que se note.
 
 ## Cartera: rendimiento de cada mes en barras (rama `cartera-barras`, 19/12/2026)
 

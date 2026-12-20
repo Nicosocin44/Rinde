@@ -10,6 +10,7 @@ import {
   resumenMetas,
   vencimientos,
   evaluarMeta,
+  mesesCalendario,
   mesesEntre,
   mesesFraccion,
   mesesParaLlegar,
@@ -38,6 +39,15 @@ describe("metas: piezas", () => {
     expect(mesesEntre("2026-03-01", "2026-01-01")).toBe(0);
     cerca(mesesFraccion("2026-01-01", "2027-01-01"), 12, 10);
     expect(mesesFraccion("2026-03-01", "2026-01-01")).toBe(0);
+  });
+
+  it("meses de calendario con decimales, para ubicar la fecha de la meta en el gráfico", () => {
+    // 20/12 → 17/10: 9 meses hasta el 20/9 y 27 de los 30 días hasta el 20/10.
+    cerca(mesesCalendario("2026-12-20", "2027-10-17"), 9 + 27 / 30, 10);
+    // Dos años justos, con un febrero bisiesto en el medio: 24, no 24,03.
+    expect(mesesCalendario("2026-12-20", "2028-12-20")).toBe(24);
+    expect(mesesCalendario("2026-12-20", "2026-12-20")).toBe(0);
+    expect(mesesCalendario("2026-12-20", "2026-11-01")).toBe(0);
   });
 
   it("crecer: 1.000 a 21 % TEA durante un año = 1.210; a 44 % durante medio año = 1.200", () => {

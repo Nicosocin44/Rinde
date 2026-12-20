@@ -77,6 +77,7 @@ function barra(x: number, w: number, abajo: number, arriba: number, radio: numbe
 export function CaminoMeta({
   puntos,
   mesMeta,
+  etiquetaFecha,
   formatoY,
   formatoMonto,
   etiquetaMes,
@@ -86,6 +87,8 @@ export function CaminoMeta({
   puntos: PuntoCamino[];
   /** Meses (con decimales) desde hoy hasta la fecha de la meta: el 17/10 visto el 20/12 son 9,9. */
   mesMeta: number;
+  /** El mes de la meta, para el eje debajo de "Tu fecha": "oct 2027". */
+  etiquetaFecha: string;
   /** Para el eje: "$ 3 M". */
   formatoY: (v: number) => string;
   /** Para el detalle de cada mes: "$ 3.250.000". */
@@ -103,8 +106,11 @@ export function CaminoMeta({
   const ultima = barras[barras.length - 1]!;
   const maxY = Math.max(...barras.map((p) => Math.max(p.total, p.objetivo, p.puesto)));
   const ticks = ticksLindos(0, maxY, 4).filter((t) => t > 0 && t <= maxY * 1.1);
-  const textoMeta = formatoY(ultima.objetivo);
-  const m = { t: 30, r: margenDerecho([...ticks.map(formatoY), textoMeta]), b: 28, l: 0 };
+  // El valor de la meta al lado de su línea, solo si es pareja (en dólares): en pesos sube con la inflación y el número
+  // del final no es el de arriba, así que va solo "Meta" y el detalle de cada mes al tocar una barra.
+  const pareja = Math.abs(ultima.objetivo - barras[0]!.objetivo) < 0.5;
+  const textoMeta = pareja ? formatoY(ultima.objetivo) : null;
+  const m = { t: 30, r: margenDerecho([...ticks.map(formatoY), textoMeta ?? "Meta"]), b: 28, l: 0 };
   const anchoUtil = Math.max(1, ancho - m.l - m.r);
   const lugar = anchoUtil / barras.length;
   const anchoBarra = Math.min(36, Math.max(4, lugar * 0.64));
@@ -112,16 +118,20 @@ export function CaminoMeta({
   const y = escalaLineal([0, maxY * 1.1], [alto - m.b, m.t]);
   const yMeta = y(ultima.objetivo);
   // Los números del eje que chocarían con el nombre de la meta (dos renglones) no van.
-  const ticksY = ticks.filter((t) => Math.abs(y(t) - yMeta) >= 26);
+  const ticksY = ticks.filter((t) => Math.abs(y(t) - yMeta) >= (textoMeta ? 26 : 16));
   const conRendimiento = barras.some((p) => p.ganancia > 0.5);
 
   // Tu fecha: donde cae entre las barras (el 17/10 va justo antes de la barra del 20/10). Llegás: la primera que alcanza.
   const xFecha = mesMeta > 0 ? posicionDeMes(barras.map((p) => p.mes), barras.map((_, i) => centro(i)), mesMeta) : null;
-  const iCercana = xFecha === null ? -1 : Math.min(barras.length - 1, Math.max(0, Math.round((xFecha - m.l) / lugar - 0.5)));
   const iLlega = barras.findIndex((p) => p.mes > 0 && p.objetivo > 0 && p.total >= p.objetivo);
 
+  // En el eje, debajo de la línea de tu fecha, va el mes de la meta (primero, así le gana el lugar a la barra de al lado).
   const textos = barras.map((p) => (p.mes === 0 ? "Hoy" : etiquetaMes(p.mes)));
-  const conEtiqueta = new Set(etiquetasDelEje(barras.map((_, i) => centro(i)), textos, [0, barras.length - 1, iCercana]));
+  const centros = barras.map((_, i) => centro(i));
+  const iFecha = xFecha === null ? -1 : barras.length;
+  const conEtiqueta = new Set(
+    etiquetasDelEje(xFecha === null ? centros : [...centros, xFecha], xFecha === null ? textos : [...textos, etiquetaFecha], [iFecha, 0, barras.length - 1]),
+  );
 
   // La línea de lo que cuesta va de borde a borde, pasando por el centro de cada barra.
   const linea = [`M${m.l},${y(barras[0]!.objetivo)}`, ...barras.map((p, i) => `L${centro(i)},${y(p.objetivo)}`), `L${m.l + anchoUtil},${yMeta}`].join("");
@@ -183,12 +193,14 @@ export function CaminoMeta({
 
           <path d={linea} fill="none" stroke="var(--c-text)" strokeWidth={1.75} strokeDasharray="5 4" strokeLinejoin="round" />
           {/* El nombre de la meta, a la derecha de su línea: no hace falta ir a la leyenda. */}
-          <text x={ancho - m.r + 10} y={yMeta - 4} className="fill-text-2 text-[11px] font-medium">
+          <text x={ancho - m.r + 10} y={textoMeta ? yMeta - 4 : yMeta} dy={textoMeta ? 0 : "0.32em"} className="fill-text-2 text-[11px] font-medium">
             Meta
           </text>
-          <text x={ancho - m.r + 10} y={yMeta + 10} className="fill-text text-[11px] font-semibold tabular">
-            {textoMeta}
-          </text>
+          {textoMeta && (
+            <text x={ancho - m.r + 10} y={yMeta + 10} className="fill-text text-[11px] font-semibold tabular">
+              {textoMeta}
+            </text>
+          )}
 
           {iLlega >= 0 && (
             <text x={centro(iLlega)} y={y(barras[iLlega]!.total) - 8} textAnchor="middle" className="fill-text text-[12px] font-semibold" {...halo}>
@@ -203,6 +215,11 @@ export function CaminoMeta({
                 {textos[i]}
               </text>
             ) : null,
+          )}
+          {xFecha !== null && conEtiqueta.has(iFecha) && (
+            <text x={xFecha} y={alto - 8} textAnchor="middle" className="fill-text text-[11px] font-semibold tabular" {...halo}>
+              {etiquetaFecha}
+            </text>
           )}
         </svg>
 

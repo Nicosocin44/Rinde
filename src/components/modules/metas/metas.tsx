@@ -21,7 +21,7 @@ import {
   evaluarMeta,
   hitosMeta,
   hoyAR,
-  mesesFraccion,
+  mesesCalendario,
   nivelEnFecha,
   rendimientoReal,
   resumenMetas,
@@ -379,7 +379,7 @@ function TarjetaMeta({
   // Camino: con lo que planeó poner por mes (o, si no dijo, con lo necesario para llegar en fecha).
   const aportePlan = meta.aporteMensual > 0 ? meta.aporteMensual : e.aporteNecesario;
   // Hasta la fecha de la meta con decimales: el 17/10 visto el 20/12 son 9,9 meses, y el gráfico llega hasta la barra de octubre.
-  const hastaFecha = mesesFraccion(hoy, meta.fechaObjetivo);
+  const hastaFecha = mesesCalendario(hoy, meta.fechaObjetivo);
   const base = Math.max(1, Math.ceil(hastaFecha));
   const horizonte = aportePlan > 0 && e.mesesConTuAporte !== null ? Math.min(Math.max(base, e.mesesConTuAporte), base * 2 + 6) : base;
   const camino = e.cumplida
@@ -609,6 +609,7 @@ function TarjetaMeta({
           <CaminoMeta
             puntos={camino}
             mesMeta={hastaFecha}
+            etiquetaFecha={mesAnio(meta.fechaObjetivo)}
             formatoY={(v) => pesosCompacto(v, simbolo(meta.moneda))}
             formatoMonto={$}
             etiquetaMes={(n) => mesAnio(sumarMeses(hoy, n))}

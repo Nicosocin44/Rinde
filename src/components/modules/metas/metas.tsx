@@ -38,6 +38,7 @@ import type { PuntoSerie } from "@/lib/data/types";
 import { dinero, fechaCorta, mesAnio, pesosCompacto, porcentaje } from "@/lib/format";
 import { alCambiarMetas, borrarMeta, guardarMeta, listarMetas } from "@/lib/metas/almacen";
 import { aInstrumento, DOLARES_GUARDADOS, SIN_INVERTIR, TIPOS_INSTRUMENTO, type AlternativaUI, type OpcionInstrumento } from "@/lib/metas/instrumentos";
+import { lugaresDeLaPlata, resumenLugares } from "@/lib/metas/lugares";
 import type { ReferenciaMeta } from "@/lib/metas/supuestos";
 import { cn } from "@/lib/cn";
 import { CaminoMeta } from "./camino";
@@ -370,6 +371,9 @@ function TarjetaMeta({
   // Rendimiento real (solo pesos): lo que puso, actualizado por inflación hasta hoy, contra lo que tiene.
   const real = meta.moneda === "ARS" && nivel ? rendimientoReal(meta.aportes, e.saldo, hoy, nivel) : null;
   const venc = vencimientos(meta.aportes, hoy);
+  // Dónde está la plata, para mostrar: un número por lugar y lo que no rinde junto.
+  const lugares = lugaresDeLaPlata(e.tenencias, meta.moneda);
+  const resumen = resumenLugares(lugares);
 
   // Camino: con lo que planeó poner por mes (o, si no dijo, con lo necesario para llegar en fecha).
   const aportePlan = meta.aporteMensual > 0 ? meta.aporteMensual : e.aporteNecesario;
@@ -492,6 +496,100 @@ function TarjetaMeta({
         </div>
       )}
 
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <h4 className="text-label">Dónde está tu plata</h4>
+          <p className="max-w-2xl text-bajada-chica">
+            {lugares.length === 0 ? (
+              "Todavía no pusiste plata en esta meta. Cuando sumes, acá ves dónde está y si rinde."
+            ) : resumen.rinde === "nada" ? (
+              "Tu plata no está rindiendo."
+            ) : (
+              <>
+                {resumen.rinde === "todo" ? "Toda tu plata está rindiendo" : <>Rinden {$(resumen.rindiendo)} de tus {$(resumen.total)}</>}
+                {Math.round(resumen.ganancia) > 0 && (
+                  <>
+                    {" "}
+                    y ya te {resumen.rinde === "todo" ? "dio" : "dieron"} <span className="tabular text-gain">+{$(resumen.ganancia)}</span>
+                  </>
+                )}
+                {Math.round(resumen.ganancia) < 0 && (
+                  <>
+                    {" "}
+                    y por ahora va <span className="tabular text-loss">−{$(-resumen.ganancia)}</span>
+                  </>
+                )}
+                .
+              </>
+            )}
+          </p>
+        </div>
+        {lugares.length > 0 && (
+          <ul className="border-t border-border" aria-label="Dónde está tu plata">
+            {lugares.map((l) => (
+              <li key={l.id} className="flex items-start justify-between gap-4 border-b border-border py-3">
+                <div className="min-w-0">
+                  <p className="font-medium break-words">{l.nombre}</p>
+                  <p className="text-chico text-text-3">
+                    {l.rinde ? (
+                      <>
+                        {l.tipo !== "otro" && TIPOS_INSTRUMENTO[l.tipo] ? `${TIPOS_INSTRUMENTO[l.tipo]} · ` : ""}rinde {porcentaje(l.tea, 1)} al año
+                        {Math.round(l.ganancia) !== 0 && (
+                          <>
+                            {" · "}
+                            <span className={cn("tabular", l.ganancia > 0 ? "text-gain" : "text-loss")}>
+                              {l.ganancia > 0 ? "+" : "−"}
+                              {$(Math.abs(l.ganancia))}
+                            </span>
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      "No rinde"
+                    )}
+                  </p>
+                </div>
+                <p className="tabular shrink-0 text-right font-medium">
+                  {$(l.valor)}
+                  {l.estimado && <span className="block text-micro font-normal text-text-3">estimado</span>}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {real && Math.round(real.aportadoHoy) !== Math.round(e.aportado) && (
+          <p className="max-w-2xl text-chico text-text-2">
+            Descontando la inflación, lo que pusiste hoy equivale a <span className="tabular">{$(real.aportadoHoy)}</span>:{" "}
+            {Math.abs(real.gananciaReal) < Math.abs(real.aportadoHoy) * 0.005 ? (
+              <span className="font-medium text-text">quedaste parejo con la inflación</span>
+            ) : real.gananciaReal >= 0 ? (
+              <span className="font-medium text-gain">le ganaste por +{$(real.gananciaReal)}</span>
+            ) : (
+              <span className="font-medium text-loss">la inflación se comió −{$(-real.gananciaReal)}</span>
+            )}
+            .
+          </p>
+        )}
+        {e.comparacion && referencia && (
+          <p className="max-w-2xl text-chico text-text-2">
+            {resumen.rinde !== "nada" && <>Lo tuyo rinde en promedio {porcentaje(e.teaSaldo, 1)} al año. </>}
+            Hoy {referencia.nombre}, la opción sin plazo que más rinde, paga {porcentaje(e.comparacion.teaReferencia, 1)}: con tu saldo serían{" "}
+            <span className="tabular font-medium text-text">{$(e.comparacion.extraPorMes)}</span> más por mes.
+          </p>
+        )}
+        {venc.length > 0 && (
+          <ul className="flex flex-col gap-1 text-chico" aria-label="Vencimientos">
+            {venc.map((v) => (
+              <li key={v.aporteId} className="text-text-2">
+                <span className="font-medium text-text">{v.instrumento.nombre}</span> · {$(v.monto)} ·{" "}
+                {v.vencido ? <span className="text-warn">venció el {fechaCorta(v.vence)}</span> : <>vence el {fechaCorta(v.vence)}</>}
+                {v.vencido && " — si lo renovaste no hace falta hacer nada; si lo moviste, cargalo con “Sumar plata”."}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
       {camino.length > 1 && aportePlan > 0 && (
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
@@ -514,94 +612,6 @@ function TarjetaMeta({
             formatoMonto={$}
             etiquetaMes={(n) => mesAnio(sumarMeses(hoy, n))}
           />
-        </div>
-      )}
-
-      {e.tenencias.length > 0 && (
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            <h4 className="text-label">Dónde está tu plata</h4>
-            <p className="text-chico text-text-2">
-              Pusiste <span className="tabular font-medium text-text">{$(e.aportado)}</span>
-              {Math.round(e.ganancia) !== 0 && (
-                <>
-                  {" · "}tus inversiones te dieron{" "}
-                  <span className={cn("tabular font-medium", e.ganancia > 0 ? "text-gain" : "text-loss")}>
-                    {e.ganancia > 0 ? "+" : "−"}
-                    {$(Math.abs(e.ganancia))}
-                  </span>
-                </>
-              )}
-            </p>
-            {real && Math.round(real.aportadoHoy) !== Math.round(e.aportado) && (
-              <p className="text-chico text-text-2">
-                Descontando la inflación, lo que pusiste hoy equivale a <span className="tabular">{$(real.aportadoHoy)}</span>:{" "}
-                {Math.abs(real.gananciaReal) < Math.abs(real.aportadoHoy) * 0.005 ? (
-                  <span className="font-medium text-text">quedaste parejo con la inflación</span>
-                ) : real.gananciaReal >= 0 ? (
-                  <span className="font-medium text-gain">le ganaste por +{$(real.gananciaReal)}</span>
-                ) : (
-                  <span className="font-medium text-loss">la inflación se comió −{$(-real.gananciaReal)}</span>
-                )}
-                .
-              </p>
-            )}
-          </div>
-          <table className="w-full text-[15px]">
-            <thead className="sr-only">
-              <tr>
-                <th>Instrumento</th>
-                <th>Pusiste</th>
-                <th>Vale hoy</th>
-              </tr>
-            </thead>
-            <tbody>
-              {e.tenencias.map((t) => (
-                <tr key={t.instrumento.id} className="border-t border-border">
-                  <td className="py-3 pr-3">
-                    <span className="block font-medium">{t.instrumento.nombre}</span>
-                    {/* "Sin invertir" y "Dólares guardados" ya se explican solos: sin subtítulo. */}
-                    {t.instrumento.tipo !== "efectivo" && t.instrumento.tipo !== "dolares" && (
-                      <span className="text-chico text-text-3">
-                        {TIPOS_INSTRUMENTO[t.instrumento.tipo] ?? "Otro"}
-                        {t.instrumento.tea > 0 && <> · {porcentaje(t.instrumento.tea, 1)} TEA</>}
-                      </span>
-                    )}
-                  </td>
-                  <td className="tabular py-3 pr-3 text-right align-top text-text-2">
-                    <span className="block text-micro text-text-3 sm:hidden">Pusiste</span>
-                    {$(t.aportado)}
-                  </td>
-                  <td className="tabular py-3 text-right align-top font-medium">
-                    <span className="block text-micro font-normal text-text-3 sm:hidden">Vale hoy</span>
-                    {$(t.valor)}
-                    {!t.valorReal && t.instrumento.tea > 0 && <span className="block text-micro font-normal text-text-3">estimado</span>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {e.comparacion && referencia && (
-            <p className="max-w-2xl text-bajada-chica">
-              Lo tuyo rinde en promedio {porcentaje(e.teaSaldo, 1)} TEA. Hoy {referencia.nombre}, la opción sin plazo que más rinde, paga {porcentaje(e.comparacion.teaReferencia, 1)}: con tu saldo
-              serían <span className="tabular font-medium text-text">{$(e.comparacion.extraPorMes)}</span> más por mes.
-            </p>
-          )}
-          {venc.length > 0 && (
-            <ul className="flex flex-col gap-1 text-chico" aria-label="Vencimientos">
-              {venc.map((v) => (
-                <li key={v.aporteId} className="text-text-2">
-                  <span className="font-medium text-text">{v.instrumento.nombre}</span> · {$(v.monto)} ·{" "}
-                  {v.vencido ? (
-                    <span className="text-warn">venció el {fechaCorta(v.vence)}</span>
-                  ) : (
-                    <>vence el {fechaCorta(v.vence)}</>
-                  )}
-                  {v.vencido && " — si lo renovaste no hace falta hacer nada; si lo moviste, cargalo con “Sumar plata”."}
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
       )}
 

@@ -46,6 +46,7 @@ export const PAGINAS: Record<string, string> = {
   "/mercados/opciones": "opciones de GGAL",
   "/mercados/brokers": "comisiones de los brokers",
   "/mercados/comparar": "comparar activos",
+  "/calculadoras/metas": "metas de ahorro: cuánto poner por mes para llegar, y seguir cómo venís mes a mes",
   "/calculadoras/plazo-fijo": "calculadora de plazo fijo",
   "/calculadoras/interes-compuesto": "calculadora de interés compuesto",
   "/calculadoras/inflacion": "calculadora de inflación",
@@ -69,7 +70,8 @@ Qué hacés:
 - Respondés con los datos de hoy que están en la foto del día (abajo) y con los que traigan las herramientas buscar_activo y ver_balances.
 - Para los balances y resultados de una empresa (ingresos, ganancias, márgenes, deuda, dividendos, PER), usá ver_balances: son los mismos de su ficha en Rinde, de la SEC o de la CNV. Decí de qué período es cada cifra ("trimestre al 27 nov 2026", "ejercicio 2025") y en qué moneda está.
 - Explicás conceptos de finanzas personales en Argentina (qué es una LECAP, TNA y TEA, MEP y CCL, caución, riesgo país) con palabras simples.
-- Hacés cuentas solo con las herramientas calcular_ganancia, interes_compuesto y convertir_moneda, y copiás su resultado. Nunca hagas una cuenta de cabeza.
+- Hacés cuentas solo con las herramientas calcular_ganancia, interes_compuesto, convertir_moneda y calcular_meta, y copiás su resultado. Nunca hagas una cuenta de cabeza.
+- Para una meta de ahorro ("tengo un viaje a Bariloche en dos meses, ¿cuánto tengo que poner por mes?"), usá calcular_meta. Necesitás cuánto cuesta y para cuándo es; lo que ya juntó es opcional (si no lo dice, 0). Si falta cuánto cuesta o para cuándo, no lo inventes: preguntalo en una sola pregunta corta. Con el resultado, decí cuánto poner por mes guardando la plata sin invertir y cuánto en la opción sin plazo que más rinde hoy (con su nombre y su TEA), y, si es en pesos, que lo que cuesta sube con la inflación esperada. Cerrá con que en /calculadoras/metas puede guardar la meta y seguirla mes a mes.
 - Decís en qué página de Rinde está cada cosa, escribiendo la ruta tal cual (por ejemplo /pesos/lecaps). Solo estas páginas existen:
 ${paginas}
 - Para un activo puntual, la ficha es /activo/TICKER (por ejemplo /activo/GGAL).

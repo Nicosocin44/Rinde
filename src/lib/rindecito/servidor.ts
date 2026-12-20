@@ -1,6 +1,6 @@
 import { CEDEARS } from "@data/ar/mercados";
 import { textoEstado } from "@/components/ui/estado-dato";
-import { precioParaValuar, valuar } from "@/lib/calculos";
+import { hoyAR, precioParaValuar, valuar } from "@/lib/calculos";
 import * as d912 from "@/lib/data/adapters/data912";
 import { normalizarTicker, tipoDeActivo } from "@/lib/data/servicios/activo";
 import { cargarVariacionesPeriodo } from "@/lib/data/servicios/variaciones";
@@ -8,7 +8,8 @@ import { obtenerBalances, obtenerBonos, obtenerCotizaciones, obtenerCripto, obte
 import { delta, fechaCorta, numero, pesos, porcentaje } from "@/lib/format";
 import { balancesParaRindecito } from "./balances";
 import { armarFoto } from "./foto";
-import { ESQUEMAS, calcularGanancia, convertirMoneda, interesCompuesto, type NombreHerramienta } from "./herramientas";
+import { supuestosMeta } from "@/lib/metas/supuestos";
+import { ESQUEMAS, calcularGanancia, calcularMeta, convertirMoneda, interesCompuesto, type NombreHerramienta } from "./herramientas";
 
 /**
  * Lo que Rindecito necesita del servidor: la foto del día (memorizada unos minutos, así cada pregunta no vuelve a
@@ -173,6 +174,12 @@ export async function ejecutar(nombre: NombreHerramienta, entrada: unknown): Pro
         const e = ESQUEMAS.convertir_moneda.parse(entrada);
         const cot = await seguro(obtenerCotizaciones());
         salida = convertirMoneda(e, cot?.ok ? cot.data.find((c) => c.id === e.dolar) : undefined);
+        break;
+      }
+      case "calcular_meta": {
+        const e = ESQUEMAS.calcular_meta.parse(entrada);
+        const [p, m] = await Promise.all([seguro(obtenerPesos()), seguro(obtenerMacro())]);
+        salida = calcularMeta(e, supuestosMeta(p?.ok ? p.data.opciones : null, m?.ok ? m.data.rem?.proximos12m : null), hoyAR());
         break;
       }
     }

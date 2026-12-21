@@ -675,6 +675,24 @@ Revisamos el sitio como lo recorre Google: las 197 páginas del mapa abren bien 
 - Los precios se actualizan cada 30 segundos en vez de 15 (la Lista, punto 20, decía 15). Con data912 renovando cada 30 no se pierde nada, pero el destello verde o rojo aparece la mitad de veces.
 - **Igual conviene pasar a Vercel Pro:** el sitio ya está cerca del tope de este mes y el consumo crece con las visitas. En Pro, si se pasa, se cobra la diferencia en vez de pausar el sitio.
 
+## El historial de tasas ya no pierde días y suma a Mercado Pago (rama `guardado-tasas`, 17/12/2026)
+
+> Faltaban el 1 y el 14 de diciembre, y la tasa de Mercado Pago no se guardaba.
+
+- **Por qué se perdían:** GitHub no cumple los horarios. El guardado diario de las 17:41 corría entre 1 y 18 horas tarde, y si llegaba pasadas las 11 del día siguiente, la rueda quedaba sin foto. El que pedíamos "cada hora" corría entre una y tres veces por día.
+- **Un solo trabajo con más horarios:** `tasas-diarias.yml` guarda tasas, caución y opciones cada vez que corre. Está pedido cada hora y, además, en cinco horarios después del cierre. Reemplaza a `caucion-diaria.yml`.
+- **Cada corrida completa la foto, parte por parte.** Si una fuente falla, no borra lo que ya estaba. Antes, una segunda corrida con una falla lo habría borrado.
+- **Si una fuente tarda, se prueba hasta tres veces.** El 17/12 BYMA tardó más de 20 segundos y esa corrida se perdió entera.
+- **Se suman 19 fondos money market** (Mercado Fondo, Ualintec, Cocos, Balanz y otros), con la misma tasa que muestra la web y el valor de la cuotaparte. Arranca en la rueda del 16/12.
+- **La caución tiene historial por día:** `data/historico/caucion/AAAA-MM.json`, con la tasa, la última operación y el monto de cada plazo. Rescaté de git cuatro ruedas: 15 y 16 de diciembre completas, 11 y 14 hasta media mañana. Cada una dice hasta qué hora llega.
+- **Metodología** decía que buscamos la caución cada hora; ahora dice varias veces por día.
+- **Probado** con las fuentes reales en una carpeta aparte: la segunda corrida no cambia nada. Más 15 tests.
+
+### Para revisar
+- **El 1 y el 14 de diciembre no se recuperan** en plazo fijo y billeteras: nadie publica esas tasas hacia atrás.
+- **GitHub sigue decidiendo cuándo corre.** Esto da muchas más oportunidades, pero no garantiza la hora. Conviene mirar en una semana si falta algún día. Si falta, el paso siguiente es que lo dispare Vercel, que sí es puntual: necesita una clave de GitHub que tiene que crear Nico.
+- **Puede haber más publicaciones automáticas por día,** porque cada dato nuevo se sube a `main`.
+
 ## La caución se busca cada hora (rama `caucion-cada-hora`, 11/12/2026)
 
 > Después del arreglo del 06/12, la caución tenía que guardarse sola cada día hábil a las 16:17. No se guardó ninguna rueda: `data/historico/caucion/byma.json` seguía vacío el viernes 11/12.

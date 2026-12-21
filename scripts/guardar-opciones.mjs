@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Guarda el cierre de las opciones del día para armar el historial de primas, que data912 no publica para las opciones
- * locales. Lo corre GitHub Actions cada día hábil después del cierre (.github/workflows/tasas-diarias.yml) y se puede
- * correr a mano: `node scripts/guardar-opciones.mjs`.
+ * locales. Lo corre GitHub Actions varias veces por día (.github/workflows/tasas-diarias.yml) y se puede correr a mano:
+ * `node scripts/guardar-opciones.mjs`.
  *
  * Escribe data/historico/opciones/AAAA-MM.json:
  *   { "AAAA-MM-DD": { "GGAL": { "precio": 4715, "series": { "GFGC5400DI": [compra, venta, último, volumen] } } } }
@@ -14,6 +14,7 @@
  */
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { pedirJson } from "./pedir.mjs";
 import { cargarFeriados, debeGuardarFoto, fechaDeLaRueda, ruedaAbierta } from "./rueda.mjs";
 
 const BASE = "https://data912.com";
@@ -21,11 +22,7 @@ const CARPETA = join(process.cwd(), "data", "historico", "opciones");
 /** Subyacente → prefijo de sus opciones. Igual que data/ar/opciones.ts: si se suma uno ahí, sumarlo acá. */
 const SUBYACENTES = { GGAL: "GFG" };
 
-async function traer(ruta) {
-  const r = await fetch(`${BASE}/${ruta}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(20_000) });
-  if (!r.ok) throw new Error(`${ruta} respondió ${r.status}`);
-  return r.json();
-}
+const traer = (ruta) => pedirJson(`${BASE}/${ruta}`);
 
 /** Precio válido o null, con tres decimales como máximo. */
 const precio = (x) => (typeof x === "number" && Number.isFinite(x) && x > 0 ? Math.round(x * 1000) / 1000 : null);

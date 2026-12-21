@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: sábado 19/12/2026, rendimiento de cada mes en barras en la cartera (rama `cartera-barras`).
+> Escrito para los fundadores. Última actualización: domingo 20/12/2026, Metas: el detalle de cada meta, más simple (rama `metas-detalle`, sobre `metas-rindecito`).
 
 ## Cómo verlo
 
@@ -11,6 +11,160 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Metas: el detalle de cada meta, más simple (rama `metas-detalle`, 20/12/2026)
+
+Pedido de Benja, con una captura de una meta en dólares: el gráfico y la parte de abajo de cada meta eran difíciles de leer. Primero se buscó la causa de cada problema y después se cambió. Esta rama sale de `metas-rindecito`, que va antes.
+
+- **Lo que no era un error:** la página no se corría a la derecha en ningún ancho (medido a 360, 768, 1024, 1192, 1440 y 1788 px), y las barras sí crecían. Los montos y botones cortados de la captura eran el recorte de la imagen.
+- **El gráfico dice qué es cada cosa.** La línea de la meta lleva su nombre a la derecha ("Meta US$ 800"; en pesos solo "Meta", porque sube con la inflación). Debajo de "Tu fecha" va el mes de la meta en negrita. Antes, una meta del 17/10 se marcaba en la barra de septiembre, y con una barra cada tantos meses podía decir el mes siguiente. "Lo que rinde" sale de la leyenda si nada rinde (antes había un azul en la leyenda y ninguno en el gráfico). Los números del eje entran siempre: en dólares, "US$ 800" se cortaba en el celular.
+- **"Dónde está tu plata", con un número por lugar.** Muestra lo que vale hoy y, abajo, "Rinde 26 % al año · +$ 4.841" o "No rinde". Antes eran dos columnas sin título ("Pusiste" y "Vale hoy") que daban lo mismo cuando la plata no rinde. Lo que no rinde (sin invertir y dólares guardados) va en una sola fila: en una meta en dólares eran dos filas iguales para la persona. Arriba hay una frase: "Tu plata no está rindiendo", "Toda tu plata está rindiendo y ya te dio +$ X" o "Rinden $ X de tus $ Y". Ahora va antes del gráfico.
+- **Movimientos, plegados y con año:** "Movimientos (2) →" se abre al tocarlo, porque con pocos movimientos repetía lo de arriba. La fecha lleva el año ("17 nov 2026") y va debajo del nombre.
+- **Meta cumplida:** "Llegaste a la meta", dónde está la plata y los movimientos plegados; sin gráfico.
+
+Probado con seis metas cargadas a mano, en 360, 375, 768 y 1440 px, en claro y oscuro: nueva sin plata, una sola carga, varias cargas en fondos, plazo fijo y sin invertir (con un retiro), plata que no rinde, cumplida, y la de la captura de Benja. En ninguna la página se corre a la derecha ni se corta un texto del gráfico. Tests nuevos: `tests/metas-lugares.test.ts`, `tests/metas-camino.test.ts` y `mesesCalendario` en `tests/metas.test.ts`.
+
+### Decisiones para revisar
+
+- **En pesos, la línea de la meta dice solo "Meta", sin el número,** porque sube con la inflación y el valor del final no es el de arriba. El número de cada mes aparece al tocar una barra.
+- **Los movimientos arrancan plegados.** Si se prefiere verlos abiertos cuando son muchos, es un cambio chico.
+- **Si el gráfico se corta antes de que llegues** (pasa cuando con lo que ponés tardarías mucho más que tu fecha), no aparece "Llegás". El mes en que llegás ya está arriba, en grande. Esto no cambió.
+
+## Metas: contale tu meta a Rindecito, un gráfico mes a mes y la respuesta primero (rama `metas-rindecito`, 20/12/2026)
+
+Pedido de Benja (con una captura de /calculadoras/metas): poder escribirle a Rindecito algo como "tengo un viaje a Bariloche en dos meses, tengo tanta plata, ¿cuánto tengo que poner?", mejorar el gráfico y que todo sea más fácil de ver.
+
+- **"Contale tu meta a Rindecito"**, arriba de todo en Metas (con metas guardadas o sin ninguna). Se escribe con las propias palabras y, al mandarla, se abre Rindecito con la pregunta ya enviada. Si la persona no tiene sesión o no es Pro, el panel muestra el aviso de Pro de siempre y la pregunta queda escrita en el campo para cuando pueda. Si ya había una charla abierta, la pregunta se suma a esa (o empieza una nueva si estaba llena). Solo aparece si Pro está encendido (`PRO_ACTIVO`), igual que el botón de Rindecito.
+- **Nueva herramienta de Rindecito, `calcular_meta`** (`lib/rindecito/herramientas.ts`): cuánto cuesta, para cuándo (en meses o un mes, "2027-03") y lo ya juntado. Usa las mismas funciones que la página (`aporteParaLlegar`, `objetivoAjustado`) y los mismos supuestos: la mejor opción sin plazo de hoy y la inflación esperada del REM, ahora en un solo lugar (`lib/metas/supuestos.ts`, lo usan la página y Rindecito). Devuelve cuánto poner por mes guardando la plata sin invertir y cuánto en la mejor opción sin plazo, con su nombre y TEA. En dólares no ajusta por inflación ni supone rendimiento. Si falta cuánto cuesta o para cuándo, Rindecito lo pregunta en vez de inventarlo. Golden tests a mano en `tests/rindecito.test.ts`.
+- **Cada meta muestra primero la respuesta**: "Para llegar en sep 2027, poné **$ 251.607** por mes" y "Con tus $ 250.000 por mes, llegás en **oct 2027**", en números grandes. Después, cómo venís, el gráfico, dónde está tu plata y los movimientos (antes "Dónde está tu plata" iba antes que el plan).
+- **"Vas al día"**: una diferencia contra el plan menor al 1 % de la meta ya no se muestra como atraso (el ejemplo decía "Vas atrasado: −$ 78" sobre una meta de $ 3 M).
+- **El gráfico ahora es de barras, una por mes** (`metas/camino.tsx`): cada barra es lo que tenés ese mes, partida en lo que pusiste (gris) y lo que rindió (acento); la línea punteada es lo que cuesta la meta. Arriba, "Tu fecha" y "Llegás" marcan el mes que elegiste y el mes en que llegás. Al pasar el mouse o tocar una barra, el detalle de ese mes (pusiste, rindió, tenés, cuesta). Con muchos meses, una barra cada tantos (hasta 14 en el celular y 26 en la compu). Las etiquetas del eje ya no se enciman en el celular (antes "ago 2027" y "oct 2027" se pisaban). Para lectores de pantalla, una tabla oculta con los mismos números.
+
+Probado con cuentas falsas en la compu (nada sale de la máquina y no llama a la IA: la respuesta de Rindecito es simulada): sin sesión se abre el aviso de Pro; con Pro la pregunta sale sola y se ve la respuesta; con una charla abierta, se suma a esa. Capturas a 375, 768 y 1440, en claro y oscuro. typecheck, lint, tests y build limpios.
+
+### Decisiones para revisar
+
+- **La caja es de Pro**, como Rindecito. Una persona sin Pro la ve, escribe y se encuentra con el aviso de Pro. La caja lo avisa abajo ("Rindecito es parte de Rinde Pro"). La alternativa sería dejar una pregunta gratis por día solo para metas.
+- **Rindecito compara dos casos**: guardar la plata sin invertir y la opción sin plazo que más rinde hoy (el mismo supuesto de la página). No elige por la persona.
+- **"Vas al día" con menos del 1 % de diferencia.** Se puede subir o bajar (`TOLERANCIA_AL_DIA` en `metas.tsx`).
+- **Si la persona llega tarde, el mes en que llega va en amarillo** (el color de aviso), para que se note.
+
+---
+
+## Publicar en Instagram por la API: la conexión de @donde.rinde y el dólar del día (rama `instagram-api`, 20/12/2026)
+
+> Benja: "Dale, armá la conexión de Instagram."
+
+- **Qué es:** la cuenta de Instagram le da permiso a la app de Rinde una vez (Business Login for Instagram, sin página de Facebook). Instagram la devuelve a `/api/instagram/callback` con un código. El servidor lo cambia por un permiso de 1 hora y ese, por uno de 60 días. El permiso queda en la tabla `instagram_conexion`, que solo lee el servidor.
+- **Renovación:** una tarea programada (`vercel.json` → `instagram-renovar`, los lunes a las 9) renueva el permiso cuando le quedan menos de 45 días. Así, aunque falle una semana, no vence.
+- **Dónde se usa:** en `/admin/instagram`, una página interna como `/admin/x`, con los mismos mails de `ADMIN_EMAILS`. Tiene:
+  - el botón "Conectar @donde.rinde";
+  - el estado ("Conectada como @donde.rinde, desde el 20 dic. El permiso vence el 18 feb 2027 y se renueva solo");
+  - **el dólar de hoy**: la vista previa de la placa y el texto sugerido, que se puede editar. Cuenta hasta 2.200 caracteres y pide confirmar antes de publicar.
+- **La placa:** JPEG de 1080 × 1350 (el vertical del feed), con el mismo diseño que las imágenes para compartir. Muestra:
+  - el MEP grande y la brecha con el oficial;
+  - abajo, el oficial, el blue y el cripto;
+  - la fecha del dato y "No es una recomendación de inversión".
+
+  La sirve `/api/instagram/imagen/dolar`, que es pública porque Instagram la baja de ahí al publicar. Solo muestra datos que ya están en el sitio. robots.txt la deja abierta: el resto de `/api/` sigue cerrado.
+- **El texto sugerido:**
+  - el MEP, el oficial, el blue y el cripto;
+  - la brecha;
+  - dónde sale más barato comprar: el primero del ranking por precio, sin mirar acuerdos;
+  - "el ranking completo está en el link de la bio" (en Instagram los links del texto no se pueden tocar);
+  - el aviso y cinco hashtags.
+- **Al publicar**, la imagen se arma de nuevo con el dato de ese momento. Instagram la baja, la procesa y la publica, y la página muestra el link al post.
+- **Seguridad:**
+  - Igual que en X: la cookie con el `state` es lo único que permite guardar el permiso, y solo la reciben los del equipo.
+  - Si se autoriza una cuenta que no es @donde.rinde, no se guarda nada.
+  - Para sacarle el permiso del todo a la app, se quita desde Instagram (Configuración → Apps y sitios web).
+- **Lo común con X:** quién es del equipo, las respuestas de las rutas y el acceso al panel pasaron a `src/lib/admin` y a `src/components/modules/admin/panel.tsx`. X funciona igual.
+- **Arreglos de paso:**
+  - Los errores de los dos paneles ahora salen en rojo (usaban un color que no existe).
+  - En las imágenes verticales, los nombres de las filas tienen una columna fija y los montos quedan alineados.
+- **Dependencia nueva:** `sharp`, para pasar la imagen de PNG a JPEG (Instagram no acepta PNG). Ya venía instalada con Next; ahora queda declarada.
+- **Tests:** `tests/instagram.test.ts` cubre:
+  - el link para autorizar y el código con `#_`;
+  - el token corto y el largo, con y sin envoltorio;
+  - la cuenta, y cuándo renovar;
+  - los límites del texto (2.200 caracteres, 30 hashtags, 20 menciones) y los errores de Instagram;
+  - la placa y el texto del dólar.
+- **Pruebas en local:**
+  - La imagen sale en JPEG de 1080 × 1350, sRGB.
+  - Sin sesión, las rutas responden 401.
+  - La vuelta de Instagram sin cookie o cancelada termina en el aviso que corresponde.
+  - Las pantallas se probaron con la sesión y las respuestas simuladas (la placa, con datos reales), a 375, 768 y 1440, en claro y oscuro, junto con el flujo de publicar y el de conectar.
+
+### Para encenderlo
+
+1. Pasar @donde.rinde a cuenta profesional (en la app: Configuración → Tipo de cuenta y herramientas → Cambiar a cuenta profesional → Empresa o Creador).
+2. En developers.facebook.com crear una app de tipo "Empresa", sumarle el producto **Instagram** → "API setup with Instagram login" y agregar @donde.rinde como cuenta de prueba (con eso alcanza para publicar en la cuenta propia, sin revisión de Meta).
+3. En "Business login settings", cargar la URL de devolución `https://www.donderinde.com.ar/api/instagram/callback`.
+4. Correr `pnpm db:migrar` (crea `instagram_conexion`).
+5. En Vercel cargar `INSTAGRAM_APP_ID` e `INSTAGRAM_APP_SECRET` (los de Instagram, no los de la app de Meta) y volver a publicar el sitio.
+6. Entrar a Instagram con @donde.rinde, abrir `www.donderinde.com.ar/admin/instagram` con la cuenta de Rinde y tocar "Conectar @donde.rinde".
+
+### Decisiones para revisar
+
+- **Publicar a mano** desde `/admin/instagram`, con el texto revisado por alguien del equipo. Lo siguiente sería publicar solo (por ejemplo, el dólar al cierre de cada día hábil) y sumar más plantillas.
+- **El MEP como dólar principal** de la placa, porque es el que más se mira para ahorrar. El oficial, el blue y el cripto van abajo, chicos.
+- **Los hashtags:** cinco genéricos (#dolar #dolarhoy #dolarmep #dolarblue #finanzaspersonales).
+- **El permiso sin cifrar** en la base. Solo lo lee el servidor y vence a los 60 días.
+
+---
+
+## Publicar en X por la API: la conexión de @donderinde (rama `x-api-conexion`, 20/12/2026)
+
+> Benja: "Armá la página de callback para publicar por la API."
+
+- **Qué es:** desde el 1/12/2026 X no da claves fijas para publicar en nombre de una cuenta (OAuth 1.0a). La cuenta tiene que darle permiso a la app una vez (OAuth 2.0 con PKCE). X la devuelve a `/api/x/callback` con un código, que el servidor cambia por dos tokens: uno de acceso, que dura 2 horas, y otro que lo renueva. Los tokens quedan en la tabla `x_conexion`, que solo lee el servidor. Renovarlos pide además `X_CLIENT_SECRET`, que vive en Vercel.
+- **Dónde se usa:** en `/admin/x`, una página interna que no sale en Google ni en el sitemap. Solo entran los mails de `ADMIN_EMAILS`, con su cuenta de Rinde. Tiene tres partes:
+  - el botón "Conectar @donderinde";
+  - el estado ("Conectada como @donderinde, desde el 20 dic") con "Desconectar";
+  - una caja para publicar un post por la API. Cuenta los caracteres como X, avisa si lleva link (cuesta US$ 0,20 en vez de US$ 0,015) y pide confirmar antes de publicar.
+- **Seguridad:**
+  - La cookie con el `state` y el verificador PKCE es lo único que permite guardar tokens. Solo la reciben los del equipo, así que nadie de afuera puede conectar otra cuenta.
+  - Si se autoriza una cuenta que no es @donderinde, el token se revoca y no se guarda nada.
+  - Confirmar qué cuenta es cuesta US$ 0,01. Sin crédito, X no deja confirmarla: la conexión se guarda igual y avisa "sin confirmar".
+  - Cada publicación lleva una `Idempotency-Key`, para que un reintento no publique dos veces.
+- **Tests:** `tests/x-oauth.test.ts` (PKCE, link de autorización, cookie, tokens con margen de 5 minutos, conteo de caracteres con links, links sueltos, lista de mails y errores de X). Rutas probadas en local: sin sesión responden 401, y la vuelta de X sin cookie o cancelada termina en el aviso correspondiente. Las pantallas se probaron con la sesión y las respuestas simuladas, a 375, 768 y 1440, en claro y oscuro.
+
+### Para encenderlo
+
+1. Correr `pnpm db:migrar` (crea `x_conexion`).
+2. En Vercel cargar `X_CLIENT_ID` y `X_CLIENT_SECRET` (console.x.com → app de Rinde → Keys & Tokens → OAuth 2.0) y `ADMIN_EMAILS` (los mails del equipo, separados por coma). Volver a publicar el sitio.
+3. Entrar a X con @donderinde, abrir `www.donderinde.com.ar/admin/x` con la cuenta de Rinde y tocar "Conectar @donderinde".
+4. Antes de publicar, cargar crédito en la API y ponerle un tope de gasto por mes.
+
+### Decisiones para revisar
+
+- **Quién entra:** una lista de mails en `ADMIN_EMAILS`, no un rol en la base. Alcanza para dos personas y no suma tablas.
+- **Publicar a mano por la API** en `/admin/x`. Sirve para probar la conexión. Lo que viene es publicar solo: el dólar al cierre y los rankings, según la grilla del doc de X.
+- **Los tokens sin cifrar** en la base. Solo los lee el servidor, el de acceso vence en 2 horas y el de renovar no sirve sin `X_CLIENT_SECRET`.
+
+---
+
+## "Ingresar" en el menú (rama `entrar-menu`, 19/12/2026)
+
+> Benja: "Sumá el botón Entrar en el menú" y después "¿Cuál es el mejor título para ese? Hacé que se pueda entrar perfecto". Antes, la cuenta solo aparecía en Mi cartera y al tocar Pro.
+
+- **"Ingresar", no "Entrar":** es la palabra de los bancos y las billeteras en Argentina. Cambió en todo el sitio para que diga lo mismo en todos lados: el menú, Mi cartera ("Ingresar con mi mail"), el cartel de Pro, Rindecito ("Ingresar o hacerme Pro"), los errores de la API, Legal y Metodología.
+- **En la computadora:** "Ingresar" en la barra de arriba, entre el tema y Mi cartera. Con sesión, en su lugar va un ícono de persona ("Tu cuenta").
+- **En el celular:** arriba de todo en el menú "Más": "Ingresá con tu mail" (con una línea de para qué sirve) o "Tu cuenta".
+- **El panel:** sin sesión, el mismo ingreso de siempre (mail, código, sin contraseña). Al ingresar se queda abierto y pasa a "Tu cuenta": el mail con el que ingresó, Mi cartera, Rinde Pro con su plan ("Tenés el plan gratis", "Tenés Rinde Pro con un código", o con Mercado Pago) y Cerrar sesión. Borrar la cuenta sigue en Mi cartera.
+- **El ingreso, más pulido (también en Mi cartera y en Pro):** "Mandarme otro código" espera 60 segundos con la cuenta a la vista ("en 45 s"): Supabase no manda otro antes y el botón ya no termina en un error. Al reenviar, el texto dice "Te mandamos otro código".
+- **Pro anda apenas se ingresa:** "Tu cuenta" consulta el plan y deja guardada la copia de Pro, así el botón Pro pasa al instante, sin abrir el cartel.
+- **Sin peso extra:** el botón no carga Supabase. El script de preferencias marca `data-sesion` en `<html>` si hay una sesión guardada y el CSS (`con-sesion:`) muestra "Entrar" o "Tu cuenta" desde el primer cuadro, sin parpadeo. El panel se descarga recién al tocarlo (`AnfitrionCuenta`, como Contacto y Pro). `useSesion` actualiza la marca al entrar o salir, y otra pestaña también la pone al día.
+- **Sin las variables de Supabase** (una copia local), el botón no aparece.
+- **Probado** con una base de prueba que no sale de la compu (Playwright responde como Supabase): el ingreso completo (mail → código → "Tu cuenta"), con plan gratis y con Pro, la cuenta regresiva, cerrar sesión y el menú antes y después, a 375, 1024 y 1440 px, oscuro y claro. Sin errores en la consola. El ingreso con un mail real se prueba en la vista previa de Vercel.
+
+### Decisiones para revisar
+
+- **"Ingresar" en vez de "Entrar"** en todo el sitio. Si prefieren "Entrar", es volver atrás un commit.
+- **En el celular va en "Más", no en la barra de arriba**, que ya tiene el buscador y el tema. Si hace falta más a la vista, se puede sumar el ícono arriba.
+- **Si la sesión guardada venció,** el menú muestra "Tu cuenta" hasta que se abre el panel, que pide entrar de nuevo y corrige el menú.
 
 ---
 
@@ -32,6 +186,16 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **Los nombres del selector:** "Línea / Barras", como en la referencia y como el "Área / Línea / Velas" de las fichas. Lo que muestra cada uno lo dice el título ("Valor en pesos" / "Rendimiento de cada mes, en pesos"). La alternativa es nombrarlos por lo que muestran: "Valor / Mes a mes".
 - **12 meses por defecto**, con "Máx" solo si hay más historia. Con 3 años, "Máx" son 36 barras finas.
 - **Arranca en Línea** y no recuerda la elección al volver a entrar. Si las barras resultan lo más mirado, se puede recordar.
+
+---
+
+## La cuenta de X en el pie (rama `x-pie`, 19/12/2026)
+
+> Benja: "Acabamos de abrir una cuenta de X, conectala. Se llama donderinde el usuario".
+
+- **@donderinde** en el pie, al lado de Instagram (`site.redes.x`). La X va un poco más chica que el ícono de Instagram: es un glifo lleno y así pesan lo mismo.
+- **Para Google:** el Inicio suma `https://x.com/donderinde` en `sameAs`, junto a Instagram.
+- **Al compartir un link en X,** la tarjeta dice que el sitio es @donderinde (`twitter:site`).
 
 ---
 
@@ -83,6 +247,21 @@ En el celular: el esfumado de las solapas sigue al scroll (a la derecha al empez
 - **Qué queda en gris:** la regla es "dos o más líneas en gris → probablemente le corresponde la bajada". Si ven algún gris que todavía se lee "hecho por IA", se pasa con la misma clase.
 - **El texto de Legal** que dice que es un borrador (ver arriba): ¿lo sacamos ya, o esperamos la revisión del abogado?
 - **Calculadoras sin bajada adentro:** la bajada "Hacé la cuenta con tus números…" se ve solo en la portada de Calculadoras.
+
+---
+
+## El modo Pro vuelve solo (rama `pro-recordado`, 19/12/2026)
+
+> Benja: "Cuando salgo de la página y vuelvo a entrar tengo que volver a poner el modo Pro".
+
+- **Qué pasaba:** al cargar, el sitio pone Pro solo si el navegador tiene la copia de "tenés Pro hasta tal día" (`rinde:pro`). Si esa copia faltaba, quedaba en Simple aunque la persona hubiera elegido Pro y siguiera adentro con su mail. Al tocar Pro, se abría el cartel "Tenés Rinde Pro" y había que activarlo otra vez.
+- **Ahora:** si eligió Pro, entró con su mail y falta la copia, a los 1,5 s se le pregunta a la base. Si tiene Pro, vuelve a Pro sola; si no, queda Simple también para la próxima vez.
+- **Además:** un error al leer la sesión (sin conexión, por ejemplo) ya no borra la copia ni pasa a Simple. Antes se tomaba como si hubiera salido de la cuenta.
+- **No se pudo reproducir la causa exacta** de que la copia falte: en el sitio publicado, con la copia guardada, Pro se mantiene al recargar. Si vuelve a pasar, conviene saber en qué navegador y en qué dirección.
+- **Tests:** `tests/pro.test.ts` (cuándo se pregunta a la base).
+
+### Decisiones para revisar
+- **Al volver se ve Simple un instante** (1,5 s más lo que tarda la base) antes de pasar a Pro. Mostrar Pro sin la copia sería darlo sin verificar.
 
 ---
 
@@ -246,6 +425,17 @@ En el celular: el esfumado de las solapas sigue al scroll (a la derecha al empez
 
 ### Decisiones para revisar
 - **Tocar "Pro" estando en Pro abre el cartel** con el estado de la suscripción. Es la única forma de verlo y de cancelar desde el sitio.
+
+## Las versiones en dólares ya no aparecen como si fueran pesos (rama `especies-en-dolares`, 16/12/2026)
+
+> En la tabla de CEDEARs, GOGLD figuraba a "$ 4,93". Es Alphabet en dólares, no otro CEDEAR.
+
+- **Por qué pasaba:** en BYMA cada activo cotiza en pesos y, aparte, en dólares, con una D o una C al final (AAPL y AAPLD). El sitio ya las sacaba, pero cuando el código es largo BYMA le quita una letra (GOOGL → GOGLD, TGNO4 → TGN4D) y esas se colaban.
+- **Salen de las tablas** GOGLD, GOGLC, ALAD, PETRD y NAT3D en CEDEARs, y TGN4D, TGSUD y TECOD en acciones.
+- **Vuelve Banco Bradesco (BBD):** no aparecía porque el sitio lo tomaba por BlackBerry (BB) en dólares. Ahora, si el código está en el listado de BYMA, es un CEDEAR.
+- **Las fichas de esas direcciones** (/activo/AAPLD, /activo/GOGLD) mostraban el precio en dólares como si fueran pesos. Ahora abren la del activo, que ya muestra las dos monedas, y le dicen a Google que la dirección oficial es esa.
+- **/activo/BAC abre Bank of America:** mostraba el precio de Boeing, porque en BYMA BAC es Boeing en dólares cable. El CEDEAR del banco es BA.C.
+- **Tests:** 6 nuevos, con precios reales del 16/12.
 
 ## El Inicio le dice a Google su dirección correcta (rama `inicio-direccion-google`, 16/12/2026)
 
@@ -607,6 +797,24 @@ Revisamos el sitio como lo recorre Google: las 197 páginas del mapa abren bien 
 **Para revisar**
 - Los precios se actualizan cada 30 segundos en vez de 15 (la Lista, punto 20, decía 15). Con data912 renovando cada 30 no se pierde nada, pero el destello verde o rojo aparece la mitad de veces.
 - **Igual conviene pasar a Vercel Pro:** el sitio ya está cerca del tope de este mes y el consumo crece con las visitas. En Pro, si se pasa, se cobra la diferencia en vez de pausar el sitio.
+
+## El historial de tasas ya no pierde días y suma a Mercado Pago (rama `guardado-tasas`, 17/12/2026)
+
+> Faltaban el 1 y el 14 de diciembre, y la tasa de Mercado Pago no se guardaba.
+
+- **Por qué se perdían:** GitHub no cumple los horarios. El guardado diario de las 17:41 corría entre 1 y 18 horas tarde, y si llegaba pasadas las 11 del día siguiente, la rueda quedaba sin foto. El que pedíamos "cada hora" corría entre una y tres veces por día.
+- **Un solo trabajo con más horarios:** `tasas-diarias.yml` guarda tasas, caución y opciones cada vez que corre. Está pedido cada hora y, además, en cinco horarios después del cierre. Reemplaza a `caucion-diaria.yml`.
+- **Cada corrida completa la foto, parte por parte.** Si una fuente falla, no borra lo que ya estaba. Antes, una segunda corrida con una falla lo habría borrado.
+- **Si una fuente tarda, se prueba hasta tres veces.** El 17/12 BYMA tardó más de 20 segundos y esa corrida se perdió entera.
+- **Se suman 19 fondos money market** (Mercado Fondo, Ualintec, Cocos, Balanz y otros), con la misma tasa que muestra la web y el valor de la cuotaparte. Arranca en la rueda del 16/12.
+- **La caución tiene historial por día:** `data/historico/caucion/AAAA-MM.json`, con la tasa, la última operación y el monto de cada plazo. Rescaté de git cuatro ruedas: 15 y 16 de diciembre completas, 11 y 14 hasta media mañana. Cada una dice hasta qué hora llega.
+- **Metodología** decía que buscamos la caución cada hora; ahora dice varias veces por día.
+- **Probado** con las fuentes reales en una carpeta aparte: la segunda corrida no cambia nada. Más 15 tests.
+
+### Para revisar
+- **El 1 y el 14 de diciembre no se recuperan** en plazo fijo y billeteras: nadie publica esas tasas hacia atrás.
+- **GitHub sigue decidiendo cuándo corre.** Esto da muchas más oportunidades, pero no garantiza la hora. Conviene mirar en una semana si falta algún día. Si falta, el paso siguiente es que lo dispare Vercel, que sí es puntual: necesita una clave de GitHub que tiene que crear Nico.
+- **Puede haber más publicaciones automáticas por día,** porque cada dato nuevo se sube a `main`.
 
 ## La caución se busca cada hora (rama `caucion-cada-hora`, 11/12/2026)
 

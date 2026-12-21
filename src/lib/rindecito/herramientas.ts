@@ -1,8 +1,22 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { d, gananciaConTope, interesPlazoFijo, tasaPorPeriodo, teaDesdeTem, valorFuturo } from "@/lib/calculos";
+import {
+  aporteParaLlegar,
+  d,
+  gananciaConTope,
+  interesPlazoFijo,
+  MESES_MAXIMOS,
+  mesesEntre,
+  objetivoAjustado,
+  sumarMeses,
+  tasaPorPeriodo,
+  teaDesdeTem,
+  valorFuturo,
+  type FechaISO,
+} from "@/lib/calculos";
 import type { CotizacionDolar, TipoDolar } from "@/lib/data/types";
-import { dolares, pesos, porcentaje } from "@/lib/format";
+import { dolares, mesAnio, pesos, porcentaje } from "@/lib/format";
+import type { SupuestosMeta } from "@/lib/metas/supuestos";
 
 /**
  * Las herramientas de Rindecito. Solo leen datos del sitio o hacen cuentas: ninguna escribe, manda nada afuera ni
@@ -35,6 +49,18 @@ export const ESQUEMAS = {
     meses: z.number().int().min(1).max(600),
   }),
   convertir_moneda: z.object({ monto, de: z.enum(["ARS", "USD"]), dolar: z.enum(DOLARES) }),
+  calcular_meta: z
+    .object({
+      objetivo: monto,
+      moneda: z.enum(["ARS", "USD"]),
+      meses: z.number().int().min(1).max(MESES_MAXIMOS).nullish(),
+      fecha: z
+        .string()
+        .regex(/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/)
+        .nullish(),
+      ahorrado: z.number().finite().min(0).max(1e12).nullish(),
+    })
+    .refine((e) => e.meses != null || e.fecha != null, { message: "Falta para cuándo es la meta: meses o fecha." }),
 } as const;
 
 export type NombreHerramienta = keyof typeof ESQUEMAS;
@@ -129,6 +155,24 @@ export const HERRAMIENTAS: Anthropic.Tool[] = [
     },
     eager_input_streaming: true,
   },
+  {
+    name: "calcular_meta",
+    description:
+      "Calcula cuánto hay que ahorrar por mes para llegar a una meta (un viaje, un auto, un fondo de emergencia) en una cantidad de meses, contando lo que ya está juntado. Es la misma cuenta que la calculadora de metas de Rinde: en pesos, lo que cuesta la meta sube con la inflación esperada del REM, y compara guardar la plata sin invertir contra ponerla en la opción sin plazo que más rinde hoy. En dólares no ajusta por inflación ni supone rendimiento. Devuelve el monto por mes de cada caso.",
+    input_schema: {
+      type: "object",
+      properties: {
+        objetivo: { type: "number", description: "Cuánto cuesta la meta hoy, en la moneda de la meta." },
+        moneda: { type: "string", enum: ["ARS", "USD"], description: "ARS si la meta está en pesos; USD si está en dólares." },
+        meses: { type: "integer", description: 'En cuántos meses es la meta: "en dos meses" es 2, "en un año" es 12. Mandá esto o fecha.' },
+        fecha: { type: "string", description: "Para cuándo es la meta, AAAA-MM o AAAA-MM-DD, si la persona dio un mes o una fecha en vez de una cantidad de meses." },
+        ahorrado: { type: "number", description: "Lo que ya tiene juntado para la meta, en la misma moneda. Si no lo dijo, 0." },
+      },
+      required: ["objetivo", "moneda"],
+      additionalProperties: false,
+    },
+    eager_input_streaming: true,
+  },
 ];
 
 const fraccion = (p: number) => d(p).div(100);
@@ -179,5 +223,51 @@ export function convertirMoneda(e: z.infer<(typeof ESQUEMAS)["convertir_moneda"]
   return {
     resultado: pesos(d(e.monto).mul(precio)),
     cotizacion_usada: `${cotizacion.nombre}, ${cotizacion.compra !== null ? "compra" : "venta"} ${pesos(precio)}`,
+  };
+}
+
+/** "2027-03" → "2027-03-01": una meta para un mes es para el principio de ese mes. */
+const fechaDeMeta = (f: string): FechaISO => (f.length === 7 ? `${f}-01` : f);
+
+/**
+ * Cuánto poner por mes para una meta, con los supuestos de hoy (los mismos que la página de Metas): sin invertir y,
+ * en pesos, en la opción sin plazo que más rinde hoy. En cada caso, lo ya juntado rinde lo mismo que lo nuevo.
+ */
+export function calcularMeta(e: z.infer<(typeof ESQUEMAS)["calcular_meta"]>, s: SupuestosMeta, hoy: FechaISO) {
+  const meses = e.meses ?? mesesEntre(hoy, fechaDeMeta(e.fecha!));
+  if (meses < 1) return { error: "Para esa fecha falta menos de un mes: no da para ahorrar mes a mes. Preguntale si la meta es para otra fecha." };
+  if (meses > MESES_MAXIMOS) return { error: "Esa fecha está a más de 50 años: no calculo metas tan largas." };
+  const usd = e.moneda === "USD";
+  const $ = (x: Parameters<typeof pesos>[0]) => (usd ? dolares(x, 0) : pesos(x, 0));
+  const ahorrado = e.ahorrado ?? 0;
+  const pi = usd ? 0 : (s.inflacionMensual ?? 0);
+  const objetivoFinal = objetivoAjustado(e.objetivo, pi, meses);
+  const quieto = aporteParaLlegar(e.objetivo, ahorrado, 0, pi, meses, 0);
+  const opcion = usd ? null : s.referencia;
+  const i = opcion ? tasaPorPeriodo(opcion.tea, 12) : null;
+  const invirtiendo = i ? aporteParaLlegar(e.objetivo, ahorrado, i, pi, meses, i) : null;
+  const puesto = invirtiendo ? invirtiendo.mul(meses).plus(ahorrado) : null;
+  return {
+    meses,
+    para: mesAnio(e.meses == null && e.fecha ? fechaDeMeta(e.fecha) : sumarMeses(hoy, meses)),
+    cuesta_hoy: $(e.objetivo),
+    ...(pi > 0 ? { cuesta_en_esa_fecha: $(objetivoFinal), inflacion_esperada: `${porcentaje(pi, 1)} por mes (REM del BCRA)` } : {}),
+    ya_juntado: $(ahorrado),
+    ...(quieto.isZero() ? { ya_alcanza: "Con lo que ya juntó le alcanza, aunque no lo invierta." } : {}),
+    por_mes_sin_invertir: $(quieto),
+    ...(opcion && invirtiendo && puesto
+      ? {
+          invirtiendo: {
+            opcion: opcion.nombre,
+            tea: porcentaje(opcion.tea, 1),
+            por_mes: $(invirtiendo),
+            total_que_pone: $(puesto),
+            lo_que_rinde: $(objetivoFinal.gt(puesto) ? objetivoFinal.minus(puesto) : 0),
+          },
+        }
+      : {}),
+    nota: usd
+      ? "Meta en dólares: no se ajusta por inflación y supone dólares guardados, sin rendimiento. Aportes iguales al final de cada mes."
+      : "Supone aportes iguales al final de cada mes y que la tasa y la inflación esperada de hoy se mantienen, y eso no está garantizado: la tasa de la opción cambia todos los días.",
   };
 }

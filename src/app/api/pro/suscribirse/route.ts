@@ -10,7 +10,7 @@ const cuerpo = z.object({ email: z.email().max(200) });
 export async function POST(req: Request) {
   if (!mercadoPagoDisponible()) return json({ error: "Los pagos todavía no están habilitados." }, 503);
   const usuario = await usuarioDelPedido(req);
-  if (!usuario) return json({ error: "Entrá con tu mail para pasarte a Pro." }, 401);
+  if (!usuario) return json({ error: "Ingresá con tu mail para pasarte a Pro." }, 401);
   const datos = cuerpo.safeParse(await req.json().catch(() => null));
   if (!datos.success) return json({ error: "Revisá el mail: parece que tiene un error." }, 400);
 

@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { esPro, mensajeCanje, normalizarCodigo, sincronizar, type Preapproval, type Suscripcion } from "@/lib/pro/estado";
+import { esPro, hayQueRecuperarPro, mensajeCanje, normalizarCodigo, sincronizar, type Preapproval, type Suscripcion } from "@/lib/pro/estado";
 import { firmaValida } from "@/lib/pro/mercadopago";
 
 const AHORA = new Date("2026-12-15T12:00:00Z");
@@ -22,6 +22,20 @@ describe("esPro", () => {
   it("sin vencimiento solo con código", () => {
     expect(esPro(fila({ origen: "codigo", vence: null, mp_preapproval_id: null }), AHORA)).toBe(true);
     expect(esPro(fila({ vence: null }), AHORA)).toBe(false);
+  });
+});
+
+describe("recuperar el modo Pro al volver", () => {
+  const caso = { modoElegido: "pro", modoActual: "simple", haySesion: true, copiaVigente: false };
+  it("eligió Pro, entró con su mail y al navegador le falta la copia: se le pregunta a la base", () => {
+    expect(hayQueRecuperarPro(caso)).toBe(true);
+  });
+  it("no pregunta si eligió Simple, si ya se ve Pro, si no entró con su mail o si la copia sirve", () => {
+    expect(hayQueRecuperarPro({ ...caso, modoElegido: "simple" })).toBe(false);
+    expect(hayQueRecuperarPro({ ...caso, modoElegido: null })).toBe(false);
+    expect(hayQueRecuperarPro({ ...caso, modoActual: "pro" })).toBe(false);
+    expect(hayQueRecuperarPro({ ...caso, haySesion: false })).toBe(false);
+    expect(hayQueRecuperarPro({ ...caso, copiaVigente: true })).toBe(false);
   });
 });
 

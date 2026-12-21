@@ -148,7 +148,7 @@ TEA = (cuotaparte hoy / cuotaparte hace n días)^(365 / n) − 1`}</Formula>
     titulo: "Caución",
     contenido: (
       <>
-        <p>Tasa de la caución colocadora en pesos por plazo, de la última rueda informada. Sale de BYMA Data (la web pública de BYMA): para cada plazo que operó, la tasa promedio del día ponderada por monto; antes de que abra el mercado, el cierre de la rueda anterior. Los fines de semana y feriados BYMA no publica cauciones: mostramos la última rueda de BYMA que guardamos (la buscamos cada hora de los días hábiles y guardamos la más reciente). Si BYMA no responde, usamos ArgentinaDatos; de todas, vale la rueda más reciente. Si esa rueda tiene más de {pais.frescura.caucionMaxHabiles} días hábiles de atraso (sábados, domingos y feriados no cuentan), la marcamos como desactualizada y la sacamos del comparador.</p>
+        <p>Tasa de la caución colocadora en pesos por plazo, de la última rueda informada. Sale de BYMA Data (la web pública de BYMA): para cada plazo que operó, la tasa promedio del día ponderada por monto; antes de que abra el mercado, el cierre de la rueda anterior. Los fines de semana y feriados BYMA no publica cauciones: mostramos la última rueda de BYMA que guardamos (la buscamos varias veces por día hábil y guardamos la más reciente). Si BYMA no responde, usamos ArgentinaDatos; de todas, vale la rueda más reciente. Si esa rueda tiene más de {pais.frescura.caucionMaxHabiles} días hábiles de atraso (sábados, domingos y feriados no cuentan), la marcamos como desactualizada y la sacamos del comparador.</p>
         <p className="mt-3">
           La <strong>TNA neta</strong> de la tabla es lo que queda después de la comisión del broker más barato para caución y de los derechos de BYMA, los dos con IVA. Como los dos
           son anuales y proporcionales a los días, se restan de la TNA directamente.
@@ -446,7 +446,7 @@ Rendimiento del flujo libre = flujo de caja libre de 12 meses / capitalización`
     titulo: "Tu cartera",
     contenido: (
       <>
-        <p>Las posiciones se derivan de tus movimientos, con costo promedio ponderado. Se guardan en tu navegador o, si entrás con tu mail, en tu cuenta.</p>
+        <p>Las posiciones se derivan de tus movimientos, con costo promedio ponderado. Se guardan en tu navegador o, si ingresás con tu mail, en tu cuenta.</p>
         <Formula>{`TWR = Π (V_t / (V_{t−1} + aportes_t)) − 1          (rendimiento sin el efecto de tus aportes)
 XIRR: resolver Σ flujo_i / (1 + r)^((d_i − d_0) / 365) = 0   (rendimiento de tu plata)`}</Formula>
         <ul>
@@ -484,9 +484,10 @@ Rendimiento real = lo que tenés − Σ aporte × IPC de hoy / IPC del día del 
 Equivalencia en dólares = monto / dólar MEP de hoy (venta)`}</Formula>
         <p className="mt-3">
           Los valores son estimados: los fondos y billeteras cambian su tasa todos los días, así que conviene corregirlos de vez en cuando con lo que muestra tu app. &quot;Según el plan&quot;
-          es lo que tendrías hoy si hubieras puesto lo que planeaste todos los meses, a la tasa del plan. La comparación con la mejor opción de hoy solo aparece si la diferencia es de al menos un
+          es lo que tendrías hoy si hubieras puesto lo que planeaste todos los meses, a la tasa del plan; si la diferencia es menor al 1 % de la meta, se muestra &quot;Vas al día&quot;. La comparación con la mejor opción de hoy solo aparece si la diferencia es de al menos un
           punto. &quot;¿Dónde rinde más lo que pongas cada mes?&quot; recalcula el plan con la mejor opción de cada tipo y ordena solo por tasa, sin mirar si es afiliado. Los
           vencimientos salen de la fecha en que pusiste la plata más el plazo de la opción. Las metas en dólares no se ajustan por inflación y, salvo que elijas otro, suponen que los dólares no rinden.
+          En &quot;Dónde está tu plata&quot;, cada lugar muestra lo que vale hoy y si rinde; la plata que no rinde (sin invertir o dólares guardados) va junta en una sola fila.
         </p>
       </>
     ),
@@ -631,7 +632,7 @@ Ganancia con $ 1.000.000 a 30 días = monto × TNA × 30 / 365`}</Formula>
         <p>
           Rindecito contesta con Claude Haiku, un modelo de IA de Anthropic. No busca en internet: lee una foto de lo que muestra {site.name} en ese momento (dólares, tasas en pesos, LECAPs, bonos, los CEDEARs más operados,
           el panel líder y cripto), con la hora y el estado de cada dato. Puede pedir el precio de un activo puntual con su variación del mes y del año, y los balances de una empresa: los mismos de su ficha, de la SEC o
-          de la CNV (ver <a href="#balances">Balances</a>). Las cuentas no las hace de cabeza: usa las mismas fórmulas que las calculadoras del sitio.
+          de la CNV (ver <a href="#balances">Balances</a>). Las cuentas no las hace de cabeza: usa las mismas fórmulas que las calculadoras del sitio. Si le contás una meta (&quot;un viaje en dos meses&quot;), hace la cuenta de <a href="#metas">Metas de ahorro</a> con los supuestos de hoy: cuánto poner por mes guardando la plata y cuánto en la opción sin plazo que más rinde.
         </p>
         <ul>
           <li>Solo responde sobre lo que está en {site.name} y sobre finanzas personales en la Argentina. Si le preguntás otra cosa, te lo dice y no contesta.</li>

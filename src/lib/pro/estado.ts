@@ -23,6 +23,14 @@ export type Preapproval = {
   next_payment_date: string | null;
 };
 
+/**
+ * Si al cargar hay que preguntarle a la base por Pro: la persona eligió Pro la última vez y entró con su mail, pero se
+ * ve Simple porque al navegador le falta la copia de Pro (o venció). Si la base dice que tiene Pro, vuelve sola a Pro.
+ */
+export function hayQueRecuperarPro(x: { modoElegido: string | null; modoActual: string | undefined; haySesion: boolean; copiaVigente: boolean }): boolean {
+  return x.modoElegido === "pro" && x.modoActual !== "pro" && x.haySesion && !x.copiaVigente;
+}
+
 export function esPro(s: Suscripcion | null | undefined, ahora: Date = new Date()): boolean {
   if (!s || s.estado === "pendiente") return false;
   if (s.vence === null) return s.origen === "codigo";

@@ -53,7 +53,7 @@ export function aplicarEvento(texto: string, e: Evento): string {
 export async function preguntar(charla: TurnoCharla[], alEscribir: (texto: string) => void, signal?: AbortSignal): Promise<Resultado> {
   try {
     const auth = await encabezados();
-    if (!auth) return { ok: false, error: "Entrá con tu mail para usar Rindecito." };
+    if (!auth) return { ok: false, error: "Ingresá con tu mail para usar Rindecito." };
     const res = await fetch(RUTA, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ mensajes: charla }), signal });
     if (!res.ok || !res.body) {
       const j = (await res.json().catch(() => ({}))) as { error?: string; quedan?: number };

@@ -12,7 +12,7 @@ export const site = {
   contacto: "info@donderinde.com.ar",
   /** El usuario de cada red, sin la @. Las que tienen usuario aparecen en el pie. */
   redes: {
-    x: "",
+    x: "donderinde",
     instagram: "donde.rinde",
   },
 } as const;

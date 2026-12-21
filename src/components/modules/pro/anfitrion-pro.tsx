@@ -4,7 +4,10 @@ import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PRO_ACTIVO } from "@/config/pro";
-import { copiaVieja, EVENTO_ABRIR_PRO, tomarPedidoPro } from "@/lib/pro/cliente";
+import { haySesionGuardada } from "@/lib/cuenta/config";
+import { cambiarModo, modoGuardado } from "@/lib/preferencias";
+import { copiaVieja, EVENTO_ABRIR_PRO, tieneProGuardado, tomarPedidoPro } from "@/lib/pro/cliente";
+import { hayQueRecuperarPro } from "@/lib/pro/estado";
 import { useShell } from "@/components/shell/shell-context";
 
 // El cartel (y con él Supabase) se descarga recién cuando alguien toca "Pro".
@@ -12,7 +15,8 @@ const CartelPro = dynamic(() => import("./cartel-pro").then((m) => m.CartelPro),
 
 /**
  * Monta el cartel de Rinde Pro cuando se pide: desde el botón Simple/Pro, la paleta, o al volver de Mercado Pago
- * (`?pro=listo`). Si la persona tiene Pro y la copia guardada tiene más de un día, la renueva en segundo plano.
+ * (`?pro=listo`). Si la persona tiene Pro y la copia guardada tiene más de un día, la renueva en segundo plano. Y si
+ * eligió Pro pero se ve Simple porque al navegador le falta la copia, se la pide a la base y vuelve a Pro sola.
  */
 export function AnfitrionPro() {
   const params = useSearchParams();
@@ -54,8 +58,26 @@ export function AnfitrionPro() {
   }, [vuelta, params, pathname, router]);
 
   useEffect(() => {
-    if (!PRO_ACTIVO || !copiaVieja()) return;
-    const id = window.setTimeout(() => void import("@/lib/pro/renovar").then((m) => m.renovarCopiaPro()), 4000);
+    if (!PRO_ACTIVO) return;
+    const recuperar = hayQueRecuperarPro({
+      modoElegido: modoGuardado(),
+      modoActual: document.documentElement.dataset.modo,
+      haySesion: haySesionGuardada(),
+      copiaVigente: tieneProGuardado(),
+    });
+    if (!recuperar && !copiaVieja()) return;
+    // Recuperar va antes (la persona espera ver Pro); renovar una copia vieja puede esperar a que cargue la página.
+    const id = window.setTimeout(
+      () =>
+        void import("@/lib/pro/renovar")
+          .then(async ({ renovarCopiaPro }) => {
+            const tienePro = await renovarCopiaPro();
+            // Sin Pro, queda Simple también para la próxima vez: así no se pregunta en cada visita.
+            if (recuperar && tienePro !== undefined) cambiarModo(tienePro ? "pro" : "simple");
+          })
+          .catch(() => {}),
+      recuperar ? 1500 : 4000,
+    );
     return () => window.clearTimeout(id);
   }, []);
 

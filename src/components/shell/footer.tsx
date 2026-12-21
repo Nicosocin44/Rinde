@@ -18,8 +18,20 @@ function IconoInstagram({ className }: { className?: string }) {
   );
 }
 
-/** Las redes con usuario en `site.redes`. Para sumar otra (X, TikTok): su usuario en `site.ts` y una línea acá, con su ícono. */
-const REDES = [{ red: "Instagram", usuario: site.redes.instagram, url: `https://www.instagram.com/${site.redes.instagram}/`, Icono: IconoInstagram }].filter((r) => r.usuario);
+function IconoX({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+/** Las redes con usuario en `site.redes`. Para sumar otra (TikTok, por ejemplo): su usuario en `site.ts` y una línea acá, con su ícono. */
+const REDES = [
+  { red: "Instagram", usuario: site.redes.instagram, url: `https://www.instagram.com/${site.redes.instagram}/`, Icono: IconoInstagram, tamano: "size-[18px]" },
+  // La X es un glifo lleno: un poco más chica, para que pese lo mismo que el ícono de línea de Instagram.
+  { red: "X", usuario: site.redes.x, url: `https://x.com/${site.redes.x}`, Icono: IconoX, tamano: "size-[15px]" },
+].filter((r) => r.usuario);
 
 /** Footer con el disclaimer siempre visible y las fuentes de los datos. */
 export function Footer() {
@@ -33,10 +45,10 @@ export function Footer() {
           </p>
           {REDES.length > 0 && (
             <ul className="flex flex-wrap gap-x-5 gap-y-2">
-              {REDES.map(({ red, usuario, url, Icono }) => (
+              {REDES.map(({ red, usuario, url, Icono, tamano }) => (
                 <li key={red}>
                   <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${site.name} en ${red}: @${usuario}`} className="inline-flex items-center gap-2 text-chico text-text-2 transition-colors hover:text-text">
-                    <Icono className="size-[18px]" />@{usuario}
+                    <Icono className={tamano} />@{usuario}
                   </a>
                 </li>
               ))}

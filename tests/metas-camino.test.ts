@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barrasDelCamino, etiquetasDelEje } from "@/components/modules/metas/camino";
+import { barrasDelCamino, etiquetasDelEje, margenDerecho, posicionDeMes } from "@/components/modules/metas/camino";
 import type { PuntoCamino } from "@/lib/calculos";
 
 const camino = (meses: number): PuntoCamino[] => Array.from({ length: meses + 1 }, (_, mes) => ({ mes, puesto: mes, ganancia: 0, total: mes, objetivo: meses }));
@@ -26,5 +26,27 @@ describe("Metas · etiquetas del eje", () => {
     expect(elegidas).toContain(9);
     const cajas = elegidas.map((i): [number, number] => [centros[i]! - textos[i]!.length * 3, centros[i]! + textos[i]!.length * 3]);
     for (let k = 1; k < cajas.length; k++) expect(cajas[k]![0]).toBeGreaterThanOrEqual(cajas[k - 1]![1]);
+  });
+});
+
+describe("Metas · tu fecha y el eje", () => {
+  it("la fecha cae entre las barras que la rodean", () => {
+    const meses = [0, 1, 2, 3];
+    const centros = [10, 30, 50, 70];
+    expect(posicionDeMes(meses, centros, 2)).toBe(50);
+    // 9,9 meses entre la barra 9 y la 10 (aquí, 2,9 entre la 2 y la 3): 50 + 0,9 × 20 = 68.
+    expect(posicionDeMes(meses, centros, 2.9)).toBeCloseTo(68);
+    expect(posicionDeMes(meses, centros, 3.5)).toBeNull();
+  });
+
+  it("con una barra cada tantos meses, interpola entre las que hay", () => {
+    expect(posicionDeMes([0, 10, 20], [0, 100, 200], 15)).toBe(150);
+  });
+
+  it("el margen derecho crece con el número más largo del eje", () => {
+    // "$ 1 M": 5 letras × 6,6 = 33, más 14 de aire.
+    expect(margenDerecho(["$ 1 M", "$ 2 M"])).toBe(47);
+    expect(margenDerecho(["US$ 200", "US$ 800"])).toBeGreaterThan(margenDerecho(["$ 1 M"]));
+    expect(margenDerecho([])).toBe(40);
   });
 });

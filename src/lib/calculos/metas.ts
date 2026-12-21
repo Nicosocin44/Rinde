@@ -1,5 +1,5 @@
 import { d, CERO, UNO, DIAS_ANIO, type Dec, type Num } from "./decimal";
-import { diasEntre, sumarDias, type FechaISO } from "./fechas";
+import { diasEntre, sumarDias, sumarMeses, type FechaISO } from "./fechas";
 import { tasaPorPeriodo, valorFuturo } from "./interes-compuesto";
 
 /**
@@ -79,6 +79,18 @@ export function mesesEntre(desde: FechaISO, hasta: FechaISO): number {
 /** Meses con decimales entre dos fechas (días / 30,4167), para ajustar por inflación sin saltos de un mes entero. */
 export function mesesFraccion(desde: FechaISO, hasta: FechaISO): number {
   return Math.max(0, diasEntre(desde, hasta)) / (365 / 12);
+}
+
+/**
+ * Meses de calendario con decimales, para ubicar una fecha en un gráfico mes a mes: los meses enteros y la parte del
+ * mes que sigue. Del 20/12 al 17/10 son 9 meses (hasta el 20/9) y 27 de los 30 días hasta el 20/10: 9,9. Del 20/12 al
+ * 20/12 de dos años después, 24 justos (mesesFraccion, que cuenta días, da 24,03).
+ */
+export function mesesCalendario(desde: FechaISO, hasta: FechaISO): number {
+  const enteros = mesesEntre(desde, hasta);
+  const inicio = sumarMeses(desde, enteros);
+  const resto = diasEntre(inicio, hasta) / diasEntre(inicio, sumarMeses(desde, enteros + 1));
+  return Math.max(0, enteros + Math.max(0, resto));
 }
 
 /** Lo que vale `valor` después de `dias` a una TEA: valor × (1 + TEA)^(días / 365). */

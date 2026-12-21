@@ -1,20 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { ErrorState, Skeleton } from "@/components/ui/estados";
-import { supabase } from "@/lib/cuenta/cliente";
-import { useSesion } from "@/lib/cuenta/sesion";
+import { useState } from "react";
+import { Acceso, AvisoResultado, CAJA, CAMPO, errorDe, irAAutorizar, pedir, SIN_CONEXION, useEstado } from "@/components/modules/admin/panel";
+import { Button } from "@/components/ui/button";
 import { fechaCorta, numero } from "@/lib/format";
 import { LARGO_MAXIMO, largoParaX, tieneLink } from "@/lib/x/texto";
 
 /** Panel interno del equipo: conectar la cuenta de Rinde en X, ver cómo está y publicar un post por la API. */
 
 type Estado = { cuenta: string; configurada: boolean; conexion: { usuario: string | null; conectada: string } | null };
-type Carga = { tipo: "cargando" } | { tipo: "listo"; estado: Estado } | { tipo: "error"; mensaje: string; status?: number };
-
-const CAMPO = "w-full rounded-(--radius-control) border border-border-strong bg-surface-2 px-3.5 text-[16px] text-text outline-none placeholder:text-text-3 focus:border-accent";
-const CAJA = "rounded-(--radius-card) border border-border bg-surface p-6 sm:p-8";
 
 const RESULTADOS: Record<string, { titulo: string; detalle: string }> = {
   conectada: { titulo: "Listo: la cuenta quedó conectada.", detalle: "Ya se puede publicar por la API." },
@@ -25,53 +19,17 @@ const RESULTADOS: Record<string, { titulo: string; detalle: string }> = {
   error: { titulo: "X no aceptó la conexión.", detalle: "Probá de nuevo en un rato. Si sigue, revisá en console.x.com que la URL de devolución sea la de Rinde." },
 };
 
-async function pedir(ruta: string, init: RequestInit = {}): Promise<{ status: number; cuerpo: Record<string, unknown> }> {
-  const { data } = (await supabase()?.auth.getSession()) ?? { data: { session: null } };
-  const t = data.session?.access_token;
-  const res = await fetch(ruta, { ...init, cache: "no-store", headers: { "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) } });
-  return { status: res.status, cuerpo: ((await res.json().catch(() => ({}))) as Record<string, unknown>) ?? {} };
-}
-
-const errorDe = (cuerpo: Record<string, unknown>) => (typeof cuerpo.error === "string" ? cuerpo.error : "No pudimos conectarnos. Probá de nuevo en un rato.");
-
-async function pedirEstado(): Promise<Carga> {
-  try {
-    const r = await pedir("/api/x");
-    return r.status === 200 ? { tipo: "listo", estado: r.cuerpo as unknown as Estado } : { tipo: "error", mensaje: errorDe(r.cuerpo), status: r.status };
-  } catch {
-    return { tipo: "error", mensaje: "No pudimos conectarnos. Revisá tu conexión y probá de nuevo." };
-  }
-}
-
 export function ConexionX({ resultado }: { resultado: string | null }) {
-  const sesion = useSesion();
-  const [carga, setCarga] = useState<Carga>({ tipo: "cargando" });
+  const { sesion, carga, recargar } = useEstado<Estado>("/api/x");
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
-
-  // Con sesión, se pregunta cómo está la conexión (y si quien entró es del equipo).
-  const quien = sesion.estado === "con" ? sesion.id : sesion.estado;
-  useEffect(() => {
-    if (quien === "cargando" || quien === "sin" || quien === "no-disponible") return;
-    let vivo = true;
-    void pedirEstado().then((c) => vivo && setCarga(c));
-    return () => {
-      vivo = false;
-    };
-  }, [quien]);
 
   async function conectar() {
     setOcupado(true);
     setAviso(null);
-    try {
-      const r = await pedir("/api/x/conectar", { method: "POST" });
-      if (r.status === 200 && typeof r.cuerpo.url === "string") window.location.assign(r.cuerpo.url);
-      else {
-        setAviso(errorDe(r.cuerpo));
-        setOcupado(false);
-      }
-    } catch {
-      setAviso("No pudimos conectarnos. Probá de nuevo en un rato.");
+    const error = await irAAutorizar("/api/x/conectar");
+    if (error) {
+      setAviso(error);
       setOcupado(false);
     }
   }
@@ -81,49 +39,22 @@ export function ConexionX({ resultado }: { resultado: string | null }) {
     setAviso(null);
     try {
       const r = await pedir("/api/x", { method: "DELETE" });
-      if (r.status === 200) setCarga(await pedirEstado());
+      if (r.status === 200) await recargar();
       else setAviso(errorDe(r.cuerpo));
     } catch {
-      setAviso("No pudimos conectarnos. Probá de nuevo en un rato.");
+      setAviso(SIN_CONEXION);
     } finally {
       setOcupado(false);
     }
   }
 
   const previo = resultado ? RESULTADOS[resultado] : undefined;
-
-  if (sesion.estado === "no-disponible") return <ErrorState titulo="Las cuentas no están disponibles en este momento." />;
-  if (sesion.estado === "sin") {
-    return (
-      <section className={CAJA}>
-        <h2 className="text-h3">Entrá con tu cuenta de Rinde</h2>
-        <p className="mt-2 max-w-xl text-text-2">Esta página es para el equipo. Entrá con tu mail desde Cartera y volvé acá.</p>
-        <ButtonLink href="/cartera" variante="primario" className="mt-6">
-          Ir a Cartera
-        </ButtonLink>
-      </section>
-    );
-  }
-  if (sesion.estado === "cargando" || carga.tipo === "cargando") {
-    return (
-      <section className={CAJA} aria-busy>
-        <Skeleton className="h-7 w-64" />
-        <Skeleton className="mt-3 h-5 w-full max-w-md" />
-        <Skeleton className="mt-6 h-12 w-48 rounded-full" />
-      </section>
-    );
-  }
-  if (carga.tipo === "error") return <ErrorState titulo={carga.status === 403 ? "Esta página es solo para el equipo de Rinde." : carga.mensaje} />;
+  if (!(sesion.estado === "con" && carga.tipo === "listo")) return <Acceso sesion={sesion} carga={carga} />;
 
   const { cuenta, configurada, conexion } = carga.estado;
   return (
     <div className="flex flex-col gap-6">
-      {previo && (
-        <div role="status" className="rounded-(--radius-card) border border-border bg-surface-2 px-5 py-4">
-          <p className="font-medium">{previo.titulo}</p>
-          <p className="mt-1 text-chico text-text-2">{previo.detalle}</p>
-        </div>
-      )}
+      {previo && <AvisoResultado {...previo} />}
       <section className={CAJA} aria-live="polite">
         {!configurada ? (
           <>
@@ -156,7 +87,7 @@ export function ConexionX({ resultado }: { resultado: string | null }) {
             </Button>
           </>
         )}
-        {aviso && <p className="mt-4 text-chico text-negative">{aviso}</p>}
+        {aviso && <p role="alert" className="mt-4 text-chico text-loss">{aviso}</p>}
       </section>
       {configurada && conexion && <Publicar cuenta={cuenta} />}
     </div>
@@ -207,7 +138,7 @@ function Publicar({ cuenta }: { cuenta: string }) {
         />
         <span className="flex flex-wrap justify-between gap-3 text-micro">
           <span>{tieneLink(texto) ? "Lleva un link: X lo cobra US$ 0,20 en vez de US$ 0,015." : "Sin links en el texto."}</span>
-          <span className={`tabular shrink-0 ${pasado ? "text-negative" : ""}`}>
+          <span className={`tabular shrink-0 ${pasado ? "text-loss" : ""}`}>
             {numero(largo, 0)} / {LARGO_MAXIMO}
           </span>
         </span>
@@ -235,7 +166,7 @@ function Publicar({ cuenta }: { cuenta: string }) {
           </a>
         </p>
       )}
-      {error && <p className="mt-4 text-chico text-negative">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-chico text-loss">{error}</p>}
     </section>
   );
 }

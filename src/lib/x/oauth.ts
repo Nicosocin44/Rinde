@@ -1,5 +1,6 @@
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
+import { nuevoState } from "@/lib/admin/comun";
 
 /**
  * La parte pura de la conexión con X (OAuth 2.0 con PKCE, docs.x.com → Authentication → OAuth 2.0): armar el link
@@ -24,7 +25,7 @@ export const challengeDe = (verifier: string) => base64url(createHash("sha256").
 /** Lo que se genera al empezar: el `state` (contra pedidos falsos) y el par PKCE. Solo caracteres de base64url. */
 export function crearPkce(): { state: string; verifier: string; challenge: string } {
   const verifier = base64url(randomBytes(48));
-  return { state: base64url(randomBytes(24)), verifier, challenge: challengeDe(verifier) };
+  return { state: nuevoState(), verifier, challenge: challengeDe(verifier) };
 }
 
 export function urlDeAutorizacion(p: { clientId: string; redirectUri: string; state: string; challenge: string }): string {
@@ -49,12 +50,6 @@ export function desempaquetarCookie(valor: string | undefined): { state: string;
   return state && verifier ? { state, verifier } : null;
 }
 
-export function mismoState(a: string, b: string): boolean {
-  const x = Buffer.from(a);
-  const y = Buffer.from(b);
-  return x.length === y.length && timingSafeEqual(x, y);
-}
-
 const respuestaToken = z.object({
   access_token: z.string().min(1),
   refresh_token: z.string().min(1).optional(),
@@ -72,13 +67,6 @@ export function tokensDe(json: unknown, ahora: Date, refreshAnterior?: string): 
   const segundos = Math.max(r.data.expires_in - MARGEN_S, 0);
   return { access: r.data.access_token, refresh, vence: new Date(ahora.getTime() + segundos * 1000) };
 }
-
-/** La lista de mails del equipo (ADMIN_EMAILS, separados por coma), en minúscula. */
-export const listaDeEmails = (texto: string | undefined) =>
-  (texto ?? "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
 
 const problema = z.object({ type: z.string().optional(), title: z.string().optional(), detail: z.string().optional() }).passthrough();
 

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { desempaquetarCookie, mismoState } from "@/lib/x/oauth";
+import { mismoState } from "@/lib/admin/comun";
+import { desempaquetarCookie } from "@/lib/x/oauth";
 import { canjearCodigo, COOKIE, cuentaDelToken, CUENTA, guardarConexion, revocar, RUTA_COOKIE } from "@/lib/x/servidor";
 
 type Resultado = "conectada" | "sin-confirmar" | "otra-cuenta" | "cancelada" | "vencida" | "error";

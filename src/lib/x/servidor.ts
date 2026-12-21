@@ -1,10 +1,11 @@
 import { site } from "@/config/site";
-import { supabaseAdmin, usuarioDelPedido } from "@/lib/pro/servidor";
-import { API, listaDeEmails, mensajeDeX, REVOCAR, TOKEN, tokensDe, type Tokens } from "./oauth";
+import { ErrorServicio } from "@/lib/admin/servidor";
+import { supabaseAdmin } from "@/lib/pro/servidor";
+import { API, mensajeDeX, REVOCAR, TOKEN, tokensDe, type Tokens } from "./oauth";
 
 /**
- * Lado servidor de la conexión con X: las credenciales de la app (Vercel), quién del equipo puede usarla, los tokens
- * guardados en `x_conexion` y las llamadas a la API. Nunca se importa desde el navegador.
+ * Lado servidor de la conexión con X: las credenciales de la app (Vercel), los tokens guardados en `x_conexion` y las
+ * llamadas a la API. Quién del equipo puede usarla está en lib/admin. Nunca se importa desde el navegador.
  */
 
 /** La cuenta de Rinde en X. Solo se guarda una conexión de esta cuenta. */
@@ -15,15 +16,6 @@ export const redirectUri = () => `${site.url}/api/x/callback`;
 
 const TIEMPO = 10_000;
 
-export class ErrorX extends Error {
-  constructor(
-    mensaje: string,
-    readonly status = 502,
-  ) {
-    super(mensaje);
-  }
-}
-
 function credenciales(): { id: string; secreto: string } | null {
   const id = process.env.X_CLIENT_ID;
   const secreto = process.env.X_CLIENT_SECRET;
@@ -33,16 +25,9 @@ function credenciales(): { id: string; secreto: string } | null {
 export const xConfigurado = () => credenciales() !== null;
 export const clientId = () => credenciales()?.id ?? "";
 
-/** Si quien pide es del equipo: su sesión de Rinde tiene un mail de ADMIN_EMAILS. */
-export async function delEquipo(req: Request): Promise<"si" | "no" | "sin-sesion"> {
-  const usuario = await usuarioDelPedido(req).catch(() => null);
-  if (!usuario) return "sin-sesion";
-  return listaDeEmails(process.env.ADMIN_EMAILS).includes(usuario.email.toLowerCase()) ? "si" : "no";
-}
-
 async function pedirToken(cuerpo: Record<string, string>): Promise<{ status: number; json: unknown }> {
   const c = credenciales();
-  if (!c) throw new ErrorX("Faltan X_CLIENT_ID y X_CLIENT_SECRET en el servidor.", 503);
+  if (!c) throw new ErrorServicio("Faltan X_CLIENT_ID y X_CLIENT_SECRET en el servidor.", 503);
   const res = await fetch(TOKEN, {
     method: "POST",
     headers: { Authorization: `Basic ${Buffer.from(`${c.id}:${c.secreto}`).toString("base64")}`, "Content-Type": "application/x-www-form-urlencoded" },
@@ -57,7 +42,7 @@ async function pedirToken(cuerpo: Record<string, string>): Promise<{ status: num
 export async function canjearCodigo(code: string, verifier: string): Promise<Tokens> {
   const r = await pedirToken({ code, grant_type: "authorization_code", redirect_uri: redirectUri(), code_verifier: verifier });
   const tokens = r.status === 200 ? tokensDe(r.json, new Date()) : null;
-  if (!tokens) throw new ErrorX(mensajeDeX(r.status, r.json));
+  if (!tokens) throw new ErrorServicio(mensajeDeX(r.status, r.json));
   return tokens;
 }
 
@@ -126,11 +111,11 @@ export async function desconectar(): Promise<void> {
  */
 async function tokenVigente(): Promise<string> {
   const f = await leerFila();
-  if (!f) throw new ErrorX("La cuenta de X no está conectada.", 409);
+  if (!f) throw new ErrorServicio("La cuenta de X no está conectada.", 409);
   if (Date.parse(f.vence) > Date.now()) return f.access_token;
   const r = await pedirToken({ grant_type: "refresh_token", refresh_token: f.refresh_token });
   const tokens = r.status === 200 ? tokensDe(r.json, new Date(), f.refresh_token) : null;
-  if (!tokens) throw new ErrorX(r.status === 400 || r.status === 401 ? "La conexión con X venció. Volvé a conectar la cuenta." : mensajeDeX(r.status, r.json), 409);
+  if (!tokens) throw new ErrorServicio(r.status === 400 || r.status === 401 ? "La conexión con X venció. Volvé a conectar la cuenta." : mensajeDeX(r.status, r.json), 409);
   await guardarTokens(tokens);
   return tokens.access;
 }
@@ -147,6 +132,6 @@ export async function publicar(texto: string, clave?: string): Promise<{ id: str
   });
   const j = (await res.json().catch(() => null)) as { data?: { id?: unknown } } | null;
   const id = typeof j?.data?.id === "string" ? j.data.id : null;
-  if (!res.ok || !id) throw new ErrorX(mensajeDeX(res.status, j));
+  if (!res.ok || !id) throw new ErrorServicio(mensajeDeX(res.status, j));
   return { id, url: `https://x.com/${CUENTA}/status/${id}` };
 }

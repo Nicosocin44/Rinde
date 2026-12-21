@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { crearPkce, empaquetarCookie, urlDeAutorizacion } from "@/lib/x/oauth";
 import { clientId, COOKIE, redirectUri, RUTA_COOKIE, xConfigurado } from "@/lib/x/servidor";
-import { json, soloEquipo } from "../respuestas";
+import { json, soloEquipo } from "@/lib/admin/servidor";
 
 /**
  * Empieza la conexión: devuelve el link para autorizar a Rinde en X y deja una cookie con el `state` y el verificador

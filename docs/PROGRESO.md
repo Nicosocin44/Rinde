@@ -167,6 +167,16 @@ Probado con cuentas falsas en la compu (nada sale de la máquina y no llama a la
 
 ---
 
+## La cuenta de X en el pie (rama `x-pie`, 19/12/2026)
+
+> Benja: "Acabamos de abrir una cuenta de X, conectala. Se llama donderinde el usuario".
+
+- **@donderinde** en el pie, al lado de Instagram (`site.redes.x`). La X va un poco más chica que el ícono de Instagram: es un glifo lleno y así pesan lo mismo.
+- **Para Google:** el Inicio suma `https://x.com/donderinde` en `sameAs`, junto a Instagram.
+- **Al compartir un link en X,** la tarjeta dice que el sitio es @donderinde (`twitter:site`).
+
+---
+
 ## Revisión visual del celular (rama `celular-revision`, 19/12/2026)
 
 > Puntos 6 y 16 de la lista: "Los textos en letra color gris son muy fácil de percibir que son hechos con IA, textos con otro color y tipografía, acorde al resto de la web" y "Cómo se ve la web en el celu".

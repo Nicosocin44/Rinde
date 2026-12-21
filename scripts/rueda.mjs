@@ -11,7 +11,8 @@
  * - antes, la del día anterior (los datos todavía son los del cierre anterior);
  * - si ese día no hubo rueda (fin de semana o feriado), la última que hubo.
  *
- * Y una foto ya guardada solo la reemplaza otra tomada el mismo día de la rueda (`debeGuardarFoto`).
+ * Cuándo una foto reemplaza a otra: las opciones, con `debeGuardarFoto`; las tasas, parte por parte, con `combinarFoto`
+ * (scripts/guardar-tasas.mjs).
  *
  * Sin dependencias: Node 20+. Corrido solo (`node scripts/rueda.mjs`), escribe la fecha de la rueda en dd/mm/aaaa,
  * para el mensaje del commit.

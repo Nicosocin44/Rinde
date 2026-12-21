@@ -12,7 +12,7 @@ const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const SUFIJOS = /\s*[,.]?\s*\b(inc|incorporated|corp|corporation|co|company|group|holdings?|ltd|limited|plc|n\.?v|s\.?a|s\.?a\.?b|ag|se|llc|technologies|platforms)\b\.?/gi;
 
 /** Palabras que también son comunes en castellano: con ese nombre no se puede buscar una empresa en las noticias. */
-const AMBIGUOS = new Set(["meta", "vale", "visa", "arm", "target", "block", "apple", "gap", "match", "snap", "ford", "shell", "oracle", "unity", "square", "nu"]);
+const AMBIGUOS = new Set(["meta", "vale", "visa", "arm", "target", "block", "apple", "gap", "match", "snap", "ford", "shell", "oracle", "unity", "square", "nu", "moderna", "natura", "strategy"]);
 
 /**
  * El nombre de la empresa sin sufijos societarios ni aclaraciones ("Alphabet (Google)" → "Alphabet"), aunque sea ambiguo:

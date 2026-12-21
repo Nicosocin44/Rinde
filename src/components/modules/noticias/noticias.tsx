@@ -1,7 +1,8 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useMemo, useState } from "react";
+import { LeerParametro } from "@/components/ui/leer-parametro";
 import { ProviderMark } from "@/components/ui/provider-mark";
 import { TickerTag } from "@/components/ui/ticker-tag";
 import { SegmentedControl } from "@/components/ui/segmented";
@@ -63,16 +64,26 @@ function Firma({ n, medios, horaTexto, horaSoloMobile = false }: { n: Noticia; m
   );
 }
 
+type Datos = { noticias: Noticia[]; medios: Medio[]; horas: Record<string, string>; dias: Record<string, string> };
+type Filtro = Mercado | "todas";
+
 /**
- * Lista de noticias con filtro por mercado (en la URL: /noticias?mercado=dolar). Arriba, la más importante
- * del momento (la que más medios cubren entre las últimas); abajo, todo por día y hora.
+ * Lista de noticias con filtro por mercado (en la URL: /noticias?mercado=dolar; la página viene con todas). Arriba, la más
+ * importante del momento (la que más medios cubren entre las últimas); abajo, todo por día y hora.
  */
-export function ListaNoticias({ noticias, medios, horas, dias }: { noticias: Noticia[]; medios: Medio[]; horas: Record<string, string>; dias: Record<string, string> }) {
-  const params = useSearchParams();
+export function ListaNoticias({ noticias, medios, horas, dias }: Datos) {
   const router = useRouter();
   const ruta = usePathname();
-  const filtro = (params.get("mercado") as Mercado | null) ?? "todas";
-  const visibles = useMemo(() => (filtro === "todas" ? noticias : noticias.filter((n) => n.mercados.includes(filtro as Mercado))), [noticias, filtro]);
+  const [filtro, setFiltro] = useState<Filtro>("todas");
+  const leerFiltro = useCallback((v: string | null) => setFiltro(MERCADOS.find((m) => m.id === v)?.id ?? "todas"), []);
+  const elegir = (v: Filtro) => {
+    setFiltro(v);
+    const q = new URLSearchParams(window.location.search);
+    if (v === "todas") q.delete("mercado");
+    else q.set("mercado", v);
+    router.replace(`${ruta}${q.size ? `?${q}` : ""}`, { scroll: false });
+  };
+  const visibles = useMemo(() => (filtro === "todas" ? noticias : noticias.filter((n) => n.mercados.includes(filtro))), [noticias, filtro]);
 
   // La destacada: entre las de las últimas 12 horas (o las 12 más nuevas), la de mayor relevancia
   // (más medios que la cubren y título que habla de un mercado). Empate: la más nueva.
@@ -80,7 +91,7 @@ export function ListaNoticias({ noticias, medios, horas, dias }: { noticias: Not
     const tope = visibles[0] ? new Date(visibles[0].fecha).getTime() - 12 * 3_600_000 : 0;
     const recientes = visibles.filter((n, i) => i < 12 || new Date(n.fecha).getTime() >= tope);
     // Con un filtro activo, la destacada tiene que hablar de ese mercado en el título.
-    const puntaje = (n: Noticia) => n.relevancia + (filtro !== "todas" && n.mercadosEnTitulo.includes(filtro as Mercado) ? 6 : 0);
+    const puntaje = (n: Noticia) => n.relevancia + (filtro !== "todas" && n.mercadosEnTitulo.includes(filtro) ? 6 : 0);
     return [...recientes].sort((a, b) => puntaje(b) - puntaje(a))[0] ?? null;
   }, [visibles, filtro]);
   const resto = visibles.filter((n) => n !== principal);
@@ -92,15 +103,9 @@ export function ListaNoticias({ noticias, medios, horas, dias }: { noticias: Not
     return acc;
   }, []);
 
-  const elegir = (v: string) => {
-    const q = new URLSearchParams(params);
-    if (v === "todas") q.delete("mercado");
-    else q.set("mercado", v);
-    router.replace(`${ruta}${q.size ? `?${q}` : ""}`, { scroll: false });
-  };
-
   return (
     <div className="flex flex-col gap-8 lg:gap-12">
+      <LeerParametro nombre="mercado" onValor={leerFiltro} />
       <div className="carril -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
         <SegmentedControl
           etiqueta="Filtrar por mercado"

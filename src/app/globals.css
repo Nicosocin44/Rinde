@@ -499,6 +499,18 @@
   0%, 30% { color: color-mix(in oklab, var(--c-loss) 70%, currentColor); }
 }
 
+/* La columna del 0 al 9 que rueda del dígito viejo al nuevo. Existe solo mientras dura. */
+.rueda-digito {
+  transform: translateY(calc(-1lh * var(--hasta)));
+  animation: rueda-digito 560ms var(--ease-standard);
+}
+@keyframes rueda-digito {
+  from { transform: translateY(calc(-1lh * var(--desde))); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rueda-digito { animation: none; }
+}
+
 /* Destello de una cotización que cambió (componente Destello): un segundo de fondo verde o rojo que se apaga. */
 .destello {
   border-radius: 4px;

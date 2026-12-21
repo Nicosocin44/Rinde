@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { ListaNoticias } from "@/components/modules/noticias/noticias";
 import { PageHeader } from "@/components/shell/page-header";
 import { ErrorState } from "@/components/ui/estados";
@@ -48,9 +47,7 @@ export default async function NoticiasPage() {
                 {r.data.sinRespuesta.join(", ")} no {r.data.sinRespuesta.length === 1 ? "respondió" : "respondieron"} en esta actualización. Mostramos el resto.
               </p>
             )}
-            <Suspense>
-              <ListaNoticias noticias={r.data.noticias} medios={medios} horas={horas} dias={dias} />
-            </Suspense>
+            <ListaNoticias noticias={r.data.noticias} medios={medios} horas={horas} dias={dias} />
           </>
         )}
         <SourceNote className="mt-10" fuentes={MEDIOS.map((m) => ({ name: m.nombre, url: m.sitio }))} actualizado={r.ok ? r.asOf : null} estado={r.ok ? r.status : "stale"} metodologia={false}>

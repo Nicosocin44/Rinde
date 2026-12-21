@@ -8,7 +8,7 @@ import { obtenerMercados, obtenerMerval, obtenerVariacionesPeriodo } from "@/lib
 import { FUENTES } from "@/lib/data/types";
 
 export const revalidate = 30;
-export const metadata: Metadata = { title: "Acciones argentinas: panel líder y general", description: "El Merval de hoy y los precios y la variación de las acciones argentinas." };
+export const metadata: Metadata = { title: "Acciones argentinas hoy: Merval, panel líder y general", description: "El Merval de hoy, y el precio, la variación y el volumen de las acciones argentinas del panel líder y del general. Y qué broker cobra menos por comprarlas." };
 
 export default async function Acciones() {
   const [r, merval] = await Promise.all([obtenerMercados(), obtenerMerval().catch(() => null)]);

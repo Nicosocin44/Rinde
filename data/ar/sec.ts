@@ -19,9 +19,27 @@ export const ADR_DE_ACCION: Record<string, string> = {
   IRSA: "IRS",
 };
 
-/** CEDEARs cuyo ticker en BYMA no es el de Estados Unidos (el resto coincide). */
+/**
+ * CEDEARs cuyo ticker en BYMA no es el de Estados Unidos (el resto coincide). Con el de BYMA se traen los datos de otra
+ * empresa: TEN es Tenaris acá y una naviera allá. Las clases van con guion, como las escriben la SEC y Yahoo.
+ * Verificado el 16/12/2026 con los del listado de BYMA que cotizan en EE.UU.: precio en pesos × ratio ÷ precio allá da el
+ * mismo dólar en todos.
+ */
 export const TICKER_EEUU_DE_CEDEAR: Record<string, string> = {
+  ADGO: "AGRO",
+  "AKO.B": "AKO-B",
+  "BA.C": "BAC",
+  BBV: "BBVA",
+  BNG: "BG",
   BRKB: "BRK-B",
   "BRK.B": "BRK-B",
   DISN: "DIS",
+  KOFM: "KOF",
+  NOKA: "NOK",
+  PKS: "PKX",
+  TEN: "TS",
+  TRVV: "TRV",
+  TXR: "TX",
+  WBO: "WB",
+  XROX: "XRX",
 };

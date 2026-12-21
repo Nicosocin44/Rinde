@@ -340,6 +340,17 @@ En el celular: el esfumado de las solapas sigue al scroll (a la derecha al empez
 ### Decisiones para revisar
 - **Tocar "Pro" estando en Pro abre el cartel** con el estado de la suscripción. Es la única forma de verlo y de cancelar desde el sitio.
 
+## Las versiones en dólares ya no aparecen como si fueran pesos (rama `especies-en-dolares`, 16/12/2026)
+
+> En la tabla de CEDEARs, GOGLD figuraba a "$ 4,93". Es Alphabet en dólares, no otro CEDEAR.
+
+- **Por qué pasaba:** en BYMA cada activo cotiza en pesos y, aparte, en dólares, con una D o una C al final (AAPL y AAPLD). El sitio ya las sacaba, pero cuando el código es largo BYMA le quita una letra (GOOGL → GOGLD, TGNO4 → TGN4D) y esas se colaban.
+- **Salen de las tablas** GOGLD, GOGLC, ALAD, PETRD y NAT3D en CEDEARs, y TGN4D, TGSUD y TECOD en acciones.
+- **Vuelve Banco Bradesco (BBD):** no aparecía porque el sitio lo tomaba por BlackBerry (BB) en dólares. Ahora, si el código está en el listado de BYMA, es un CEDEAR.
+- **Las fichas de esas direcciones** (/activo/AAPLD, /activo/GOGLD) mostraban el precio en dólares como si fueran pesos. Ahora abren la del activo, que ya muestra las dos monedas, y le dicen a Google que la dirección oficial es esa.
+- **/activo/BAC abre Bank of America:** mostraba el precio de Boeing, porque en BYMA BAC es Boeing en dólares cable. El CEDEAR del banco es BA.C.
+- **Tests:** 6 nuevos, con precios reales del 16/12.
+
 ## El Inicio le dice a Google su dirección correcta (rama `inicio-direccion-google`, 16/12/2026)
 
 > En Google, arriba del enlace dice "donderinde.com.ar" y queremos que diga "Rinde".

@@ -77,8 +77,16 @@ export async function imagenRinde(c: ContenidoImagen, { ancho = 1200, alto = 630
           {c.filas && c.filas.length > 0 && (
             <div style={{ display: "flex", flexDirection: vertical ? "column" : "row", gap: vertical ? 18 : 56, marginTop: 6 }}>
               {c.filas.map((f) => (
-                <div key={f.k} style={{ display: "flex", flexDirection: vertical ? "row" : "column", justifyContent: "space-between", gap: 4, fontSize: 28 * escala }}>
-                  <span style={{ color: GRIS }}>{f.k}</span>
+                <div
+                  key={f.k}
+                  style={
+                    vertical
+                      ? { display: "flex", flexDirection: "row", alignItems: "baseline", gap: 24, fontSize: 28 * escala }
+                      : { display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 4, fontSize: 28 * escala }
+                  }
+                >
+                  {/* En vertical, una columna fija para el nombre: los montos quedan alineados uno abajo del otro. */}
+                  <span style={{ color: GRIS, ...(vertical ? { minWidth: 150 * escala } : {}) }}>{f.k}</span>
                   <span style={{ fontFamily: "Bricolage", fontWeight: 800, fontSize: 36 * escala, letterSpacing: -1 }}>{f.v}</span>
                 </div>
               ))}

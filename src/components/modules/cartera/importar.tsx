@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, FileSpreadsheet, FileUp, ShieldCheck } from "lucide-react";
+import { Camera, Download, FileSpreadsheet, FileUp, ShieldCheck } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ProviderMark } from "@/components/ui/provider-mark";
@@ -9,10 +9,13 @@ import type { TipoMovimiento } from "@/lib/calculos/cartera";
 import { hoyAR } from "@/lib/calculos/fechas";
 import { interpretarArchivos, necesitaMapeo, type ArchivoLeido, type ImportacionArchivos } from "@/lib/cartera/brokers";
 import type { Mapeo } from "@/lib/cartera/brokers/columnas";
+import { ajustarFotos } from "@/lib/cartera/fotos/lectura";
 import { filasDeExcel, leerCsv, planillaModelo, type EstadoFila, type FilaImportada } from "@/lib/cartera/importar";
 import { validarImportacion, type DatosCartera, type PortfolioRepository } from "@/lib/cartera/repositorio";
 import { dinero, fechaCorta, numero } from "@/lib/format";
+import { abrirPro } from "@/lib/pro/cliente";
 import { cn } from "@/lib/cn";
+import { ImportarFotos, type FotoLeida } from "./importar-fotos";
 import { guardarMapeo, MapeoColumnas, mapeoGuardado } from "./mapeo-columnas";
 import type { EstadoCartera } from "./use-cartera";
 
@@ -33,7 +36,7 @@ type Lista = Extract<ImportacionArchivos, { ok: true }>;
 const claveFila = (f: FilaImportada) => `${f.archivo ?? ""}#${f.n}`;
 const seleccionable = (f: FilaImportada) => (f.estado === "lista" || f.estado === "aviso" || f.estado === "repetida") && f.movimiento !== null;
 
-type Origen = "balanz" | "cocos" | "iol" | "ppi" | "bullmarket" | "allaria" | "sbs" | "adcap" | "otro" | "planilla";
+type Origen = "balanz" | "cocos" | "iol" | "ppi" | "bullmarket" | "allaria" | "sbs" | "adcap" | "otro" | "planilla" | "fotos";
 
 /**
  * Brokers argentinos. Balanz tiene lector propio (probado con archivos reales); el resto se lee con las columnas que
@@ -50,6 +53,8 @@ const ORIGENES: { id: Origen; nombre: string; proveedorId?: string }[] = [
   { id: "adcap", nombre: "Adcap", proveedorId: "adcap" },
   { id: "otro", nombre: "Otro broker" },
   { id: "planilla", nombre: "Nuestra planilla" },
+  // Rinde Pro: capturas de las operaciones, leídas con IA (src/lib/cartera/fotos).
+  { id: "fotos", nombre: "Capturas" },
 ];
 
 const nombreDe = (o: Origen | null) => ORIGENES.find((x) => x.id === o)?.nombre ?? "tu broker";
@@ -91,12 +96,15 @@ export function ImportarCartera({
   const [mapeando, setMapeando] = useState<{ leidos: ArchivoLeido[]; indice: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [trabajando, setTrabajando] = useState(false);
+  /** Si lo que se revisa salió de fotos: lo que no se pudo leer de cada una. */
+  const [deFotos, setDeFotos] = useState<{ avisos: string[] } | null>(null);
 
   const reiniciar = () => {
     setResultado(null);
     setMapeando(null);
     setMarcadas(new Set());
     setError(null);
+    setDeFotos(null);
     if (archivo.current) archivo.current.value = "";
   };
 
@@ -150,14 +158,29 @@ export function ImportarCartera({
     }
   };
 
-  const interpretar = (leidos: ArchivoLeido[]) => {
+  const interpretar = (leidos: ArchivoLeido[], dudas?: ReadonlyMap<string, readonly string[]>) => {
     // La cartera de ejemplo no cuenta: ni para reusar activos ni para marcar repetidos.
     const actual = estado === "propia" && datos ? datos : { activos: [], movimientos: [] };
-    const r = interpretarArchivos(leidos, actual, hoyAR(), () => crypto.randomUUID());
-    if (!r.ok) return setError(r.error);
+    const leido = interpretarArchivos(leidos, actual, hoyAR(), () => crypto.randomUUID());
+    if (!leido.ok) return setError(leido.error);
+    const r = dudas ? ajustarFotos(leido, dudas) : leido;
     setNombreArchivo(leidos.map((a) => a.nombre).join(", "));
     setResultado(r);
     setMarcadas(new Set(r.filas.filter((x) => x.estado === "lista" || x.estado === "aviso").map(claveFila)));
+  };
+
+  const alLeerFotos = (fotos: FotoLeida[], avisos: string[]) => {
+    setError(null);
+    setDeFotos({ avisos });
+    interpretar(
+      fotos.map((f) => ({ nombre: f.nombre, filas: f.filas })),
+      new Map(fotos.map((f) => [f.nombre, f.dudas])),
+    );
+  };
+
+  const verPro = () => {
+    cambiar(false);
+    abrirPro();
   };
 
   const alElegirColumnas = (mapeo: Mapeo) => {
@@ -214,18 +237,18 @@ export function ImportarCartera({
 
   return (
     <Sheet abierto={abierto} onCambio={cambiar} titulo={resultado ? "Revisá antes de sumar" : mapeando ? "¿Qué es cada columna?" : "Importar movimientos"}
-      descripcion={resultado || mapeando ? undefined : "Desde tu broker o desde una planilla. Antes de guardar te mostramos lo que entendimos."} ancho={600}>
+      descripcion={resultado || mapeando ? undefined : "Desde tu broker, una planilla o capturas de tus operaciones. Antes de guardar te mostramos lo que entendimos."} ancho={600}>
       {input}
       {resultado ? (
-        <Revision resultado={resultado} nombreArchivo={nombreArchivo} marcadas={marcadas} setMarcadas={setMarcadas}>
+        <Revision resultado={resultado} nombreArchivo={nombreArchivo} marcadas={marcadas} setMarcadas={setMarcadas} deFotos={deFotos}>
           {mensajeError}
           {/* Fijo abajo: con muchas filas, el botón queda siempre a la vista. */}
           <div className="sticky -bottom-6 -mb-6 flex items-center gap-3 border-t border-border bg-surface pt-4 pb-6">
             <Button variante="primario" onClick={sumar} disabled={trabajando || marcadas.size === 0} data-testid="confirmar-importar">
               {trabajando ? "Guardando…" : marcadas.size === 1 ? "Sumar 1 movimiento" : `Sumar ${marcadas.size} movimientos`}
             </Button>
-            <Button variante="fantasma" onClick={() => archivo.current?.click()} disabled={trabajando}>
-              Elegir otro archivo
+            <Button variante="fantasma" onClick={() => (deFotos ? reiniciar() : archivo.current?.click())} disabled={trabajando}>
+              {deFotos ? "Subir otras capturas" : "Elegir otro archivo"}
             </Button>
           </div>
         </Revision>
@@ -236,7 +259,7 @@ export function ImportarCartera({
           <div className="flex flex-col gap-3">
             <p className="text-chico text-text-2">¿De dónde son tus movimientos?</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="De dónde son tus movimientos">
-              {ORIGENES.map((o) => (
+              {ORIGENES.filter((o) => o.id !== "fotos").map((o) => (
                 <button
                   key={o.id}
                   type="button"
@@ -258,6 +281,26 @@ export function ImportarCartera({
                 </button>
               ))}
             </div>
+            {/* Aparte de los brokers: no es un lugar de donde bajar un archivo, sino otra forma de cargar. */}
+            <button
+              type="button"
+              aria-pressed={origen === "fotos"}
+              onClick={() => setOrigen("fotos")}
+              data-testid="origen-fotos"
+              className={cn(
+                "presionable mt-1 flex items-center gap-3 rounded-(--radius-card) border px-3 py-3 text-left transition-colors",
+                origen === "fotos" ? "border-accent bg-accent-soft" : "border-border bg-surface hover:border-border-strong",
+              )}
+            >
+              <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-surface-2 text-accent">
+                <Camera className="size-4" />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-[15px] font-medium">Subir capturas</span>
+                <span className="text-chico text-text-2">¿No tenés el archivo? Sacale captura a tus operaciones en la app y las leemos por vos.</span>
+              </span>
+              <span className="shrink-0 self-start rounded-full border border-border px-2 text-micro font-medium text-text-2">Rinde Pro</span>
+            </button>
           </div>
 
           {origen === "balanz" && (
@@ -272,7 +315,7 @@ export function ImportarCartera({
             </ol>
           )}
 
-          {origen && origen !== "balanz" && origen !== "planilla" && (
+          {origen && origen !== "balanz" && origen !== "planilla" && origen !== "fotos" && (
             <ol className="flex flex-col gap-3 text-chico text-text-2" data-testid="pasos-broker">
               <li>
                 {origen === "cocos" ? (
@@ -309,7 +352,9 @@ export function ImportarCartera({
             </div>
           )}
 
-          {origen && (
+          {origen === "fotos" && <ImportarFotos alLeer={alLeerFotos} alVerPro={verPro} />}
+
+          {origen && origen !== "fotos" && (
             <>
               <div className="flex items-start gap-2.5 rounded-(--radius-card) bg-surface-2 px-3.5 py-3 text-chico text-text-2">
                 <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
@@ -373,12 +418,14 @@ function Revision({
   nombreArchivo,
   marcadas,
   setMarcadas,
+  deFotos,
   children,
 }: {
   resultado: Lista;
   nombreArchivo: string;
   marcadas: Set<string>;
   setMarcadas: (s: Set<string>) => void;
+  deFotos: { avisos: string[] } | null;
   children: React.ReactNode;
 }) {
   const cuenta = (e: EstadoFila) => resultado.filas.filter((f) => f.estado === e).length;
@@ -400,10 +447,25 @@ function Revision({
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-chico text-text-2">
-        En <span className="font-medium text-text">{nombreArchivo}</span> hay {resultado.filas.length} {resultado.filas.length === 1 ? "fila" : "filas"}: {partes.join(", ")}.
-        {cuenta("error") > 0 && " Las que tienen error no se suman: corregilas en el archivo y volvé a subirlo."}
-      </p>
+      {deFotos ? (
+        <p className="text-chico text-text-2">
+          En {variosArchivos ? "tus capturas" : "tu captura"} leímos {resultado.filas.length} {resultado.filas.length === 1 ? "movimiento" : "movimientos"}: {partes.join(", ")}. Fijate que la fecha, la cantidad y el precio
+          coincidan con {variosArchivos ? "tus capturas" : "tu captura"}.
+          {cuenta("error") > 0 && " Los que tienen error no se suman: cargalos a mano con «Cargar movimiento»."}
+        </p>
+      ) : (
+        <p className="text-chico text-text-2">
+          En <span className="font-medium text-text">{nombreArchivo}</span> hay {resultado.filas.length} {resultado.filas.length === 1 ? "fila" : "filas"}: {partes.join(", ")}.
+          {cuenta("error") > 0 && " Las que tienen error no se suman: corregilas en el archivo y volvé a subirlo."}
+        </p>
+      )}
+      {deFotos && deFotos.avisos.length > 0 && (
+        <ul className="flex flex-col gap-1 border-l-2 border-border-strong pl-3 text-chico text-text-2" data-testid="avisos-fotos">
+          {deFotos.avisos.map((a) => (
+            <li key={a}>{a}</li>
+          ))}
+        </ul>
+      )}
       {resultado.reemplazos.length > 0 && (
         <p role="note" className="border-l-2 border-accent pl-3 text-chico text-text-2" data-testid="reemplazos">
           En el archivo están todas las compras y ventas de <span className="font-medium text-text">{resultado.reemplazos.map((r) => r.ticker).join(", ")}</span>.

@@ -1,10 +1,11 @@
 import { PageHeader } from "@/components/shell/page-header";
 import { SectionTabs } from "@/components/shell/section-tabs";
+import { SECCION_PESOS } from "@/config/paginas";
 
 export default function PesosLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <PageHeader titulo="Tus pesos" bajada="Dónde rinden más, comparados en la misma tasa. Billeteras, fondos, plazos fijos, caución y letras del Tesoro." />
+      <PageHeader seccion={SECCION_PESOS} titulo="Tus pesos" bajada="Dónde rinden más, comparados en la misma tasa. Billeteras, fondos, plazos fijos, caución y letras del Tesoro." />
       <SectionTabs
         etiqueta="Secciones de pesos"
         // Billeteras primero: es donde está la mayoría de la plata en pesos, y /pesos lleva ahí (next.config.ts).

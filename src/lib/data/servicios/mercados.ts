@@ -1,8 +1,10 @@
 import { pais } from "@/config/countries/ar";
 import { bonoPorTicker, BONOS_USD } from "@data/ar/bonos-usd";
+import { NOMBRES_CEDEARS } from "@data/ar/cedears-nombres";
 import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
 import { fotoDeReferencia } from "@/lib/calculos/curvas";
 import { resolverProveedor } from "@data/ar/proveedores";
+import { especiesEnDolares } from "@/lib/activos/especies";
 import { cronograma, d, esHabil, fechaLiquidacion, hoyAR, metricasBono, spread, sumarDias } from "@/lib/calculos";
 import * as binance from "../adapters/binance";
 import * as criptoya from "../adapters/criptoya";
@@ -25,14 +27,26 @@ const estadoData912 = (): "delayed" | "close" => (mercadoAbierto() ? "delayed" :
 const huboRueda = (panel: Panel) => panel.some((p) => (p.v ?? 0) > 0);
 
 /**
+ * De qué rueda son los precios de data912: null si es la de hoy; si no, el último día hábil anterior. Que haya volumen no
+ * alcanza: después de la medianoche y hasta que limpia los datos, data912 sigue trayendo el volumen de la rueda de ayer.
+ */
+export function ruedaAnterior(conVolumen: boolean, ahora: Date, feriados: ReadonlySet<string>): string | null {
+  const hoy = hoyAR(ahora);
+  const hora = (ahora.getUTCHours() + 24 + pais.utcOffset) % 24;
+  if (conVolumen && esHabil(hoy, feriados) && hora >= pais.mercado.abre) return null;
+  let dia = sumarDias(hoy, -1);
+  while (!esHabil(dia, feriados)) dia = sumarDias(dia, -1);
+  return dia;
+}
+
+/**
  * Hora y estado de los precios de data912. Si hoy no hubo rueda, lo que muestra es el cierre del último día hábil
  * (no el de hoy): un feriado decía "Cierre del 23 nov" con los precios del viernes 20.
  */
 async function momentoData912(rueda: boolean): Promise<{ asOf: string; status: "delayed" | "close" }> {
-  if (rueda) return { asOf: new Date().toISOString(), status: estadoData912() };
   const feriados = await cargarFeriados().catch(() => new Set<string>(pais.feriadosRespaldo));
-  let dia = sumarDias(hoyAR(), -1);
-  while (!esHabil(dia, feriados)) dia = sumarDias(dia, -1);
+  const dia = ruedaAnterior(rueda, new Date(), feriados);
+  if (!dia) return { asOf: new Date().toISOString(), status: estadoData912() };
   return { asOf: new Date(`${dia}T17:00:00-03:00`).toISOString(), status: "close" };
 }
 const precio = (p: Panel[number] | undefined) => (p && p.c && p.c > 0 ? p.c : null);
@@ -143,27 +157,21 @@ export { bonoPorTicker };
 
 type Mep = z.infer<typeof d912MepSchema>;
 
-/** true si el símbolo es la especie en dólares (D) o cable (C) de otro que también está en el panel: AAPLD, YPFDD, BMA.D. */
-function esEspecieDerivada(simbolo: string, todos: ReadonlySet<string>): boolean {
-  if (simbolo.endsWith(".D")) return todos.has(simbolo.slice(0, -2));
-  return /[DC]$/.test(simbolo) && todos.has(simbolo.slice(0, -1));
-}
-
 export function normalizarCedears(panel: Panel, mep: Mep, ccl: Map<string, number>): Cedear[] {
   const mepPorTicker = new Map(mep.filter((m) => m.panel === "cedear").map((m) => [m.ticker, m]));
-  const todos = new Set(panel.map((p) => p.symbol));
+  const enDolares = especiesEnDolares(panel);
   const rueda = huboRueda(panel);
   return panel
     // Con rueda, los que operaron hoy. Sin rueda (feriado, fin de semana), el último cierre de los conocidos y de los que
     // tienen especie en dólares: si no, la tabla quedaba vacía (y sin filtro entran cientos que nunca operan).
-    .filter((p) => precio(p) && (rueda ? (p.v ?? 0) > 0 : p.symbol in CEDEARS || mepPorTicker.has(p.symbol)) && !esEspecieDerivada(p.symbol, todos))
+    .filter((p) => precio(p) && (rueda ? (p.v ?? 0) > 0 : p.symbol in CEDEARS || mepPorTicker.has(p.symbol)) && !enDolares.has(p.symbol))
     .map((p) => {
       const m = mepPorTicker.get(p.symbol);
       const meta = CEDEARS[p.symbol];
       const usd = m?.usd_bid && m.usd_ask ? (m.usd_bid + m.usd_ask) / 2 : null;
       return {
         ticker: p.symbol,
-        nombre: meta?.nombre ?? null,
+        nombre: meta?.nombre ?? NOMBRES_CEDEARS[p.symbol] ?? null,
         sector: meta?.sector ?? null,
         precioArs: precio(p)!,
         precioUsd: usd,
@@ -177,9 +185,9 @@ export function normalizarCedears(panel: Panel, mep: Mep, ccl: Map<string, numbe
 }
 
 export function normalizarAcciones(panel: Panel): Accion[] {
-  const todos = new Set(panel.map((p) => p.symbol));
+  const enDolares = especiesEnDolares(panel);
   return panel
-    .filter((p) => precio(p) && !esEspecieDerivada(p.symbol, todos))
+    .filter((p) => precio(p) && !enDolares.has(p.symbol))
     .map((p) => ({
       ticker: p.symbol,
       nombre: PANEL_LIDER[p.symbol] ?? ACCIONES_GENERAL[p.symbol] ?? null,
@@ -245,8 +253,8 @@ export function indicesEEUU(panel: Panel): IndiceEEUU[] {
  * cacheada una semana. Si Wikidata no responde, quedan sin nombre y se muestra el ticker, como antes.
  */
 async function nombresFaltantes(panel: Panel, conocidos: Record<string, unknown>, bolsas: Parameters<typeof wikidata.nombres>[1]): Promise<Record<string, string>> {
-  const todos = new Set(panel.map((p) => p.symbol));
-  const faltan = [...todos].filter((t) => !esEspecieDerivada(t, todos) && !(t in conocidos));
+  const enDolares = especiesEnDolares(panel);
+  const faltan = [...new Set(panel.map((p) => p.symbol))].filter((t) => !enDolares.has(t) && !(t in conocidos));
   try {
     return await wikidata.nombres(faltan, bolsas);
   } catch {
@@ -260,8 +268,15 @@ async function nombresFaltantes(panel: Panel, conocidos: Record<string, unknown>
  */
 export async function cargarTickersCedear(): Promise<Set<string>> {
   const panel = await d912.panel("arg_cedears").catch(() => [] as Panel);
-  const todos = new Set(panel.map((p) => p.symbol));
-  return new Set([...todos].filter((t) => !esEspecieDerivada(t, todos)));
+  const enDolares = especiesEnDolares(panel);
+  return new Set(panel.map((p) => p.symbol).filter((t) => !enDolares.has(t)));
+}
+
+/** El ticker en pesos: si es una especie en dólares, el del activo (AAPLD → AAPL, GOGLD → GOOGL). Si no, el mismo. */
+export async function cargarTickerEnPesos(ticker: string): Promise<string> {
+  if (!/[DC]$/.test(ticker)) return ticker;
+  const paneles = await Promise.all([d912.panel("arg_cedears").catch(() => [] as Panel), d912.panel("arg_stocks").catch(() => [] as Panel)]);
+  return paneles.map((p) => especiesEnDolares(p).get(ticker)).find(Boolean) ?? ticker;
 }
 
 export async function cargarMercados() {
@@ -274,7 +289,7 @@ export async function cargarMercados() {
     ]);
     const cclMapa = new Map(ccl.filter((c) => c.CCL_mark && c.CCL_mark > 0).map((c) => [c.ticker_ar, c.CCL_mark!]));
     const [nombresCedears, nombresAcciones] = await Promise.all([
-      nombresFaltantes(cedears, CEDEARS, ["Q13677", "Q82059"]),
+      nombresFaltantes(cedears, { ...CEDEARS, ...NOMBRES_CEDEARS }, ["Q13677", "Q82059"]),
       nombresFaltantes(acciones, { ...PANEL_LIDER, ...ACCIONES_GENERAL }, ["Q891560"]),
     ]);
     const lista = normalizarCedears(cedears, mep, cclMapa).map((c) => ({ ...c, nombre: c.nombre ?? nombresCedears[c.ticker] ?? null }));

@@ -7,8 +7,7 @@ import { MEDIOS } from "@/lib/data/adapters/medios";
 import { fechaCorta, hora } from "@/lib/format";
 import type { Noticia } from "@/lib/noticias";
 import { Etiqueta } from "@/components/ui/concepto";
-import { DatosEstructurados } from "@/components/ui/datos-estructurados";
-import { site } from "@/config/site";
+import { Migas } from "@/components/ui/datos-estructurados";
 
 /**
  * Piezas compartidas por todas las fichas (CEDEAR, acción, bono, letra, cripto): datos clave, tabla de rendimiento,
@@ -246,15 +245,7 @@ export function Parecidos({ titulo, items }: { titulo: string; items: Parecido[]
 export function Ruta({ seccion, href, ticker }: { seccion: string; href: string; ticker: string }) {
   return (
     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <DatosEstructurados
-        datos={{
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            { "@type": "ListItem", position: 1, name: seccion, item: `${site.url}${href}` },
-            { "@type": "ListItem", position: 2, name: ticker, item: `${site.url}/activo/${ticker}` },
-          ],
-        }}
-      />
+      <Migas pasos={[{ nombre: seccion, href }, { nombre: ticker, href: `/activo/${ticker}` }]} />
       <Link href={href} className="underline decoration-border-strong decoration-dotted underline-offset-4 hover:text-text">
         {seccion}
       </Link>

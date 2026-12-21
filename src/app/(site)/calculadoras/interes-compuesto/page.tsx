@@ -13,7 +13,7 @@ export default async function Page() {
   const mejor = p.ok ? mejoresDelDia(p.data.opciones).liquida : null;
   return (
     <>
-      <h2 className="mb-8 text-h2">¿Cuánto junto si ahorro todos los meses?</h2>
+      <h1 className="mb-8 text-h2">¿Cuánto junto si ahorro todos los meses?</h1>
       <InteresCompuesto teaSugerida={mejor?.tea ?? 0.25} inflacionSugerida={(m.ok && m.data.rem?.proximos12m) || 0.25} />
       <SourceNote className="mt-8" fuentes={[FUENTES.argentinadatos, FUENTES.cnv, FUENTES.bcra]} actualizado={p.ok ? p.asOf : null} estado={p.ok ? p.status : "stale"} metodologia="/metodologia#interes-compuesto">
         <span aria-hidden>·</span>

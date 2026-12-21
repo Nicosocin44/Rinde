@@ -17,10 +17,10 @@ import { rutaActiva } from "@/lib/rutas";
 import { cambiarColoresAlt, cambiarTema, usePreferencias } from "@/lib/preferencias";
 
 const ITEMS = [
-  { href: "/", label: "Inicio", Icono: House },
-  { href: "/dolar", label: "Dólar", Icono: BadgeDollarSign },
-  { href: "/pesos", label: "Pesos", Icono: Landmark },
-  { href: "/cartera", label: "Cartera", Icono: ChartPie },
+  { href: "/", seccion: "/", label: "Inicio", Icono: House },
+  { href: "/dolar", seccion: "/dolar", label: "Dólar", Icono: BadgeDollarSign },
+  { href: "/pesos/billeteras", seccion: "/pesos", label: "Pesos", Icono: Landmark },
+  { href: "/cartera", seccion: "/cartera", label: "Cartera", Icono: ChartPie },
 ] as const;
 
 /** Barra inferior mobile: una cápsula flotante. La sección activa se marca con una píldora tinta/papel. */
@@ -29,7 +29,7 @@ export function BottomBar() {
   const { masAbierto, setMasAbierto } = useShell();
   const [montado, setMontado] = useState(false);
   if (masAbierto && !montado) setMontado(true);
-  const enMas = !ITEMS.some((i) => rutaActiva(pathname, i.href));
+  const enMas = !ITEMS.some((i) => rutaActiva(pathname, i.seccion));
 
   return (
     <>
@@ -39,8 +39,8 @@ export function BottomBar() {
         style={{ viewTransitionName: "barra-inferior" }}
       >
         <ul className="vidrio mx-auto grid h-16 max-w-md grid-cols-5 rounded-full border border-border p-1.5 shadow-(--shadow-overlay)">
-          {ITEMS.map(({ href, label, Icono }) => {
-            const activo = rutaActiva(pathname, href);
+          {ITEMS.map(({ href, seccion, label, Icono }) => {
+            const activo = rutaActiva(pathname, seccion);
             return (
               <li key={href}>
                 <Link

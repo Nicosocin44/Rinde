@@ -54,7 +54,7 @@ const ORIGENES: { id: Origen; nombre: string; proveedorId?: string }[] = [
   { id: "otro", nombre: "Otro broker" },
   { id: "planilla", nombre: "Nuestra planilla" },
   // Rinde Pro: capturas de las operaciones, leídas con IA (src/lib/cartera/fotos).
-  { id: "fotos", nombre: "Fotos" },
+  { id: "fotos", nombre: "Capturas" },
 ];
 
 const nombreDe = (o: Origen | null) => ORIGENES.find((x) => x.id === o)?.nombre ?? "tu broker";
@@ -237,7 +237,7 @@ export function ImportarCartera({
 
   return (
     <Sheet abierto={abierto} onCambio={cambiar} titulo={resultado ? "Revisá antes de sumar" : mapeando ? "¿Qué es cada columna?" : "Importar movimientos"}
-      descripcion={resultado || mapeando ? undefined : "Desde tu broker, una planilla o fotos de tus operaciones. Antes de guardar te mostramos lo que entendimos."} ancho={600}>
+      descripcion={resultado || mapeando ? undefined : "Desde tu broker, una planilla o capturas de tus operaciones. Antes de guardar te mostramos lo que entendimos."} ancho={600}>
       {input}
       {resultado ? (
         <Revision resultado={resultado} nombreArchivo={nombreArchivo} marcadas={marcadas} setMarcadas={setMarcadas} deFotos={deFotos}>
@@ -248,7 +248,7 @@ export function ImportarCartera({
               {trabajando ? "Guardando…" : marcadas.size === 1 ? "Sumar 1 movimiento" : `Sumar ${marcadas.size} movimientos`}
             </Button>
             <Button variante="fantasma" onClick={() => (deFotos ? reiniciar() : archivo.current?.click())} disabled={trabajando}>
-              {deFotos ? "Leer otras fotos" : "Elegir otro archivo"}
+              {deFotos ? "Subir otras capturas" : "Elegir otro archivo"}
             </Button>
           </div>
         </Revision>
@@ -259,7 +259,7 @@ export function ImportarCartera({
           <div className="flex flex-col gap-3">
             <p className="text-chico text-text-2">¿De dónde son tus movimientos?</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="De dónde son tus movimientos">
-              {ORIGENES.map((o) => (
+              {ORIGENES.filter((o) => o.id !== "fotos").map((o) => (
                 <button
                   key={o.id}
                   type="button"
@@ -274,16 +274,33 @@ export function ImportarCartera({
                     <ProviderMark proveedorId={o.proveedorId} tamano={32} />
                   ) : (
                     <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-surface-2 text-text-2">
-                      {o.id === "fotos" ? <Camera className="size-4" /> : <FileSpreadsheet className="size-4" />}
+                      <FileSpreadsheet className="size-4" />
                     </span>
                   )}
-                  <span className="flex flex-col">
-                    {o.nombre}
-                    {o.id === "fotos" && <span className="text-micro font-normal text-text-3">Rinde Pro</span>}
-                  </span>
+                  {o.nombre}
                 </button>
               ))}
             </div>
+            {/* Aparte de los brokers: no es un lugar de donde bajar un archivo, sino otra forma de cargar. */}
+            <button
+              type="button"
+              aria-pressed={origen === "fotos"}
+              onClick={() => setOrigen("fotos")}
+              data-testid="origen-fotos"
+              className={cn(
+                "presionable mt-1 flex items-center gap-3 rounded-(--radius-card) border px-3 py-3 text-left transition-colors",
+                origen === "fotos" ? "border-accent bg-accent-soft" : "border-border bg-surface hover:border-border-strong",
+              )}
+            >
+              <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center rounded-[8px] bg-surface-2 text-accent">
+                <Camera className="size-4" />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-[15px] font-medium">Subir capturas</span>
+                <span className="text-chico text-text-2">¿No tenés el archivo? Sacale captura a tus operaciones en la app y las leemos por vos.</span>
+              </span>
+              <span className="shrink-0 self-start rounded-full border border-border px-2 text-micro font-medium text-text-2">Rinde Pro</span>
+            </button>
           </div>
 
           {origen === "balanz" && (
@@ -432,8 +449,8 @@ function Revision({
     <div className="flex flex-col gap-5">
       {deFotos ? (
         <p className="text-chico text-text-2">
-          En {variosArchivos ? "tus fotos" : "tu foto"} leímos {resultado.filas.length} {resultado.filas.length === 1 ? "movimiento" : "movimientos"}: {partes.join(", ")}. Fijate que la fecha, la cantidad y el precio
-          coincidan con tu {variosArchivos ? "app" : "captura"}.
+          En {variosArchivos ? "tus capturas" : "tu captura"} leímos {resultado.filas.length} {resultado.filas.length === 1 ? "movimiento" : "movimientos"}: {partes.join(", ")}. Fijate que la fecha, la cantidad y el precio
+          coincidan con {variosArchivos ? "tus capturas" : "tu captura"}.
           {cuenta("error") > 0 && " Los que tienen error no se suman: cargalos a mano con «Cargar movimiento»."}
         </p>
       ) : (

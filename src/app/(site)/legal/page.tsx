@@ -113,9 +113,9 @@ const secciones: Seccion[] = [
                 escribas datos personales (DNI, CBU, claves). Sus respuestas son comparaciones con los datos del sitio, no asesoramiento personalizado.
               </p>
               <p>
-                <strong>Cargar la cartera con fotos, de Rinde Pro,</strong> también funciona con Claude, de Anthropic. Las capturas que subís viajan a nuestro servidor y a Anthropic para leer las operaciones: Anthropic
+                <strong>Subir capturas de tus operaciones, en Rinde Pro,</strong> también funciona con Claude, de Anthropic. Las capturas que subís viajan a nuestro servidor y a Anthropic para leer las operaciones: Anthropic
                 las borra dentro de los 30 días y no las usa para entrenar sus modelos. Nosotros no las guardamos: solo te mostramos lo que se leyó, y se suma a tu cartera únicamente lo que confirmes. Guardamos cuántas
-                fotos se leyeron cada día, para el límite diario. Si querés, recortá tu nombre o tu número de cuenta antes de subirlas.
+                capturas se leyeron cada día, para el límite diario. Si querés, recortá tu nombre o tu número de cuenta antes de subirlas.
               </p>
             </>
           ),

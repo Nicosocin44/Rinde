@@ -18,12 +18,13 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 > Benja: "Que sea solo pro, probemos con haiku por el momento y ok".
 
-- **Dónde está:** Mi cartera → Importar → **Fotos** (con la marca "Rinde Pro"), al lado de los brokers y de nuestra planilla.
+- **Dónde está:** Mi cartera → Importar → **Subir capturas** (con la marca "Rinde Pro"), debajo de los brokers y de nuestra planilla. En pantalla se llaman "capturas", que es lo que la gente saca; en el código, "fotos".
+- **Para que se entienda** (Benja, 21/12: "no se entiende bien"): la opción explica cuándo usarla ("¿No tenés el archivo? Sacale captura a tus operaciones en la app y las leemos por vos"). Adentro hay un ejemplo de lo que se ve en la captura y cómo queda en la cartera, y qué capturas sirven (movimientos, operaciones, comprobantes) y cuál no (tenencia o saldos). El ejemplo también lo ve quien no es Pro.
 - **Cómo se usa:**
   1. Se eligen hasta 5 capturas de las operaciones, de la app del broker, el banco o la billetera, o se arrastran.
   2. Antes de subirlas, un aviso: las fotos viajan a Rinde y a Anthropic; Anthropic las borra dentro de los 30 días y no las usa para entrenar; nosotros no las guardamos. Sugiere recortar el nombre o el número de cuenta.
-  3. Cada foto se lee por separado ("Leyendo la foto 2 de 4…").
-  4. Lo leído aparece en **la misma vista previa** que un CSV ("En tus fotos leímos 4 movimientos: 3 listas, 1 para revisar"). Nada se guarda sin confirmar.
+  3. Cada foto se lee por separado ("Leyendo la captura 2 de 4…").
+  4. Lo leído aparece en **la misma vista previa** que un CSV ("En tus capturas leímos 4 movimientos: 3 listas, 1 para revisar"). Nada se guarda sin confirmar.
 - **Quién puede:** solo Rinde Pro, con **10 fotos por día**. Sin cuenta o sin Pro, una tarjeta lleva a Rinde Pro, como en Rindecito. Hay un tope de 1.000 fotos por día para todo el sitio.
   - Las fotos que no se pudieron leer (falló la IA o la conexión) no se descuentan.
   - Si la persona cierra la pantalla a mitad de la lectura, la foto se descuenta, porque ya se gastó.

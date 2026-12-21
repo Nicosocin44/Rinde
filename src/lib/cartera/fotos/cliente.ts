@@ -69,7 +69,7 @@ export async function achicar(archivo: File): Promise<string | null> {
 export async function leerFotoEnRinde(base64: string): Promise<ResultadoFoto> {
   try {
     const auth = await encabezados();
-    if (!auth) return { ok: false, error: "Entrá con tu mail para cargar con fotos." };
+    if (!auth) return { ok: false, error: "Entrá con tu mail para subir capturas." };
     const res = await fetch(RUTA, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ imagen: base64, tipo: "image/jpeg" }), cache: "no-store" });
     const j = (await res.json().catch(() => ({}))) as { lectura?: LecturaFoto; quedan?: number; error?: string };
     if (res.ok && j.lectura) return { ok: true, lectura: j.lectura, quedan: j.quedan ?? 0 };

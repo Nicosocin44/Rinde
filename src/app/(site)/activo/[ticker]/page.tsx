@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { tituloAccion, tituloBono, tituloLetra } from "@/lib/activos/titulos";
+import { tituloAccion, tituloBono, tituloLetra, tituloSinDatos } from "@/lib/activos/titulos";
 import { FichaAccion } from "@/components/modules/activo/ficha-accion";
 import { FichaBonoVista } from "@/components/modules/activo/ficha-bono";
 import { FichaCriptoVista } from "@/components/modules/activo/ficha-cripto";
@@ -8,7 +8,7 @@ import { FichaLetraVista } from "@/components/modules/activo/ficha-letra";
 import { FichaLetraVencida, fraseVencimiento } from "@/components/modules/activo/ficha-letra-vencida";
 import { ErrorState } from "@/components/ui/estados";
 import { hoyAR } from "@/lib/calculos";
-import { obtenerActivo, obtenerCotizaciones, obtenerFichaBono, obtenerFichaCripto, obtenerFichaLetra, obtenerPesos } from "@/lib/data";
+import { obtenerActivo, obtenerCotizaciones, obtenerFichaBono, obtenerFichaCripto, obtenerFichaLetra, obtenerPesos, obtenerTickerEnPesos } from "@/lib/data";
 import { normalizarTicker } from "@/lib/data/servicios/activo";
 import { claseDeFicha, esCripto } from "@/lib/data/servicios/fichas";
 import { tickerOficial } from "@/lib/fichas-del-sitio";
@@ -38,8 +38,10 @@ async function cargar(params: Props["params"]) {
     if (letra) return { ticker, clase: "vencida", letra, hoy } as const;
     return { ticker, clase, r: await obtenerFichaLetra(ticker) } as const;
   }
-  const r = await obtenerActivo(ticker);
-  return r ? ({ ticker, clase: "accion", r } as const) : null;
+  // AAPLD es Apple en dólares: se abre la ficha de AAPL, que ya muestra el precio en las dos monedas.
+  const enPesos = await obtenerTickerEnPesos(ticker);
+  const r = await obtenerActivo(enPesos);
+  return r ? ({ ticker: enPesos, clase: "accion", r } as const) : null;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -61,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function titulos(c: Exclude<NonNullable<Awaited<ReturnType<typeof cargar>>>, { clase: "vencida" }>): Metadata {
-  if (!c.r.ok) return { title: "Activo" };
+  if (!c.r.ok) return tituloSinDatos(c.ticker, c.clase);
   switch (c.clase) {
     case "cripto": {
       const x = c.r.data.cripto;

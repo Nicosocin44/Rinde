@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { BONOS_USD } from "@data/ar/bonos-usd";
+import { NOMBRES_CEDEARS } from "@data/ar/cedears-nombres";
 import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
+import { RATIOS_CEDEARS } from "@data/ar/ratios-cedears";
+import { TICKER_EEUU_DE_CEDEAR } from "@data/ar/sec";
 import { claseDeFicha } from "@/lib/data/servicios/fichas";
 import { CRIPTOS, fichasDelSitio, tickerOficial } from "@/lib/fichas-del-sitio";
 
@@ -11,20 +14,28 @@ describe("Mapa del sitio: las fichas de los activos", () => {
 
   it("están todas las listas de la web: CEDEARs, acciones, bonos, cripto y LECAPs", () => {
     for (const t of ["AAPL", "BRKB", "DISN", "GGAL", "YPFD", "MOLI", "AL30", "GD46", "BTC", "USDC", "T15E7", "T30J7"]) expect(fichas).toContain(t);
-    expect(fichas.length).toBeGreaterThan(130);
+    expect(fichas.length).toBeGreaterThan(340);
+  });
+
+  it("están los CEDEARs que se operan seguido aunque no sean de la lista curada", () => {
+    for (const t of ["MU", "ASML", "IBM", "NBIS", "SMH", "BA.C", "TEN"]) expect(fichas).toContain(t);
+  });
+
+  it("no entran las especies en dólares: son el mismo CEDEAR", () => {
+    for (const t of ["GOGLD", "GOGLC", "ALAD", "B.D", "AAPLD"]) expect(fichas).not.toContain(t);
   });
 
   it("ninguna se repite y cada una ya está en su dirección oficial", () => {
     expect(new Set(fichas).size).toBe(fichas.length);
     for (const t of fichas) {
-      expect(t).toMatch(/^[A-Z0-9]{1,10}$/);
+      expect(t).toMatch(/^[A-Z0-9]{1,10}(\.[A-Z])?$/);
       expect(tickerOficial(t)).toBe(t);
     }
   });
 
   it("cada dirección abre una ficha que la web conoce", () => {
     for (const t of fichas) {
-      const conocida = claseDeFicha(t) !== null || t in CEDEARS || t in PANEL_LIDER || t in ACCIONES_GENERAL;
+      const conocida = claseDeFicha(t) !== null || t in CEDEARS || t in NOMBRES_CEDEARS || t in PANEL_LIDER || t in ACCIONES_GENERAL;
       expect(conocida, t).toBe(true);
     }
   });
@@ -48,8 +59,32 @@ describe("Mapa del sitio: las fichas de los activos", () => {
 
   it("la cuenta cierra: cada lista entra entera (menos el BRK.B repetido) y nada más", () => {
     const vigentes = fichas.filter((t) => claseDeFicha(t) === "lecap");
-    const esperadas = Object.keys(CEDEARS).length - 1 + Object.keys(PANEL_LIDER).length + Object.keys(ACCIONES_GENERAL).length + BONOS_USD.length + CRIPTOS.length + vigentes.length;
+    const esperadas = Object.keys(CEDEARS).length - 1 + Object.keys(NOMBRES_CEDEARS).length + Object.keys(PANEL_LIDER).length + Object.keys(ACCIONES_GENERAL).length + BONOS_USD.length + CRIPTOS.length + vigentes.length;
     expect(fichas.length).toBe(esperadas);
+  });
+});
+
+describe("Los nombres de los CEDEARs que no están en la lista curada", () => {
+  const tickers = Object.keys(NOMBRES_CEDEARS);
+
+  it("cada uno es un CEDEAR del listado oficial de BYMA", () => {
+    // EMBJ (Embraer) y CORN empezaron a operar después del listado del 30/11/2026.
+    expect(tickers.filter((t) => !(t in RATIOS_CEDEARS))).toEqual(["CORN", "EMBJ"]);
+  });
+
+  it("ninguno está en las dos listas ni comparte el nombre con otro", () => {
+    expect(tickers.filter((t) => t in CEDEARS)).toEqual([]);
+    // BRK.B es Berkshire otra vez, con el ticker de Estados Unidos.
+    const curados = Object.entries(CEDEARS).filter(([t]) => t !== "BRK.B");
+    const nombres = [...curados.map(([, c]) => c.nombre), ...Object.values(NOMBRES_CEDEARS)];
+    expect(nombres.filter((n, i) => nombres.indexOf(n) !== i)).toEqual([]);
+  });
+
+  it("los que en Estados Unidos tienen el código de otra empresa van con el suyo", () => {
+    expect(NOMBRES_CEDEARS.TEN).toBe("Tenaris");
+    expect(TICKER_EEUU_DE_CEDEAR.TEN).toBe("TS");
+    expect(NOMBRES_CEDEARS.TXR).toBe("Ternium");
+    expect(TICKER_EEUU_DE_CEDEAR.TXR).toBe("TX");
   });
 });
 

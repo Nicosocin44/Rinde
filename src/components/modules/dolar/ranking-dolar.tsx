@@ -2,13 +2,14 @@
 
 import { ChevronDown } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useMemo, useState } from "react";
 import { proveedorPorId, resolverProveedor } from "@data/ar/proveedores";
 import { DataTable, EtiquetaMejor, type Columna } from "@/components/ui/data-table";
 import { Destello } from "@/components/ui/destello";
 import { ErrorState } from "@/components/ui/estados";
 import { EstadoDiscreto } from "@/components/ui/estado-dato";
+import { LeerParametro } from "@/components/ui/leer-parametro";
 import { MetricExplainer } from "@/components/ui/metric-explainer";
 import { ProviderMark } from "@/components/ui/provider-mark";
 import { SegmentedControl } from "@/components/ui/segmented";
@@ -21,28 +22,33 @@ import { cn } from "@/lib/cn";
 
 const TIPO: Record<string, string> = { banco: "Banco", casa_de_cambio: "Casa de cambio", billetera: "Billetera", exchange: "Exchange", p2p: "P2P" };
 
+const activoDe = (parametro: string | null): ActivoDolar => {
+  const a = parametro?.toUpperCase();
+  return a === "USDT" || a === "USDC" ? a : "USD";
+};
+
 /**
  * "Dónde comprar dólares": ranking por app y banco. USD / USDT / USDC; orden por comprar, vender o spread;
  * filtro 24/7; costo total de USD 1.000. Interacción firma 6: al cambiar el orden, las filas se mueven (FLIP).
+ * Cuál se mira está en la dirección (?activo=USDT), para poder compartirla; la página viene con el dólar común.
  */
 export function RankingDolar({ rankings }: { rankings: Record<ActivoDolar, Cargado<Ranking>> }) {
-  const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const activoUrl = params.get("activo")?.toUpperCase();
-  const activo: ActivoDolar = activoUrl === "USDT" || activoUrl === "USDC" ? activoUrl : "USD";
+  const [activo, setActivo] = useState<ActivoDolar>("USD");
+  const leerActivo = useCallback((v: string | null) => setActivo(activoDe(v)), []);
+  const cambiarActivo = (a: ActivoDolar) => {
+    setActivo(a);
+    const q = new URLSearchParams(window.location.search);
+    if (a === "USD") q.delete("activo");
+    else q.set("activo", a);
+    router.replace(`${pathname}${q.size ? `?${q}` : ""}`, { scroll: false });
+  };
   const [criterio, setCriterio] = useState<CriterioDolar>("comprar");
   const [solo247, setSolo247] = useState(false);
   const [detalle, setDetalle] = useState<ProveedorDolar | null>(null);
   const [verEspeciales, setVerEspeciales] = useState(false);
   const [verExcluidos, setVerExcluidos] = useState(false);
-
-  const cambiarActivo = (a: ActivoDolar) => {
-    const q = new URLSearchParams(params);
-    if (a === "USD") q.delete("activo");
-    else q.set("activo", a);
-    router.replace(`${pathname}${q.size ? `?${q}` : ""}`, { scroll: false });
-  };
 
   const r = rankings[activo];
   const lista = useMemo(() => (r.ok ? ordenarProveedores(filtrarProveedores(r.data.proveedores, { solo247 }), criterio) : []), [r, solo247, criterio]);
@@ -78,6 +84,7 @@ export function RankingDolar({ rankings }: { rankings: Record<ActivoDolar, Carga
 
   return (
     <div className="flex flex-col gap-8" data-testid="ranking-dolar">
+      <LeerParametro nombre="activo" onValor={leerActivo} />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <SegmentedControl
           etiqueta="Qué dólar"

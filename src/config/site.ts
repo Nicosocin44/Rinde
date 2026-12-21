@@ -17,12 +17,14 @@ export const site = {
   },
 } as const;
 
-export type NavItem = { href: string; label: string };
+/** `seccion`: de qué sección es el botón, si lleva a una página de adentro (para marcarlo en toda la sección). */
+export type NavItem = { href: string; label: string; seccion?: string };
 
 export const navPrincipal: NavItem[] = [
   { href: "/", label: "Inicio" },
   { href: "/dolar", label: "Dólar" },
-  { href: "/pesos", label: "Pesos" },
+  // Directo a Billeteras: /pesos redirige ahí, y un link propio no tiene por qué pasar por una redirección.
+  { href: "/pesos/billeteras", label: "Pesos", seccion: "/pesos" },
   { href: "/mercados", label: "Mercados" },
   { href: "/calculadoras", label: "Calculadoras" },
 ];

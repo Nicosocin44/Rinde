@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { challengeDe, crearPkce, desempaquetarCookie, empaquetarCookie, listaDeEmails, mensajeDeX, mismoState, tokensDe, urlDeAutorizacion } from "@/lib/x/oauth";
+import { listaDeEmails, mismoState } from "@/lib/admin/comun";
+import { challengeDe, crearPkce, desempaquetarCookie, empaquetarCookie, mensajeDeX, tokensDe, urlDeAutorizacion } from "@/lib/x/oauth";
 import { LARGO_MAXIMO, largoParaX, revisarTexto, tieneLink } from "@/lib/x/texto";
 
 describe("PKCE", () => {

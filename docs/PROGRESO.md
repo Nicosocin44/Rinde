@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 20/12/2026, conexión de @donderinde con la API de X (rama `x-api-conexion`).
+> Escrito para los fundadores. Última actualización: domingo 20/12/2026, conexión de @donde.rinde con la API de Instagram (rama `instagram-api`, sobre `x-api-conexion`).
 
 ## Cómo verlo
 
@@ -11,6 +11,68 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Publicar en Instagram por la API: la conexión de @donde.rinde y el dólar del día (rama `instagram-api`, 20/12/2026)
+
+> Benja: "Dale, armá la conexión de Instagram."
+
+- **Qué es:** la cuenta de Instagram le da permiso a la app de Rinde una vez (Business Login for Instagram, sin página de Facebook). Instagram la devuelve a `/api/instagram/callback` con un código. El servidor lo cambia por un permiso de 1 hora y ese, por uno de 60 días. El permiso queda en la tabla `instagram_conexion`, que solo lee el servidor.
+- **Renovación:** una tarea programada (`vercel.json` → `instagram-renovar`, los lunes a las 9) renueva el permiso cuando le quedan menos de 45 días. Así, aunque falle una semana, no vence.
+- **Dónde se usa:** en `/admin/instagram`, una página interna como `/admin/x`, con los mismos mails de `ADMIN_EMAILS`. Tiene:
+  - el botón "Conectar @donde.rinde";
+  - el estado ("Conectada como @donde.rinde, desde el 20 dic. El permiso vence el 18 feb 2027 y se renueva solo");
+  - **el dólar de hoy**: la vista previa de la placa y el texto sugerido, que se puede editar. Cuenta hasta 2.200 caracteres y pide confirmar antes de publicar.
+- **La placa:** JPEG de 1080 × 1350 (el vertical del feed), con el mismo diseño que las imágenes para compartir. Muestra:
+  - el MEP grande y la brecha con el oficial;
+  - abajo, el oficial, el blue y el cripto;
+  - la fecha del dato y "No es una recomendación de inversión".
+
+  La sirve `/api/instagram/imagen/dolar`, que es pública porque Instagram la baja de ahí al publicar. Solo muestra datos que ya están en el sitio. robots.txt la deja abierta: el resto de `/api/` sigue cerrado.
+- **El texto sugerido:**
+  - el MEP, el oficial, el blue y el cripto;
+  - la brecha;
+  - dónde sale más barato comprar: el primero del ranking por precio, sin mirar acuerdos;
+  - "el ranking completo está en el link de la bio" (en Instagram los links del texto no se pueden tocar);
+  - el aviso y cinco hashtags.
+- **Al publicar**, la imagen se arma de nuevo con el dato de ese momento. Instagram la baja, la procesa y la publica, y la página muestra el link al post.
+- **Seguridad:**
+  - Igual que en X: la cookie con el `state` es lo único que permite guardar el permiso, y solo la reciben los del equipo.
+  - Si se autoriza una cuenta que no es @donde.rinde, no se guarda nada.
+  - Para sacarle el permiso del todo a la app, se quita desde Instagram (Configuración → Apps y sitios web).
+- **Lo común con X:** quién es del equipo, las respuestas de las rutas y el acceso al panel pasaron a `src/lib/admin` y a `src/components/modules/admin/panel.tsx`. X funciona igual.
+- **Arreglos de paso:**
+  - Los errores de los dos paneles ahora salen en rojo (usaban un color que no existe).
+  - En las imágenes verticales, los nombres de las filas tienen una columna fija y los montos quedan alineados.
+- **Dependencia nueva:** `sharp`, para pasar la imagen de PNG a JPEG (Instagram no acepta PNG). Ya venía instalada con Next; ahora queda declarada.
+- **Tests:** `tests/instagram.test.ts` cubre:
+  - el link para autorizar y el código con `#_`;
+  - el token corto y el largo, con y sin envoltorio;
+  - la cuenta, y cuándo renovar;
+  - los límites del texto (2.200 caracteres, 30 hashtags, 20 menciones) y los errores de Instagram;
+  - la placa y el texto del dólar.
+- **Pruebas en local:**
+  - La imagen sale en JPEG de 1080 × 1350, sRGB.
+  - Sin sesión, las rutas responden 401.
+  - La vuelta de Instagram sin cookie o cancelada termina en el aviso que corresponde.
+  - Las pantallas se probaron con la sesión y las respuestas simuladas (la placa, con datos reales), a 375, 768 y 1440, en claro y oscuro, junto con el flujo de publicar y el de conectar.
+
+### Para encenderlo
+
+1. Pasar @donde.rinde a cuenta profesional (en la app: Configuración → Tipo de cuenta y herramientas → Cambiar a cuenta profesional → Empresa o Creador).
+2. En developers.facebook.com crear una app de tipo "Empresa", sumarle el producto **Instagram** → "API setup with Instagram login" y agregar @donde.rinde como cuenta de prueba (con eso alcanza para publicar en la cuenta propia, sin revisión de Meta).
+3. En "Business login settings", cargar la URL de devolución `https://www.donderinde.com.ar/api/instagram/callback`.
+4. Correr `pnpm db:migrar` (crea `instagram_conexion`).
+5. En Vercel cargar `INSTAGRAM_APP_ID` e `INSTAGRAM_APP_SECRET` (los de Instagram, no los de la app de Meta) y volver a publicar el sitio.
+6. Entrar a Instagram con @donde.rinde, abrir `www.donderinde.com.ar/admin/instagram` con la cuenta de Rinde y tocar "Conectar @donde.rinde".
+
+### Decisiones para revisar
+
+- **Publicar a mano** desde `/admin/instagram`, con el texto revisado por alguien del equipo. Lo siguiente sería publicar solo (por ejemplo, el dólar al cierre de cada día hábil) y sumar más plantillas.
+- **El MEP como dólar principal** de la placa, porque es el que más se mira para ahorrar. El oficial, el blue y el cripto van abajo, chicos.
+- **Los hashtags:** cinco genéricos (#dolar #dolarhoy #dolarmep #dolarblue #finanzaspersonales).
+- **El permiso sin cifrar** en la base. Solo lo lee el servidor y vence a los 60 días.
 
 ---
 

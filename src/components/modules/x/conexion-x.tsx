@@ -87,7 +87,7 @@ export function ConexionX({ resultado }: { resultado: string | null }) {
             </Button>
           </>
         )}
-        {aviso && <p className="mt-4 text-chico text-negative">{aviso}</p>}
+        {aviso && <p role="alert" className="mt-4 text-chico text-loss">{aviso}</p>}
       </section>
       {configurada && conexion && <Publicar cuenta={cuenta} />}
     </div>
@@ -138,7 +138,7 @@ function Publicar({ cuenta }: { cuenta: string }) {
         />
         <span className="flex flex-wrap justify-between gap-3 text-micro">
           <span>{tieneLink(texto) ? "Lleva un link: X lo cobra US$ 0,20 en vez de US$ 0,015." : "Sin links en el texto."}</span>
-          <span className={`tabular shrink-0 ${pasado ? "text-negative" : ""}`}>
+          <span className={`tabular shrink-0 ${pasado ? "text-loss" : ""}`}>
             {numero(largo, 0)} / {LARGO_MAXIMO}
           </span>
         </span>
@@ -166,7 +166,7 @@ function Publicar({ cuenta }: { cuenta: string }) {
           </a>
         </p>
       )}
-      {error && <p className="mt-4 text-chico text-negative">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-chico text-loss">{error}</p>}
     </section>
   );
 }

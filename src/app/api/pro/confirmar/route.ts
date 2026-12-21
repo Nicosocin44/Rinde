@@ -11,7 +11,7 @@ import { fallo, json } from "../respuestas";
  */
 export async function POST(req: Request) {
   const usuario = await usuarioDelPedido(req);
-  if (!usuario) return json({ error: "Entrá con tu mail." }, 401);
+  if (!usuario) return json({ error: "Ingresá con tu mail." }, 401);
   const cuerpo = (await req.json().catch(() => null)) as { preapproval_id?: unknown } | null;
   const delRetorno = typeof cuerpo?.preapproval_id === "string" && /^[A-Za-z0-9_-]{6,64}$/.test(cuerpo.preapproval_id) ? cuerpo.preapproval_id : null;
   try {

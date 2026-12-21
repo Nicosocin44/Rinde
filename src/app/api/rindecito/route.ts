@@ -39,7 +39,7 @@ type Acceso = { ok: true; userId: string } | { ok: false; respuesta: Response };
 async function acceso(req: Request): Promise<Acceso> {
   if (!PRO_ACTIVO) return { ok: false, respuesta: json({ error: "Rindecito todavía no está disponible." }, 404) };
   const usuario = await usuarioDelPedido(req).catch(() => null);
-  if (!usuario) return { ok: false, respuesta: json({ error: "Entrá con tu mail para usar Rindecito.", sesion: false }, 401) };
+  if (!usuario) return { ok: false, respuesta: json({ error: "Ingresá con tu mail para usar Rindecito.", sesion: false }, 401) };
   const suscripcion = await leerSuscripcion(usuario.id).catch(() => undefined);
   if (suscripcion === undefined) return { ok: false, respuesta: json({ error: "No pudimos revisar tu plan. Probá de nuevo en un rato." }, 502) };
   if (!esPro(suscripcion)) return { ok: false, respuesta: json({ error: "Rindecito es parte de Rinde Pro.", sesion: true, pro: false }, 403) };

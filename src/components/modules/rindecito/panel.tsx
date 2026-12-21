@@ -335,7 +335,7 @@ function SoloPro({ sinSesion, onVerPro }: { sinSesion: boolean; onVerPro: () => 
       </p>
       <div className="mt-7">
         <Button variante="primario" tamano="md" onClick={onVerPro}>
-          {sinSesion ? "Entrar o hacerme Pro" : "Ver Rinde Pro"}
+          {sinSesion ? "Ingresar o hacerme Pro" : "Ver Rinde Pro"}
         </Button>
       </div>
     </div>

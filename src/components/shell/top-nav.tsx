@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
 import { rutaActiva } from "@/lib/rutas";
 import { useEsconderAlBajar } from "@/lib/use-esconder-al-bajar";
 import { useEsDesktop } from "@/lib/use-media";
+import { BotonCuenta } from "./boton-cuenta";
 import { ToggleModo, ToggleTema } from "./preferencias-controles";
 import { useShell } from "./shell-context";
 import { Wordmark } from "./wordmark";
@@ -125,6 +126,11 @@ export function TopNav() {
             </div>
           )}
           <ToggleTema />
+          {esDesktop && (
+            <div className="hidden lg:block">
+              <BotonCuenta />
+            </div>
+          )}
           <div className="hidden lg:block">
             <ButtonLink href="/cartera" variante="primario" tamano="sm" flecha>
               Mi cartera

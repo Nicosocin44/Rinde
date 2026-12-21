@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/estados";
 import { Sheet } from "@/components/ui/sheet";
 import { useSesion } from "@/lib/cuenta/sesion";
 import { abrirPro } from "@/lib/pro/cliente";
+import type { PedidoRindecito } from "@/lib/rindecito/abrir";
 import { consultarEstado, guardarCharla, leerCharla, preguntar, type EstadoRindecito, type TurnoCharla } from "@/lib/rindecito/cliente";
 import { bloques, type Pedazo } from "@/lib/rindecito/formato";
 import { DISCLAIMER_RINDECITO, RINDECITO } from "@/lib/rindecito/reglas";
@@ -23,7 +24,7 @@ const SUGERENCIAS = [
 
 type Estado = EstadoRindecito | { tipo: "cargando" };
 
-export function PanelRindecito({ abierto, onCambio }: { abierto: boolean; onCambio: (a: boolean) => void }) {
+export function PanelRindecito({ abierto, onCambio, pedido = null }: { abierto: boolean; onCambio: (a: boolean) => void; pedido?: PedidoRindecito | null }) {
   const sesion = useSesion();
   const userId = sesion.estado === "con" ? sesion.id : null;
   const [estado, setEstado] = useState<Estado>({ tipo: "cargando" });
@@ -77,11 +78,13 @@ export function PanelRindecito({ abierto, onCambio }: { abierto: boolean; onCamb
   const charlaLlena = preguntas >= RINDECITO.preguntasPorCharla;
   const puedeEscribir = estado.tipo === "listo" && !sinCupo && !charlaLlena;
 
-  async function enviar(texto: string) {
+  /** Manda una pregunta. `base` es la charla a la que se suma (vacía para empezar una nueva). */
+  async function enviar(texto: string, base: TurnoCharla[] = charla) {
     const pregunta = texto.trim().slice(0, RINDECITO.largoPregunta);
-    if (!pregunta || enCurso !== null || !puedeEscribir || !userId) return;
+    const llena = base.filter((t) => t.rol === "usuario").length >= RINDECITO.preguntasPorCharla;
+    if (!pregunta || enCurso !== null || estado.tipo !== "listo" || sinCupo || llena || !userId) return;
     const anterior = charla;
-    const conPregunta: TurnoCharla[] = [...charla, { rol: "usuario", texto: pregunta }];
+    const conPregunta: TurnoCharla[] = [...base, { rol: "usuario", texto: pregunta }];
     setCharla(conPregunta);
     setEntrada("");
     setError(null);
@@ -98,6 +101,21 @@ export function PanelRindecito({ abierto, onCambio }: { abierto: boolean; onCamb
     if (r.quedan !== undefined) setEstado((e) => (e.tipo === "listo" ? { ...e, quedan: r.quedan! } : e));
     setEnCurso(null);
   }
+
+  // Una pregunta que llegó desde otra página (por ejemplo, "Contale tu meta"). Se atiende una sola vez, cuando ya se
+  // sabe si puede preguntar: si puede, sale sola (en una charla nueva si la de ahora está llena); si no (sin sesión,
+  // sin Pro o sin preguntas hoy), queda escrita en el campo para cuando pueda.
+  const atendido = useRef(0);
+  useEffect(() => {
+    if (!pedido || pedido.n === atendido.current || !abierto) return;
+    if (estado.tipo === "cargando" || enCurso !== null) return;
+    atendido.current = pedido.n;
+    const texto = pedido.texto;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- responde una sola vez a un pedido que llega de otra página (un evento de afuera)
+    if (estado.tipo === "listo" && !sinCupo) void enviar(texto, charlaLlena ? [] : charla);
+    else setEntrada(texto);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo cuando llega un pedido o cambia el estado; enviar lee la charla de este render
+  }, [pedido, abierto, estado.tipo, enCurso]);
 
   function nuevaCharla() {
     setCharla([]);

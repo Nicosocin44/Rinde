@@ -1,8 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PRO_ACTIVO } from "@/config/pro";
+import { EVENTO_PREGUNTAR, type PedidoRindecito } from "@/lib/rindecito/abrir";
 import { Monograma } from "./monograma";
 
 // El panel (y con él Supabase) se descarga recién cuando alguien pasa el mouse o toca el botón.
@@ -16,6 +17,22 @@ const PanelRindecito = dynamic(cargarPanel, { ssr: false });
 export function Rindecito() {
   const [montado, setMontado] = useState(false);
   const [abierto, setAbierto] = useState(false);
+  // Una pregunta que llega desde otra parte del sitio ("Contale tu meta"): abre el panel y la manda.
+  const [pedido, setPedido] = useState<PedidoRindecito | null>(null);
+
+  useEffect(() => {
+    if (!PRO_ACTIVO) return;
+    const alPedir = (e: Event) => {
+      const texto = (e as CustomEvent<string>).detail?.trim();
+      if (!texto) return;
+      setMontado(true);
+      setAbierto(true);
+      setPedido((p) => ({ texto, n: (p?.n ?? 0) + 1 }));
+    };
+    window.addEventListener(EVENTO_PREGUNTAR, alPedir);
+    return () => window.removeEventListener(EVENTO_PREGUNTAR, alPedir);
+  }, []);
+
   if (!PRO_ACTIVO) return null;
 
   return (
@@ -41,7 +58,7 @@ export function Rindecito() {
           Rindecito
         </span>
       </button>
-      {montado && <PanelRindecito abierto={abierto} onCambio={setAbierto} />}
+      {montado && <PanelRindecito abierto={abierto} onCambio={setAbierto} pedido={pedido} />}
     </>
   );
 }

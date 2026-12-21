@@ -21,6 +21,7 @@ import {
   evaluarMeta,
   hitosMeta,
   hoyAR,
+  mesesCalendario,
   nivelEnFecha,
   rendimientoReal,
   resumenMetas,
@@ -37,11 +38,12 @@ import type { PuntoSerie } from "@/lib/data/types";
 import { dinero, fechaCorta, mesAnio, pesosCompacto, porcentaje } from "@/lib/format";
 import { alCambiarMetas, borrarMeta, guardarMeta, listarMetas } from "@/lib/metas/almacen";
 import { aInstrumento, DOLARES_GUARDADOS, SIN_INVERTIR, TIPOS_INSTRUMENTO, type AlternativaUI, type OpcionInstrumento } from "@/lib/metas/instrumentos";
+import { lugaresDeLaPlata, nombreDelLugar, resumenLugares } from "@/lib/metas/lugares";
+import type { ReferenciaMeta } from "@/lib/metas/supuestos";
 import { cn } from "@/lib/cn";
 import { CaminoMeta } from "./camino";
 
-/** La opción en pesos sin plazo que más rinde hoy. Es el supuesto del plan de las metas en pesos. */
-export type ReferenciaMeta = { nombre: string; tea: number } | null;
+export type { ReferenciaMeta };
 
 type Props = {
   referencia: ReferenciaMeta;
@@ -67,7 +69,10 @@ type Datos = {
 };
 
 const SUGERENCIAS = ["Un viaje", "Un auto", "Un departamento", "Estudios", "Fondo de emergencia"];
-const MOVIMIENTOS_VISIBLES = 5;
+/** Ya plegados, se ven todos al abrir; con muchos, los primeros 12 y "Ver los N". */
+const MOVIMIENTOS_VISIBLES = 12;
+/** Diferencia contra el plan que se muestra como "al día": menos del 1 % de la meta (unos pesos no son un atraso). */
+const TOLERANCIA_AL_DIA = 0.01;
 
 const nuevoId = () => crypto.randomUUID();
 /** "unos días", "un mes", "3 meses": cuánto después de la fecha de la meta llega. */
@@ -367,10 +372,15 @@ function TarjetaMeta({
   // Rendimiento real (solo pesos): lo que puso, actualizado por inflación hasta hoy, contra lo que tiene.
   const real = meta.moneda === "ARS" && nivel ? rendimientoReal(meta.aportes, e.saldo, hoy, nivel) : null;
   const venc = vencimientos(meta.aportes, hoy);
+  // Dónde está la plata, para mostrar: un número por lugar y lo que no rinde junto.
+  const lugares = lugaresDeLaPlata(e.tenencias, meta.moneda);
+  const resumen = resumenLugares(lugares);
 
   // Camino: con lo que planeó poner por mes (o, si no dijo, con lo necesario para llegar en fecha).
   const aportePlan = meta.aporteMensual > 0 ? meta.aporteMensual : e.aporteNecesario;
-  const base = Math.max(1, e.mesesRestantes);
+  // Hasta la fecha de la meta con decimales: el 17/10 visto el 20/12 son 9,9 meses, y el gráfico llega hasta la barra de octubre.
+  const hastaFecha = mesesCalendario(hoy, meta.fechaObjetivo);
+  const base = Math.max(1, Math.ceil(hastaFecha));
   const horizonte = aportePlan > 0 && e.mesesConTuAporte !== null ? Math.min(Math.max(base, e.mesesConTuAporte), base * 2 + 6) : base;
   const camino = e.cumplida
     ? []
@@ -427,146 +437,164 @@ function TarjetaMeta({
         </div>
       </div>
 
-      {e.tenencias.length > 0 && (
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1">
-            <h4 className="text-label">Dónde está tu plata</h4>
-            <p className="text-chico text-text-2">
-              Pusiste <span className="tabular font-medium text-text">{$(e.aportado)}</span>
-              {Math.round(e.ganancia) !== 0 && (
+      {e.cumplida ? (
+        <p className="text-bajada">Llegaste a la meta.</p>
+      ) : (
+        <div className="flex flex-col gap-5">
+          <dl className="grid max-w-3xl gap-x-12 gap-y-6 sm:grid-cols-2">
+            <div className="flex flex-col gap-1">
+              <dt className="text-label">{e.mesesRestantes > 0 ? `Para llegar en ${mesAnio(meta.fechaObjetivo)}, poné` : `Tu fecha es ${mesAnio(meta.fechaObjetivo)}`}</dt>
+              <dd className="text-cifra">
+                {$(e.mesesRestantes > 0 ? e.aporteNecesario : faltan)}
+                <span className="ml-2 text-[15px] font-semibold tracking-normal text-text-2">{e.mesesRestantes > 0 ? "por mes" : "te faltan"}</span>
+              </dd>
+              <dd className="text-chico text-text-2">
+                {e.mesesRestantes === 0
+                  ? "Sumá lo que falta o, si cambió la fecha, armá la meta de nuevo."
+                  : e.aporteNecesario > 0
+                    ? `Durante ${e.mesesRestantes} ${e.mesesRestantes === 1 ? "mes" : "meses"}${meta.moneda === "USD" && otra(e.aporteNecesario) ? ` · ≈ ${otra(e.aporteNecesario)} al MEP` : ""}.`
+                    : "Lo que ya tenés llega solo, si sigue rindiendo."}
+              </dd>
+            </div>
+            {meta.aporteMensual > 0 && e.mesesRestantes > 0 && (
+              <div className="flex flex-col gap-1">
+                <dt className="text-label">Con tus {$(meta.aporteMensual)} por mes, llegás en</dt>
+                <dd className={cn("text-cifra", e.mesesConTuAporte !== null && !e.llegaEnFecha && "text-warn")}>
+                  {e.mesesConTuAporte === null ? "No llegás" : mesAnio(sumarMeses(hoy, e.mesesConTuAporte))}
+                </dd>
+                <dd className="text-chico text-text-2">
+                  {e.mesesConTuAporte === null
+                    ? "La meta sube más rápido de lo que juntás."
+                    : e.llegaEnFecha
+                      ? "A tiempo para tu fecha."
+                      : `${tarde(meta.fechaObjetivo, sumarMeses(hoy, e.mesesConTuAporte)).replace(/^u/, "U")} después de tu fecha.`}
+                </dd>
+              </div>
+            )}
+          </dl>
+          {arranco && (
+            <p className="max-w-2xl text-bajada-chica">
+              {Math.abs(e.diferencia) < Math.max(1, e.objetivoHoy * TOLERANCIA_AL_DIA) ? (
+                "Vas al día con el plan."
+              ) : (
                 <>
-                  {" · "}tus inversiones te dieron{" "}
-                  <span className={cn("tabular font-medium", e.ganancia > 0 ? "text-gain" : "text-loss")}>
-                    {e.ganancia > 0 ? "+" : "−"}
-                    {$(Math.abs(e.ganancia))}
-                  </span>
+                  {e.diferencia > 0 ? <span className="text-gain">Vas adelantado: +{$(e.diferencia)}</span> : <span className="text-warn">Vas atrasado: −{$(-e.diferencia)}</span>} contra el plan. La rayita
+                  de la barra marca dónde tendrías que estar hoy.
                 </>
               )}
             </p>
-            {real && Math.round(real.aportadoHoy) !== Math.round(e.aportado) && (
-              <p className="text-chico text-text-2">
-                Descontando la inflación, lo que pusiste hoy equivale a <span className="tabular">{$(real.aportadoHoy)}</span>:{" "}
-                {Math.abs(real.gananciaReal) < Math.abs(real.aportadoHoy) * 0.005 ? (
-                  <span className="font-medium text-text">quedaste parejo con la inflación</span>
-                ) : real.gananciaReal >= 0 ? (
-                  <span className="font-medium text-gain">le ganaste por +{$(real.gananciaReal)}</span>
-                ) : (
-                  <span className="font-medium text-loss">la inflación se comió −{$(-real.gananciaReal)}</span>
-                )}
-                .
-              </p>
-            )}
-          </div>
-          <table className="w-full text-[15px]">
-            <thead className="sr-only">
-              <tr>
-                <th>Instrumento</th>
-                <th>Pusiste</th>
-                <th>Vale hoy</th>
-              </tr>
-            </thead>
-            <tbody>
-              {e.tenencias.map((t) => (
-                <tr key={t.instrumento.id} className="border-t border-border">
-                  <td className="py-3 pr-3">
-                    <span className="block font-medium">{t.instrumento.nombre}</span>
-                    {/* "Sin invertir" y "Dólares guardados" ya se explican solos: sin subtítulo. */}
-                    {t.instrumento.tipo !== "efectivo" && t.instrumento.tipo !== "dolares" && (
-                      <span className="text-chico text-text-3">
-                        {TIPOS_INSTRUMENTO[t.instrumento.tipo] ?? "Otro"}
-                        {t.instrumento.tea > 0 && <> · {porcentaje(t.instrumento.tea, 1)} TEA</>}
-                      </span>
-                    )}
-                  </td>
-                  <td className="tabular py-3 pr-3 text-right align-top text-text-2">
-                    <span className="block text-micro text-text-3 sm:hidden">Pusiste</span>
-                    {$(t.aportado)}
-                  </td>
-                  <td className="tabular py-3 text-right align-top font-medium">
-                    <span className="block text-micro font-normal text-text-3 sm:hidden">Vale hoy</span>
-                    {$(t.valor)}
-                    {!t.valorReal && t.instrumento.tea > 0 && <span className="block text-micro font-normal text-text-3">estimado</span>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {e.comparacion && referencia && (
-            <p className="max-w-2xl text-bajada-chica">
-              Lo tuyo rinde en promedio {porcentaje(e.teaSaldo, 1)} TEA. Hoy {referencia.nombre}, la opción sin plazo que más rinde, paga {porcentaje(e.comparacion.teaReferencia, 1)}: con tu saldo
-              serían <span className="tabular font-medium text-text">{$(e.comparacion.extraPorMes)}</span> más por mes.
-            </p>
           )}
-          {venc.length > 0 && (
-            <ul className="flex flex-col gap-1 text-chico" aria-label="Vencimientos">
-              {venc.map((v) => (
-                <li key={v.aporteId} className="text-text-2">
-                  <span className="font-medium text-text">{v.instrumento.nombre}</span> · {$(v.monto)} ·{" "}
-                  {v.vencido ? (
-                    <span className="text-warn">venció el {fechaCorta(v.vence)}</span>
-                  ) : (
-                    <>vence el {fechaCorta(v.vence)}</>
-                  )}
-                  {v.vencido && " — si lo renovaste no hace falta hacer nada; si lo moviste, cargalo con “Sumar plata”."}
-                </li>
-              ))}
-            </ul>
-          )}
+          <p className="max-w-2xl text-chico text-text-3">
+            {meta.teaManual !== null
+              ? `Lo que pongas de acá en adelante, al ${porcentaje(e.teaPlan, 1)} anual que elegiste.`
+              : meta.moneda === "USD"
+                ? "Lo que pongas de acá en adelante, en dólares sin rendimiento."
+                : referencia
+                  ? `Lo que pongas de acá en adelante, en ${referencia.nombre} (${porcentaje(e.teaPlan, 1)} TEA, la opción sin plazo que más rinde hoy).`
+                  : "Sin rendimiento para lo nuevo: hoy no pudimos traer las tasas."}
+            {meta.moneda === "ARS" && contexto.inflacionMensual > 0 && <> Inflación esperada: {porcentaje(contexto.inflacionMensual, 1)} por mes (REM).</>}
+          </p>
         </div>
       )}
 
-      <div className="flex max-w-2xl flex-col gap-1.5 text-[16px] leading-[24px] text-text-2">
-        {e.cumplida ? (
-          <p className="font-medium text-text">Llegaste a la meta.</p>
-        ) : (
-          <>
-            {arranco && Math.abs(e.diferencia) >= 1 && (
-              <p>
-                {e.diferencia >= 0 ? (
-                  <span className="font-medium text-gain">Vas adelantado: +{$(e.diferencia)}</span>
-                ) : (
-                  <span className="font-medium text-warn">Vas atrasado: −{$(-e.diferencia)}</span>
-                )}{" "}
-                contra el plan (la rayita de la barra).
-              </p>
-            )}
-            <p>
-              Para llegar en {mesAnio(meta.fechaObjetivo)} tenés que poner <span className="tabular font-medium text-text">{$(e.aporteNecesario)}</span> por mes
-              {e.mesesRestantes > 0 ? ` durante ${e.mesesRestantes} ${e.mesesRestantes === 1 ? "mes" : "meses"}` : ""}
-              {meta.moneda === "USD" && otra(e.aporteNecesario) && e.aporteNecesario > 0 ? ` (≈ ${otra(e.aporteNecesario)} al MEP)` : ""}.
-            </p>
-            {meta.aporteMensual > 0 && (
-              <p>
-                Con los {$(meta.aporteMensual)} por mes que planeaste,{" "}
-                {e.mesesConTuAporte === null ? (
-                  "no llegás: la meta sube más rápido de lo que juntás."
-                ) : e.llegaEnFecha ? (
-                  <>llegás a tiempo ({mesAnio(sumarMeses(hoy, e.mesesConTuAporte))}).</>
-                ) : (
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <h4 className="text-label">Dónde está tu plata</h4>
+          <p className="max-w-2xl text-bajada-chica">
+            {lugares.length === 0 ? (
+              "Todavía no pusiste plata en esta meta. Cuando sumes, acá ves dónde está y si rinde."
+            ) : resumen.rinde === "nada" ? (
+              "Tu plata no está rindiendo."
+            ) : (
+              <>
+                {resumen.rinde === "todo" ? "Toda tu plata está rindiendo" : <>Rinden {$(resumen.rindiendo)} de tus {$(resumen.total)}</>}
+                {Math.round(resumen.ganancia) > 0 && (
                   <>
-                    llegás el {fechaCorta(sumarMeses(hoy, e.mesesConTuAporte), true)}, {tarde(meta.fechaObjetivo, sumarMeses(hoy, e.mesesConTuAporte))} después de lo que querías.
+                    {" "}
+                    y ya te {resumen.rinde === "todo" ? "dio" : "dieron"} <span className="tabular text-gain">+{$(resumen.ganancia)}</span>
                   </>
                 )}
-              </p>
+                {Math.round(resumen.ganancia) < 0 && (
+                  <>
+                    {" "}
+                    y por ahora va <span className="tabular text-loss">−{$(-resumen.ganancia)}</span>
+                  </>
+                )}
+                .
+              </>
             )}
-          </>
+          </p>
+        </div>
+        {lugares.length > 0 && (
+          <ul className="border-t border-border" aria-label="Dónde está tu plata">
+            {lugares.map((l) => (
+              <li key={l.id} className="flex items-start justify-between gap-4 border-b border-border py-3">
+                <div className="min-w-0">
+                  <p className="font-medium break-words">{l.nombre}</p>
+                  <p className="text-chico text-text-3">
+                    {l.rinde ? (
+                      <>
+                        {l.tipo !== "otro" && TIPOS_INSTRUMENTO[l.tipo] ? `${TIPOS_INSTRUMENTO[l.tipo]} · ` : ""}rinde {porcentaje(l.tea, 1)} al año
+                        {Math.round(l.ganancia) !== 0 && (
+                          <>
+                            {" · "}
+                            <span className={cn("tabular", l.ganancia > 0 ? "text-gain" : "text-loss")}>
+                              {l.ganancia > 0 ? "+" : "−"}
+                              {$(Math.abs(l.ganancia))}
+                            </span>
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      "No rinde"
+                    )}
+                  </p>
+                </div>
+                <p className="tabular shrink-0 text-right font-medium">
+                  {$(l.valor)}
+                  {l.estimado && <span className="block text-micro font-normal text-text-3">estimado</span>}
+                </p>
+              </li>
+            ))}
+          </ul>
         )}
-        <p className="text-chico text-text-3">
-          {meta.teaManual !== null
-            ? `Lo que pongas de acá en adelante, al ${porcentaje(e.teaPlan, 1)} anual que elegiste.`
-            : meta.moneda === "USD"
-              ? "Lo que pongas de acá en adelante, en dólares sin rendimiento."
-              : referencia
-                ? `Lo que pongas de acá en adelante, en ${referencia.nombre} (${porcentaje(e.teaPlan, 1)} TEA, la opción sin plazo que más rinde hoy).`
-                : "Sin rendimiento para lo nuevo: hoy no pudimos traer las tasas."}
-          {meta.moneda === "ARS" && contexto.inflacionMensual > 0 && <> Inflación esperada: {porcentaje(contexto.inflacionMensual, 1)} por mes (REM).</>}
-        </p>
+        {real && Math.round(real.aportadoHoy) !== Math.round(e.aportado) && (
+          <p className="max-w-2xl text-chico text-text-2">
+            Descontando la inflación, lo que pusiste hoy equivale a <span className="tabular">{$(real.aportadoHoy)}</span>:{" "}
+            {Math.abs(real.gananciaReal) < Math.abs(real.aportadoHoy) * 0.005 ? (
+              <span className="font-medium text-text">quedaste parejo con la inflación</span>
+            ) : real.gananciaReal >= 0 ? (
+              <span className="font-medium text-gain">le ganaste por +{$(real.gananciaReal)}</span>
+            ) : (
+              <span className="font-medium text-loss">la inflación se comió −{$(-real.gananciaReal)}</span>
+            )}
+            .
+          </p>
+        )}
+        {e.comparacion && referencia && (
+          <p className="max-w-2xl text-chico text-text-2">
+            {resumen.rinde !== "nada" && <>Lo tuyo rinde en promedio {porcentaje(e.teaSaldo, 1)} al año. </>}
+            Hoy {referencia.nombre}, la opción sin plazo que más rinde, paga {porcentaje(e.comparacion.teaReferencia, 1)}: con tu saldo serían{" "}
+            <span className="tabular font-medium text-text">{$(e.comparacion.extraPorMes)}</span> más por mes.
+          </p>
+        )}
+        {venc.length > 0 && (
+          <ul className="flex flex-col gap-1 text-chico" aria-label="Vencimientos">
+            {venc.map((v) => (
+              <li key={v.aporteId} className="text-text-2">
+                <span className="font-medium text-text">{v.instrumento.nombre}</span> · {$(v.monto)} ·{" "}
+                {v.vencido ? <span className="text-warn">venció el {fechaCorta(v.vence)}</span> : <>vence el {fechaCorta(v.vence)}</>}
+                {v.vencido && " — si lo renovaste no hace falta hacer nada; si lo moviste, cargalo con “Sumar plata”."}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {camino.length > 1 && aportePlan > 0 && (
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
-            <h4 className="text-label">Camino a la meta, poniendo {$(aportePlan)} por mes</h4>
+            <h4 className="text-label">Mes a mes, poniendo {$(aportePlan)} por mes</h4>
             {hitos.length > 0 && (
               <p className="text-chico text-text-2">
                 {hitos.map((h, i) => (
@@ -578,7 +606,14 @@ function TarjetaMeta({
               </p>
             )}
           </div>
-          <CaminoMeta puntos={camino} mesMeta={e.mesesRestantes} formatoY={(v) => pesosCompacto(v, simbolo(meta.moneda))} etiquetaMes={(n) => mesAnio(sumarMeses(hoy, n))} />
+          <CaminoMeta
+            puntos={camino}
+            mesMeta={hastaFecha}
+            etiquetaFecha={mesAnio(meta.fechaObjetivo)}
+            formatoY={(v) => pesosCompacto(v, simbolo(meta.moneda))}
+            formatoMonto={$}
+            etiquetaMes={(n) => mesAnio(sumarMeses(hoy, n))}
+          />
         </div>
       )}
 
@@ -631,14 +666,22 @@ function TarjetaMeta({
         </details>
       )}
 
+      {/* Plegados: con pocos movimientos repetían lo de "Dónde está tu plata". Con año, para no confundir diciembre con el anterior. */}
       {movimientos.length > 0 && (
-        <div>
-          <h4 className="mb-1 text-label">Movimientos</h4>
-          <ul className="text-chico">
+        <details className="group">
+          <summary className="cursor-pointer list-none text-[15px] font-medium text-text marker:hidden [&::-webkit-details-marker]:hidden">
+            <span className="underline decoration-border-strong decoration-dotted underline-offset-4 group-open:no-underline">Movimientos ({movimientos.length})</span>
+            <span aria-hidden className="ml-2 inline-block text-text-3 transition-transform group-open:rotate-90">
+              →
+            </span>
+          </summary>
+          <ul className="mt-2 text-chico">
             {visibles.map((a) => (
               <li key={a.id} className="flex min-h-9 items-center gap-3 border-b border-border py-1.5 last:border-0">
-                <span className="w-16 shrink-0 text-text-3">{fechaCorta(a.fecha)}</span>
-                <span className="min-w-0 flex-1 truncate text-text-2">{a.instrumento.nombre}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-text">{nombreDelLugar(a.instrumento, meta.moneda)}</span>
+                  <span className="block text-micro text-text-3 tabular">{fechaCorta(a.fecha, true)}</span>
+                </span>
                 <span className={cn("tabular font-medium", a.monto < 0 && "text-text-2")}>
                   {a.monto >= 0 ? "+" : "−"}
                   {$(Math.abs(a.monto))}
@@ -647,7 +690,7 @@ function TarjetaMeta({
                   <button
                     type="button"
                     onClick={() => onBorrarMovimiento(a)}
-                    aria-label={`Borrar el movimiento del ${fechaCorta(a.fecha)}`}
+                    aria-label={`Borrar el movimiento del ${fechaCorta(a.fecha, true)}`}
                     className="inline-flex size-9 shrink-0 items-center justify-center rounded-(--radius-control) text-text-3 hover:bg-surface-2 hover:text-loss"
                   >
                     <Trash2 className="size-3.5" />
@@ -661,7 +704,7 @@ function TarjetaMeta({
               {verTodo ? "Ver menos" : `Ver los ${movimientos.length}`}
             </button>
           )}
-        </div>
+        </details>
       )}
 
       {!ejemplo && (

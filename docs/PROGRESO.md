@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 20/12/2026, conexión de @donde.rinde con la API de Instagram (rama `instagram-api`, sobre `x-api-conexion`).
+> Escrito para los fundadores. Última actualización: domingo 20/12/2026, Metas: el detalle de cada meta, más simple (rama `metas-detalle`, sobre `metas-rindecito`).
 
 ## Cómo verlo
 
@@ -11,6 +11,45 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Metas: el detalle de cada meta, más simple (rama `metas-detalle`, 20/12/2026)
+
+Pedido de Benja, con una captura de una meta en dólares: el gráfico y la parte de abajo de cada meta eran difíciles de leer. Primero se buscó la causa de cada problema y después se cambió. Esta rama sale de `metas-rindecito`, que va antes.
+
+- **Lo que no era un error:** la página no se corría a la derecha en ningún ancho (medido a 360, 768, 1024, 1192, 1440 y 1788 px), y las barras sí crecían. Los montos y botones cortados de la captura eran el recorte de la imagen.
+- **El gráfico dice qué es cada cosa.** La línea de la meta lleva su nombre a la derecha ("Meta US$ 800"; en pesos solo "Meta", porque sube con la inflación). Debajo de "Tu fecha" va el mes de la meta en negrita. Antes, una meta del 17/10 se marcaba en la barra de septiembre, y con una barra cada tantos meses podía decir el mes siguiente. "Lo que rinde" sale de la leyenda si nada rinde (antes había un azul en la leyenda y ninguno en el gráfico). Los números del eje entran siempre: en dólares, "US$ 800" se cortaba en el celular.
+- **"Dónde está tu plata", con un número por lugar.** Muestra lo que vale hoy y, abajo, "Rinde 26 % al año · +$ 4.841" o "No rinde". Antes eran dos columnas sin título ("Pusiste" y "Vale hoy") que daban lo mismo cuando la plata no rinde. Lo que no rinde (sin invertir y dólares guardados) va en una sola fila: en una meta en dólares eran dos filas iguales para la persona. Arriba hay una frase: "Tu plata no está rindiendo", "Toda tu plata está rindiendo y ya te dio +$ X" o "Rinden $ X de tus $ Y". Ahora va antes del gráfico.
+- **Movimientos, plegados y con año:** "Movimientos (2) →" se abre al tocarlo, porque con pocos movimientos repetía lo de arriba. La fecha lleva el año ("17 nov 2026") y va debajo del nombre.
+- **Meta cumplida:** "Llegaste a la meta", dónde está la plata y los movimientos plegados; sin gráfico.
+
+Probado con seis metas cargadas a mano, en 360, 375, 768 y 1440 px, en claro y oscuro: nueva sin plata, una sola carga, varias cargas en fondos, plazo fijo y sin invertir (con un retiro), plata que no rinde, cumplida, y la de la captura de Benja. En ninguna la página se corre a la derecha ni se corta un texto del gráfico. Tests nuevos: `tests/metas-lugares.test.ts`, `tests/metas-camino.test.ts` y `mesesCalendario` en `tests/metas.test.ts`.
+
+### Decisiones para revisar
+
+- **En pesos, la línea de la meta dice solo "Meta", sin el número,** porque sube con la inflación y el valor del final no es el de arriba. El número de cada mes aparece al tocar una barra.
+- **Los movimientos arrancan plegados.** Si se prefiere verlos abiertos cuando son muchos, es un cambio chico.
+- **Si el gráfico se corta antes de que llegues** (pasa cuando con lo que ponés tardarías mucho más que tu fecha), no aparece "Llegás". El mes en que llegás ya está arriba, en grande. Esto no cambió.
+
+## Metas: contale tu meta a Rindecito, un gráfico mes a mes y la respuesta primero (rama `metas-rindecito`, 20/12/2026)
+
+Pedido de Benja (con una captura de /calculadoras/metas): poder escribirle a Rindecito algo como "tengo un viaje a Bariloche en dos meses, tengo tanta plata, ¿cuánto tengo que poner?", mejorar el gráfico y que todo sea más fácil de ver.
+
+- **"Contale tu meta a Rindecito"**, arriba de todo en Metas (con metas guardadas o sin ninguna). Se escribe con las propias palabras y, al mandarla, se abre Rindecito con la pregunta ya enviada. Si la persona no tiene sesión o no es Pro, el panel muestra el aviso de Pro de siempre y la pregunta queda escrita en el campo para cuando pueda. Si ya había una charla abierta, la pregunta se suma a esa (o empieza una nueva si estaba llena). Solo aparece si Pro está encendido (`PRO_ACTIVO`), igual que el botón de Rindecito.
+- **Nueva herramienta de Rindecito, `calcular_meta`** (`lib/rindecito/herramientas.ts`): cuánto cuesta, para cuándo (en meses o un mes, "2027-03") y lo ya juntado. Usa las mismas funciones que la página (`aporteParaLlegar`, `objetivoAjustado`) y los mismos supuestos: la mejor opción sin plazo de hoy y la inflación esperada del REM, ahora en un solo lugar (`lib/metas/supuestos.ts`, lo usan la página y Rindecito). Devuelve cuánto poner por mes guardando la plata sin invertir y cuánto en la mejor opción sin plazo, con su nombre y TEA. En dólares no ajusta por inflación ni supone rendimiento. Si falta cuánto cuesta o para cuándo, Rindecito lo pregunta en vez de inventarlo. Golden tests a mano en `tests/rindecito.test.ts`.
+- **Cada meta muestra primero la respuesta**: "Para llegar en sep 2027, poné **$ 251.607** por mes" y "Con tus $ 250.000 por mes, llegás en **oct 2027**", en números grandes. Después, cómo venís, el gráfico, dónde está tu plata y los movimientos (antes "Dónde está tu plata" iba antes que el plan).
+- **"Vas al día"**: una diferencia contra el plan menor al 1 % de la meta ya no se muestra como atraso (el ejemplo decía "Vas atrasado: −$ 78" sobre una meta de $ 3 M).
+- **El gráfico ahora es de barras, una por mes** (`metas/camino.tsx`): cada barra es lo que tenés ese mes, partida en lo que pusiste (gris) y lo que rindió (acento); la línea punteada es lo que cuesta la meta. Arriba, "Tu fecha" y "Llegás" marcan el mes que elegiste y el mes en que llegás. Al pasar el mouse o tocar una barra, el detalle de ese mes (pusiste, rindió, tenés, cuesta). Con muchos meses, una barra cada tantos (hasta 14 en el celular y 26 en la compu). Las etiquetas del eje ya no se enciman en el celular (antes "ago 2027" y "oct 2027" se pisaban). Para lectores de pantalla, una tabla oculta con los mismos números.
+
+Probado con cuentas falsas en la compu (nada sale de la máquina y no llama a la IA: la respuesta de Rindecito es simulada): sin sesión se abre el aviso de Pro; con Pro la pregunta sale sola y se ve la respuesta; con una charla abierta, se suma a esa. Capturas a 375, 768 y 1440, en claro y oscuro. typecheck, lint, tests y build limpios.
+
+### Decisiones para revisar
+
+- **La caja es de Pro**, como Rindecito. Una persona sin Pro la ve, escribe y se encuentra con el aviso de Pro. La caja lo avisa abajo ("Rindecito es parte de Rinde Pro"). La alternativa sería dejar una pregunta gratis por día solo para metas.
+- **Rindecito compara dos casos**: guardar la plata sin invertir y la opción sin plazo que más rinde hoy (el mismo supuesto de la página). No elige por la persona.
+- **"Vas al día" con menos del 1 % de diferencia.** Se puede subir o bajar (`TOLERANCIA_AL_DIA` en `metas.tsx`).
+- **Si la persona llega tarde, el mes en que llega va en amarillo** (el color de aviso), para que se note.
 
 ---
 

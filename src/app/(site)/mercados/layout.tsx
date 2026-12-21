@@ -6,6 +6,7 @@ import { SiguiendoMercados } from "@/components/modules/mercados/siguiendo";
 import { PageHeader } from "@/components/shell/page-header";
 import { RefrescoEnVivo } from "@/components/shell/refresco-en-vivo";
 import { SectionTabs } from "@/components/shell/section-tabs";
+import { SECCION_MERCADOS } from "@/config/paginas";
 
 /**
  * Las solapas: lo que se compra y las carteras de los grandes inversores. Las herramientas no van en la barra: Comparar es
@@ -16,6 +17,7 @@ export default function MercadosLayout({ children }: { children: React.ReactNode
   return (
     <>
       <PageHeader
+        seccion={SECCION_MERCADOS}
         titulo="Mercados"
         bajada="CEDEARs, acciones argentinas, bonos en dólares, cripto, opciones de GGAL y las carteras de los grandes inversores."
         acciones={

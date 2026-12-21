@@ -231,9 +231,9 @@ function Acciones({ acciones, variaciones, busqueda }: { acciones: Accion[]; var
 }
 
 export function VistaCripto({ criptos }: { criptos: Cripto[] }) {
-  const [sel, setSel] = useState<Cripto["simbolo"]>("BTC");
-  const c = criptos.find((x) => x.simbolo === sel) ?? criptos[0];
-  if (!c) return null;
+  const [elegida, setSel] = useState<Cripto["simbolo"]>("BTC");
+  const sel = criptos.some((x) => x.simbolo === elegida) ? elegida : criptos[0]?.simbolo;
+  if (!sel) return null;
   return (
     <div className="flex flex-col gap-10">
       <ul className="grid grid-cols-2 border-y border-border lg:grid-cols-4">
@@ -252,29 +252,38 @@ export function VistaCripto({ criptos }: { criptos: Cripto[] }) {
           </li>
         ))}
       </ul>
-      <section className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 className="text-h3">
-            Dónde comprar {c.nombre} con pesos
-          </h2>
-          <Link href={`/activo/${c.simbolo}`} className="text-chico font-medium text-accent hover:underline">
-            Ver la ficha de {c.nombre}: gráfico, rendimiento y noticias
-          </Link>
-        </div>
-        <ul className="border-t border-border">
-          {c.exchanges.slice(0, 12).map((e, i) => (
-            <li key={e.id} className={cn("grid grid-cols-[20px_28px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-3 py-3 md:grid-cols-[20px_28px_minmax(0,1fr)_140px_140px_80px]", i === 0 && "bg-accent-soft")}>
-              <span className={cn("tabular text-chico", i === 0 ? "font-semibold text-accent" : "text-text-3")}>{i + 1}</span>
-              <ProviderMark proveedorId={e.id} />
-              <span className="truncate text-[15px] font-medium">{e.nombre}</span>
-              <span className="tabular text-right text-[15px] font-medium"><Destello valor={e.compras}>{pesos(e.compras, 2)}</Destello></span>
-              <span className="tabular hidden text-right text-text-2 md:block">{pesos(e.vendes, 2)}</span>
-              <span className="tabular hidden text-right text-chico text-text-3 md:block">{porcentaje(e.spread, 2)}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="text-micro">Precio final para comprar (con comisiones) · vendés a · spread. Sin P2P.</p>
-      </section>
+      {/* Las cuatro vienen en la página y se ve la elegida: así cada ficha tiene su link y Google lee los precios de todas. */}
+      {criptos.map((c) => (
+        <DondeComprarCripto key={c.simbolo} c={c} visible={c.simbolo === sel} />
+      ))}
     </div>
+  );
+}
+
+function DondeComprarCripto({ c, visible }: { c: Cripto; visible: boolean }) {
+  return (
+    <section hidden={!visible} className={visible ? "flex flex-col gap-4" : undefined}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h2 className="text-h3">
+          Dónde comprar {c.nombre} con pesos
+        </h2>
+        <Link href={`/activo/${c.simbolo}`} className="text-chico font-medium text-accent hover:underline">
+          Ver la ficha de {c.nombre}: gráfico, rendimiento y noticias
+        </Link>
+      </div>
+      <ul className="border-t border-border">
+        {c.exchanges.slice(0, 12).map((e, i) => (
+          <li key={e.id} className={cn("grid grid-cols-[20px_28px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-3 py-3 md:grid-cols-[20px_28px_minmax(0,1fr)_140px_140px_80px]", i === 0 && "bg-accent-soft")}>
+            <span className={cn("tabular text-chico", i === 0 ? "font-semibold text-accent" : "text-text-3")}>{i + 1}</span>
+            <ProviderMark proveedorId={e.id} />
+            <span className="truncate text-[15px] font-medium">{e.nombre}</span>
+            <span className="tabular text-right text-[15px] font-medium"><Destello valor={e.compras}>{pesos(e.compras, 2)}</Destello></span>
+            <span className="tabular hidden text-right text-text-2 md:block">{pesos(e.vendes, 2)}</span>
+            <span className="tabular hidden text-right text-chico text-text-3 md:block">{porcentaje(e.spread, 2)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-micro">Precio final para comprar (con comisiones) · vendés a · spread. Sin P2P.</p>
+    </section>
   );
 }

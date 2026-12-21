@@ -23,7 +23,7 @@ export default async function Page() {
   const mep = c.ok ? (c.data.find((x) => x.id === "mep")?.venta ?? null) : null;
   return (
     <>
-      <h2 className="mb-8 text-h2">¿Cuánto tengo que juntar por mes para mi meta?</h2>
+      <h1 className="mb-8 text-h2">¿Cuánto tengo que juntar por mes para mi meta?</h1>
       <Metas
         referencia={mejor ? { nombre: mejor.nombre, tea: mejor.tea } : null}
         inflacionMensual={inflacionMensual}

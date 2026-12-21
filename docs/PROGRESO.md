@@ -326,6 +326,22 @@ En el celular: el esfumado de las solapas sigue al scroll (a la derecha al empez
 - **La letra atípica se sigue mostrando,** hueca y con su ticker, en vez de desaparecer del gráfico.
 
 ---
+## Google conoce 216 CEDEARs más (rama `mapa-cedears`, 16/12/2026)
+
+> En Search Console, la ficha de NBIS aparecía seguido en Google sin estar en el mapa del sitio. Faltaban casi todas: el mapa solo tenía los 61 de la lista curada.
+
+- **El mapa del sitio pasa de 197 a 413 direcciones.** Entran los CEDEARs con 20 operaciones o más en la rueda del 16/12, entre ellos Micron, ASML, IBM, Anthropic, SpaceX y los fondos por sector. Están en `data/ar/cedears-nombres.ts`.
+- **Cada uno con su nombre,** del listado oficial de BYMA. Lista aparte de la curada, porque de esa salen los sectores, el calendario y qué empresa nombra cada noticia.
+- **Corregido: fichas con los datos de otra empresa.** Algunos códigos de BYMA son de otra empresa en Estados Unidos. La ficha de TEN (Tenaris) decía "Tenneco" y buscaba el precio y los balances de una naviera. Ahora hay 13 equivalencias más, verificadas por precio: precio en pesos × ratio ÷ precio allá da el mismo dólar en todas.
+- **Logos:** Tenaris tenía el de Tenneco y Adecoagro el de otra empresa. Tenaris y Bank of America llevan el suyo; Adecoagro queda con el monograma hasta tener el correcto.
+- **Descripciones:** los 45 fondos nuevos tienen la suya, escrita por nosotros. La de Bank of America decía "miniaturadeimagen", un resto de Wikipedia: ahora un texto así se descarta y se usa el perfil de la empresa.
+- **Tests:** 7 nuevos. Comprueban que cada CEDEAR esté en el listado de BYMA, que no haya nombres repetidos y que no entren las especies en dólares (GOGLD es GOOGL).
+
+### Decisiones para revisar
+- **El corte de 20 operaciones** es de una sola rueda. Los otros 140, más o menos, casi no se operan: sus fichas andan, pero no se las avisamos a Google.
+
+### Queda pendiente
+- **En las tablas de /mercados aparecen especies en dólares como si fueran pesos:** GOGLD figura a "$ 4,93" y en acciones pasa con TGN4D, TGSUD y TECOD. Ya estaba así antes de este cambio.
 
 ## El botón Pro abre el cartel aunque el navegador crea que ya tenés Pro (rama `pro-boton`, 16/12/2026)
 
@@ -339,6 +355,17 @@ En el celular: el esfumado de las solapas sigue al scroll (a la derecha al empez
 ### Decisiones para revisar
 - **Tocar "Pro" estando en Pro abre el cartel** con el estado de la suscripción. Es la única forma de verlo y de cancelar desde el sitio.
 
+## Las versiones en dólares ya no aparecen como si fueran pesos (rama `especies-en-dolares`, 16/12/2026)
+
+> En la tabla de CEDEARs, GOGLD figuraba a "$ 4,93". Es Alphabet en dólares, no otro CEDEAR.
+
+- **Por qué pasaba:** en BYMA cada activo cotiza en pesos y, aparte, en dólares, con una D o una C al final (AAPL y AAPLD). El sitio ya las sacaba, pero cuando el código es largo BYMA le quita una letra (GOOGL → GOGLD, TGNO4 → TGN4D) y esas se colaban.
+- **Salen de las tablas** GOGLD, GOGLC, ALAD, PETRD y NAT3D en CEDEARs, y TGN4D, TGSUD y TECOD en acciones.
+- **Vuelve Banco Bradesco (BBD):** no aparecía porque el sitio lo tomaba por BlackBerry (BB) en dólares. Ahora, si el código está en el listado de BYMA, es un CEDEAR.
+- **Las fichas de esas direcciones** (/activo/AAPLD, /activo/GOGLD) mostraban el precio en dólares como si fueran pesos. Ahora abren la del activo, que ya muestra las dos monedas, y le dicen a Google que la dirección oficial es esa.
+- **/activo/BAC abre Bank of America:** mostraba el precio de Boeing, porque en BYMA BAC es Boeing en dólares cable. El CEDEAR del banco es BA.C.
+- **Tests:** 6 nuevos, con precios reales del 16/12.
+
 ## El Inicio le dice a Google su dirección correcta (rama `inicio-direccion-google`, 16/12/2026)
 
 > En Google, arriba del enlace dice "donderinde.com.ar" y queremos que diga "Rinde".
@@ -346,6 +373,29 @@ En el celular: el esfumado de las solapas sigue al scroll (a la derecha al empez
 - **El nombre ya estaba declarado** en el Inicio desde el 16/12 ("Rinde"; si Google no lo acepta, "Dónde Rinde"), como pide Google.
 - **Pero había un error del 15/12:** el Inicio publicado decía que su dirección era `/index` (el nombre que usa Vercel por dentro) en vez de la raíz del sitio. Google toma el nombre del sitio de la raíz, así que lo podía confundir. Ahora la dirección va escrita. Miramos otras nueve páginas en vivo y están bien.
 - **Lo decide Google:** puede tardar de unos días a varias semanas. Si en un mes sigue el dominio, la alternativa es poner "Dónde Rinde" como nombre principal, que coincide con la dirección web.
+
+## Auditoría SEO: Google ya lee el sitio entero (rama `seo-tecnico`, 17/12/2026)
+
+> Benja: "Necesito que Rinde indexe bien en Google y empiece a posicionar mejor".
+
+El detalle, con el antes y el después, lo pendiente y la checklist de Search Console, está en `docs/seo-auditoria.md`.
+
+- **Las páginas "sin indexar" de Search Console no son un problema:** archivos, versiones con parámetros, dos direcciones que no existen y dos páginas que ya están en Google.
+- **"Dónde comprar" y "Noticias" vienen completas en la página.** Antes se dibujaban con JavaScript y Google las leía casi vacías.
+- **Los precios se leen de corrido.** Antes cada dígito llevaba escondida la columna del 0 al 9. Los dígitos vuelven a rodar cuando cambia el precio.
+- **Cada página tiene su título principal y sus migas,** y las fichas le dan a Googlebot el título y la dirección oficial arriba de todo.
+- **Sin índice de la A a la Z:** se hizo uno en CEDEARs y en Acciones para que ninguna ficha quedara sin un link, y Benja pidió sacarlo el 19/12/2026 (no sumar nada que se vea). Las fichas que no tienen link igual están en el mapa del sitio.
+- **El mapa del sitio dice cuándo cambió cada página,** solo donde la fecha es cierta.
+- **De madrugada, Mercados muestra el cierre de la última rueda.** A las 00:31 decía "Cierre del 17 dic" con precios del 16.
+- **Tests:** mapa del sitio, fechas, cifra animada, buscadores y feriados.
+
+### Decisiones para revisar
+- **Googlebot espera a que la página esté completa** para recibir el título arriba. A las personas no les cambia nada.
+- **`/pesos` sigue redirigiendo de forma temporal.** Conviene que sea definitiva: Google todavía muestra la dirección vieja.
+- **Si primero entra la rama `mapa-cedears`,** el índice tiene que sumar los mismos CEDEARs. Un test avisa si falta.
+
+### Para arreglar aparte
+- **El historial de tasas perdió el 1 y el 14 de diciembre.** GitHub corrió la tarea pasadas las 11 del día siguiente y esa rueda quedó sin guardar. Se arregla con varias corridas por día.
 
 ## Alertas por mail para Rinde Pro (rama `alertas-mail`, 16/12/2026)
 
@@ -639,6 +689,24 @@ Revisamos el sitio como lo recorre Google: las 197 páginas del mapa abren bien 
 **Para revisar**
 - Los precios se actualizan cada 30 segundos en vez de 15 (la Lista, punto 20, decía 15). Con data912 renovando cada 30 no se pierde nada, pero el destello verde o rojo aparece la mitad de veces.
 - **Igual conviene pasar a Vercel Pro:** el sitio ya está cerca del tope de este mes y el consumo crece con las visitas. En Pro, si se pasa, se cobra la diferencia en vez de pausar el sitio.
+
+## El historial de tasas ya no pierde días y suma a Mercado Pago (rama `guardado-tasas`, 17/12/2026)
+
+> Faltaban el 1 y el 14 de diciembre, y la tasa de Mercado Pago no se guardaba.
+
+- **Por qué se perdían:** GitHub no cumple los horarios. El guardado diario de las 17:41 corría entre 1 y 18 horas tarde, y si llegaba pasadas las 11 del día siguiente, la rueda quedaba sin foto. El que pedíamos "cada hora" corría entre una y tres veces por día.
+- **Un solo trabajo con más horarios:** `tasas-diarias.yml` guarda tasas, caución y opciones cada vez que corre. Está pedido cada hora y, además, en cinco horarios después del cierre. Reemplaza a `caucion-diaria.yml`.
+- **Cada corrida completa la foto, parte por parte.** Si una fuente falla, no borra lo que ya estaba. Antes, una segunda corrida con una falla lo habría borrado.
+- **Si una fuente tarda, se prueba hasta tres veces.** El 17/12 BYMA tardó más de 20 segundos y esa corrida se perdió entera.
+- **Se suman 19 fondos money market** (Mercado Fondo, Ualintec, Cocos, Balanz y otros), con la misma tasa que muestra la web y el valor de la cuotaparte. Arranca en la rueda del 16/12.
+- **La caución tiene historial por día:** `data/historico/caucion/AAAA-MM.json`, con la tasa, la última operación y el monto de cada plazo. Rescaté de git cuatro ruedas: 15 y 16 de diciembre completas, 11 y 14 hasta media mañana. Cada una dice hasta qué hora llega.
+- **Metodología** decía que buscamos la caución cada hora; ahora dice varias veces por día.
+- **Probado** con las fuentes reales en una carpeta aparte: la segunda corrida no cambia nada. Más 15 tests.
+
+### Para revisar
+- **El 1 y el 14 de diciembre no se recuperan** en plazo fijo y billeteras: nadie publica esas tasas hacia atrás.
+- **GitHub sigue decidiendo cuándo corre.** Esto da muchas más oportunidades, pero no garantiza la hora. Conviene mirar en una semana si falta algún día. Si falta, el paso siguiente es que lo dispare Vercel, que sí es puntual: necesita una clave de GitHub que tiene que crear Nico.
+- **Puede haber más publicaciones automáticas por día,** porque cada dato nuevo se sube a `main`.
 
 ## La caución se busca cada hora (rama `caucion-cada-hora`, 11/12/2026)
 

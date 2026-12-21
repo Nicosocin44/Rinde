@@ -4,6 +4,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
+  // A los navegadores, Next les manda primero la página y después el título y la descripción (caen en el medio del HTML).
+  // A estos buscadores y redes se los manda arriba de todo, como corresponde. Es la lista de Next (que no incluye a
+  // Googlebot) más Googlebot; tests/buscadores.test.ts avisa si Next suma alguno.
+  htmlLimitedBots:
+    /Googlebot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight/i,
   // El informe semanal Pro arma el PDF con Chromium (src/lib/informe/pdf.ts): el binario y las tipografías de la marca
   // tienen que viajar con esas funciones.
   outputFileTracingIncludes: {

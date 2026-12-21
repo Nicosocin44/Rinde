@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 20/12/2026, Metas: el detalle de cada meta, más simple (rama `metas-detalle`, sobre `metas-rindecito`).
+> Escrito para los fundadores. Última actualización: lunes 21/12/2026, por qué no salió el informe del domingo y el arreglo (rama `informe-pdf-vercel`).
 
 ## Cómo verlo
 
@@ -11,6 +11,25 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## El informe del domingo 20/12 no salió: el arreglo (rama `informe-pdf-vercel`, 21/12/2026)
+
+> Nico: "Ayer domingo tenía que recibir el reporte por mail a las 10. No me llegó nada, ¿qué pasó? Le tendría que haber llegado a todos los Pro."
+
+- **Qué pasó.** Las tres corridas del domingo fallaron: preparar (9:00), enviar (10:00) y el reintento (10:30). Las tres se cayeron al cargar, antes de hacer nada, con el mismo error: `Cannot find module '…/playwright-core/browsers.json'`. No se mandó ningún mail ni se anotó ningún envío, así que no hay nada a medias ni repetido. Las noticias de la semana sí se juntaron: `informe-noticias` corrió 36 veces sin fallas.
+- **Por qué.** playwright-core (la librería que arma el PDF) lee su `browsers.json` apenas se carga, con una ruta que arma en el momento. Next no detecta ese tipo de lectura y dejaba el archivo afuera de las funciones de Vercel. En la compu el archivo está, por eso las pruebas pasaban. Preparar también se caía porque importa el mismo código, aunque no usa el PDF.
+- **El arreglo.**
+  - `browsers.json` viaja con las funciones que arman el PDF (`outputFileTracingIncludes` en `next.config.ts`). Verificado en el build: está en `enviar` y en `vista`.
+  - El PDF carga playwright-core recién al abrir el navegador (`src/lib/informe/pdf.ts`). Si vuelve a fallar algo ahí, preparar ya no se cae con él.
+  - `tests/informe-vercel.test.ts` avisa si se pierde cualquiera de las dos cosas, o si playwright-core cambia el archivo de lugar.
+- **Cómo se diagnosticó.** `vercel schedules executions list <nombre> --since 3d` para ver las corridas y `vercel logs --environment production` para el error. La CLI instalada (53.1.0) no trae `schedules`: se usó `npx vercel@latest`.
+
+### Decisiones para revisar
+
+- **El informe de esta semana.** No se mandó nada. Hay que decidir si se manda tarde, apenas el arreglo esté en producción, o si se espera al domingo 27/12.
+- **Un informe sin PDF antes que ningún informe.** Hoy, si el PDF falla, ese Pro no recibe nada. Se podría mandar el mail igual, sin el adjunto. No se cambió.
 
 ---
 

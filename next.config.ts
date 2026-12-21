@@ -10,10 +10,11 @@ const nextConfig: NextConfig = {
   htmlLimitedBots:
     /Googlebot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight/i,
   // El informe semanal Pro arma el PDF con Chromium (src/lib/informe/pdf.ts): el binario y las tipografías de la marca
-  // tienen que viajar con esas funciones.
+  // tienen que viajar con esas funciones. También el browsers.json de playwright-core: lo lee al cargarse con una ruta
+  // armada en el momento, que Next no detecta solo. Sin él, el 20/12/2026 no salió el informe (tests/informe-vercel.test.ts).
   outputFileTracingIncludes: {
-    "/api/informe/enviar": ["./node_modules/@sparticuz/chromium/bin/**", "./src/lib/informe/fuentes/**"],
-    "/api/informe/vista": ["./node_modules/@sparticuz/chromium/bin/**", "./src/lib/informe/fuentes/**"],
+    "/api/informe/enviar": ["./node_modules/@sparticuz/chromium/bin/**", "./node_modules/playwright-core/browsers.json", "./src/lib/informe/fuentes/**"],
+    "/api/informe/vista": ["./node_modules/@sparticuz/chromium/bin/**", "./node_modules/playwright-core/browsers.json", "./src/lib/informe/fuentes/**"],
   },
   // Bonos pasó a ser una solapa de Mercados y Metas una de Calculadoras: los links viejos siguen funcionando.
   async redirects() {

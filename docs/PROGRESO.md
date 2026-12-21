@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 20/12/2026, conexión de @donde.rinde con la API de Instagram (rama `instagram-api`, sobre `x-api-conexion`).
+> Escrito para los fundadores. Última actualización: domingo 20/12/2026, Metas: el detalle de cada meta, más simple (rama `metas-detalle`, sobre `metas-rindecito`).
 
 ## Cómo verlo
 
@@ -14,25 +14,42 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 ---
 
-## "Ingresar" en el menú (rama `entrar-menu`, 19/12/2026)
+## Metas: el detalle de cada meta, más simple (rama `metas-detalle`, 20/12/2026)
 
-> Benja: "Sumá el botón Entrar en el menú" y después "¿Cuál es el mejor título para ese? Hacé que se pueda entrar perfecto". Antes, la cuenta solo aparecía en Mi cartera y al tocar Pro.
+Pedido de Benja, con una captura de una meta en dólares: el gráfico y la parte de abajo de cada meta eran difíciles de leer. Primero se buscó la causa de cada problema y después se cambió. Esta rama sale de `metas-rindecito`, que va antes.
 
-- **"Ingresar", no "Entrar":** es la palabra de los bancos y las billeteras en Argentina. Cambió en todo el sitio para que diga lo mismo en todos lados: el menú, Mi cartera ("Ingresar con mi mail"), el cartel de Pro, Rindecito ("Ingresar o hacerme Pro"), los errores de la API, Legal y Metodología.
-- **En la computadora:** "Ingresar" en la barra de arriba, entre el tema y Mi cartera. Con sesión, en su lugar va un ícono de persona ("Tu cuenta").
-- **En el celular:** arriba de todo en el menú "Más": "Ingresá con tu mail" (con una línea de para qué sirve) o "Tu cuenta".
-- **El panel:** sin sesión, el mismo ingreso de siempre (mail, código, sin contraseña). Al ingresar se queda abierto y pasa a "Tu cuenta": el mail con el que ingresó, Mi cartera, Rinde Pro con su plan ("Tenés el plan gratis", "Tenés Rinde Pro con un código", o con Mercado Pago) y Cerrar sesión. Borrar la cuenta sigue en Mi cartera.
-- **El ingreso, más pulido (también en Mi cartera y en Pro):** "Mandarme otro código" espera 60 segundos con la cuenta a la vista ("en 45 s"): Supabase no manda otro antes y el botón ya no termina en un error. Al reenviar, el texto dice "Te mandamos otro código".
-- **Pro anda apenas se ingresa:** "Tu cuenta" consulta el plan y deja guardada la copia de Pro, así el botón Pro pasa al instante, sin abrir el cartel.
-- **Sin peso extra:** el botón no carga Supabase. El script de preferencias marca `data-sesion` en `<html>` si hay una sesión guardada y el CSS (`con-sesion:`) muestra "Entrar" o "Tu cuenta" desde el primer cuadro, sin parpadeo. El panel se descarga recién al tocarlo (`AnfitrionCuenta`, como Contacto y Pro). `useSesion` actualiza la marca al entrar o salir, y otra pestaña también la pone al día.
-- **Sin las variables de Supabase** (una copia local), el botón no aparece.
-- **Probado** con una base de prueba que no sale de la compu (Playwright responde como Supabase): el ingreso completo (mail → código → "Tu cuenta"), con plan gratis y con Pro, la cuenta regresiva, cerrar sesión y el menú antes y después, a 375, 1024 y 1440 px, oscuro y claro. Sin errores en la consola. El ingreso con un mail real se prueba en la vista previa de Vercel.
+- **Lo que no era un error:** la página no se corría a la derecha en ningún ancho (medido a 360, 768, 1024, 1192, 1440 y 1788 px), y las barras sí crecían. Los montos y botones cortados de la captura eran el recorte de la imagen.
+- **El gráfico dice qué es cada cosa.** La línea de la meta lleva su nombre a la derecha ("Meta US$ 800"; en pesos solo "Meta", porque sube con la inflación). Debajo de "Tu fecha" va el mes de la meta en negrita. Antes, una meta del 17/10 se marcaba en la barra de septiembre, y con una barra cada tantos meses podía decir el mes siguiente. "Lo que rinde" sale de la leyenda si nada rinde (antes había un azul en la leyenda y ninguno en el gráfico). Los números del eje entran siempre: en dólares, "US$ 800" se cortaba en el celular.
+- **"Dónde está tu plata", con un número por lugar.** Muestra lo que vale hoy y, abajo, "Rinde 26 % al año · +$ 4.841" o "No rinde". Antes eran dos columnas sin título ("Pusiste" y "Vale hoy") que daban lo mismo cuando la plata no rinde. Lo que no rinde (sin invertir y dólares guardados) va en una sola fila: en una meta en dólares eran dos filas iguales para la persona. Arriba hay una frase: "Tu plata no está rindiendo", "Toda tu plata está rindiendo y ya te dio +$ X" o "Rinden $ X de tus $ Y". Ahora va antes del gráfico.
+- **Movimientos, plegados y con año:** "Movimientos (2) →" se abre al tocarlo, porque con pocos movimientos repetía lo de arriba. La fecha lleva el año ("17 nov 2026") y va debajo del nombre.
+- **Meta cumplida:** "Llegaste a la meta", dónde está la plata y los movimientos plegados; sin gráfico.
+
+Probado con seis metas cargadas a mano, en 360, 375, 768 y 1440 px, en claro y oscuro: nueva sin plata, una sola carga, varias cargas en fondos, plazo fijo y sin invertir (con un retiro), plata que no rinde, cumplida, y la de la captura de Benja. En ninguna la página se corre a la derecha ni se corta un texto del gráfico. Tests nuevos: `tests/metas-lugares.test.ts`, `tests/metas-camino.test.ts` y `mesesCalendario` en `tests/metas.test.ts`.
 
 ### Decisiones para revisar
 
-- **"Ingresar" en vez de "Entrar"** en todo el sitio. Si prefieren "Entrar", es volver atrás un commit.
-- **En el celular va en "Más", no en la barra de arriba**, que ya tiene el buscador y el tema. Si hace falta más a la vista, se puede sumar el ícono arriba.
-- **Si la sesión guardada venció,** el menú muestra "Tu cuenta" hasta que se abre el panel, que pide entrar de nuevo y corrige el menú.
+- **En pesos, la línea de la meta dice solo "Meta", sin el número,** porque sube con la inflación y el valor del final no es el de arriba. El número de cada mes aparece al tocar una barra.
+- **Los movimientos arrancan plegados.** Si se prefiere verlos abiertos cuando son muchos, es un cambio chico.
+- **Si el gráfico se corta antes de que llegues** (pasa cuando con lo que ponés tardarías mucho más que tu fecha), no aparece "Llegás". El mes en que llegás ya está arriba, en grande. Esto no cambió.
+
+## Metas: contale tu meta a Rindecito, un gráfico mes a mes y la respuesta primero (rama `metas-rindecito`, 20/12/2026)
+
+Pedido de Benja (con una captura de /calculadoras/metas): poder escribirle a Rindecito algo como "tengo un viaje a Bariloche en dos meses, tengo tanta plata, ¿cuánto tengo que poner?", mejorar el gráfico y que todo sea más fácil de ver.
+
+- **"Contale tu meta a Rindecito"**, arriba de todo en Metas (con metas guardadas o sin ninguna). Se escribe con las propias palabras y, al mandarla, se abre Rindecito con la pregunta ya enviada. Si la persona no tiene sesión o no es Pro, el panel muestra el aviso de Pro de siempre y la pregunta queda escrita en el campo para cuando pueda. Si ya había una charla abierta, la pregunta se suma a esa (o empieza una nueva si estaba llena). Solo aparece si Pro está encendido (`PRO_ACTIVO`), igual que el botón de Rindecito.
+- **Nueva herramienta de Rindecito, `calcular_meta`** (`lib/rindecito/herramientas.ts`): cuánto cuesta, para cuándo (en meses o un mes, "2027-03") y lo ya juntado. Usa las mismas funciones que la página (`aporteParaLlegar`, `objetivoAjustado`) y los mismos supuestos: la mejor opción sin plazo de hoy y la inflación esperada del REM, ahora en un solo lugar (`lib/metas/supuestos.ts`, lo usan la página y Rindecito). Devuelve cuánto poner por mes guardando la plata sin invertir y cuánto en la mejor opción sin plazo, con su nombre y TEA. En dólares no ajusta por inflación ni supone rendimiento. Si falta cuánto cuesta o para cuándo, Rindecito lo pregunta en vez de inventarlo. Golden tests a mano en `tests/rindecito.test.ts`.
+- **Cada meta muestra primero la respuesta**: "Para llegar en sep 2027, poné **$ 251.607** por mes" y "Con tus $ 250.000 por mes, llegás en **oct 2027**", en números grandes. Después, cómo venís, el gráfico, dónde está tu plata y los movimientos (antes "Dónde está tu plata" iba antes que el plan).
+- **"Vas al día"**: una diferencia contra el plan menor al 1 % de la meta ya no se muestra como atraso (el ejemplo decía "Vas atrasado: −$ 78" sobre una meta de $ 3 M).
+- **El gráfico ahora es de barras, una por mes** (`metas/camino.tsx`): cada barra es lo que tenés ese mes, partida en lo que pusiste (gris) y lo que rindió (acento); la línea punteada es lo que cuesta la meta. Arriba, "Tu fecha" y "Llegás" marcan el mes que elegiste y el mes en que llegás. Al pasar el mouse o tocar una barra, el detalle de ese mes (pusiste, rindió, tenés, cuesta). Con muchos meses, una barra cada tantos (hasta 14 en el celular y 26 en la compu). Las etiquetas del eje ya no se enciman en el celular (antes "ago 2027" y "oct 2027" se pisaban). Para lectores de pantalla, una tabla oculta con los mismos números.
+
+Probado con cuentas falsas en la compu (nada sale de la máquina y no llama a la IA: la respuesta de Rindecito es simulada): sin sesión se abre el aviso de Pro; con Pro la pregunta sale sola y se ve la respuesta; con una charla abierta, se suma a esa. Capturas a 375, 768 y 1440, en claro y oscuro. typecheck, lint, tests y build limpios.
+
+### Decisiones para revisar
+
+- **La caja es de Pro**, como Rindecito. Una persona sin Pro la ve, escribe y se encuentra con el aviso de Pro. La caja lo avisa abajo ("Rindecito es parte de Rinde Pro"). La alternativa sería dejar una pregunta gratis por día solo para metas.
+- **Rindecito compara dos casos**: guardar la plata sin invertir y la opción sin plazo que más rinde hoy (el mismo supuesto de la página). No elige por la persona.
+- **"Vas al día" con menos del 1 % de diferencia.** Se puede subir o bajar (`TOLERANCIA_AL_DIA` en `metas.tsx`).
+- **Si la persona llega tarde, el mes en que llega va en amarillo** (el color de aviso), para que se note.
 
 ---
 
@@ -126,6 +143,28 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **Quién entra:** una lista de mails en `ADMIN_EMAILS`, no un rol en la base. Alcanza para dos personas y no suma tablas.
 - **Publicar a mano por la API** en `/admin/x`. Sirve para probar la conexión. Lo que viene es publicar solo: el dólar al cierre y los rankings, según la grilla del doc de X.
 - **Los tokens sin cifrar** en la base. Solo los lee el servidor, el de acceso vence en 2 horas y el de renovar no sirve sin `X_CLIENT_SECRET`.
+
+---
+
+## "Ingresar" en el menú (rama `entrar-menu`, 19/12/2026)
+
+> Benja: "Sumá el botón Entrar en el menú" y después "¿Cuál es el mejor título para ese? Hacé que se pueda entrar perfecto". Antes, la cuenta solo aparecía en Mi cartera y al tocar Pro.
+
+- **"Ingresar", no "Entrar":** es la palabra de los bancos y las billeteras en Argentina. Cambió en todo el sitio para que diga lo mismo en todos lados: el menú, Mi cartera ("Ingresar con mi mail"), el cartel de Pro, Rindecito ("Ingresar o hacerme Pro"), los errores de la API, Legal y Metodología.
+- **En la computadora:** "Ingresar" en la barra de arriba, entre el tema y Mi cartera. Con sesión, en su lugar va un ícono de persona ("Tu cuenta").
+- **En el celular:** arriba de todo en el menú "Más": "Ingresá con tu mail" (con una línea de para qué sirve) o "Tu cuenta".
+- **El panel:** sin sesión, el mismo ingreso de siempre (mail, código, sin contraseña). Al ingresar se queda abierto y pasa a "Tu cuenta": el mail con el que ingresó, Mi cartera, Rinde Pro con su plan ("Tenés el plan gratis", "Tenés Rinde Pro con un código", o con Mercado Pago) y Cerrar sesión. Borrar la cuenta sigue en Mi cartera.
+- **El ingreso, más pulido (también en Mi cartera y en Pro):** "Mandarme otro código" espera 60 segundos con la cuenta a la vista ("en 45 s"): Supabase no manda otro antes y el botón ya no termina en un error. Al reenviar, el texto dice "Te mandamos otro código".
+- **Pro anda apenas se ingresa:** "Tu cuenta" consulta el plan y deja guardada la copia de Pro, así el botón Pro pasa al instante, sin abrir el cartel.
+- **Sin peso extra:** el botón no carga Supabase. El script de preferencias marca `data-sesion` en `<html>` si hay una sesión guardada y el CSS (`con-sesion:`) muestra "Entrar" o "Tu cuenta" desde el primer cuadro, sin parpadeo. El panel se descarga recién al tocarlo (`AnfitrionCuenta`, como Contacto y Pro). `useSesion` actualiza la marca al entrar o salir, y otra pestaña también la pone al día.
+- **Sin las variables de Supabase** (una copia local), el botón no aparece.
+- **Probado** con una base de prueba que no sale de la compu (Playwright responde como Supabase): el ingreso completo (mail → código → "Tu cuenta"), con plan gratis y con Pro, la cuenta regresiva, cerrar sesión y el menú antes y después, a 375, 1024 y 1440 px, oscuro y claro. Sin errores en la consola. El ingreso con un mail real se prueba en la vista previa de Vercel.
+
+### Decisiones para revisar
+
+- **"Ingresar" en vez de "Entrar"** en todo el sitio. Si prefieren "Entrar", es volver atrás un commit.
+- **En el celular va en "Más", no en la barra de arriba**, que ya tiene el buscador y el tema. Si hace falta más a la vista, se puede sumar el ícono arriba.
+- **Si la sesión guardada venció,** el menú muestra "Tu cuenta" hasta que se abre el panel, que pide entrar de nuevo y corrige el menú.
 
 ---
 

@@ -3,12 +3,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { DatosPesos } from "@/lib/data/servicios/pesos";
 import type { BonoUsd, CotizacionDolar, Envelope, OpcionPesos } from "@/lib/data/types";
-import { dolares, pesos } from "@/lib/format";
+import { dolares, mesAnio, pesos } from "@/lib/format";
 import { aplicarEvento } from "@/lib/rindecito/cliente";
 import { firmaValida, firmar } from "@/lib/rindecito/firma";
 import { bloques, pedazos, rutaValida } from "@/lib/rindecito/formato";
 import { armarFoto, type EntradaFoto } from "@/lib/rindecito/foto";
-import { ESQUEMAS, HERRAMIENTAS, calcularGanancia, convertirMoneda, interesCompuesto } from "@/lib/rindecito/herramientas";
+import { ESQUEMAS, HERRAMIENTAS, calcularGanancia, calcularMeta, convertirMoneda, interesCompuesto } from "@/lib/rindecito/herramientas";
 import { FUERA_DE_TEMA, PAGINAS, RINDECITO, instrucciones } from "@/lib/rindecito/reglas";
 
 const sobre = <T>(data: T, status: Envelope<T>["status"] = "live"): { ok: true } & Envelope<T> => ({
@@ -209,5 +209,56 @@ describe("Rindecito · espacios duros", () => {
     const { espaciosDuros } = await import("@/lib/rindecito/formato");
     expect(espaciosDuros("ganás $ 20.721 y US$ 5 al 24,5 %")).toBe("ganás $\u00a020.721 y US$\u00a05 al 24,5\u00a0%");
     expect(espaciosDuros("cuesta $ − nada")).toBe("cuesta $\u00a0− nada");
+  });
+});
+
+describe("Rindecito · calcular_meta (golden, a mano)", () => {
+  const supuestos = { referencia: { nombre: "Fondo X", tea: 0.3 }, inflacionMensual: 0.02, inflacionAnual: null };
+  const hoy = "2026-12-20";
+
+  it("en pesos: $ 1.200.000 en 2 meses, con $ 300.000 juntados, inflación 2 % mensual y TEA 30 %", () => {
+    const r = calcularMeta({ objetivo: 1_200_000, moneda: "ARS", meses: 2, ahorrado: 300_000 }, supuestos, hoy);
+    if ("error" in r) throw new Error(r.error);
+    // Cuesta en 2 meses: 1.200.000 × 1,02² = 1.248.480. Sin invertir: (1.248.480 − 300.000) / 2 = 474.240.
+    expect(r.cuesta_en_esa_fecha).toBe(pesos(1_248_480, 0));
+    expect(r.por_mes_sin_invertir).toBe(pesos(474_240, 0));
+    // i = 1,30^(1/12) − 1 = 0,0221044. (1.248.480 − 300.000 × 1,30^(1/6)) / ((1,30^(1/6) − 1) / i) = 935.070,74 / 2,0221044 = 462.424,55.
+    expect(r.invirtiendo?.por_mes).toBe(pesos(462_425, 0));
+    expect(r.invirtiendo?.total_que_pone).toBe(pesos(1_224_849, 0));
+    expect(r.invirtiendo?.lo_que_rinde).toBe(pesos(23_631, 0));
+    expect(r.invirtiendo?.opcion).toBe("Fondo X");
+    expect(r.para).toBe(mesAnio("2027-02-20"));
+  });
+
+  it("en dólares: no se ajusta por inflación ni rinde", () => {
+    const r = calcularMeta({ objetivo: 2000, moneda: "USD", meses: 10, ahorrado: 500 }, supuestos, hoy);
+    if ("error" in r) throw new Error(r.error);
+    expect(r.por_mes_sin_invertir).toBe(dolares(150, 0));
+    expect(r.invirtiendo).toBeUndefined();
+    expect(r.cuesta_en_esa_fecha).toBeUndefined();
+  });
+
+  it("con una fecha: cuenta los meses completos hasta el principio de ese mes", () => {
+    // Del 20/12/2026 al 01/03/2027 hay 2 meses completos.
+    const r = calcularMeta({ objetivo: 900_000, moneda: "ARS", fecha: "2027-03" }, { ...supuestos, referencia: null, inflacionMensual: null }, hoy);
+    if ("error" in r) throw new Error(r.error);
+    expect(r.meses).toBe(2);
+    expect(r.para).toBe(mesAnio("2027-03-01"));
+    expect(r.por_mes_sin_invertir).toBe(pesos(450_000, 0));
+  });
+
+  it("si ya alcanza, lo dice; si la fecha es este mes, no calcula", () => {
+    const r = calcularMeta({ objetivo: 100_000, moneda: "ARS", meses: 3, ahorrado: 200_000 }, supuestos, hoy);
+    if ("error" in r) throw new Error(r.error);
+    expect(r.por_mes_sin_invertir).toBe(pesos(0, 0));
+    expect(r.ya_alcanza).toBeDefined();
+    expect("error" in calcularMeta({ objetivo: 100_000, moneda: "ARS", fecha: "2026-12" }, supuestos, hoy)).toBe(true);
+  });
+
+  it("el esquema pide para cuándo y una fecha válida", () => {
+    expect(ESQUEMAS.calcular_meta.safeParse({ objetivo: 1000, moneda: "ARS" }).success).toBe(false);
+    expect(ESQUEMAS.calcular_meta.safeParse({ objetivo: 1000, moneda: "ARS", fecha: "2027-13" }).success).toBe(false);
+    expect(ESQUEMAS.calcular_meta.safeParse({ objetivo: 1000, moneda: "ARS", meses: 0 }).success).toBe(false);
+    expect(ESQUEMAS.calcular_meta.safeParse({ objetivo: 1000, moneda: "ARS", meses: 6, ahorrado: null }).success).toBe(true);
   });
 });

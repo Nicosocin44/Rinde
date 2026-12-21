@@ -1,3 +1,4 @@
+import { NOMBRES_CEDEARS } from "@data/ar/cedears-nombres";
 import { CEDEARS, ACCIONES_GENERAL, PANEL_LIDER } from "@data/ar/mercados";
 import { TICKER_EEUU_DE_CEDEAR } from "@data/ar/sec";
 import { DESCRIPCION_ETF, WIKIPEDIA } from "@data/ar/wikipedia";
@@ -154,7 +155,11 @@ export async function cargarActivo(ticker: string) {
   if (!ubicado) return null;
 
   return conRespaldo<FichaActivo>(`activo:${ticker}`, [FUENTES.data912, FUENTES.argentinadatos, FUENTES.wikipedia, FUENTES.wikidata, FUENTES.yahoo], async () => {
-    const perfil = await perfilDe(ticker);
+    // El ticker de Estados Unidos, que no siempre es el de BYMA (TEN es Tenaris, TS allá). data912 y Wikidata escriben las
+    // clases con punto (BRK.B); Yahoo y la SEC, con guion.
+    const enEeuu = ubicado.tipo === "cedear" ? (TICKER_EEUU_DE_CEDEAR[ticker] ?? ticker) : ticker;
+    const enEeuuConPunto = enEeuu.replace("-", ".");
+    const perfil = await perfilDe(enEeuuConPunto);
     const [serie, historicoDolar, acerca, noticias, usa, panelHoy] = await Promise.all([
       velasDe(ubicado.tipo, ticker),
       cargarHistorico(),
@@ -164,13 +169,14 @@ export async function cargarActivo(ticker: string) {
       d912.panel(ubicado.tipo === "cedear" ? "arg_cedears" : "arg_stocks").catch(() => []),
     ]);
     // Sin historia del CEDEAR en data912: la de la acción en EE.UU. (si también falla, la ficha sigue sin gráfico).
-    const velasEeuu = ubicado.tipo === "cedear" && serie.velas.length < 2 ? await yahoo.historicoDiario(TICKER_EEUU_DE_CEDEAR[ticker] ?? ticker).catch(() => []) : [];
+    const velasEeuu = ubicado.tipo === "cedear" && serie.velas.length < 2 ? await yahoo.historicoDiario(enEeuu).catch(() => []) : [];
     const c = ubicado.cedear;
     const a = ubicado.accion;
-    const enUsa = usa.find((p) => p.symbol === ticker);
+    const enUsa = usa.find((p) => p.symbol === enEeuuConPunto);
     const meta = CEDEARS[ticker];
     const ultimo = serie.velas.at(-1);
-    const nombre = meta?.nombre ?? PANEL_LIDER[ticker] ?? ACCIONES_GENERAL[ticker] ?? perfil?.nombre ?? null;
+    const nombre = meta?.nombre ?? PANEL_LIDER[ticker] ?? ACCIONES_GENERAL[ticker] ?? NOMBRES_CEDEARS[ticker] ?? perfil?.nombre ?? null;
+    const sector = meta?.sector ?? (/^ET[FN] /.test(NOMBRES_CEDEARS[ticker] ?? "") ? "ETF" : null);
     const fila = panelHoy.find((p) => p.symbol === ticker);
 
     // Parecidos: del mismo sector (CEDEAR curado) o panel (acción); si no conocemos el sector, los CEDEARs más operados.
@@ -189,14 +195,14 @@ export async function cargarActivo(ticker: string) {
 
     if (!c && !a && !ubicado.precioPanel && !ultimo) throw new Error("Sin precio ni serie para este activo");
     // Más las de Google Noticias (castellano e inglés) y, si son pocas, las del mercado que lo mueve.
-    const noticiasFicha = await noticiasDeActivo({ tipo: ubicado.tipo, ticker, nombre, sector: meta?.sector ?? null, conAdr: !!ADR_DE_ACCION[ticker] }, delActivo.slice(0, 8));
+    const noticiasFicha = await noticiasDeActivo({ tipo: ubicado.tipo, ticker, nombre, sector, conAdr: !!ADR_DE_ACCION[ticker] }, delActivo.slice(0, 8));
 
     return {
       data: {
         ticker,
         tipo: ubicado.tipo,
         nombre,
-        sector: meta?.sector ?? null,
+        sector,
         panel: ubicado.tipo === "accion" ? (PANEL_LIDER[ticker] ? "líder" : "general") : null,
         precio: c?.precioArs ?? a?.precio ?? ubicado.precioPanel ?? ultimo?.cierre ?? null,
         variacion: c?.variacion ?? a?.variacion ?? ubicado.variacionPanel ?? null,

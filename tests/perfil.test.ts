@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { describirEmpresa, menciona, nombreParaBuscar } from "@/lib/activos/perfil";
+import { NOMBRES_CEDEARS } from "@data/ar/cedears-nombres";
+import { DESCRIPCION_ETF } from "@data/ar/wikipedia";
 import { armarNombres, armarPerfil, sparqlSchema } from "@/lib/data/adapters/wikidata";
+import { esDescripcion } from "@/lib/data/adapters/wikipedia";
 import respuestas from "./fixtures/wikidata.json";
 
 // Respuestas reales de Wikidata (18/11/2026) para NBIS (Nebius Group) y C (que tiene tickers viejos de otras empresas).
@@ -38,6 +41,20 @@ describe("perfil de empresa (Wikidata)", () => {
   });
 });
 
+describe("la descripción de la ficha", () => {
+  it("un resto de la edición de Wikipedia no es una descripción", () => {
+    expect(esDescripcion("miniaturadeimagen")).toBe(false);
+    expect(esDescripcion(" ")).toBe(false);
+    expect(esDescripcion("Tenaris S.A. es una empresa metalúrgica multinacional.")).toBe(true);
+  });
+
+  it("cada fondo tiene la suya: no son empresas y no salen de Wikipedia", () => {
+    const fondos = Object.entries(NOMBRES_CEDEARS).filter(([, n]) => /^ET[FN] /.test(n));
+    expect(fondos.length).toBeGreaterThan(40);
+    expect(fondos.filter(([t]) => !DESCRIPCION_ETF[t]).map(([t]) => t)).toEqual([]);
+  });
+});
+
 describe("noticias de una empresa por su nombre", () => {
   it("saca los sufijos societarios y descarta nombres ambiguos o cortos", () => {
     expect(nombreParaBuscar("Nebius Group")).toBe("Nebius");
@@ -45,6 +62,7 @@ describe("noticias de una empresa por su nombre", () => {
     expect(nombreParaBuscar("Vale S.A.")).toBeNull();
     expect(nombreParaBuscar("Nu Holdings")).toBeNull();
     expect(nombreParaBuscar("IBM")).toBeNull();
+    expect(nombreParaBuscar("Moderna")).toBeNull();
   });
 
   it("busca la palabra completa, sin importar mayúsculas ni acentos", () => {

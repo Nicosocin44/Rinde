@@ -1,5 +1,6 @@
 import { pais } from "@/config/countries/ar";
 import { bonoPorTicker, BONOS_USD } from "@data/ar/bonos-usd";
+import { NOMBRES_CEDEARS } from "@data/ar/cedears-nombres";
 import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
 import { fotoDeReferencia } from "@/lib/calculos/curvas";
 import { resolverProveedor } from "@data/ar/proveedores";
@@ -163,7 +164,7 @@ export function normalizarCedears(panel: Panel, mep: Mep, ccl: Map<string, numbe
       const usd = m?.usd_bid && m.usd_ask ? (m.usd_bid + m.usd_ask) / 2 : null;
       return {
         ticker: p.symbol,
-        nombre: meta?.nombre ?? null,
+        nombre: meta?.nombre ?? NOMBRES_CEDEARS[p.symbol] ?? null,
         sector: meta?.sector ?? null,
         precioArs: precio(p)!,
         precioUsd: usd,
@@ -274,7 +275,7 @@ export async function cargarMercados() {
     ]);
     const cclMapa = new Map(ccl.filter((c) => c.CCL_mark && c.CCL_mark > 0).map((c) => [c.ticker_ar, c.CCL_mark!]));
     const [nombresCedears, nombresAcciones] = await Promise.all([
-      nombresFaltantes(cedears, CEDEARS, ["Q13677", "Q82059"]),
+      nombresFaltantes(cedears, { ...CEDEARS, ...NOMBRES_CEDEARS }, ["Q13677", "Q82059"]),
       nombresFaltantes(acciones, { ...PANEL_LIDER, ...ACCIONES_GENERAL }, ["Q891560"]),
     ]);
     const lista = normalizarCedears(cedears, mep, cclMapa).map((c) => ({ ...c, nombre: c.nombre ?? nombresCedears[c.ticker] ?? null }));

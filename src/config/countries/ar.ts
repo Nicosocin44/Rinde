@@ -57,8 +57,11 @@ export const ar = {
   /** Letras: días hábiles mínimos al vencimiento para entrar en la curva. */
   lecaps: { minHabilesCurva: 5, desviosAtipico: 3 },
 
-  /** Garantía de depósitos vigente (SEDESA). Revisar si el BCRA la actualiza. */
-  garantiaDepositos: { monto: 25_000_000, revisado: "2026-11-16" },
+  /**
+   * Garantía de depósitos vigente (SEDESA): $ 50.000.000 por persona y entidad desde el 01/04/2026, según el texto ordenado
+   * "Aplicación del sistema de seguro de garantía de los depósitos" del BCRA (última comunicación "A" 8407). Revisar si cambia.
+   */
+  garantiaDepositos: { monto: 50_000_000, revisado: "2026-12-17" },
 
   /**
    * Restricciones normativas para arbitrajes y compra de dólares. Son PARÁMETROS, no reglas en duro:

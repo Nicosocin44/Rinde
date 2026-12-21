@@ -24,8 +24,8 @@ export function tickerOficial(ticker: string): string {
 
 /**
  * Los tickers de todas las fichas, sin repetir: CEDEARs (los de la lista curada y los demás que se operan seguido),
- * acciones del panel líder y del general, bonos en dólares, cripto y las LECAPs/BONCAPs que no vencieron. `letrasDelDia` son las de la curva de hoy: una licitación nueva entra
- * aunque todavía no esté en la tabla de data/ar/lecaps.ts.
+ * acciones del panel líder y del general, bonos en dólares, cripto y las LECAPs/BONCAPs que no vencieron. `letrasDelDia`
+ * son las de la curva de hoy: una licitación nueva entra aunque todavía no esté en la tabla de data/ar/lecaps.ts.
  */
 export function fichasDelSitio(hoy: string, letrasDelDia: readonly { ticker: string; vencimiento: string }[] = []): string[] {
   const letras = [...LECAPS, ...letrasDelDia].filter((l) => l.vencimiento > hoy).map((l) => l.ticker);

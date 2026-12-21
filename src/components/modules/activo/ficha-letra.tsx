@@ -125,7 +125,7 @@ export function FichaLetraVista({ f, asOf, estado }: { f: FichaLetra; asOf: stri
         items={f.vecinas.map((v) => ({ ticker: v.ticker, nombre: `${v.tipo} ${v.ticker}`, valor: `${porcentaje(v.tea, 1)} TEA`, detalle: <span className="text-text-3">{v.dias} días</span>, logo: false }))}
       />
 
-      <SourceNote className="mt-12" fuentes={[FUENTES.data912, FUENTES.argentinadatos, FUENTES.bcra]} actualizado={asOf} estado={estado} metodologia="/metodologia#lecaps">
+      <SourceNote className="mt-12" fuentes={[FUENTES.data912, FUENTES.argentinadatos, FUENTES.finanzas, FUENTES.bcra]} actualizado={asOf} estado={estado} metodologia="/metodologia#lecaps">
         <span aria-hidden>·</span>
         <span>Inflación esperada: REM del BCRA</span>
       </SourceNote>

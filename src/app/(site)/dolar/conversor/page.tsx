@@ -6,7 +6,10 @@ import { obtenerCotizaciones } from "@/lib/data";
 import { FUENTES } from "@/lib/data/types";
 
 export const revalidate = 30;
-export const metadata: Metadata = { title: "Conversor de pesos a dólares", description: "Cuántos dólares comprás con tus pesos en cada tipo de cambio, y al revés." };
+export const metadata: Metadata = {
+  title: "Conversor de pesos a dólares: cuántos comprás hoy",
+  description: "Cuántos dólares podés comprar hoy con $ 100.000, $ 500.000, 1 millón o 2 millones de pesos, al oficial, al MEP y al blue. Y cuántos pesos son tus dólares.",
+};
 
 export default async function ConversorPage() {
   const r = await obtenerCotizaciones();

@@ -10,7 +10,10 @@ import { billeterasDeApps } from "@/lib/rankings/pesos";
 import { pesos, pesosCompacto } from "@/lib/format";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Billeteras y cuentas remuneradas: cuánto pagan hoy", description: "Mercado Pago, Ualá, Naranja X, Belo y bancos: tasa, tope y condiciones de cada cuenta remunerada." };
+export const metadata: Metadata = {
+  title: "Billeteras virtuales: cuál rinde más hoy",
+  description: "Cuánto pagan hoy Mercado Pago, Ualá, Naranja X, Brubank, Belo y las demás cuentas remuneradas: tasa, tope y condiciones, de mayor a menor.",
+};
 
 export default async function Billeteras() {
   const r = await obtenerPesos();

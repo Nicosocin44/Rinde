@@ -15,6 +15,7 @@ const FUENTES_TABLA = [
   { f: FUENTES.data912, que: "Precios de BYMA con demora: LECAPs, BONCAPs, bonos, ONs, CEDEARs, acciones, MEP y CCL implícitos, históricos diarios", frec: "Cada 1 a 15 minutos" },
   { f: FUENTES.criptoya, que: "Dólar por banco y casa de cambio; USDT, USDC, BTC y ETH por exchange, con comisiones", frec: "Cada minuto" },
   { f: FUENTES.comparadolar, que: "Dólar oficial por banco, billetera y casa de cambio (las que CriptoYa no tiene o tiene desactualizadas)", frec: "Cada 1 a 5 minutos" },
+  { f: FUENTES.finanzas, que: "Licitaciones del Tesoro: emisión, tasa, precio de corte y montos de cada LECAP y BONCAP", frec: "En cada licitación (a mano)" },
   { f: FUENTES.bcra, que: "Estadísticas monetarias v4.0 (reservas, BADLAR, TAMAR, CER, UVA)", frec: "Cada 6 horas" },
   { f: { name: "Binance", url: "https://www.binance.com" }, que: "Histórico semanal de BTC y ETH en dólares (para valuar carteras)", frec: "Diario" },
 ];
@@ -180,7 +181,10 @@ Cobro al vencimiento = (monto / (P / 100)) × VF / 100`}</Formula>
             Cambio en la semana de cada tramo: contra la foto diaria de las letras que guardamos (ArgentinaDatos) de la última rueda con 7 días o más. La TEA de ese día se recalcula con su precio, el valor final de hoy y los días
             desde la liquidación de ese día, igual que la de hoy. Se mide con las mismas letras en las dos fechas, para que una letra nueva no lo mueva.
           </li>
-          <li>Valor final: hoy lo derivamos del precio y la TEA publicados (diferencia menor al 0,01 % contra el oficial) y lo rotulamos como estimado. Lo vamos a reemplazar por el valor oficial de cada licitación.</li>
+          <li>
+            Valor final: 100 × (1 + tasa mensual de emisión)^(días / 30), con la tasa y la fecha que publicó la Secretaría de Finanzas y meses de 30 días, como fija cada emisión. Con ese valor, la
+            tasa de cada reapertura nos da la misma que informó el Ministerio. Si una letra es tan nueva que todavía no la cargamos, lo derivamos del precio y la TEA publicados y dice «estimado».
+          </li>
         </ul>
       </>
     ),

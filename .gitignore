@@ -23,3 +23,6 @@ kit-claude-code-rinde.zip
 
 # Caché de Python (scripts de logos)
 __pycache__/
+
+# Exports de Search Console: son nuestros números y el repo es público (los lee scripts/seo-oportunidades.py)
+seo-data/

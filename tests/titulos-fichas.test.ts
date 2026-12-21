@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BONOS_USD } from "@data/ar/bonos-usd";
 import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
-import { tituloAccion, tituloBono, tituloLetra } from "@/lib/activos/titulos";
+import { tituloAccion, tituloBono, tituloLetra, tituloSinDatos } from "@/lib/activos/titulos";
 
 const nombreDe = (v: string | { nombre: string }) => (typeof v === "string" ? v : v.nombre);
 
@@ -17,6 +17,15 @@ describe("Los títulos de las fichas para Google", () => {
     expect(tituloAccion({ ticker: "NBIS", nombre: null, tipo: "cedear" }).title).toBe("CEDEAR NBIS hoy: cotización en pesos y dólares");
     expect(tituloAccion({ ticker: "BYMA", nombre: "BYMA", tipo: "accion" }).title).toBe("BYMA hoy: cotización en pesos y dólares");
     expect(tituloAccion({ ticker: "GOOGL", nombre: "Alphabet (Google)", tipo: "cedear" }).title).toBe("CEDEAR GOOGL (Alphabet, Google) hoy: cotización en pesos y dólares");
+  });
+
+  it("si las fuentes fallan, el título sale igual de las listas propias (no dice \"Activo\")", () => {
+    expect(tituloSinDatos("AAPL", "accion")).toEqual(tituloAccion({ ticker: "AAPL", nombre: "Apple", tipo: "cedear" }));
+    expect(tituloSinDatos("GGAL", "accion").title).toMatch(/^GGAL \(/);
+    expect(tituloSinDatos("AL30", "bono")).toEqual(tituloBono({ ticker: "AL30", nombre: "Bonar 2030" }));
+    expect(tituloSinDatos("S29E7", "lecap").title).toBe("LECAP S29E7 hoy: tasa, precio y cuánto cobrás");
+    expect(tituloSinDatos("T30J7", "lecap").title).toMatch(/^BONCAP T30J7/);
+    expect(tituloSinDatos("USDT", "cripto").title).toBe("USDT hoy: precio en pesos y dólares");
   });
 
   it("cada ficha tiene un título distinto, y lo importante entra en lo que Google muestra (60 letras)", () => {

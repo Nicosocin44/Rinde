@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { tituloAccion, tituloBono, tituloLetra } from "@/lib/activos/titulos";
+import { tituloAccion, tituloBono, tituloLetra, tituloSinDatos } from "@/lib/activos/titulos";
 import { FichaAccion } from "@/components/modules/activo/ficha-accion";
 import { FichaBonoVista } from "@/components/modules/activo/ficha-bono";
 import { FichaCriptoVista } from "@/components/modules/activo/ficha-cripto";
@@ -63,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 function titulos(c: Exclude<NonNullable<Awaited<ReturnType<typeof cargar>>>, { clase: "vencida" }>): Metadata {
-  if (!c.r.ok) return { title: "Activo" };
+  if (!c.r.ok) return tituloSinDatos(c.ticker, c.clase);
   switch (c.clase) {
     case "cripto": {
       const x = c.r.data.cripto;

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 20/12/2026, conexión de @donde.rinde con la API de Instagram (rama `instagram-api`, sobre `x-api-conexion`).
+> Escrito para los fundadores. Última actualización: lunes 21/12/2026, cargar la cartera con fotos de las operaciones (rama `importar-fotos`).
 
 ## Cómo verlo
 
@@ -11,6 +11,71 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Cargar la cartera con fotos de las operaciones (punto 31.3, rama `importar-fotos`, 21/12/2026)
+
+> Benja: "Que sea solo pro, probemos con haiku por el momento y ok".
+
+- **Dónde está:** Mi cartera → Importar → **Fotos** (con la marca "Rinde Pro"), al lado de los brokers y de nuestra planilla.
+- **Cómo se usa:**
+  1. Se eligen hasta 5 capturas de las operaciones, de la app del broker, el banco o la billetera, o se arrastran.
+  2. Antes de subirlas, un aviso: las fotos viajan a Rinde y a Anthropic; Anthropic las borra dentro de los 30 días y no las usa para entrenar; nosotros no las guardamos. Sugiere recortar el nombre o el número de cuenta.
+  3. Cada foto se lee por separado ("Leyendo la foto 2 de 4…").
+  4. Lo leído aparece en **la misma vista previa** que un CSV ("En tus fotos leímos 4 movimientos: 3 listas, 1 para revisar"). Nada se guarda sin confirmar.
+- **Quién puede:** solo Rinde Pro, con **10 fotos por día**. Sin cuenta o sin Pro, una tarjeta lleva a Rinde Pro, como en Rindecito. Hay un tope de 1.000 fotos por día para todo el sitio.
+  - Las fotos que no se pudieron leer (falló la IA o la conexión) no se descuentan.
+  - Si la persona cierra la pantalla a mitad de la lectura, la foto se descuenta, porque ya se gastó.
+- **Cómo lee:**
+  - **El modelo:** Claude Haiku 5.5, el mismo de Rindecito, con salida estructurada: devuelve una lista de movimientos con una forma fija.
+  - **Qué le pedimos:**
+    - solo lo que se ve, sin inventar;
+    - fuera las órdenes pendientes, canceladas o rechazadas;
+    - las fechas sin año, con el año más reciente que no quede en el futuro;
+    - los números argentinos pasados a decimales;
+    - las billeteras, los plazos fijos y los dólares con el monto como cantidad;
+    - los bonos por cada 100 nominales.
+  - **Dónde se valida:** lo que devuelve pasa por el **mismo lector de la planilla** (`interpretarPlanilla`). Así cada fila se valida igual que un CSV.
+  - **Los arreglos:**
+    - si solo se ve el total, el precio se calcula (total ÷ cantidad) y la fila queda "para revisar";
+    - lo que la IA no lee bien también queda "para revisar", con el motivo ("Revisalo: no se ve si el dividendo tuvo retenciones").
+  - **Si la foto no tiene operaciones** (por ejemplo, una pantalla de tenencia), se dice qué mostraba.
+- **Privacidad:**
+  - la foto se achica en el navegador (lado más largo de 2.000 px, JPEG): una captura de celular queda en unos 100 KB;
+  - el servidor revisa que sea una imagen de verdad, la manda a Anthropic y la descarta;
+  - no se guarda ni se escribe en los registros: solo queda cuántas fotos se leyeron por día, para el cupo.
+  - La política de privacidad (sección Rinde Pro) suma un párrafo.
+- **Costo:** unos 2.400 tokens de imagen por foto, unos **US$ 0,002 por foto**. Con el cupo, una cuenta Pro no pasa de US$ 0,60 por mes.
+- **Archivos:**
+  - `src/lib/cartera/fotos/`: `reglas.ts` (cupos y modelo), `lectura.ts` (la forma de la respuesta, las instrucciones y el paso a filas; puro y con tests), `servidor.ts` (cupo y llamada a Claude) y `cliente.ts` (achicar y mandar);
+  - la ruta `/api/cartera/fotos`;
+  - `src/components/modules/cartera/importar-fotos.tsx`;
+  - la migración `supabase/migrations/0009_fotos.sql` (tabla `fotos_uso`, igual que `rindecito_uso`);
+  - los tests en `tests/cartera-fotos.test.ts`.
+
+### Para encenderlo
+
+1. Correr `pnpm db:migrar`, que crea la tabla `fotos_uso`. Sin ella, la opción responde "no está disponible en este momento".
+2. Usa la misma `ANTHROPIC_API_KEY` que Rindecito: no hace falta otra variable.
+3. Pedirle a Anthropic que no retenga los datos (*zero data retention*). Si lo aceptan, cambiar el aviso y la política: hoy dicen "dentro de los 30 días".
+
+### Probado
+
+- typecheck, lint, tests y build limpios.
+- **Sin la IA:** no hay credenciales de Anthropic en esta compu, así que se probó con la respuesta simulada. La foto sí pasa por el navegador de verdad (se achica y se manda con la sesión). Se probó con una sesión Pro simulada:
+  - la vista previa;
+  - la tarjeta sin Pro;
+  - una foto sin operaciones;
+  - capturas a 375, 768 y 1440 px, en dark y light, sin scroll horizontal.
+- **Falta:** una prueba con fotos reales de cada broker, cuando esté encendido en la vista previa de Vercel.
+
+### Decisiones para revisar
+
+- **Haiku 5.5 y no Opus:** es lo que pidió Benja, para empezar barato. Si lee mal capturas reales, el cambio es una línea (`FOTOS.modelo` en `reglas.ts`); con Opus 5.5, cada foto costaría unos US$ 0,07.
+- **10 fotos por día y 5 por vez**, el mismo cupo de Rindecito.
+- **Las filas con error no se editan en la vista previa:** se cargan a mano con "Cargar movimiento". Editar cada fila es otro trabajo.
+- **No está en la lista de beneficios de Rinde Pro** (el cartel). Rindecito tampoco está; se pueden sumar los dos juntos.
 
 ---
 

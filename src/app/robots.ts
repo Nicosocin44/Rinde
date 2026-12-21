@@ -3,7 +3,8 @@ import { site } from "@/config/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/api/", "/sistema"] }],
+    // Las imágenes para Instagram quedan abiertas: Instagram las baja de ahí al publicar.
+    rules: [{ userAgent: "*", allow: ["/", "/api/instagram/imagen/"], disallow: ["/api/", "/sistema", "/admin"] }],
     sitemap: `${site.url}/sitemap.xml`,
   };
 }

@@ -65,7 +65,7 @@ const secciones: Seccion[] = [
           instrumentos (por ejemplo, “AAPL”), nunca las cantidades ni los montos. Si borrás los datos del navegador, se borran: exportalas antes.
         </p>
         <p>
-          <strong>Si entrás con tu mail (es opcional),</strong> guardamos tu mail y tu cartera para que la veas desde cualquier dispositivo. Se guardan en Supabase, nuestro proveedor de base de datos, en servidores de San Pablo
+          <strong>Si ingresás con tu mail (es opcional),</strong> guardamos tu mail y tu cartera para que la veas desde cualquier dispositivo. Se guardan en Supabase, nuestro proveedor de base de datos, en servidores de San Pablo
           (Brasil). Cada cuenta ve solo su cartera: lo controla la base de datos, no solo la web. No la compartimos con nadie, no la vendemos y no la usamos para otra cosa.
         </p>
         <p>

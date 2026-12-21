@@ -15,6 +15,7 @@ const FUENTES_TABLA = [
   { f: FUENTES.data912, que: "Precios de BYMA con demora: LECAPs, BONCAPs, bonos, ONs, CEDEARs, acciones, MEP y CCL implícitos, históricos diarios", frec: "Cada 1 a 15 minutos" },
   { f: FUENTES.criptoya, que: "Dólar por banco y casa de cambio; USDT, USDC, BTC y ETH por exchange, con comisiones", frec: "Cada minuto" },
   { f: FUENTES.comparadolar, que: "Dólar oficial por banco, billetera y casa de cambio (las que CriptoYa no tiene o tiene desactualizadas)", frec: "Cada 1 a 5 minutos" },
+  { f: FUENTES.finanzas, que: "Licitaciones del Tesoro: emisión, tasa, precio de corte y montos de cada LECAP y BONCAP", frec: "En cada licitación (a mano)" },
   { f: FUENTES.bcra, que: "Estadísticas monetarias v4.0 (reservas, BADLAR, TAMAR, CER, UVA)", frec: "Cada 6 horas" },
   { f: { name: "Binance", url: "https://www.binance.com" }, que: "Histórico semanal de BTC y ETH en dólares (para valuar carteras)", frec: "Diario" },
 ];
@@ -180,7 +181,10 @@ Cobro al vencimiento = (monto / (P / 100)) × VF / 100`}</Formula>
             Cambio en la semana de cada tramo: contra la foto diaria de las letras que guardamos (ArgentinaDatos) de la última rueda con 7 días o más. La TEA de ese día se recalcula con su precio, el valor final de hoy y los días
             desde la liquidación de ese día, igual que la de hoy. Se mide con las mismas letras en las dos fechas, para que una letra nueva no lo mueva.
           </li>
-          <li>Valor final: hoy lo derivamos del precio y la TEA publicados (diferencia menor al 0,01 % contra el oficial) y lo rotulamos como estimado. Lo vamos a reemplazar por el valor oficial de cada licitación.</li>
+          <li>
+            Valor final: 100 × (1 + tasa mensual de emisión)^(días / 30), con la tasa y la fecha que publicó la Secretaría de Finanzas y meses de 30 días, como fija cada emisión. Con ese valor, la
+            tasa de cada reapertura nos da la misma que informó el Ministerio. Si una letra es tan nueva que todavía no la cargamos, lo derivamos del precio y la TEA publicados y dice «estimado».
+          </li>
         </ul>
       </>
     ),
@@ -442,7 +446,7 @@ Rendimiento del flujo libre = flujo de caja libre de 12 meses / capitalización`
     titulo: "Tu cartera",
     contenido: (
       <>
-        <p>Las posiciones se derivan de tus movimientos, con costo promedio ponderado. Se guardan en tu navegador o, si entrás con tu mail, en tu cuenta.</p>
+        <p>Las posiciones se derivan de tus movimientos, con costo promedio ponderado. Se guardan en tu navegador o, si ingresás con tu mail, en tu cuenta.</p>
         <Formula>{`TWR = Π (V_t / (V_{t−1} + aportes_t)) − 1          (rendimiento sin el efecto de tus aportes)
 XIRR: resolver Σ flujo_i / (1 + r)^((d_i − d_0) / 365) = 0   (rendimiento de tu plata)`}</Formula>
         <ul>
@@ -480,9 +484,10 @@ Rendimiento real = lo que tenés − Σ aporte × IPC de hoy / IPC del día del 
 Equivalencia en dólares = monto / dólar MEP de hoy (venta)`}</Formula>
         <p className="mt-3">
           Los valores son estimados: los fondos y billeteras cambian su tasa todos los días, así que conviene corregirlos de vez en cuando con lo que muestra tu app. &quot;Según el plan&quot;
-          es lo que tendrías hoy si hubieras puesto lo que planeaste todos los meses, a la tasa del plan. La comparación con la mejor opción de hoy solo aparece si la diferencia es de al menos un
+          es lo que tendrías hoy si hubieras puesto lo que planeaste todos los meses, a la tasa del plan; si la diferencia es menor al 1 % de la meta, se muestra &quot;Vas al día&quot;. La comparación con la mejor opción de hoy solo aparece si la diferencia es de al menos un
           punto. &quot;¿Dónde rinde más lo que pongas cada mes?&quot; recalcula el plan con la mejor opción de cada tipo y ordena solo por tasa, sin mirar si es afiliado. Los
           vencimientos salen de la fecha en que pusiste la plata más el plazo de la opción. Las metas en dólares no se ajustan por inflación y, salvo que elijas otro, suponen que los dólares no rinden.
+          En &quot;Dónde está tu plata&quot;, cada lugar muestra lo que vale hoy y si rinde; la plata que no rinde (sin invertir o dólares guardados) va junta en una sola fila.
         </p>
       </>
     ),
@@ -627,7 +632,7 @@ Ganancia con $ 1.000.000 a 30 días = monto × TNA × 30 / 365`}</Formula>
         <p>
           Rindecito contesta con Claude Haiku, un modelo de IA de Anthropic. No busca en internet: lee una foto de lo que muestra {site.name} en ese momento (dólares, tasas en pesos, LECAPs, bonos, los CEDEARs más operados,
           el panel líder y cripto), con la hora y el estado de cada dato. Puede pedir el precio de un activo puntual con su variación del mes y del año, y los balances de una empresa: los mismos de su ficha, de la SEC o
-          de la CNV (ver <a href="#balances">Balances</a>). Las cuentas no las hace de cabeza: usa las mismas fórmulas que las calculadoras del sitio.
+          de la CNV (ver <a href="#balances">Balances</a>). Las cuentas no las hace de cabeza: usa las mismas fórmulas que las calculadoras del sitio. Si le contás una meta (&quot;un viaje en dos meses&quot;), hace la cuenta de <a href="#metas">Metas de ahorro</a> con los supuestos de hoy: cuánto poner por mes guardando la plata y cuánto en la opción sin plazo que más rinde.
         </p>
         <ul>
           <li>Solo responde sobre lo que está en {site.name} y sobre finanzas personales en la Argentina. Si le preguntás otra cosa, te lo dice y no contesta.</li>

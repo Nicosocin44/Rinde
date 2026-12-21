@@ -80,7 +80,7 @@ const PATRONES = Object.fromEntries(
 ) as Record<Mercado, RegExp>;
 
 /** Nombres que también son palabras comunes en castellano: no sirven para detectar una empresa. */
-const AMBIGUOS = new Set(["Meta", "Vale", "Visa", "Arm", "Capex", "Celulosa", "Molinos"]);
+const AMBIGUOS = new Set(["Meta", "Vale", "Visa", "Capex", "Celulosa", "Molinos"]);
 
 /** Nombres de empresas → ticker, para detectar menciones ("Nvidia", "YPF", "Grupo Galicia"). */
 const EMPRESAS: [RegExp, string][] = [

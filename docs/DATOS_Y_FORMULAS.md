@@ -64,7 +64,8 @@ Fuente externa ──► Adapter (fetch + timeout + reintento) ──► Schema 
 
 | Archivo | Contenido | Fuente |
 |---|---|---|
-| `data/ar/lecaps.ts` | ticker, tipo (LECAP / BONCAP), fecha de emisión, vencimiento, TEM de emisión, **valor final por 100 VN**, `vfEstimado` | Comunicados de licitación del Ministerio de Economía. Si no se encuentra el valor oficial, estimarlo con la TEM de emisión y marcar `vfEstimado: true` (la UI lo indica) |
+| `data/ar/lecaps.ts` | ticker, tipo (LECAP / BONCAP), vencimiento, **valor final por 100 VN**, `vfEstimado` | Sale de `licitaciones.ts` (§5.3); un test lo verifica |
+| `data/ar/licitaciones.ts` | Por letra: fecha de emisión, TEM que capitaliza, cada licitación (precio de corte, TIREA, monto) y una nota propia | Comunicados "Llamado a licitación" y "Resultado de la licitación" de la Secretaría de Finanzas (argentina.gob.ar/noticias). **Se carga a mano en cada licitación, dos por mes** |
 | `data/ar/bonos-usd.ts` | AL/GD y demás soberanos USD (incluidos los emitidos en 2025–2026 que coticen): ley, cronograma de cupones y amortizaciones | Prospectos oficiales. Verificar contra al menos una fuente pública |
 | `data/ar/bonos-cer.ts` | Ticker, vencimiento, CER base, cronograma | Prospectos |
 | `data/ar/proveedores.ts` | id, nombre, tipo, regulador (BCRA / CNV / PSP), garantía de depósitos, opera 24/7, sitio, color del monograma | Investigación propia |
@@ -136,6 +137,7 @@ Con `VF` = valor final por 100 VN, `P` = precio por 100 VN y `d` = días corrido
 - TEA (TIREA): `(VF / P)^(365/d) − 1`
 - TEM: `(VF / P)^(30/d) − 1`
 - Calculadora: "pongo $X hoy" → nominales = `X / (P/100)` → cobro al vencimiento = `nominales × VF/100`.
+- **Valor final oficial:** `VF = 100 × (1 + TEM de emisión)^(n/30)`, con `n` = días 30/360 de la emisión al vencimiento (la base que fija cada llamado). Verificado con las TIREA oficiales de siete reaperturas: `(VF/P)^(360/n) − 1` da lo mismo al centésimo.
 
 ### 5.4 Bonos CER
 

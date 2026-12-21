@@ -7,7 +7,10 @@ import { FUENTES } from "@/lib/data/types";
 import { billeterasDeApps } from "@/lib/rankings/pesos";
 
 export const revalidate = 300;
-export const metadata: Metadata = { title: "Simulador: ¿cuánto gano con mi plata a N días?", description: "Compará billeteras, fondos, plazo fijo, caución y LECAPs para tu monto y plazo, con escenarios de inflación." };
+export const metadata: Metadata = {
+  title: "Simulador de inversiones en pesos: qué rinde más",
+  description: "Elegí el monto y los días y compará lado a lado billeteras, fondos, plazo fijo, caución y LECAPs: cuánto ganás con cada una, con la inflación descontada.",
+};
 
 export default async function SimuladorPage() {
   const [p, m] = await Promise.all([obtenerPesos(), obtenerMacro()]);

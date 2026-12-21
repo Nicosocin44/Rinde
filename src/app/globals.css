@@ -8,6 +8,8 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @custom-variant pro (&:where([data-modo="pro"], [data-modo="pro"] *));
+/* Con una sesión guardada (lo marca el script de preferencias): el menú muestra "Tu cuenta" en vez de "Ingresar". */
+@custom-variant con-sesion (&:where([data-sesion], [data-sesion] *));
 
 /* ─────────── Light: "papel" ─────────── */
 :root,
@@ -213,6 +215,10 @@
     font-size: 16px;
     line-height: 24px;
     font-optical-sizing: auto;
+  }
+  /* Sobre el celeste de la fila destacada, el gris más claro no llega al contraste AA (4,43): ahí se usa el que le sigue. */
+  .bg-accent-soft {
+    --c-text-3: var(--c-text-2);
   }
   ::selection {
     background: var(--c-accent-soft);

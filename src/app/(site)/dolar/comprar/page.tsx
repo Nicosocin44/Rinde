@@ -4,7 +4,7 @@ import { obtenerRanking } from "@/lib/data";
 
 export const revalidate = 30;
 export const metadata: Metadata = {
-  title: "Dónde comprar dólares: ranking por app y banco",
+  title: "Dónde conviene comprar dólares hoy: apps y bancos",
   description: "Comparamos el precio final del dólar, USDT y USDC en bancos, casas de cambio, billeteras y exchanges, con comisiones. Cuánto te cuestan USD 1.000.",
 };
 

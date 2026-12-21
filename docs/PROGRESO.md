@@ -80,6 +80,64 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 ---
 
+## El informe del domingo 20/12 no salió: el arreglo (rama `informe-pdf-vercel`, 21/12/2026)
+
+> Nico: "Ayer domingo tenía que recibir el reporte por mail a las 10. No me llegó nada, ¿qué pasó? Le tendría que haber llegado a todos los Pro."
+
+- **Qué pasó.** Las tres corridas del domingo fallaron: preparar (9:00), enviar (10:00) y el reintento (10:30). Las tres se cayeron al cargar, antes de hacer nada, con el mismo error: `Cannot find module '…/playwright-core/browsers.json'`. No se mandó ningún mail ni se anotó ningún envío, así que no hay nada a medias ni repetido. Las noticias de la semana sí se juntaron: `informe-noticias` corrió 36 veces sin fallas.
+- **Por qué.** playwright-core (la librería que arma el PDF) lee su `browsers.json` apenas se carga, con una ruta que arma en el momento. Next no detecta ese tipo de lectura y dejaba el archivo afuera de las funciones de Vercel. En la compu el archivo está, por eso las pruebas pasaban. Preparar también se caía porque importa el mismo código, aunque no usa el PDF.
+- **El arreglo.**
+  - `browsers.json` viaja con las funciones que arman el PDF (`outputFileTracingIncludes` en `next.config.ts`). Verificado en el build: está en `enviar` y en `vista`.
+  - El PDF carga playwright-core recién al abrir el navegador (`src/lib/informe/pdf.ts`). Si vuelve a fallar algo ahí, preparar ya no se cae con él.
+  - `tests/informe-vercel.test.ts` avisa si se pierde cualquiera de las dos cosas, o si playwright-core cambia el archivo de lugar.
+- **Cómo se diagnosticó.** `vercel schedules executions list <nombre> --since 3d` para ver las corridas y `vercel logs --environment production` para el error. La CLI instalada (53.1.0) no trae `schedules`: se usó `npx vercel@latest`.
+
+### Decisiones para revisar
+
+- **El informe de esta semana.** No se mandó nada. Hay que decidir si se manda tarde, apenas el arreglo esté en producción, o si se espera al domingo 27/12.
+- **Un informe sin PDF antes que ningún informe.** Hoy, si el PDF falla, ese Pro no recibe nada. Se podría mandar el mail igual, sin el adjunto. No se cambió.
+
+---
+
+## Metas: el detalle de cada meta, más simple (rama `metas-detalle`, 20/12/2026)
+
+Pedido de Benja, con una captura de una meta en dólares: el gráfico y la parte de abajo de cada meta eran difíciles de leer. Primero se buscó la causa de cada problema y después se cambió. Esta rama sale de `metas-rindecito`, que va antes.
+
+- **Lo que no era un error:** la página no se corría a la derecha en ningún ancho (medido a 360, 768, 1024, 1192, 1440 y 1788 px), y las barras sí crecían. Los montos y botones cortados de la captura eran el recorte de la imagen.
+- **El gráfico dice qué es cada cosa.** La línea de la meta lleva su nombre a la derecha ("Meta US$ 800"; en pesos solo "Meta", porque sube con la inflación). Debajo de "Tu fecha" va el mes de la meta en negrita. Antes, una meta del 17/10 se marcaba en la barra de septiembre, y con una barra cada tantos meses podía decir el mes siguiente. "Lo que rinde" sale de la leyenda si nada rinde (antes había un azul en la leyenda y ninguno en el gráfico). Los números del eje entran siempre: en dólares, "US$ 800" se cortaba en el celular.
+- **"Dónde está tu plata", con un número por lugar.** Muestra lo que vale hoy y, abajo, "Rinde 26 % al año · +$ 4.841" o "No rinde". Antes eran dos columnas sin título ("Pusiste" y "Vale hoy") que daban lo mismo cuando la plata no rinde. Lo que no rinde (sin invertir y dólares guardados) va en una sola fila: en una meta en dólares eran dos filas iguales para la persona. Arriba hay una frase: "Tu plata no está rindiendo", "Toda tu plata está rindiendo y ya te dio +$ X" o "Rinden $ X de tus $ Y". Ahora va antes del gráfico.
+- **Movimientos, plegados y con año:** "Movimientos (2) →" se abre al tocarlo, porque con pocos movimientos repetía lo de arriba. La fecha lleva el año ("17 nov 2026") y va debajo del nombre.
+- **Meta cumplida:** "Llegaste a la meta", dónde está la plata y los movimientos plegados; sin gráfico.
+
+Probado con seis metas cargadas a mano, en 360, 375, 768 y 1440 px, en claro y oscuro: nueva sin plata, una sola carga, varias cargas en fondos, plazo fijo y sin invertir (con un retiro), plata que no rinde, cumplida, y la de la captura de Benja. En ninguna la página se corre a la derecha ni se corta un texto del gráfico. Tests nuevos: `tests/metas-lugares.test.ts`, `tests/metas-camino.test.ts` y `mesesCalendario` en `tests/metas.test.ts`.
+
+### Decisiones para revisar
+
+- **En pesos, la línea de la meta dice solo "Meta", sin el número,** porque sube con la inflación y el valor del final no es el de arriba. El número de cada mes aparece al tocar una barra.
+- **Los movimientos arrancan plegados.** Si se prefiere verlos abiertos cuando son muchos, es un cambio chico.
+- **Si el gráfico se corta antes de que llegues** (pasa cuando con lo que ponés tardarías mucho más que tu fecha), no aparece "Llegás". El mes en que llegás ya está arriba, en grande. Esto no cambió.
+
+## Metas: contale tu meta a Rindecito, un gráfico mes a mes y la respuesta primero (rama `metas-rindecito`, 20/12/2026)
+
+Pedido de Benja (con una captura de /calculadoras/metas): poder escribirle a Rindecito algo como "tengo un viaje a Bariloche en dos meses, tengo tanta plata, ¿cuánto tengo que poner?", mejorar el gráfico y que todo sea más fácil de ver.
+
+- **"Contale tu meta a Rindecito"**, arriba de todo en Metas (con metas guardadas o sin ninguna). Se escribe con las propias palabras y, al mandarla, se abre Rindecito con la pregunta ya enviada. Si la persona no tiene sesión o no es Pro, el panel muestra el aviso de Pro de siempre y la pregunta queda escrita en el campo para cuando pueda. Si ya había una charla abierta, la pregunta se suma a esa (o empieza una nueva si estaba llena). Solo aparece si Pro está encendido (`PRO_ACTIVO`), igual que el botón de Rindecito.
+- **Nueva herramienta de Rindecito, `calcular_meta`** (`lib/rindecito/herramientas.ts`): cuánto cuesta, para cuándo (en meses o un mes, "2027-03") y lo ya juntado. Usa las mismas funciones que la página (`aporteParaLlegar`, `objetivoAjustado`) y los mismos supuestos: la mejor opción sin plazo de hoy y la inflación esperada del REM, ahora en un solo lugar (`lib/metas/supuestos.ts`, lo usan la página y Rindecito). Devuelve cuánto poner por mes guardando la plata sin invertir y cuánto en la mejor opción sin plazo, con su nombre y TEA. En dólares no ajusta por inflación ni supone rendimiento. Si falta cuánto cuesta o para cuándo, Rindecito lo pregunta en vez de inventarlo. Golden tests a mano en `tests/rindecito.test.ts`.
+- **Cada meta muestra primero la respuesta**: "Para llegar en sep 2027, poné **$ 251.607** por mes" y "Con tus $ 250.000 por mes, llegás en **oct 2027**", en números grandes. Después, cómo venís, el gráfico, dónde está tu plata y los movimientos (antes "Dónde está tu plata" iba antes que el plan).
+- **"Vas al día"**: una diferencia contra el plan menor al 1 % de la meta ya no se muestra como atraso (el ejemplo decía "Vas atrasado: −$ 78" sobre una meta de $ 3 M).
+- **El gráfico ahora es de barras, una por mes** (`metas/camino.tsx`): cada barra es lo que tenés ese mes, partida en lo que pusiste (gris) y lo que rindió (acento); la línea punteada es lo que cuesta la meta. Arriba, "Tu fecha" y "Llegás" marcan el mes que elegiste y el mes en que llegás. Al pasar el mouse o tocar una barra, el detalle de ese mes (pusiste, rindió, tenés, cuesta). Con muchos meses, una barra cada tantos (hasta 14 en el celular y 26 en la compu). Las etiquetas del eje ya no se enciman en el celular (antes "ago 2027" y "oct 2027" se pisaban). Para lectores de pantalla, una tabla oculta con los mismos números.
+
+Probado con cuentas falsas en la compu (nada sale de la máquina y no llama a la IA: la respuesta de Rindecito es simulada): sin sesión se abre el aviso de Pro; con Pro la pregunta sale sola y se ve la respuesta; con una charla abierta, se suma a esa. Capturas a 375, 768 y 1440, en claro y oscuro. typecheck, lint, tests y build limpios.
+
+### Decisiones para revisar
+
+- **La caja es de Pro**, como Rindecito. Una persona sin Pro la ve, escribe y se encuentra con el aviso de Pro. La caja lo avisa abajo ("Rindecito es parte de Rinde Pro"). La alternativa sería dejar una pregunta gratis por día solo para metas.
+- **Rindecito compara dos casos**: guardar la plata sin invertir y la opción sin plazo que más rinde hoy (el mismo supuesto de la página). No elige por la persona.
+- **"Vas al día" con menos del 1 % de diferencia.** Se puede subir o bajar (`TOLERANCIA_AL_DIA` en `metas.tsx`).
+- **Si la persona llega tarde, el mes en que llega va en amarillo** (el color de aviso), para que se note.
+
+---
+
 ## Publicar en Instagram por la API: la conexión de @donde.rinde y el dólar del día (rama `instagram-api`, 20/12/2026)
 
 > Benja: "Dale, armá la conexión de Instagram."
@@ -173,6 +231,28 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 ---
 
+## "Ingresar" en el menú (rama `entrar-menu`, 19/12/2026)
+
+> Benja: "Sumá el botón Entrar en el menú" y después "¿Cuál es el mejor título para ese? Hacé que se pueda entrar perfecto". Antes, la cuenta solo aparecía en Mi cartera y al tocar Pro.
+
+- **"Ingresar", no "Entrar":** es la palabra de los bancos y las billeteras en Argentina. Cambió en todo el sitio para que diga lo mismo en todos lados: el menú, Mi cartera ("Ingresar con mi mail"), el cartel de Pro, Rindecito ("Ingresar o hacerme Pro"), los errores de la API, Legal y Metodología.
+- **En la computadora:** "Ingresar" en la barra de arriba, entre el tema y Mi cartera. Con sesión, en su lugar va un ícono de persona ("Tu cuenta").
+- **En el celular:** arriba de todo en el menú "Más": "Ingresá con tu mail" (con una línea de para qué sirve) o "Tu cuenta".
+- **El panel:** sin sesión, el mismo ingreso de siempre (mail, código, sin contraseña). Al ingresar se queda abierto y pasa a "Tu cuenta": el mail con el que ingresó, Mi cartera, Rinde Pro con su plan ("Tenés el plan gratis", "Tenés Rinde Pro con un código", o con Mercado Pago) y Cerrar sesión. Borrar la cuenta sigue en Mi cartera.
+- **El ingreso, más pulido (también en Mi cartera y en Pro):** "Mandarme otro código" espera 60 segundos con la cuenta a la vista ("en 45 s"): Supabase no manda otro antes y el botón ya no termina en un error. Al reenviar, el texto dice "Te mandamos otro código".
+- **Pro anda apenas se ingresa:** "Tu cuenta" consulta el plan y deja guardada la copia de Pro, así el botón Pro pasa al instante, sin abrir el cartel.
+- **Sin peso extra:** el botón no carga Supabase. El script de preferencias marca `data-sesion` en `<html>` si hay una sesión guardada y el CSS (`con-sesion:`) muestra "Entrar" o "Tu cuenta" desde el primer cuadro, sin parpadeo. El panel se descarga recién al tocarlo (`AnfitrionCuenta`, como Contacto y Pro). `useSesion` actualiza la marca al entrar o salir, y otra pestaña también la pone al día.
+- **Sin las variables de Supabase** (una copia local), el botón no aparece.
+- **Probado** con una base de prueba que no sale de la compu (Playwright responde como Supabase): el ingreso completo (mail → código → "Tu cuenta"), con plan gratis y con Pro, la cuenta regresiva, cerrar sesión y el menú antes y después, a 375, 1024 y 1440 px, oscuro y claro. Sin errores en la consola. El ingreso con un mail real se prueba en la vista previa de Vercel.
+
+### Decisiones para revisar
+
+- **"Ingresar" en vez de "Entrar"** en todo el sitio. Si prefieren "Entrar", es volver atrás un commit.
+- **En el celular va en "Más", no en la barra de arriba**, que ya tiene el buscador y el tema. Si hace falta más a la vista, se puede sumar el ícono arriba.
+- **Si la sesión guardada venció,** el menú muestra "Tu cuenta" hasta que se abre el panel, que pide entrar de nuevo y corrige el menú.
+
+---
+
 ## Cartera: rendimiento de cada mes en barras (rama `cartera-barras`, 19/12/2026)
 
 > Nico: "¿Cómo podríamos agregar un gráfico de barras para el rendimiento de la cartera, sin sobrecargar tanto la página, ya que ya tiene muchas cosas? Cuando un mes es negativo, la barra va hacia abajo y en rojo."
@@ -191,6 +271,16 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **Los nombres del selector:** "Línea / Barras", como en la referencia y como el "Área / Línea / Velas" de las fichas. Lo que muestra cada uno lo dice el título ("Valor en pesos" / "Rendimiento de cada mes, en pesos"). La alternativa es nombrarlos por lo que muestran: "Valor / Mes a mes".
 - **12 meses por defecto**, con "Máx" solo si hay más historia. Con 3 años, "Máx" son 36 barras finas.
 - **Arranca en Línea** y no recuerda la elección al volver a entrar. Si las barras resultan lo más mirado, se puede recordar.
+
+---
+
+## La cuenta de X en el pie (rama `x-pie`, 19/12/2026)
+
+> Benja: "Acabamos de abrir una cuenta de X, conectala. Se llama donderinde el usuario".
+
+- **@donderinde** en el pie, al lado de Instagram (`site.redes.x`). La X va un poco más chica que el ícono de Instagram: es un glifo lleno y así pesan lo mismo.
+- **Para Google:** el Inicio suma `https://x.com/donderinde` en `sameAs`, junto a Instagram.
+- **Al compartir un link en X,** la tarjeta dice que el sitio es @donderinde (`twitter:site`).
 
 ---
 
@@ -242,6 +332,21 @@ En el celular: el esfumado de las solapas sigue al scroll (a la derecha al empez
 - **Qué queda en gris:** la regla es "dos o más líneas en gris → probablemente le corresponde la bajada". Si ven algún gris que todavía se lee "hecho por IA", se pasa con la misma clase.
 - **El texto de Legal** que dice que es un borrador (ver arriba): ¿lo sacamos ya, o esperamos la revisión del abogado?
 - **Calculadoras sin bajada adentro:** la bajada "Hacé la cuenta con tus números…" se ve solo en la portada de Calculadoras.
+
+---
+
+## El modo Pro vuelve solo (rama `pro-recordado`, 19/12/2026)
+
+> Benja: "Cuando salgo de la página y vuelvo a entrar tengo que volver a poner el modo Pro".
+
+- **Qué pasaba:** al cargar, el sitio pone Pro solo si el navegador tiene la copia de "tenés Pro hasta tal día" (`rinde:pro`). Si esa copia faltaba, quedaba en Simple aunque la persona hubiera elegido Pro y siguiera adentro con su mail. Al tocar Pro, se abría el cartel "Tenés Rinde Pro" y había que activarlo otra vez.
+- **Ahora:** si eligió Pro, entró con su mail y falta la copia, a los 1,5 s se le pregunta a la base. Si tiene Pro, vuelve a Pro sola; si no, queda Simple también para la próxima vez.
+- **Además:** un error al leer la sesión (sin conexión, por ejemplo) ya no borra la copia ni pasa a Simple. Antes se tomaba como si hubiera salido de la cuenta.
+- **No se pudo reproducir la causa exacta** de que la copia falte: en el sitio publicado, con la copia guardada, Pro se mantiene al recargar. Si vuelve a pasar, conviene saber en qué navegador y en qué dirección.
+- **Tests:** `tests/pro.test.ts` (cuándo se pregunta a la base).
+
+### Decisiones para revisar
+- **Al volver se ve Simple un instante** (1,5 s más lo que tarda la base) antes de pasar a Pro. Mostrar Pro sin la copia sería darlo sin verificar.
 
 ---
 
@@ -425,6 +530,29 @@ En el celular: el esfumado de las solapas sigue al scroll (a la derecha al empez
 - **Pero había un error del 15/12:** el Inicio publicado decía que su dirección era `/index` (el nombre que usa Vercel por dentro) en vez de la raíz del sitio. Google toma el nombre del sitio de la raíz, así que lo podía confundir. Ahora la dirección va escrita. Miramos otras nueve páginas en vivo y están bien.
 - **Lo decide Google:** puede tardar de unos días a varias semanas. Si en un mes sigue el dominio, la alternativa es poner "Dónde Rinde" como nombre principal, que coincide con la dirección web.
 
+## Subir posiciones en Google (rama `seo-posicionamiento`, 17/12/2026)
+
+> Benja: "Que Rinde suba posiciones en Google y gane más clics orgánicos. Trabajá con datos, no con suposiciones".
+
+El análisis, el antes y el después de cada título, la competencia y el plan de 8 semanas están en `docs/seo-posicionamiento.md`. Nuestras cifras de búsqueda no se suben: el repositorio es público.
+
+> **19/12/2026, Benja: no sumar nada que se vea.** Se sacaron de esta rama las tres páginas nuevas (pagos de los bonos, plazo fijo en dólares y plazo fijo UVA), las preguntas con números, la línea de fuente y día en cada página y los enlaces nuevos del pie y del Inicio, Dólar y Bonos. También el índice de la A a la Z (rama `seo-tecnico`). Queda lo que trabaja por detrás. El código sacado sigue en el historial de la rama (commits `35563f6` a `4c8861c`).
+
+- **Títulos y descripciones nuevos** en 12 páginas y en todas las fichas, con las palabras que la gente busca. En las fichas de empresas, primero el nombre: "Arm Holdings (ARM) hoy: acción y CEDEAR en pesos".
+- **Corregido: la garantía de los depósitos.** Metodología decía $ 25.000.000 y desde el 01/04/2026 son $ 50.000.000 (BCRA, "A" 8407). Está en `src/config/countries/ar.ts`.
+- **Los títulos ocultos de cada página** (los que lee Google) dicen lo que se busca: "billeteras virtuales", "criptomonedas", "simulador de inversiones".
+- **Contraste:** el texto gris de las filas destacadas no llegaba al mínimo de accesibilidad.
+- **`scripts/seo-oportunidades.py`** rehace el análisis con cada export de Search Console.
+- **Tests:** títulos y descripciones (`tests/titulos-fichas.test.ts`).
+
+### Decisiones para revisar
+- **`/pesos` lleva a Billeteras de forma permanente.** Si algún día vuelve a ser una página, Google va a tardar en notarlo.
+- **En los CEDEARs, el título empieza con la empresa** y ya no con "CEDEAR": se busca mucho más así.
+- **Sin la marca de preguntas frecuentes para Google:** dejó de mostrarlas el 7/5/2026.
+
+### Queda pendiente
+- **Las fichas se arman de cero en cada visita,** aunque tienen puesto que se guarden 30 segundos. Guardarlas las hace más rápidas y baja el consumo de Vercel. A cambio, si nadie abrió una en un rato, la primera persona ve el precio anterior unos segundos. Está probado en local: falta decidirlo.
+
 ## Auditoría SEO: Google ya lee el sitio entero (rama `seo-tecnico`, 17/12/2026)
 
 > Benja: "Necesito que Rinde indexe bien en Google y empiece a posicionar mejor".
@@ -505,6 +633,20 @@ Sin aviso legal ni lista de fuentes en el PDF ni en el mail, como pidieron. Las 
 - **Un PDF por usuario,** armado a las 10 con su cartera. Cada uno tarda alrededor de 1 segundo (medido en la compu): alcanza para unos 500 usuarios Pro por corrida, que dura hasta 13 minutos. Con más, hay que repartirlo en tandas.
 - **Remitente:** `Rinde <info@donderinde.com.ar>`, y las respuestas van a info@.
 - **Sin Claude,** el título son las cifras ("MEP +0,4 %, blue +2,1 % y Merval +4,3 %") y las noticias van con su título original.
+
+## El valor final oficial de cada LECAP (rama `fichas-lecaps`, 17/12/2026)
+
+> Empezó como "cada LECAP con su propia historia" para Google. El 19/12, Benja pidió sacar de las fichas las secciones nuevas y dejarlas como en el sitio publicado: queda el valor final oficial.
+
+- **Datos oficiales de las diez letras vigentes** (`data/ar/licitaciones.ts`): fecha de emisión, tasa que capitalizan, precio de corte y monto de cada licitación, leídos de los comunicados de la Secretaría de Finanzas.
+- **El valor final ya no es estimado.** Sale de la tasa de emisión con la base 30/360 que fija el Tesoro. Contra el que teníamos cambia menos de 0,002 %. Con él, la TIREA de siete reaperturas da la misma que publicó el Ministerio, al centésimo (`tests/letras.test.ts`).
+- **Arreglado: la S16A7 y la S31G7** (emitidas el 15/12) daban «No pudimos traer los datos» y no estaban en /pesos/lecaps. ArgentinaDatos todavía no las publicaba y nosotros no las teníamos cargadas.
+- **Las fichas quedan como en el sitio publicado** (pedido de Benja, 19/12/2026): sin «Cómo cambió su tasa», «Cómo salió al mercado» ni las preguntas de cada letra. Siguen «Qué es una LECAP» y las noticias de siempre.
+- **La descripción para Google** lleva el vencimiento y lo que paga cada letra.
+
+### Decisiones para revisar
+
+- **Cargar cada licitación a mano,** dos veces por mes: una letra en `data/ar/lecaps.ts` y `data/ar/licitaciones.ts`, leída de los comunicados. Si no se carga, la letra aparece recién cuando ArgentinaDatos la publica, con el valor final estimado.
 
 ## El cierre anterior de las fichas, siempre de acuerdo con la variación (rama `cierre-anterior`, 16/12/2026)
 
@@ -669,7 +811,7 @@ Mirando el informe de indexación de Google encontramos que la página de una LE
 
 ### Decisiones para revisar
 
-- Al final de la vida de cada letra conviene que esté en `data/ar/lecaps.ts`, así su página dice cuánto pagó. Hoy faltan S16F7 y S16L7, las de las últimas licitaciones.
+- Al final de la vida de cada letra conviene que esté en `data/ar/lecaps.ts`, así su página dice cuánto pagó. (S16F7, S16L7, S16A7 y S31G7 se sumaron el 17/12/2026.)
 
 ## Las fichas de los bonos muestran el precio de hoy (rama `precio-bonos-hoy`, 15/12/2026)
 
@@ -2158,7 +2300,7 @@ Todo funciona con **datos reales** salvo donde se indica. Cada número muestra s
 
 **De ejemplo (rotulados "Datos de ejemplo"):** la **cartera de demostración** (cantidades inventadas, pero los precios de compra son los cierres reales de cada fecha) y las **alertas de ejemplo** de Inicio. Motivo: muestran el producto a quien todavía no cargó nada.
 
-**Estimados (rotulados):** el **valor final de las LECAPs** (lo derivamos del precio y la tasa publicados, con menos de 0,01 % de diferencia; falta cargar el oficial de cada licitación) y la valuación de billeteras con la TNA que carga la persona.
+**Estimados (rotulados):** la valuación de billeteras con la TNA que carga la persona.
 
 **Desactualizados (rotulados):** la **caución**: la fuente informa la última rueda del 05/11. La mostramos con un aviso y la sacamos del comparador.
 
@@ -2220,7 +2362,7 @@ Capturas finales: `.shots/final/` (29 pantallas × celular y escritorio × dark 
 4. **"La mejor tasa sin plazo" exige que rinda al menos $1.000.000.** Por eso Fiwind (23 % con tope de $750.000) no figura como "la mejor": una tasa alta con tope chico engaña. En el widget sí aparece, con la aclaración del tope.
 5. **"¿Dónde rinde más?" muestra máximo 2 opciones por tipo y 1 por proveedor**, para que el top 5 no sean cinco plazos fijos casi iguales. "Hoy" se muestra como ganancia de un mes.
 6. **Dólar:** excluimos bancos con cotización de más de 30 horas y exchanges de más de 2 horas. El MEP vía broker y los P2P van en "condiciones especiales".
-7. **Valor final de las LECAPs estimado** desde el precio y la TEA de ArgentinaDatos (y rotulado), hasta cargar los comunicados oficiales.
+7. **Valor final de las LECAPs:** desde el 17/12/2026 sale de los comunicados oficiales. Solo una letra todavía no cargada se estima (y se rotula).
 8. **Bonos:** tomamos el precio de la especie en dólares (D) como precio sucio (con cupón corrido), que es como cotiza BYMA. Solo cargué los bonos del canje 2020; faltan AN29, AO27/28/29 y BOPREAL.
 9. **Cartera:** las billeteras y plazos fijos se valúan con la TNA que carga la persona (estimación); las letras sin histórico, a la tasa de compra. Si un CEDEAR tuvo cambio de ratio, usamos solo la historia posterior.
 10. **Diseño** (reemplazado por el rediseño del 17/11: ahora el wordmark es "rinde" en minúscula con un punto sol, en Bricolage Grotesque): el wordmark eran tres barras crecientes + "Rinde" en Satoshi; el gris terciario del modo claro lo oscurecí (de `#6B717A` a `#61676F`) para cumplir contraste, y lo actualicé en DISENO.md.

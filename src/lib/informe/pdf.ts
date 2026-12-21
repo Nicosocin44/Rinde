@@ -1,11 +1,15 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { chromium as playwright, type Browser } from "playwright-core";
+import type { Browser } from "playwright-core";
 import type { Fuentes } from "./plantilla";
 
 /**
  * HTML → PDF con Chromium. En Vercel usa el Chromium para funciones (@sparticuz/chromium); en la compu, el que instala
  * Playwright para los tests (`pnpm exec playwright install chromium`). Un navegador por tanda de informes.
+ *
+ * playwright-core se carga recién al abrir el navegador: al cargarse lee su browsers.json, y si eso falla no tiene que
+ * llevarse puesto todo lo que importa este archivo (el 20/12/2026 tumbó "preparar", que ni usa el PDF). Ese archivo
+ * viaja con las funciones por outputFileTracingIncludes, en next.config.ts.
  */
 
 let fuentes: Promise<Fuentes> | null = null;
@@ -17,6 +21,7 @@ export function cargarFuentes(): Promise<Fuentes> {
 }
 
 async function abrir(): Promise<Browser> {
+  const { chromium: playwright } = await import("playwright-core");
   if (process.env.VERCEL) {
     const chromium = (await import("@sparticuz/chromium")).default;
     return playwright.launch({ args: chromium.args, executablePath: await chromium.executablePath(), headless: true });

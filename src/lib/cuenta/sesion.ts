@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { site } from "@/config/site";
-import { cuentasDisponibles } from "./config";
+import { cuentasDisponibles, marcarSesion } from "./config";
 import { supabase } from "./cliente";
 import { olvidarPro } from "@/lib/pro/cliente";
 
@@ -21,7 +21,10 @@ export function useSesion(): Sesion {
     const sb = supabase();
     if (!sb) return;
     // Mismo usuario → mismo objeto (la sesión se renueva sola cada hora y no tiene que recargar la cartera).
-    const aplicar = (u: Usuario) => setSesion((antes) => (u ? (antes.estado === "con" && antes.id === u.id ? antes : { estado: "con", id: u.id, email: u.email ?? "" }) : antes.estado === "sin" ? antes : { estado: "sin" }));
+    const aplicar = (u: Usuario) => {
+      marcarSesion(Boolean(u));
+      setSesion((antes) => (u ? (antes.estado === "con" && antes.id === u.id ? antes : { estado: "con", id: u.id, email: u.email ?? "" }) : antes.estado === "sin" ? antes : { estado: "sin" }));
+    };
     void sb.auth.getSession().then(({ data }) => aplicar(data.session?.user));
     const { data } = sb.auth.onAuthStateChange((_evento, s) => aplicar(s?.user));
     return () => data.subscription.unsubscribe();

@@ -107,7 +107,7 @@ export function ImportarFotos({ alLeer, alVerPro }: { alLeer: (fotos: FotoLeida[
         <Ejemplo />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Button variante="primario" tamano="sm" onClick={alVerPro}>
-            {estado.tipo === "sin-sesion" ? "Entrar o hacerme Pro" : "Ver Rinde Pro"}
+            {estado.tipo === "sin-sesion" ? "Ingresar o hacerme Pro" : "Ver Rinde Pro"}
           </Button>
           <span className="text-chico text-text-2">Subir capturas es parte de Rinde Pro.</span>
         </div>

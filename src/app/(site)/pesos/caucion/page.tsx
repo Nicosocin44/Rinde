@@ -9,7 +9,7 @@ import { FUENTES } from "@/lib/data/types";
 import { fechaCorta } from "@/lib/format";
 
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Caución hoy: la tasa en pesos a cada plazo", description: "Cuánto paga hoy la caución colocadora en pesos a cada plazo, cuánto te queda en mano y en qué brokers podés colocar." };
+export const metadata: Metadata = { title: "Tasa de caución hoy: cuánto paga cada plazo", description: "Cuánto paga hoy la caución colocadora en pesos a cada plazo, cuánto te queda en mano y en qué brokers podés colocar." };
 
 export default async function CaucionPage() {
   const r = await obtenerPesos();

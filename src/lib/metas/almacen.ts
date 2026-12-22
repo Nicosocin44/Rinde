@@ -3,6 +3,7 @@
 import Dexie, { type Table } from "dexie";
 import type { AjusteMeta, AporteMeta, Meta } from "@/lib/calculos/metas";
 import { DOLARES_GUARDADOS, SIN_INVERTIR } from "./instrumentos";
+import { CLAVE_HAY_METAS } from "./marca";
 
 /** Metas guardadas en el navegador (IndexedDB), como la cartera y las alertas. v2: en la cuenta del usuario. */
 class BaseMetas extends Dexie {
@@ -38,9 +39,21 @@ let base: BaseMetas | null = null;
 const db = () => (base ??= new BaseMetas());
 const AVISO = "rinde:metas";
 
+/** Deja anotado si hay metas, para que la página abra directo con la lista (ver `marca.ts`). */
+function anotarSiHay(hay: boolean) {
+  try {
+    if (hay) localStorage.setItem(CLAVE_HAY_METAS, "1");
+    else localStorage.removeItem(CLAVE_HAY_METAS);
+  } catch {
+    // Sin localStorage (modo privado estricto) la página abre igual: solo se acomoda un instante después.
+  }
+}
+
 export async function listarMetas(): Promise<Meta[]> {
   try {
-    return (await db().metas.toArray()).sort((a, b) => a.creada.localeCompare(b.creada) || a.nombre.localeCompare(b.nombre, "es"));
+    const metas = (await db().metas.toArray()).sort((a, b) => a.creada.localeCompare(b.creada) || a.nombre.localeCompare(b.nombre, "es"));
+    anotarSiHay(metas.length > 0);
+    return metas;
   } catch {
     return [];
   }

@@ -161,6 +161,12 @@ export function mesAnio(fecha: string | Date): string {
   return `${MESES[p.m - 1]}${NBSP}${p.y}`;
 }
 
+/** `agosto de 2027`. */
+export function mesLargo(fecha: string | Date): string {
+  const p = partesFecha(fecha);
+  return `${MESES_LARGOS[p.m - 1]} de ${p.y}`;
+}
+
 /** El símbolo de la moneda de un balance: `US$`, `$`, `€` o el código tal cual. */
 export const simboloMoneda = (moneda: string) => (moneda === "USD" ? "US$" : moneda === "ARS" ? "$" : moneda === "EUR" ? "€" : moneda);
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { evaluarMeta, sumarMeses, type Meta } from "@/lib/calculos";
-import { avanceEnTexto, comoVenis } from "@/lib/metas/estado";
+import { avanceEnTexto, comoVenis, mensajeDeAporte } from "@/lib/metas/estado";
 import { iconoDeMeta } from "@/lib/metas/iconos";
 import { DOLARES_GUARDADOS, SIN_INVERTIR } from "@/lib/metas/instrumentos";
 import { ordenarMetas } from "@/lib/metas/orden";
@@ -67,6 +67,16 @@ describe("Metas · cómo venís", () => {
     expect(nb(avanceEnTexto({ avance: 0.0003, cumplida: false }))).toBe("0,1 %");
     expect(nb(avanceEnTexto({ avance: 0, cumplida: false }))).toBe("0 %");
     expect(nb(avanceEnTexto({ avance: 1, cumplida: true }))).toBe("100 %");
+  });
+});
+
+describe("Metas · al sumar plata", () => {
+  it("nombra el hito más alto que pasó, o solo confirma", () => {
+    const dice = (a: number, b: number, monto = 1) => nb(mensajeDeAporte({ avance: a }, { avance: b }, monto));
+    expect(dice(0.2, 0.3)).toBe("Sumado. Pasaste el 25 %.");
+    expect(dice(0.2, 0.6)).toBe("Sumado. Pasaste la mitad.");
+    expect(dice(0.5, 0.6)).toBe("Sumado. El plan ya está al día.");
+    expect(dice(0.6, 0.4, -1)).toBe("Anotado. El plan ya está al día.");
   });
 });
 

@@ -28,6 +28,13 @@ export function avanceEnTexto(e: Pick<EstadoMeta, "avance" | "cumplida">): strin
   return porcentaje(Math.min(0.99, e.avance), 0);
 }
 
+/** Lo que se dice al cargar plata: si con eso pasó un hito, se nombra; si no, alcanza con confirmar. */
+export function mensajeDeAporte(antes: Pick<EstadoMeta, "avance">, despues: Pick<EstadoMeta, "avance">, monto: number): string {
+  if (monto < 0) return "Anotado. El plan ya está al día.";
+  const pasado = [0.75, 0.5, 0.25].find((p) => antes.avance < p && despues.avance >= p);
+  return pasado ? `Sumado. Pasaste ${NOMBRE_HITO[String(pasado)]}.` : "Sumado. El plan ya está al día.";
+}
+
 /** Lo que falta juntar, a precios de hoy. */
 export const loQueFalta = (e: Pick<EstadoMeta, "objetivoHoy" | "saldo">) => Math.max(0, e.objetivoHoy - e.saldo);
 

@@ -7,6 +7,25 @@ import type { Seccion } from "@/config/paginas";
 import { cn } from "@/lib/cn";
 import { useShell } from "./shell-context";
 
+/** Al scrollear, cuando el título sale de la pantalla, pasa a la barra de arriba (en el celular). */
+export function useTituloCompacto<T extends HTMLElement>(titulo: string) {
+  const ref = useRef<T>(null);
+  const { setTituloCompacto } = useShell();
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([e]) => setTituloCompacto(e && !e.isIntersecting && e.boundingClientRect.top < 0 ? titulo : null), {
+      rootMargin: "-52px 0px 0px 0px",
+    });
+    obs.observe(el);
+    return () => {
+      obs.disconnect();
+      setTituloCompacto(null);
+    };
+  }, [titulo, setTituloCompacto]);
+  return ref;
+}
+
 /**
  * Encabezado de página: título grande estilo iOS que, en mobile, se colapsa a la barra superior al scrollear.
  */
@@ -32,24 +51,10 @@ export function PageHeader({
   eyebrow?: ReactNode;
   className?: string;
 }) {
-  const ref = useRef<HTMLHeadingElement & HTMLParagraphElement>(null);
+  const ref = useTituloCompacto<HTMLHeadingElement & HTMLParagraphElement>(titulo);
   const pathname = usePathname();
   const pagina = seccion?.paginas[pathname];
   const Titulo = seccion && !pagina?.h1 ? "p" : "h1";
-  const { setTituloCompacto } = useShell();
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(([e]) => setTituloCompacto(e && !e.isIntersecting && e.boundingClientRect.top < 0 ? titulo : null), {
-      rootMargin: "-52px 0px 0px 0px",
-    });
-    obs.observe(el);
-    return () => {
-      obs.disconnect();
-      setTituloCompacto(null);
-    };
-  }, [titulo, setTituloCompacto]);
 
   return (
     <div className={cn("flex flex-col gap-4 pt-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10 lg:pt-14", className)}>

@@ -61,11 +61,11 @@ export function TopNav() {
           <span
             aria-hidden={!tituloCompacto}
             className={cn(
-              "pointer-events-none absolute inset-y-0 left-0 flex items-center truncate font-display text-[18px] font-bold tracking-[-0.02em] transition-[opacity,transform] duration-(--duration-short) lg:hidden",
+              "pointer-events-none absolute inset-x-0 inset-y-0 flex items-center font-display text-[18px] font-bold tracking-[-0.02em] transition-[opacity,transform] duration-(--duration-short) lg:hidden",
               tituloCompacto ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
             )}
           >
-            {tituloCompacto}
+            <span className="truncate">{tituloCompacto}</span>
           </span>
         </div>
 

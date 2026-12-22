@@ -1,7 +1,11 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { LIMITE_PRO } from "@/lib/alertas/evaluar";
+import { FOTOS } from "@/lib/cartera/fotos/reglas";
+import { BENEFICIOS_PRO } from "@/lib/pro/beneficios";
 import { esPro, hayQueRecuperarPro, mensajeCanje, normalizarCodigo, sincronizar, type Preapproval, type Suscripcion } from "@/lib/pro/estado";
 import { firmaValida } from "@/lib/pro/mercadopago";
+import { RINDECITO } from "@/lib/rindecito/reglas";
 
 const AHORA = new Date("2026-12-15T12:00:00Z");
 const DIA = 86_400_000;
@@ -158,5 +162,16 @@ describe("webhook", () => {
       delete process.env.MERCADOPAGO_WEBHOOK_SECRET;
       delete process.env.MERCADOPAGO_ACCESS_TOKEN;
     }
+  });
+});
+
+describe("cartel de Rinde Pro", () => {
+  const detalle = (titulo: RegExp) => BENEFICIOS_PRO.find((b) => titulo.test(b.titulo))?.detalle ?? "";
+
+  it("nombra todo lo que hoy es solo de Pro, con los topes que se controlan de verdad", () => {
+    expect(detalle(/Rindecito/)).toContain(`${RINDECITO.preguntasPorDia} preguntas por día`);
+    expect(detalle(/capturas/)).toContain(`Hasta ${FOTOS.porDia} por día`);
+    expect(detalle(/Alertas por mail/)).toContain(`Hasta ${LIMITE_PRO}`);
+    expect(detalle(/Informe semanal/)).toContain("tu cartera");
   });
 });

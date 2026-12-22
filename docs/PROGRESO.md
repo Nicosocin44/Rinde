@@ -80,6 +80,19 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 ---
 
+## El cartel de Pro nombra todo lo que incluye (rama `cartel-pro-beneficios`, 21/12/2026)
+
+- **Qué faltaba.** El cartel vendía cuatro cosas y no nombraba dos de las más fuertes: Rindecito y la cartera desde capturas. Ahora son seis.
+- **Los topes salen del código que los controla** (10 preguntas, 10 capturas, 20 alertas): si un cupo cambia, el cartel también. La lista vive en `src/lib/pro/beneficios.ts`. Un test avisa si falta alguno de los que hoy son solo de Pro.
+- **Textos más cortos,** para que en un celular chico (375 × 667) el botón de pagar se vea entero sin bajar.
+- El informe ahora dice que trae cómo le fue a tu cartera, y las alertas, que también sirven para un activo. Las dos cosas ya existían.
+
+### Decisiones para revisar
+
+- **El orden.** Primero el modo Pro (es lo que la persona tocó para llegar al cartel) y después Rindecito y las capturas.
+
+---
+
 ## El informe del domingo 20/12 no salió: el arreglo (rama `informe-pdf-vercel`, 21/12/2026)
 
 > Nico: "Ayer domingo tenía que recibir el reporte por mail a las 10. No me llegó nada, ¿qué pasó? Le tendría que haber llegado a todos los Pro."
@@ -94,7 +107,7 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 ### Decisiones para revisar
 
-- **El informe de esta semana.** No se mandó nada. Hay que decidir si se manda tarde, apenas el arreglo esté en producción, o si se espera al domingo 27/12.
+- **El informe de esa semana: resuelto.** Nico pidió mandarlo tarde, por única vez. Salió el lunes 21/12 a los dos usuarios Pro. El próximo sale solo, el domingo 27/12.
 - **Un informe sin PDF antes que ningún informe.** Hoy, si el PDF falla, ese Pro no recibe nada. Se podría mandar el mail igual, sin el adjunto. No se cambió.
 
 ---

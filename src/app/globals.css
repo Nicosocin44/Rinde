@@ -10,6 +10,8 @@
 @custom-variant pro (&:where([data-modo="pro"], [data-modo="pro"] *));
 /* Con una sesión guardada (lo marca el script de preferencias): el menú muestra "Tu cuenta" en vez de "Ingresar". */
 @custom-variant con-sesion (&:where([data-sesion], [data-sesion] *));
+/* Con metas guardadas en este navegador (lo marca el mismo script): Metas abre directo con la lista. */
+@custom-variant con-metas (&:where([data-metas], [data-metas] *));
 
 /* ─────────── Light: "papel" ─────────── */
 :root,
@@ -182,6 +184,7 @@
   --duration-short: 200ms;
   --duration-base: 320ms;
   --duration-long: 560ms;
+  --duration-anillo: 900ms;
 
   --breakpoint-xs: 23.4375rem; /* 375 */
 
@@ -491,6 +494,46 @@
   }
 }
 
+/* Metas: el anillo se dibuja al abrir y, al sumar plata, el punto sol viaja hasta el lugar nuevo (arco y punto van juntos). */
+.anillo-arco {
+  transition: stroke-dashoffset var(--duration-anillo) var(--ease-standard);
+  animation: anillo-arco var(--duration-anillo) var(--ease-standard) backwards;
+}
+.anillo-punto {
+  transform-box: view-box;
+  transform-origin: center;
+  transition: transform var(--duration-anillo) var(--ease-standard);
+  animation: anillo-punto var(--duration-anillo) var(--ease-standard) backwards;
+}
+@keyframes anillo-arco {
+  from { stroke-dashoffset: var(--largo); }
+}
+@keyframes anillo-punto {
+  from { transform: rotate(0deg); }
+}
+/* Llegaste: un disco sol crece desde el punto hasta cubrir la tarjeta. Una sola vez, cuando el aporte completa la meta. */
+.inunda-sol {
+  animation: inunda-sol 900ms var(--ease-standard) 500ms backwards;
+}
+@keyframes inunda-sol {
+  from { transform: scale(0); }
+}
+/* Plata quieta: rayada, para que se distinga de la que rinde sin depender del color. */
+@utility rayado {
+  background: repeating-linear-gradient(135deg, var(--c-text-3) 0 2px, transparent 2px 7px);
+}
+.menu-aparece {
+  transform-origin: var(--radix-popover-content-transform-origin);
+  animation: menu-aparece var(--duration-short) var(--ease-standard);
+}
+@keyframes menu-aparece {
+  from { opacity: 0; transform: scale(0.98) translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anillo-arco, .anillo-punto { transition: none; animation: none; }
+  .inunda-sol, .menu-aparece { animation: barra-fundido var(--duration-micro) linear backwards; }
+}
+
 /* Number ticker: la cifra se tiñe al cambiar y vuelve a su color en 600 ms. */
 .tinte-sube {
   animation: tinte-sube 600ms var(--ease-standard);
@@ -573,10 +616,12 @@
 }
 
 /* Slider nativo con el estilo del sistema (riel lo dibuja el componente). */
+/* Se ve de 24 px, pero la zona que se toca mide 44. */
 .rinde-slider {
   appearance: none;
   background: transparent;
-  height: 24px;
+  height: 44px;
+  margin-block: -10px;
   cursor: pointer;
 }
 .rinde-slider::-webkit-slider-thumb {
@@ -901,7 +946,8 @@
 ::view-transition {
   pointer-events: none;
 }
-::view-transition-group(.morph) {
+::view-transition-group(.morph),
+::view-transition-group(meta-abierta) {
   animation-duration: var(--duration-base);
   animation-timing-function: var(--ease-standard);
 }
@@ -943,6 +989,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 120ms !important;
     scroll-behavior: auto !important;
+  }
+  /* La posición de los menús flotantes no es una animación: sin esto, la regla de arriba los hacía entrar deslizándose. */
+  [data-radix-popper-content-wrapper] {
+    transition: none !important;
   }
   ::view-transition-old(*),
   ::view-transition-new(*),

@@ -101,7 +101,8 @@ function FilaDolar({ c, destacado }: { c: CotizacionDolar; destacado: boolean })
         )}
       </div>
       <div className="flex items-center gap-3 md:block md:text-right">
-        <Delta valor={c.variacion} en="tabla" className="text-chico" />
+        {/* Sin cambio no hay fondo: en el celular se saca el margen interno para que alinee con la columna. */}
+        <Delta valor={c.variacion} en="tabla" className={cn("text-chico", !(Math.abs(c.variacion ?? 0) >= 0.00005) && "max-md:px-0")} />
       </div>
       <div className="text-right text-chico text-text-2">
         <span className="md:hidden">Brecha </span>

@@ -47,7 +47,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                     t.accion?.onClick();
                     setToasts((x) => x.filter((y) => y.id !== t.id));
                   }}
-                  className="shrink-0 rounded-full px-2.5 py-1 font-semibold opacity-80 hover:opacity-100"
+                  className="relative shrink-0 rounded-full px-2.5 py-1 font-semibold opacity-80 after:absolute after:-inset-2 hover:opacity-100"
                 >
                   {t.accion.etiqueta}
                 </button>

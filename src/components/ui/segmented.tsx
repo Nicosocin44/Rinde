@@ -73,6 +73,8 @@ export function SegmentedControl<T extends string>({
               onClick={() => onChange(o.valor)}
               className={cn(
                 "relative z-0 flex items-center justify-center rounded-full font-semibold whitespace-nowrap",
+                // La zona que se toca llega hasta el borde del control: 44 px en el tamaño normal.
+                "after:absolute after:-inset-y-1 after:inset-x-0",
                 ancho === "lleno" && "min-w-0 flex-1",
                 "transition-colors duration-(--duration-short) ease-(--ease-standard) focus-visible:outline-offset-0",
                 tamano === "sm" ? "px-3 text-[13px]" : ancho === "lleno" ? "px-2 text-[14px] sm:px-4" : "px-4 text-[14px]",

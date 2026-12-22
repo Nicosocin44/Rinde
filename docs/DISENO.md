@@ -273,8 +273,9 @@ Consecuencias concretas:
 6. **Ranking que se reordena:** al cambiar "mejor para comprar" ↔ "mejor para vender", las filas se mueven a su nueva posición (FLIP / layout animation), no saltan.
 7. **Escenas al scrollear** (la historia de la home): cada sección cuenta una idea, y el movimiento es parte del argumento (barras que crecen hasta su tasa, precios que llegan a su lugar en una regla, montos que se arman mes a mes). La narrativa y la coreografía de cada escena están en `docs/PROGRESO.md`. El fundido genérico de "aparecer" se usa poco: si todo aparece igual, nada se destaca.
 8. **Sheet y paleta ⌘K:** entrada con `spring-ui` desde abajo o con un escalado de 0,98 → 1, y el fondo se oscurece con blur.
-9. **Punto "En vivo":** un punto de 6 px. Cuando llega un dato nuevo, el halo late una vez. Nada más.
-10. **Press:** los botones y cards táctiles bajan a `scale(0.98)` en 120 ms.
+9. **Anillo de una meta:** se dibuja al abrir y, al sumar plata, el punto sol viaja hasta su lugar nuevo en 900 ms (`--duration-anillo`), con el arco. Al llegar, la tarjeta pasa de lila a sol con un círculo que crece desde el punto, una sola vez.
+10. **Punto "En vivo":** un punto de 6 px. Cuando llega un dato nuevo, el halo late una vez. Nada más.
+11. **Press:** los botones y cards táctiles bajan a `scale(0.98)` en 120 ms.
 
 ---
 
@@ -300,7 +301,10 @@ Consecuencias concretas:
 | **Input de dinero** | Formatea en vivo (`$ 1.000.000`), acepta "1M" o "500k", sin flechas nativas, con teclado numérico en mobile |
 | **Ocultar saldos (ojo)** | Solo en /cartera (desde el 19/12/2026). `IconButton` de 44 px con el ojo (abierto: se ven; tachado: ocultos), `aria-pressed`, al final del renglón de la variación del día. Oculto, todo importe se cambia por `$ ••••` / `US$ ••••`: siempre cuatro puntos, para no dar pistas de cuántos dígitos tiene. En el total grande, los puntos son círculos dibujados (con la letra, a ese tamaño salen manchas) y el renglón no cambia de alto. Las cantidades y los costos también se ocultan; los porcentajes, la composición y los precios de mercado quedan. Se recuerda en el navegador |
 | **Contacto (formulario)** | Desde el 19/12/2026. "Contacto" del pie (y de Legal) abre un Sheet, sin salir de la página. Motivo en píldoras (radio: borde `border-strong`; elegida en `inverse`), y debajo Tu nombre, Tu mail (con el de la cuenta si entró) y Tu consulta, con una línea de ayuda según el motivo. Errores en `loss`, en una línea, que se van al corregir. Botón primario a lo ancho. Enviada: estado tipográfico "Recibimos tu consulta" + "Cerrar" |
-| **Slider** | Riel de 4 px, thumb de 20 px con sombra mínima, valor flotante al arrastrar |
+| **Slider** | Riel de 4 px, thumb de 20 px con sombra mínima, valor flotante al arrastrar. Se toca en 44 px de alto |
+| **Renglon** | Desde el 22/12/2026. Fila que se abre: título a la izquierda, la respuesta corta a la derecha (`text-2`) y la flecha que gira. Cerrada ya contesta; abierta muestra el detalle. Separadas por hairline, sin caja |
+| **MenuOpciones** | Botón "⋯" de 44 px que abre un menú (popover) de acciones con ícono de trazo 1,5 y filas de 44 px. Lo que borra va último y en `loss` |
+| **Tarjeta de una meta** | Card lila (`sobre-color`): nombre e ícono, "Poné por mes", la cifra en `CifraGrande` (se achica sola para que entren montos enormes), el anillo con marcas en 25, 50 y 75 %, y "Llevás" / "Te faltan". Cumplida, es sol y dice "Llegaste.". En la lista es una card común con el anillo chico; solo la cumplida lleva color |
 | **Toast** | Abajo al centro en mobile (arriba del botón de Rindecito) y abajo a la derecha en desktop (arriba del botón). Una línea. Sin íconos de colores |
 | **Rindecito (botón)** | Círculo de 52 px en `inverse` con el monograma: la "r" del logotipo en Bricolage extra negrita con su punto sol (tipografía, no un ícono). Siempre visible, abajo a la derecha: en mobile, 12 px arriba de la barra inferior y alineado con su borde derecho; en desktop, a 24 px de las esquinas, y al pasar el mouse se estira en píldora con "Rindecito" y el punto crece (como en el logotipo). Press `scale(0.97)`. Cada 3,6 s el punto late y sale un anillo en `sol` (ver §7, segunda excepción); se frena al pasar el mouse. Abre un Sheet (desde el 18/12/2026) |
 | **Rindecito (panel)** | Sheet con título "Rindecito", "Nueva charla" en el encabezado y el campo fijo abajo (píldora con borde, botón de enviar `inverse` de 40 px). Preguntas a la derecha en burbuja `surface-2`; respuestas a la izquierda sin caja, en 15 px, con **cifras en negrita** y rutas del sitio como links. Pie: "Es una comparación, no una recomendación." y las preguntas que quedan hoy. Sin Pro: estado tipográfico con el monograma y "Ver Rinde Pro" |
@@ -321,6 +325,7 @@ Consecuencias concretas:
 - **Comparaciones de rendimiento:** barras horizontales finas (8 px) con radio completo, ordenadas, con el valor al final de la barra. La "mejor" en `accent` y el resto en gris.
 - **Distribución de cartera:** donut fino (anillo de 14 px) con el total en el centro, o una barra apilada horizontal. Leyenda como lista con porcentajes, no como cuadraditos de color sueltos.
 - **Interés compuesto:** área apilada (aportes en gris, intereses en celeste) con la cifra final grande arriba.
+- **Camino de una meta:** una barra por mes (o cada varios, si son muchos), partida en lo puesto (gris) y lo que rindió (`accent`), y la meta como línea con su nombre encima. Dos carteles en píldora: "Tu fecha" (borde, línea punteada) y "Llegás" (`inverse`, línea llena); si caen el mismo mes, es uno solo. Siempre hay barra para el mes que muestra el encabezado. La plata que no rinde se dibuja rayada, además de decirlo.
 - **Rendimiento por mes (cartera):** barras verticales desde el cero, en el mismo lugar que el gráfico de valor (selector Línea / Barras en la fila de botones, sin sumar otro bloque). Para arriba en `gain` si el mes ganó, para abajo en `loss` si perdió, con la punta redondeada; el mes en curso, más tenue. El cero es la línea más marcada. Al tocar o pasar el mouse, el mes y su porcentaje van al encabezado y arriba de la barra; sin tocar nada, el encabezado dice cuántos meses dieron positivo. Crecen desde el cero al aparecer y quedan quietas.
 - **Escalas defendidas:** si un dato es atípico, se excluye y se avisa; nunca se deja que rompa la escala.
 - Lightweight Charts se usa con los colores, fuentes y crosshair de este sistema, no con su tema por defecto.
@@ -432,6 +437,7 @@ Consecuencias concretas:
 ## 12. Accesibilidad y responsive
 
 - Contraste AA mínimo. Foco visible con anillo `accent` de 2 px y offset de 2 px.
+- Áreas táctiles de 44 px como mínimo. Si el control se ve más chico, la zona se agranda con un `after:` invisible.
 - Todo usable con teclado (tabs, segmentados, tablas ordenables, palette).
 - `prefers-reduced-motion` respetado (ver §7).
 - Breakpoints: 375 (diseño base), 768, 1024, 1280, 1440.

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: lunes 21/12/2026, avisos de tu cartera por mail (rama `avisos-cartera`).
+> Escrito para los fundadores. Última actualización: martes 22/12/2026, rediseño de Metas (rama `metas-rediseno`).
 
 ## Cómo verlo
 
@@ -11,6 +11,40 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Metas: rediseño (rama `metas-rediseno`, 22/12/2026)
+
+Pedido de Benja: que Metas se vea profesional, clara y con personalidad. Se hicieron tres propuestas dibujadas con datos y él eligió mezclar dos: arriba la tarjeta de color, abajo renglones que se abren. **Es solo diseño: las cuentas (`src/lib/calculos/metas.ts`) no se tocaron.**
+
+**Qué estaba mal:** en el celular la respuesta no entraba en la primera pantalla; no había una lista de metas; una misma meta decía "A tiempo" y "Vas atrasado"; mostraba tres precios distintos; "Dónde está tu plata" y "Movimientos" repetían; la plata sin invertir casi no se notaba; el gráfico se cortaba antes de "Llegás"; y llegar a la meta no se festejaba.
+
+- **Tres pantallas en vez de una larga:** la lista ("Mis metas"), cada meta (`?meta=…`) y crear una (`?meta=crear`). Atrás y adelante del navegador funcionan, y la tarjeta de la lista se transforma en la de la meta.
+- **Cada meta, arriba:** "Poné por mes $ X", el anillo con el porcentaje, cuánto llevás y cuánto falta. Entra en la primera pantalla de un celular, con el botón "Sumar plata".
+- **Cómo venís, en una frase** (`src/lib/metas/estado.ts`): mira una sola cosa, si con lo que ponés por mes llegás a tu fecha. Si no, dice con cuánto más llegás y ofrece "Mover fecha". Son textos fijos, sin IA, para todos.
+- **Tres renglones que contestan cerrados:** "Dónde está tu plata" (con los movimientos plegados adentro), "Mes a mes" (hitos y gráfico) y "Dónde rinde más".
+- **La plata que no rinde se nota:** rayada en la barra y con "Esta plata no está rindiendo".
+- **El gráfico:** barras que crecen, la línea de la meta con su nombre, y los carteles "Tu fecha" y "Llegás". Si llegás muchísimo después, un cartel en el borde lo dice con la fecha.
+- **Meta cumplida:** la tarjeta se pinta de amarillo una sola vez, dice "Llegaste." y ofrece compartir. La imagen lleva el porcentaje, no los montos.
+- **La lista:** ícono, monto por mes, avance y si llegás. Se ordena por más cercana, más avanzada o más por mes, y recuerda la elección.
+- **Crear:** la caja de Rindecito primero, con tres frases para tocar. El formulario a mano queda como alternativa, con lo opcional aparte y la respuesta a la vista mientras se escribe.
+- **De paso, en todo el sitio:** la cruz de los paneles, los controles segmentados, las barras deslizantes y el botón de los avisos ahora se tocan en 44 px. Y con "reducir movimiento" activado, los menús flotantes ya no entran deslizándose desde la esquina.
+
+Probado con metas de $ 95.515 a $ 257 millones, en pesos y en dólares, con nombres largos, 0, 1, 2, 5 y 20 movimientos, nueva, a tiempo, atrasada, vencida y cumplida, en 360, 390, 768 y 1440 px, en claro y oscuro. También el recorrido completo: crear, sumar, llegar, borrar y deshacer, ordenar, teclado, y atrás y adelante.
+
+### Decisiones para revisar
+
+- **Metas ya no muestra el título "Calculadoras" arriba.** Sigue adentro de Calculadoras, con el link de vuelta.
+- **"Mover fecha" es nuevo:** abre "Ajustar el plan", con la fecha y lo que podés poner por mes.
+- **El ícono sale del nombre de la meta** (`src/lib/metas/iconos.ts`): "viaje" lleva avión; si no reconoce nada, uno general. No se elige a mano.
+- **Se fue la columna "Con $ X llegás en"** de la comparación de tasas. Quedan la tasa y lo que habría que poner por mes.
+- **Rindecito hace la cuenta pero no guarda la meta.** Hay que cargarla a mano después. Se puede sumar.
+
+### De las cuentas, para mirar aparte (no se tocó)
+
+1. **Sin un monto por mes declarado, lo esperado a hoy da 0** y la pantalla vieja decía siempre "Vas adelantado". La nueva no usa ese dato.
+2. **Los meses se cuentan enteros.** Del 22/12 al 17/10 cuenta 9 y no 9,8: pide US$ 44 por mes en vez de US$ 40, y una meta puede quedar "unos días después" de su fecha por eso.
 
 ---
 

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: lunes 21/12/2026, cargar la cartera con fotos de las operaciones (rama `importar-fotos`).
+> Escrito para los fundadores. Última actualización: lunes 21/12/2026, avisos de tu cartera por mail (rama `avisos-cartera`).
 
 ## Cómo verlo
 
@@ -11,6 +11,41 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Avisos de tu cartera por mail (rama `avisos-cartera`, 21/12/2026)
+
+Sale de la charla con Nico sobre cómo diferenciarnos: Dolarito y ComparaTasas comparan tasas, Rendi y Vesty siguen carteras; nosotros tenemos las dos cosas. Las ideas ya las cruzaban, pero solo se veían al entrar a Mi cartera.
+
+- **Qué avisa:** lo que vence en 3 días hábiles o menos, lo que ya venció y sigue cargado, la plata que podría rendir más y los cobros sin reinvertir. Las informativas (concentración, monedas, inflación, curva) quedan en Mi cartera.
+- **Dos reglas nuevas y una que mejora** (`src/lib/insights/reglas.ts`), que también se ven en Mi cartera, para todos:
+  - **Ya venció:** un plazo fijo o una letra vencidos hace 60 días o menos.
+  - **Cobros sin reinvertir:** ventas, dividendos y cupones de los últimos 45 días, menos lo comprado después (`src/lib/calculos/sin-reinvertir.ts`). Solo compara pesos: contra dólares no tenemos tasas todavía.
+  - **Plata que rinde poco:** ahora cuenta también las cuentas sin tasa cargada (el efectivo del broker). Antes las salteaba. Y ya no compara la mejor cuenta con ella misma.
+- **Cuándo llega:** de lunes a viernes a las 10, a los Pro con la cartera en su cuenta. Como mucho un mail por semana, salvo por un vencimiento. Lo mismo no se repite antes de 30 días. Si la persona ya tiene la alerta de vencimientos por mail, ese aviso no va dos veces.
+- **El informe del domingo** suma "Tu cartera esta semana" en el mail (antes estaba solo en el PDF) y hasta dos ideas, en el mail y en el PDF. Con ideas, la agenda del PDF pasa de 7 a 4 eventos para que entre todo en la página.
+- **Cómo se apaga:** en Alertas, "Avisarme de mi cartera", o con el link del mail. Cada mail apaga solo lo suyo.
+- **Privacidad:** el asunto y la vista previa no llevan montos (se leen en la pantalla bloqueada). En la base queda qué aviso se mandó y cuándo, sin montos. Legal y Metodología lo explican.
+- **Archivos:** `src/lib/avisos/` (`elegir.ts`, qué va y cuándo; `mail.ts`; `proceso.ts`), la ruta `/api/cartera/avisos`, la tarea `cartera-avisos` en `vercel.json` y la migración `0010_avisos_cartera.sql`.
+- **De paso:**
+  - El informe leía hasta 1.000 movimientos por cartera, el tope de la API de Supabase: con más, el total salía mal. Ahora los lee todos.
+  - El plazo fijo de la cartera de ejemplo se renueva solo cada 30 días. Estaba vencido desde el 20/11.
+
+Probado con una base simulada en memoria (a quién llega, que no se repita, que se reintente si falla) y con los mails y el PDF dibujados con datos de prueba. **No se mandó ningún mail real ni se corrió la migración.**
+
+### Para encenderlo
+
+1. Correr `pnpm db:migrar` **antes** de juntar el PR: agrega una columna a `avisos_mail` y crea `cartera_avisos`. Sin eso, la tarea de las 10 falla y no manda nada, y el interruptor nuevo queda sin poder tocarse. El resto del sitio sigue igual.
+2. Al llegar a producción, la tarea queda activa sola. El primer mail sale el siguiente día hábil a las 10.
+
+### Decisiones para revisar
+
+- **Arranca encendido para todos los Pro,** como las alertas y el informe. La alternativa es que cada uno lo active.
+- **Sin el aviso "Es una comparación, no una recomendación" en los mails.** En el sitio está en cada idea y CLAUDE.md lo pide en todas, pero para el informe se pidió sacarlo. Acá se siguió ese pedido.
+- **Para el abogado:** es la primera vez que le escribimos nosotros a la persona sobre su cartera. PRODUCTO.md §12 pide consultar antes de ofrecer algo que se parezca a una recomendación personalizada. Son comparaciones, con reglas iguales para todos, pero conviene preguntarlo.
+- **El saldo de las billeteras puede estar viejo** (punto 25 de la lista): el aviso usa lo que la persona cargó, y el mail lo dice.
+- **El informe manda el total de la cartera en el cuerpo del mail.** Antes estaba solo en el PDF adjunto.
 
 ---
 

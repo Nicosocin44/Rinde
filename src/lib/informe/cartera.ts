@@ -1,12 +1,15 @@
 import { BONOS_USD } from "@data/ar/bonos-usd";
-import { cronograma, hoyAR, sumarDias, type Activo, type Movimiento } from "@/lib/calculos";
+import { cronograma, hoyAR, sumarDias, type Activo } from "@/lib/calculos";
 import { vencimientoLecap } from "@/lib/cartera/activos";
 import { analizarCartera } from "@/lib/cartera/valuacion";
 import * as ad from "@/lib/data/adapters/argentinadatos";
 import * as binance from "@/lib/data/adapters/binance";
 import * as d912 from "@/lib/data/adapters/data912";
 import { cargarPreciosCartera } from "@/lib/data/servicios/cartera";
-import { supabaseAdmin } from "@/lib/pro/servidor";
+import { accionables } from "@/lib/avisos/elegir";
+import { leerCartera } from "@/lib/cartera/servidor";
+import { ideasDeCartera } from "@/lib/insights/cartera";
+import { pais } from "@/config/countries/ar";
 import { combinar, contra, ordenar, resumenCartera, variacionSemana, type Periodo, type PosicionSemana, type Punto } from "./calculos";
 import { diaMes } from "./fechas";
 import type { CarteraInforme, ContenidoInforme, FilaCartera } from "./tipos";
@@ -17,17 +20,7 @@ import type { CarteraInforme, ContenidoInforme, FilaCartera } from "./tipos";
  */
 
 const MAXIMO_FILAS = 8;
-
-async function leerCartera(userId: string): Promise<{ activos: Activo[]; movimientos: Movimiento[] }> {
-  const sb = supabaseAdmin();
-  const [a, m] = await Promise.all([
-    sb.from("cartera_activos").select("datos").eq("user_id", userId).limit(1000),
-    sb.from("cartera_movimientos").select("datos").eq("user_id", userId).limit(5000),
-  ]);
-  if (a.error) throw new Error(a.error.message);
-  if (m.error) throw new Error(m.error.message);
-  return { activos: (a.data ?? []).map((f) => f.datos as Activo), movimientos: (m.data ?? []).map((f) => f.datos as Movimiento) };
-}
+const MAXIMO_IDEAS = 2;
 
 /** Cierres diarios de un activo de mercado (en su moneda). Vacío si la fuente no lo tiene. */
 async function serieDiaria(a: Activo): Promise<Punto[]> {
@@ -106,6 +99,9 @@ export async function carteraDelUsuario(userId: string, c: ContenidoInforme): Pr
     contraInflacion: ref.inflacion !== null ? contra(resumen.variacion, ref.inflacion) : null,
     filas,
     proximos: proximos(activos, hoy),
+    ideas: accionables(ideasDeCartera({ activos, movimientos, analisis, precios, feriados: new Set(pais.feriadosRespaldo) }))
+      .slice(0, MAXIMO_IDEAS)
+      .map(({ titulo, cuenta, enlace }) => ({ titulo, cuenta, enlace })),
   };
 }
 

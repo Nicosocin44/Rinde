@@ -180,6 +180,8 @@ Ejemplos de reglas:
 |---|---|---|
 | Liquidez mejorable | Saldo en billetera o cuenta con TNA ≥ 2 pp por debajo de la mejor opción con liquidez inmediata | "Tus $2.000.000 en X rinden 32 % TNA; en Y rendirían 36 %: son ≈ $6.600 más por mes" |
 | Vencimiento próximo | Plazo fijo o LECAP que vence en ≤ 3 días hábiles | "Tu plazo fijo vence el jueves. Hoy la mejor tasa a 30 días es 24 % en Z" |
+| Ya venció y sigue cargado | Plazo fijo o LECAP vencido hace 60 días o menos | "Tu plazo fijo venció el 10 nov. Eran ≈ $1.500.000 y siguen en tu cartera…" |
+| Cobros sin reinvertir | Ventas, dividendos y cupones en pesos de los últimos 45 días que no se usaron en otra compra | "Cobraste $312.450 y no cargaste en qué los pusiste. Si siguen quietos, en Z son ≈ $5.700 por mes" |
 | Curva vs plazo fijo | LECAP con TEA mayor que la del plazo fijo a igual plazo, por ≥ 1,5 pp | "A 90 días, la LECAP T15E7 rinde 25,9 % TEA contra 23,8 % del mejor plazo fijo" |
 | Pérdida real | Rendimiento de los últimos 12 meses < IPC | "En los últimos 12 meses tu cartera en pesos rindió 18 % y la inflación fue 24 %" |
 | Concentración | Un instrumento > 40 % del total | "El 55 % de tu cartera está en un solo activo" (informativo, sin juicio) |

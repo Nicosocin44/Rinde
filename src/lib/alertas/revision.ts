@@ -6,8 +6,8 @@ import { preciosDeActivos } from "@/lib/data/servicios/precios";
 import { linksDeBaja, tokenDeBaja } from "@/lib/informe/baja";
 import { enviarMail, envioConfigurado } from "@/lib/informe/envio";
 import { sitioPublico } from "@/lib/informe/mail";
-import { esPro, type Suscripcion } from "@/lib/pro/estado";
 import { supabaseAdmin } from "@/lib/pro/servidor";
+import { todas, usuariosConMail } from "@/lib/pro/usuarios";
 import { decidir, ESPERA_ENTRE_MAILS_MS, type Decision, type EstadoAviso } from "./aviso";
 import { describir, evaluar, type Alerta, type FotoMercado, type Resultado } from "./evaluar";
 import { mailAlertas } from "./mail";
@@ -28,30 +28,6 @@ export type ResultadoRevision = { alertas: number; usuarios: number; mails: numb
 
 const LOTE = 1000;
 const clave = (userId: string, alertaId: string) => `${userId}/${alertaId}`;
-
-/** Todas las filas de una consulta (la API devuelve hasta 1000 por pedido). */
-async function todas<T>(pedir: (desde: number, hasta: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>): Promise<T[]> {
-  const salida: T[] = [];
-  for (let desde = 0; ; desde += LOTE) {
-    const { data, error } = await pedir(desde, desde + LOTE - 1);
-    if (error) throw new Error(error.message);
-    salida.push(...((data ?? []) as T[]));
-    if (!data || data.length < LOTE) return salida;
-  }
-}
-
-/** Los usuarios con Pro vigente que no apagaron las alertas por mail. */
-async function usuariosConMail(ahora: Date): Promise<Set<string>> {
-  const sb = supabaseAdmin();
-  const [subs, bajas] = await Promise.all([
-    sb.from("suscripciones").select("user_id, origen, estado, vence, mp_preapproval_id, codigo").limit(10_000),
-    sb.from("avisos_mail").select("user_id").eq("alertas", false).limit(10_000),
-  ]);
-  if (subs.error) throw new Error(subs.error.message);
-  if (bajas.error) throw new Error(bajas.error.message);
-  const noQuieren = new Set((bajas.data ?? []).map((b) => b.user_id as string));
-  return new Set((subs.data ?? []).filter((s) => esPro(s as Suscripcion, ahora) && !noQuieren.has(s.user_id)).map((s) => s.user_id as string));
-}
 
 /** Lo que vence de la cartera de un usuario (igual que el vigía del sitio con la cartera de la cuenta). */
 async function vencimientosDe(userId: string, hoy: FechaISO): Promise<NonNullable<FotoMercado["vencimientos"]>> {
@@ -77,7 +53,7 @@ export async function revisarAlertas(ahora = new Date()): Promise<ResultadoRevis
   const activas = await todas<Fila>((d, h) => sb.from("alertas").select("user_id, id, datos").eq("activa", true).order("user_id").order("id").range(d, h));
   if (activas.length === 0) return resultado;
   const [conMail, estados] = await Promise.all([
-    usuariosConMail(ahora),
+    usuariosConMail("alertas", ahora),
     todas<FilaEstado>((d, h) => sb.from("alertas_envios").select("user_id, alerta_id, firma, cumplida, clave, avisada").order("user_id").order("alerta_id").range(d, h)),
   ]);
   const filas = activas.filter((f) => conMail.has(f.user_id) && f.datos?.tipo);

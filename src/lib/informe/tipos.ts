@@ -1,3 +1,4 @@
+import type { Idea } from "@/lib/insights/reglas";
 import type { FechaISO } from "@/lib/calculos";
 import type { BarraRanking, Punto } from "./calculos";
 
@@ -80,4 +81,6 @@ export type CarteraInforme = {
   filas: FilaCartera[];
   /** Vencimientos y cobros de las próximas semanas, en una línea. */
   proximos: string | null;
+  /** Qué se puede hacer con lo que hay en la cartera (las ideas de Mi cartera que tienen algo para hacer). */
+  ideas: Pick<Idea, "titulo" | "cuenta" | "enlace">[];
 } | null;

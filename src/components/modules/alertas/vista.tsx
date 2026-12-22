@@ -202,7 +202,19 @@ function ComoAvisamos({ sesion, pro }: { sesion: Sesion; pro: boolean }) {
             Por mail a <span className="font-medium text-text">{sesion.email}</span>, cuando una alerta empieza a cumplirse. Las revisamos cada 10 minutos, aunque no tengas Rinde abierto, y te escribimos como mucho
             una vez cada 12 horas por alerta. Con una pestaña abierta, además, te avisamos acá.
           </p>
-          <MailDeAlertas usuario={sesion.id} />
+          <InterruptorMail
+            usuario={sesion.id}
+            que="alertas"
+            etiqueta="Avisarme por mail"
+            apagado="Listo: no te mandamos más mails de alertas. Te seguimos avisando acá."
+          />
+          <InterruptorMail
+            usuario={sesion.id}
+            que="cartera"
+            etiqueta="Avisarme de mi cartera"
+            detalle="Lo que vence, la plata que podría rendir más y los cobros sin reinvertir. Como mucho un mail por semana, más los vencimientos."
+            apagado="Listo: no te mandamos más avisos de tu cartera. Los seguís viendo en Mi cartera."
+          />
         </>
       ) : (
         <>
@@ -221,8 +233,8 @@ function ComoAvisamos({ sesion, pro }: { sesion: Sesion; pro: boolean }) {
   );
 }
 
-/** El interruptor de los mails de alertas (tabla `avisos_mail`, la misma del link "Dejar de recibir" de los mails). */
-function MailDeAlertas({ usuario }: { usuario: string }) {
+/** El interruptor de un tipo de mail (tabla `avisos_mail`, la misma del link "Dejar de recibir" de los mails). */
+function InterruptorMail({ usuario, que, etiqueta, detalle, apagado }: { usuario: string; que: "alertas" | "cartera"; etiqueta: string; detalle?: string; apagado: string }) {
   const toast = useToast();
   const [encendido, setEncendido] = useState<boolean | null>(null);
   const [guardando, setGuardando] = useState(false);
@@ -232,13 +244,14 @@ function MailDeAlertas({ usuario }: { usuario: string }) {
     void (async () => {
       const sb = supabase();
       if (!sb) return;
-      const { data } = await sb.from("avisos_mail").select("alertas").eq("user_id", usuario).maybeSingle();
-      if (vivo) setEncendido(data ? Boolean(data.alertas) : true);
+      const { data, error } = await sb.from("avisos_mail").select(que).eq("user_id", usuario).maybeSingle<Record<string, boolean>>();
+      // Si no se pudo leer, queda sin poder tocarse: no mostramos como encendido algo que no sabemos.
+      if (vivo && !error) setEncendido(data ? Boolean(data[que]) : true);
     })();
     return () => {
       vivo = false;
     };
-  }, [usuario]);
+  }, [usuario, que]);
 
   async function cambiar() {
     const sb = supabase();
@@ -246,14 +259,14 @@ function MailDeAlertas({ usuario }: { usuario: string }) {
     const nuevo = !encendido;
     setGuardando(true);
     try {
-      const { data, error } = await sb.from("avisos_mail").update({ alertas: nuevo }).eq("user_id", usuario).select("alertas");
+      const { data, error } = await sb.from("avisos_mail").update({ [que]: nuevo }).eq("user_id", usuario).select(que);
       if (error) throw error;
       if (!data?.length) {
-        const r = await sb.from("avisos_mail").insert({ user_id: usuario, alertas: nuevo });
+        const r = await sb.from("avisos_mail").insert({ user_id: usuario, [que]: nuevo });
         if (r.error) throw r.error;
       }
       setEncendido(nuevo);
-      toast(nuevo ? "Listo: te avisamos por mail." : "Listo: no te mandamos más mails de alertas. Te seguimos avisando acá.");
+      toast(nuevo ? "Listo: te avisamos por mail." : apagado);
     } catch {
       toast("No pudimos guardar el cambio. Probá de nuevo en un rato.");
     } finally {
@@ -262,9 +275,12 @@ function MailDeAlertas({ usuario }: { usuario: string }) {
   }
 
   return (
-    <div className="mt-4 flex items-center gap-3">
-      <Interruptor encendido={encendido ?? true} etiqueta="Avisarme por mail" onClick={cambiar} disabled={encendido === null || guardando} testid="mail-alertas" />
-      <span className="text-[15px] text-text">Avisarme por mail</span>
+    <div className="mt-4 flex items-start gap-3">
+      <Interruptor encendido={encendido ?? true} etiqueta={etiqueta} onClick={cambiar} disabled={encendido === null || guardando} testid={`mail-${que}`} />
+      <span className="flex flex-col gap-0.5">
+        <span className="text-[15px] leading-[26px] text-text">{etiqueta}</span>
+        {detalle && <span>{detalle}</span>}
+      </span>
     </div>
   );
 }

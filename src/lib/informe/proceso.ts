@@ -131,7 +131,7 @@ export async function enviarInformes(ref: FechaISO, { prueba }: { prueba?: strin
         const pdf = await impresora.pdf(htmlInforme(contenido, cartera, fuentes));
         const token = d.id ? await tokenDeBaja(d.id) : null;
         const baja = token ? linksDeBaja(base, token, "informe") : undefined;
-        const mail = mailInforme(contenido, baja?.url ?? base);
+        const mail = mailInforme(contenido, baja?.url ?? base, cartera);
         const id = await enviarMail({
           para: d.email,
           asunto: prueba ? `[Prueba] ${mail.asunto}` : mail.asunto,

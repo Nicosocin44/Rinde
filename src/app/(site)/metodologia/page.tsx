@@ -599,6 +599,25 @@ Monto actualizado = monto × índice destino / índice origen   (índice = produ
     ),
   },
   {
+    id: "ideas",
+    titulo: "Ideas y avisos de tu cartera",
+    contenido: (
+      <>
+        <p>Las ideas de Mi cartera salen de reglas fijas, iguales para todos, con la cuenta a la vista. Comparan lo que cargaste con los datos de hoy. No miran quién es afiliado y no te dicen qué comprar.</p>
+        <ul>
+          <li>Plata que podría rendir más: el saldo de una billetera o cuenta en pesos, si la mejor opción sin plazo paga al menos 2 puntos más de TNA y la diferencia es de $&nbsp;500 por mes o más. Una cuenta sin tasa cargada se toma como que no rinde.</li>
+          <li>Cobros sin reinvertir: las ventas, los dividendos y los cupones en pesos de los últimos 45 días, menos lo que compraste o depositaste después.</li>
+          <li>Vencimientos: los plazos fijos y las letras que vencen en 3 días hábiles o menos, y los que ya vencieron y siguen cargados (hasta 60 días).</li>
+          <li>
+            Con Rinde Pro, esas tres te llegan por mail, de lunes a viernes a las 10. Mandamos como mucho un mail por semana, salvo por un vencimiento, y no repetimos el mismo aviso antes de 30 días. Las demás (concentración,
+            monedas, inflación) quedan en Mi cartera.
+          </li>
+        </ul>
+        <Formula>{`Diferencia por mes = monto × [(1 + TEA de la mejor)^(30 / 365) − (1 + TEA de hoy)^(30 / 365)]`}</Formula>
+      </>
+    ),
+  },
+  {
     id: "informe",
     titulo: "Informe semanal Pro",
     contenido: (

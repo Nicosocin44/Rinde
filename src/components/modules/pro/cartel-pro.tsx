@@ -115,7 +115,7 @@ export function CartelPro({
           <div className="flex flex-col gap-3 border-t border-border pt-5" aria-busy="true">
             <p className="text-chico text-text-2">{volviendo ? "Confirmando tu pago con Mercado Pago…" : "Revisando tu cuenta…"}</p>
             <div className="h-12 animate-pulse rounded-(--radius-control) bg-surface-2" />
-            <div className="h-12 animate-pulse rounded-full bg-surface-2" />
+            <div className="h-12 animate-pulse rounded-(--radius-control) bg-surface-2" />
           </div>
         )}
 
@@ -327,7 +327,7 @@ function ConPro({ suscripcion: s, alActivar, alCambiar }: { suscripcion: Suscrip
               type="button"
               onClick={cancelar}
               disabled={cancelando}
-              className="inline-flex h-10 items-center rounded-full border border-loss px-4 text-[14px] font-medium text-loss transition-colors hover:bg-loss/10 disabled:opacity-60"
+              className="inline-flex h-10 items-center rounded-(--radius-control) border border-loss px-4 text-[14px] font-medium text-loss transition-colors hover:bg-loss/10 disabled:opacity-60"
               data-testid="confirmar-baja-pro"
             >
               {cancelando ? "Cancelando…" : "Sí, cancelar"}

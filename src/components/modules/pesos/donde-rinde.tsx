@@ -70,10 +70,10 @@ export function DondeRinde({ opciones, montoInicial = 1_000_000, compacto = fals
             onChange={(v) => setPlazo(Number(v) as PlazoWidget)}
             opciones={PLAZOS}
             ancho="lleno"
-            className="h-14 sm:min-w-[360px] [&_button]:text-[15px]"
+            className="h-12 sm:min-w-[360px] [&_button]:text-[15px]"
           />
         </div>
-        <label className="flex h-11 cursor-pointer items-center gap-3 self-end lg:h-14 text-[15px] text-text-2 select-none sm:col-span-2 lg:col-span-1">
+        <label className="flex h-11 cursor-pointer items-center gap-3 self-end lg:h-12 text-[15px] text-text-2 select-none sm:col-span-2 lg:col-span-1">
           <span
             role="switch"
             aria-checked={soloLiquidez}
@@ -122,7 +122,7 @@ export function DondeRinde({ opciones, montoInicial = 1_000_000, compacto = fals
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0, transition: { duration: 0.12 } }}
                   transition={{ type: "spring", stiffness: 420, damping: 36, mass: 1 }}
-                  className={cn("relative border-b border-border", i === 0 && "bg-accent-soft")}
+                  className={cn("relative border-b border-border", i === 0 && "bg-mejor")}
                 >
                   <FilaResultado r={r} posicion={i + 1} mejor={i === 0} textoPeriodo={textoPeriodo} compacto={compacto} />
                 </m.li>
@@ -167,22 +167,22 @@ function FilaResultado({ r, posicion, mejor, textoPeriodo, compacto }: { r: Retu
   const proveedor = resolverProveedor(r.opcion.proveedorId);
   return (
     <div className={cn("grid grid-cols-[20px_28px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-3.5 sm:px-4 lg:grid-cols-[24px_28px_minmax(0,1.1fr)_minmax(0,1fr)_96px_128px] lg:gap-x-5 lg:py-4", compacto && "lg:py-3.5")}>
-      <span className={cn("tabular text-chico", mejor ? "font-semibold text-accent" : "text-text-3")}>{posicion}</span>
+      <span className={cn("tabular text-chico", mejor ? "font-semibold text-text" : "text-text-3")}>{posicion}</span>
       <ProviderMark proveedorId={r.opcion.proveedorId} sigla={proveedor.sigla} />
       <div className="min-w-0">
         <p className="flex items-center gap-2 text-[15px] leading-[20px] font-medium">
           <span className="line-clamp-2 lg:truncate">{r.opcion.nombre}</span>
-          {mejor && <span className="shrink-0 rounded-(--radius-chip) bg-accent px-1.5 py-px text-[11px] font-semibold text-on-inverse dark:text-bg">Mejor</span>}
+          {mejor && <span className="shrink-0 rounded-(--radius-chip) bg-sol px-1.5 py-px text-[11px] font-semibold text-tinta">Mejor</span>}
         </p>
         <p className="truncate text-chico text-text-3">
           {TIPO[r.opcion.tipo]} · {r.opcion.plazoDias && r.opcion.tipo !== "lecap" ? `${r.opcion.plazoDias} días` : LIQUIDEZ[r.opcion.liquidez].toLowerCase()}
           {r.superaTope && r.opcion.tope && <span className="text-warn"> · rinde hasta {pesosCompacto(r.opcion.tope)}</span>}
         </p>
       </div>
-      {/* Barra comparativa: fina (8 px), radio completo; la mejor en accent, el resto en gris. Se anima con transform. */}
+      {/* Barra comparativa: fina (8 px), radio completo; la mejor en verde (es plata que ganás), el resto en gris. Se anima con transform. */}
       <div className="col-span-2 col-start-3 row-start-2 h-2 overflow-hidden rounded-full bg-surface-2 lg:col-span-1 lg:col-start-4 lg:row-start-1">
         <div
-          className={cn("h-full origin-left rounded-full transition-transform duration-(--duration-base) ease-(--ease-standard)", mejor ? "bg-accent" : "bg-text-3/50")}
+          className={cn("h-full origin-left rounded-full transition-transform duration-(--duration-base) ease-(--ease-standard)", mejor ? "bg-gain" : "bg-text-3/40")}
           style={{ transform: `scaleX(${Math.max(0.02, r.proporcion)})` }}
         />
       </div>
@@ -194,11 +194,11 @@ function FilaResultado({ r, posicion, mejor, textoPeriodo, compacto }: { r: Retu
         </p>
       </div>
       <div className="hidden text-right lg:col-start-6 lg:block">
-        <p className={cn("tabular text-[17px] font-medium tracking-[-0.01em]", mejor ? "text-text" : "text-text")}>+ {pesos(r.ganancia)}</p>
+        <p className={"tabular text-[17px] font-semibold tracking-[-0.01em] text-gain"}>+ {pesos(r.ganancia)}</p>
         <p className="text-micro">{textoPeriodo}</p>
       </div>
       <p className="tabular col-span-2 col-start-3 row-start-3 -mt-0.5 text-chico text-text-2 lg:hidden">
-        Ganás <span className="font-medium text-text">{pesos(r.ganancia)}</span> {textoPeriodo}
+        Ganás <span className="font-semibold text-gain">{pesos(r.ganancia)}</span> {textoPeriodo}
       </p>
     </div>
   );

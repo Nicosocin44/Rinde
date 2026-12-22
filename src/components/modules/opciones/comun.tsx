@@ -20,7 +20,7 @@ export function SubnavOpciones() {
   const ruta = usePathname();
   return (
     <nav aria-label="Opciones" className="carril -mx-4 overflow-x-auto px-4">
-      <ul className="inline-flex h-11 items-stretch rounded-full bg-surface-2 p-1">
+      <ul className="inline-flex h-10.5 items-stretch rounded-(--radius-control) bg-surface-2 p-[3px]">
         {SOLAPAS.map((s) => {
           const activa = ruta === s.href;
           return (
@@ -29,8 +29,8 @@ export function SubnavOpciones() {
                 href={s.href}
                 aria-current={activa ? "page" : undefined}
                 className={cn(
-                  "flex items-center rounded-full px-4 text-[14px] font-semibold whitespace-nowrap transition-colors duration-(--duration-short)",
-                  activa ? "bg-inverse text-on-inverse" : "text-text-2 hover:text-text",
+                  "flex items-center rounded-[8px] px-4 text-[14px] font-medium whitespace-nowrap transition-colors duration-(--duration-short)",
+                  activa ? "bg-thumb font-semibold text-text shadow-(--shadow-thumb)" : "text-text-2 hover:text-text",
                 )}
               >
                 {s.etiqueta}

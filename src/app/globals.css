@@ -11,115 +11,109 @@
 /* Con una sesión guardada (lo marca el script de preferencias): el menú muestra "Tu cuenta" en vez de "Ingresar". */
 @custom-variant con-sesion (&:where([data-sesion], [data-sesion] *));
 
-/* ─────────── Light: "papel" ─────────── */
+/* ─────────── Claro ───────────
+ * Blanco de verdad y grises apenas verdosos (el mismo tono de la pizarra). El color queda para lo que dice algo:
+ * verde sube, rojo baja, sol es "lo mejor de hoy", azul es un link o algo elegido. */
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --c-bg: #f4f3ef;
-  --c-bg-raised: #ecebe5;
+  --c-bg: #ffffff;
+  --c-bg-raised: #f4f7f5;
   --c-surface: #ffffff;
-  --c-surface-2: #eae9e3;
-  --c-border: rgba(17, 17, 15, 0.09);
-  --c-border-strong: rgba(17, 17, 15, 0.18);
-  --c-text: #111110;
-  --c-text-2: #4d4c48;
-  --c-text-3: #66655f;
-  --c-accent: #1766c2;
-  --c-accent-soft: rgba(23, 102, 194, 0.1);
-  --c-gain: #0b7a48;
-  --c-loss: #c2353a;
-  --c-warn: #8f5e07;
-  --c-inverse: #111110;
-  --c-on-inverse: #f4f3ef;
-  --c-glass: rgba(244, 243, 239, 0.72);
-  --c-scrim: rgba(17, 17, 16, 0.32);
-  --inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  --shadow-overlay: 0 30px 80px -20px rgba(17, 17, 16, 0.28), 0 2px 8px rgba(17, 17, 16, 0.06);
-  --shadow-thumb: 0 1px 3px rgba(17, 17, 16, 0.14), 0 0 0 0.5px rgba(17, 17, 16, 0.06);
-  --skeleton-a: rgba(17, 17, 15, 0.05);
-  --skeleton-b: rgba(17, 17, 15, 0.1);
+  --c-surface-2: #eef3f0;
+  --c-border: rgba(13, 43, 34, 0.12);
+  --c-border-strong: rgba(13, 43, 34, 0.24);
+  --c-text: #0e1a15;
+  --c-text-2: #43514a;
+  --c-text-3: #5c6a63;
+  --c-accent: #1459b8;
+  --c-accent-soft: rgba(20, 89, 184, 0.08);
+  --c-gain: #08763f;
+  --c-loss: #c4222b;
+  --c-warn: #8a5a00;
+  --c-mejor: #fff6da;
+  --c-thumb: #ffffff;
+  --c-inverse: #0c3327;
+  --c-on-inverse: #ffffff;
+  --c-glass: rgba(255, 255, 255, 0.94);
+  --c-scrim: rgba(8, 26, 20, 0.44);
+  --inner-glow: none;
+  --shadow-overlay: 0 24px 60px -18px rgba(8, 26, 20, 0.3), 0 2px 8px rgba(8, 26, 20, 0.07);
+  --shadow-thumb: 0 1px 2px rgba(8, 26, 20, 0.16), 0 0 0 0.5px rgba(8, 26, 20, 0.1);
+  --skeleton-a: rgba(13, 43, 34, 0.05);
+  --skeleton-b: rgba(13, 43, 34, 0.1);
 
-  --cat-1: #3d8fe0;
-  --cat-2: #2bb673;
-  --cat-3: #e5a800;
-  --cat-4: #9a83f0;
-  --cat-5: #ef7350;
-  --cat-6: #8a8984;
+  --cat-1: #2f7fd6;
+  --cat-2: #1f9d62;
+  --cat-3: #dda006;
+  --cat-4: #7d6bd1;
+  --cat-5: #dd6844;
+  --cat-6: #7f8a84;
 }
 
-/* ─────────── Dark: "tinta" ─────────── */
+/* ─────────── Oscuro ─────────── */
 [data-theme="dark"] {
   color-scheme: dark;
-  --c-bg: #0d0d0c;
-  --c-bg-raised: #141413;
-  --c-surface: #191917;
-  --c-surface-2: #23231f;
-  --c-border: rgba(255, 255, 255, 0.08);
-  --c-border-strong: rgba(255, 255, 255, 0.16);
-  --c-text: #f4f3ef;
-  --c-text-2: #aaa9a2;
-  --c-text-3: #8b8a84;
-  --c-accent: #7dc1ff;
-  --c-accent-soft: rgba(125, 193, 255, 0.14);
-  --c-gain: #3ddc84;
-  --c-loss: #ff5a5f;
-  --c-warn: #ffc93c;
-  --c-inverse: #f4f3ef;
-  --c-on-inverse: #0d0d0c;
-  --c-glass: rgba(20, 20, 19, 0.72);
-  --c-scrim: rgba(0, 0, 0, 0.55);
-  --inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --shadow-overlay: 0 30px 90px -16px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.07);
-  --shadow-thumb: 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(255, 255, 255, 0.1);
-  --skeleton-a: rgba(255, 255, 255, 0.05);
-  --skeleton-b: rgba(255, 255, 255, 0.1);
+  --c-bg: #0b110e;
+  --c-bg-raised: #101814;
+  --c-surface: #141d18;
+  --c-surface-2: #1c2822;
+  --c-border: rgba(226, 243, 234, 0.1);
+  --c-border-strong: rgba(226, 243, 234, 0.2);
+  --c-text: #eef3f0;
+  --c-text-2: #a9b6af;
+  --c-text-3: #8a9891;
+  --c-accent: #82b7f8;
+  --c-accent-soft: rgba(130, 183, 248, 0.14);
+  --c-gain: #3ecf82;
+  --c-loss: #ff7175;
+  --c-warn: #f0bb45;
+  --c-mejor: rgba(255, 201, 60, 0.11);
+  --c-thumb: #34463d;
+  --c-inverse: #eef3f0;
+  --c-on-inverse: #0b110e;
+  --c-glass: rgba(16, 24, 20, 0.95);
+  --c-scrim: rgba(0, 0, 0, 0.6);
+  --inner-glow: none;
+  --shadow-overlay: 0 24px 70px -16px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(226, 243, 234, 0.08);
+  --shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(226, 243, 234, 0.12);
+  --skeleton-a: rgba(226, 243, 234, 0.05);
+  --skeleton-b: rgba(226, 243, 234, 0.1);
 
-  --cat-1: #7dc1ff;
-  --cat-2: #3ddc84;
+  --cat-1: #82b7f8;
+  --cat-2: #3ecf82;
   --cat-3: #ffc93c;
-  --cat-4: #c3b1ff;
-  --cat-5: #ff8a65;
-  --cat-6: #8b8a84;
+  --cat-4: #b7a8f5;
+  --cat-5: #ff9270;
+  --cat-6: #8a9891;
 }
 
-/* Lámina invertida: una sección oscura en el tema claro y clara en el oscuro (como Moahu). */
-.inversa {
-  color-scheme: dark;
-  --c-bg: #0d0d0c;
-  --c-bg-raised: #141413;
-  --c-surface: #191917;
-  --c-surface-2: #23231f;
-  --c-border: rgba(255, 255, 255, 0.08);
-  --c-border-strong: rgba(255, 255, 255, 0.16);
-  --c-text: #f4f3ef;
-  --c-text-2: #aaa9a2;
-  --c-text-3: #8b8a84;
-  --c-accent: #7dc1ff;
-  --c-accent-soft: rgba(125, 193, 255, 0.14);
-  --c-gain: #3ddc84;
-  --c-loss: #ff5a5f;
-  --c-inverse: #f4f3ef;
-  --c-on-inverse: #0d0d0c;
-  --inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
+/* La pizarra: el tablero de cotizaciones de las casas de cambio y de la Bolsa. Verde oscuro, igual en los dos temas.
+   Es el menú, el tablero del Inicio y el pie: lo que enmarca. Nunca una tarjeta suelta. */
+.pizarra,
+.inversa,
 [data-theme="dark"] .inversa {
-  color-scheme: light;
-  --c-bg: #f4f3ef;
-  --c-bg-raised: #ecebe5;
-  --c-surface: #ffffff;
-  --c-surface-2: #eae9e3;
-  --c-border: rgba(17, 17, 15, 0.09);
-  --c-border-strong: rgba(17, 17, 15, 0.18);
-  --c-text: #111110;
-  --c-text-2: #4d4c48;
-  --c-text-3: #66655f;
-  --c-accent: #1766c2;
-  --c-accent-soft: rgba(23, 102, 194, 0.1);
-  --c-gain: #0b7a48;
-  --c-loss: #c2353a;
-  --c-inverse: #111110;
-  --c-on-inverse: #f4f3ef;
-  --inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  color-scheme: dark;
+  --c-bg: #0c2d22;
+  --c-bg-raised: #092419;
+  --c-surface: #123a2c;
+  --c-surface-2: #184636;
+  --c-border: rgba(226, 243, 234, 0.14);
+  --c-border-strong: rgba(226, 243, 234, 0.28);
+  --c-text: #f5faf7;
+  --c-text-2: #bacdc4;
+  --c-text-3: #9ab3a7;
+  --c-accent: #ffc93c;
+  --c-accent-soft: rgba(255, 201, 60, 0.14);
+  --c-gain: #56dc96;
+  --c-loss: #ff8f8f;
+  --c-warn: #ffc93c;
+  --c-mejor: rgba(255, 201, 60, 0.12);
+  --c-thumb: #2c6350;
+  --c-inverse: #f5faf7;
+  --c-on-inverse: #0c2d22;
+  --inner-glow: none;
+  color: var(--c-text);
 }
 
 /* Colores alternativos para daltonismo: suba en azul, baja en naranja. */
@@ -127,9 +121,11 @@
   --c-gain: #1f6fd1;
   --c-loss: #c25e00;
 }
-:root[data-theme="dark"][data-colores="alt"] {
-  --c-gain: #6aaef5;
-  --c-loss: #f29544;
+:root[data-theme="dark"][data-colores="alt"],
+:root[data-colores="alt"] .pizarra,
+:root[data-colores="alt"] .inversa {
+  --c-gain: #7fbcfa;
+  --c-loss: #f5a35c;
 }
 
 @theme inline {
@@ -147,41 +143,44 @@
   --color-gain: var(--c-gain);
   --color-loss: var(--c-loss);
   --color-warn: var(--c-warn);
+  --color-mejor: var(--c-mejor);
+  --color-thumb: var(--c-thumb);
   --color-inverse: var(--c-inverse);
   --color-on-inverse: var(--c-on-inverse);
   --color-glass: var(--c-glass);
   --color-scrim: var(--c-scrim);
 
-  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  /* Una sola familia (Archivo, de Omnibus-Type, Buenos Aires): los títulos se distinguen por ancho y peso, no por otra letra. */
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 @theme {
   /* Colores de sección: plenos, iguales en los dos temas. Siempre con texto tinta encima. */
-  --color-tinta: #111110;
-  --color-papel: #f4f3ef;
+  --color-tinta: #0e1a15;
+  --color-papel: #ffffff;
   --color-sol: #ffc93c;
   --color-verde: #3ddc84;
   --color-celeste: #7dc1ff;
   --color-coral: #ff8a65;
   --color-lila: #c3b1ff;
 
-  /* Radios: píldora para botones y chips; 16 inputs; 24 cards; 32 paneles; 44 láminas */
-  --radius-chip: 999px;
-  --radius-control: 16px;
-  --radius-card: 24px;
-  --radius-panel: 32px;
-  --radius-lamina: 44px;
+  /* Radios: 6 chips y etiquetas; 10 botones e inputs; 12 cards; 16 paneles */
+  --radius-chip: 6px;
+  --radius-control: 10px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --radius-lamina: 16px;
 
   /* Motion */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
-  --ease-rebote: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-rebote: cubic-bezier(0.2, 0, 0, 1);
   --duration-micro: 120ms;
   --duration-short: 200ms;
-  --duration-base: 320ms;
-  --duration-long: 560ms;
+  --duration-base: 260ms;
+  --duration-long: 420ms;
 
   --breakpoint-xs: 23.4375rem; /* 375 */
 
@@ -204,7 +203,6 @@
     -webkit-text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "cv11", "ss01";
   }
   body {
     /* La cinta inclinada sobresale: se recorta sin romper los elementos pegajosos. */
@@ -247,83 +245,86 @@
 /* ─────────── Tipografía (DISENO §4) ─────────── */
 @utility text-display {
   font-family: var(--font-display);
-  font-size: 54px;
-  line-height: 0.95;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  @media (width >= 48rem) {
-    font-size: 88px;
-  }
-  @media (width >= 80rem) {
-    font-size: 120px;
-    line-height: 0.92;
+  font-size: 32px;
+  line-height: 37px;
+  font-weight: 700;
+  letter-spacing: -0.024em;
+  font-stretch: 105%;
+  @media (width >= 64rem) {
+    font-size: 52px;
+    line-height: 56px;
   }
 }
 @utility text-h1 {
   font-family: var(--font-display);
-  font-size: 44px;
-  line-height: 0.98;
-  font-weight: 800;
-  letter-spacing: -0.042em;
+  font-size: 28px;
+  line-height: 33px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-stretch: 105%;
   @media (width >= 64rem) {
-    font-size: 76px;
-    line-height: 0.95;
+    font-size: 38px;
+    line-height: 44px;
   }
 }
 @utility text-h2 {
   font-family: var(--font-display);
-  font-size: 34px;
-  line-height: 1.02;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-size: 22px;
+  line-height: 27px;
+  font-weight: 700;
+  letter-spacing: -0.016em;
+  font-stretch: 104%;
   @media (width >= 64rem) {
-    font-size: 54px;
-    line-height: 1;
+    font-size: 28px;
+    line-height: 34px;
   }
 }
 @utility text-h3 {
   font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 26px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  font-stretch: 102%;
   @media (width >= 64rem) {
-    font-size: 26px;
-    line-height: 30px;
+    font-size: 20px;
+    line-height: 26px;
   }
 }
 @utility text-hero {
   font-family: var(--font-display);
-  font-size: 60px;
-  line-height: 0.95;
-  font-weight: 700;
-  letter-spacing: -0.045em;
+  font-size: 44px;
+  line-height: 48px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   @media (width >= 64rem) {
-    font-size: 96px;
-    line-height: 0.92;
+    font-size: 56px;
+    line-height: 60px;
   }
 }
 @utility text-gigante {
   font-family: var(--font-display);
-  font-size: 96px;
-  line-height: 0.85;
-  font-weight: 800;
-  letter-spacing: -0.06em;
+  font-size: 64px;
+  line-height: 68px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
   @media (width >= 64rem) {
-    font-size: 200px;
+    font-size: 96px;
+    line-height: 96px;
   }
 }
 @utility text-cifra {
   font-family: var(--font-display);
-  font-size: 32px;
-  line-height: 1;
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   @media (width >= 64rem) {
-    font-size: 40px;
+    font-size: 30px;
+    line-height: 36px;
   }
 }
 @utility text-chico {
@@ -335,31 +336,23 @@
  * gris: los párrafos grises en letra de sistema se leían "hechos por IA" (pedido de Nico, 19/12/2026).
  */
 @utility text-bajada {
-  font-family: var(--font-display);
-  font-size: 18px;
-  line-height: 25px;
-  font-weight: 500;
-  letter-spacing: -0.012em;
-  color: var(--c-text);
-  text-wrap: pretty;
-  @media (width >= 64rem) {
-    font-size: 21px;
-    line-height: 29px;
-  }
-}
-/* La misma voz, más chica: secciones secundarias, tarjetas y estados vacíos. */
-@utility text-bajada-chica {
-  font-family: var(--font-display);
   font-size: 16px;
-  line-height: 23px;
-  font-weight: 500;
-  letter-spacing: -0.008em;
+  line-height: 24px;
+  font-weight: 400;
   color: var(--c-text);
   text-wrap: pretty;
   @media (width >= 64rem) {
     font-size: 17px;
-    line-height: 25px;
+    line-height: 26px;
   }
+}
+/* La misma voz, más chica: secciones secundarias, tarjetas y estados vacíos. */
+@utility text-bajada-chica {
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  color: var(--c-text);
+  text-wrap: pretty;
 }
 @utility text-label {
   font-size: 13px;
@@ -376,7 +369,7 @@
 }
 @utility tabular {
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum", "cv11", "ss01";
+  font-feature-settings: "tnum";
 }
 
 /* ─────────── Superficies ─────────── */
@@ -640,6 +633,12 @@
   }
 }
 
+/* De borde a borde de la ventana, con el contenido alineado al resto de la página. */
+@utility a-sangre {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+}
+
 /* Lámina: sección con esquinas muy redondeadas que se apoya sobre la anterior. */
 .lamina {
   position: relative;
@@ -653,7 +652,7 @@
 
 /* Texto sobre tarjetas de color pleno: todo pasa a tinta. */
 .sobre-color {
-  --c-text: #111110;
+  --c-text: #0e1a15;
   --c-text-2: rgba(17, 17, 16, 0.8);
   --c-text-3: rgba(17, 17, 16, 0.72);
   --c-border: rgba(17, 17, 16, 0.14);
@@ -675,7 +674,10 @@
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: cinta 60s linear infinite;
+  animation: cinta 90s linear infinite;
+}
+.cinta:hover {
+  animation-play-state: paused;
 }
 @keyframes cinta {
   to { transform: translateX(-33.3333%); }

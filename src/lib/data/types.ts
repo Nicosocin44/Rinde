@@ -211,6 +211,8 @@ export type Macro = {
 export type Pulso = {
   mep: { valor: number; variacion: number | null } | null;
   oficial: { valor: number; variacion: number | null } | null;
+  ccl?: { valor: number; variacion: number | null } | null;
+  blue?: { valor: number; variacion: number | null } | null;
   riesgoPais: { valor: number; variacion: number | null } | null;
   mejorTasa: { tna: number; tea: number; nombre: string; tipo: TipoOpcionPesos } | null;
   mercadoAbierto: boolean;

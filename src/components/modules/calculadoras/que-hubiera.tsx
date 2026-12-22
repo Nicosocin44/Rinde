@@ -91,7 +91,7 @@ export function QueHubiera({ datos, activos }: { datos: DatosQH; activos: { tick
                     aria-pressed={activo === a.ticker}
                     onClick={() => setActivo(a.ticker)}
                     className={cn(
-                      "rounded-full border px-3 py-1.5 text-chico font-medium transition-colors",
+                      "rounded-(--radius-control) border px-3 py-1.5 text-chico font-medium transition-colors",
                       activo === a.ticker ? "border-inverse bg-inverse text-on-inverse" : "border-border-strong text-text-2 hover:text-text",
                     )}
                   >

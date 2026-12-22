@@ -123,7 +123,7 @@ export function ListaNoticias({ noticias, medios, horas, dias }: Datos) {
           <article className="grid gap-4 border-y border-border py-7 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-14 lg:py-10">
             <div className="flex flex-col gap-4">
               <Firma n={principal} medios={medios} horaTexto={`${dias[principal.id] === "Hoy" ? "" : `${dias[principal.id]}, `}${horas[principal.id]}`} />
-              <h2 className="font-display text-[30px] leading-[1.05] font-extrabold tracking-[-0.035em] text-balance md:text-[44px] lg:text-[52px]">
+              <h2 className="text-h1 text-balance">
                 <a href={principal.url} target="_blank" rel="noopener noreferrer" className="hover:underline hover:decoration-2 hover:underline-offset-[6px]">
                   {principal.titulo}
                 </a>

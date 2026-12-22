@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import { LayoutGroup, m } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { navPrincipal } from "@/config/site";
 import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -17,8 +17,8 @@ import { useShell } from "./shell-context";
 import { Wordmark } from "./wordmark";
 
 /**
- * Barra superior: una cápsula flotante y translúcida, separada de los bordes. La sección activa tiene una
- * píldora de fondo que se desliza entre ítems. Al scrollear, la cápsula se compacta y gana sombra.
+ * Barra superior: el borde de arriba de la pizarra, a todo el ancho y opaca. La sección activa se marca con una línea sol
+ * que se desliza entre ítems (dónde estoy), distinta de un botón (qué puedo hacer).
  * Mientras se baja leyendo se esconde (junto con las solapas de la sección) y vuelve apenas se scrollea para arriba.
  */
 export function TopNav() {
@@ -26,42 +26,29 @@ export function TopNav() {
   const { setPaletaAbierta, tituloCompacto } = useShell();
   // En mobile no montamos la nav de escritorio ni sus controles: ahorra mediciones de layout en celulares.
   const esDesktop = useEsDesktop();
-  const [scrolleado, setScrolleado] = useState(false);
   const cabecera = useRef<HTMLElement>(null);
   // Se esconde recién pasado el doble de su alto: arriba de todo, siempre a la vista.
   const oculta = useEsconderAlBajar(cabecera, () => window.scrollY > (cabecera.current?.offsetHeight ?? 80) * 2);
-
-  useEffect(() => {
-    const alScrollear = () => setScrolleado(window.scrollY > 8);
-    alScrollear();
-    window.addEventListener("scroll", alScrollear, { passive: true });
-    return () => window.removeEventListener("scroll", alScrollear);
-  }, []);
 
   return (
     <header
       ref={cabecera}
       data-oculta={oculta || undefined}
       className={cn(
-        "sticky top-0 z-40 px-3 pt-3 transition-[translate] duration-(--duration-short) ease-(--ease-standard) motion-reduce:transition-none lg:px-6 lg:pt-4",
-        // Escondida: sube fuera de la pantalla (con margen para la sombra) y no se puede tocar.
-        oculta && "pointer-events-none -translate-y-[calc(100%+24px)]",
+        "pizarra sticky top-0 z-40 border-b border-border bg-bg transition-[translate] duration-(--duration-short) ease-(--ease-standard) motion-reduce:transition-none",
+        // Escondida: sube fuera de la pantalla y no se puede tocar.
+        oculta && "pointer-events-none -translate-y-full",
       )}
       style={{ viewTransitionName: "barra-superior" }}
     >
-      <div
-        className={cn(
-          "vidrio mx-auto flex max-w-[1240px] items-center justify-between gap-4 rounded-full border border-border pr-2 pl-5 transition-[height,box-shadow,background-color] duration-(--duration-base) ease-(--ease-standard)",
-          scrolleado ? "h-14 shadow-(--shadow-overlay)" : "h-14 lg:h-16",
-        )}
-      >
+      <div className="contenedor flex h-14 items-center justify-between gap-4 lg:h-15 lg:gap-8">
         <div className="relative flex min-w-0 flex-1 items-center lg:flex-none">
           <Wordmark className={cn("transition-opacity duration-(--duration-short) lg:opacity-100", tituloCompacto && "opacity-0 lg:opacity-100")} />
           {/* Título compacto estilo iOS: aparece cuando el título grande sale de pantalla (solo mobile). */}
           <span
             aria-hidden={!tituloCompacto}
             className={cn(
-              "pointer-events-none absolute inset-y-0 left-0 flex items-center truncate font-display text-[18px] font-bold tracking-[-0.02em] transition-[opacity,transform] duration-(--duration-short) lg:hidden",
+              "pointer-events-none absolute inset-y-0 left-0 flex items-center truncate text-[17px] font-semibold tracking-[-0.01em] transition-[opacity,transform] duration-(--duration-short) lg:hidden",
               tituloCompacto ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
             )}
           >
@@ -70,9 +57,9 @@ export function TopNav() {
         </div>
 
         {esDesktop && (
-          <nav aria-label="Principal" className="hidden lg:block">
+          <nav aria-label="Principal" className="hidden h-full lg:block">
             <LayoutGroup id="nav">
-              <ul className="flex items-center">
+              <ul className="flex h-full items-stretch">
                 {navPrincipal.map((item) => {
                   const activo = rutaActiva(pathname, item.seccion ?? item.href);
                   return (
@@ -82,14 +69,14 @@ export function TopNav() {
                         href={item.href}
                         aria-current={activo ? "page" : undefined}
                         className={cn(
-                          "relative z-0 flex h-10 items-center rounded-full px-3 text-[15px] xl:px-4 font-medium transition-colors duration-(--duration-short)",
-                          activo ? "text-on-inverse" : "text-text-2 hover:text-text",
+                          "relative flex h-full items-center px-3 text-[15px] font-medium transition-colors duration-(--duration-short) xl:px-3.5",
+                          activo ? "text-text" : "text-text-2 hover:text-text",
                         )}
                       >
                         {activo && (
                           <m.span
-                            layoutId="pildora-nav"
-                            className="absolute inset-0 -z-10 rounded-full bg-inverse"
+                            layoutId="linea-nav"
+                            className="absolute inset-x-3 -bottom-px h-[3px] bg-sol xl:inset-x-3.5"
                             transition={{ type: "spring", stiffness: 420, damping: 34, mass: 1 }}
                           />
                         )}
@@ -107,16 +94,16 @@ export function TopNav() {
           <button
             type="button"
             onClick={() => setPaletaAbierta(true)}
-            className="hidden h-10 items-center gap-2 rounded-full pr-2 pl-3.5 text-[14px] text-text-3 transition-colors hover:bg-surface-2 hover:text-text-2 xl:flex"
+            className="hidden h-9 w-44 items-center gap-2 rounded-(--radius-control) border border-border bg-bg-raised px-3 text-[14px] text-text-2 transition-colors hover:border-border-strong hover:text-text xl:flex"
           >
             <Search className="size-[15px]" />
-            <span className="pr-2">Buscar</span>
+            <span>Buscar un activo</span>
           </button>
           <button
             type="button"
             aria-label="Buscar"
             onClick={() => setPaletaAbierta(true)}
-            className="inline-flex size-10 items-center justify-center rounded-full text-text-2 hover:bg-surface-2 hover:text-text xl:hidden"
+            className="inline-flex size-10 items-center justify-center rounded-(--radius-control) text-text-2 hover:bg-surface-2 hover:text-text xl:hidden"
           >
             <Search className="size-[18px]" />
           </button>
@@ -132,7 +119,7 @@ export function TopNav() {
             </div>
           )}
           <div className="hidden lg:block">
-            <ButtonLink href="/cartera" variante="primario" tamano="sm" flecha>
+            <ButtonLink href="/cartera" variante="sol" tamano="sm">
               Mi cartera
             </ButtonLink>
           </div>

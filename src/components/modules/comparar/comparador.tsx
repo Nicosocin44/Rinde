@@ -81,7 +81,7 @@ export function Comparador({ tickers, datos, hoy }: { tickers: string[]; datos: 
           {SUGERIDOS.filter((s) => s.ticker !== tickers[0])
             .slice(0, 4)
             .map((s) => (
-              <button key={s.ticker} type="button" onClick={() => ir([...tickers, s.ticker])} className="rounded-full border border-border px-3 py-1.5 text-chico font-medium hover:border-border-strong hover:bg-surface-2">
+              <button key={s.ticker} type="button" onClick={() => ir([...tickers, s.ticker])} className="rounded-(--radius-control) border border-border px-3 py-1.5 text-chico font-medium hover:border-border-strong hover:bg-surface-2">
                 + {s.etiqueta}
               </button>
             ))}
@@ -96,7 +96,7 @@ export function Comparador({ tickers, datos, hoy }: { tickers: string[]; datos: 
           <ul className="flex flex-wrap gap-2">
             {EJEMPLOS.map((e) => (
               <li key={e.titulo}>
-                <button type="button" onClick={() => ir(e.tickers)} className="rounded-full border border-border px-4 py-2 text-chico font-medium hover:border-border-strong hover:bg-surface-2">
+                <button type="button" onClick={() => ir(e.tickers)} className="rounded-(--radius-control) border border-border px-4 py-2 text-chico font-medium hover:border-border-strong hover:bg-surface-2">
                   {e.titulo}
                 </button>
               </li>
@@ -247,7 +247,7 @@ function ElegirActivos({ elegidos, onCambio }: { elegidos: string[]; onCambio: (
           role="combobox"
           aria-expanded={abierto && opciones.length > 0}
           aria-controls="opciones-comparar"
-          className="h-12 w-full rounded-full border border-border-strong bg-surface pr-4 pl-11 text-[16px] outline-none placeholder:text-text-3 focus:border-accent disabled:opacity-60"
+          className="h-12 w-full rounded-(--radius-control) border border-border-strong bg-surface pr-4 pl-11 text-[16px] outline-none placeholder:text-text-3 focus:border-accent disabled:opacity-60"
         />
         {abierto && opciones.length > 0 && (
           <ul id="opciones-comparar" role="listbox" className="absolute inset-x-0 top-full z-20 mt-2 max-h-80 overflow-y-auto rounded-(--radius-card) border border-border bg-surface p-1 shadow-[0_18px_40px_-20px_rgba(0,0,0,0.45)]">
@@ -265,7 +265,7 @@ function ElegirActivos({ elegidos, onCambio }: { elegidos: string[]; onCambio: (
       {elegidos.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label="Activos elegidos">
           {elegidos.map((t) => (
-            <li key={t} className="flex items-center gap-2 rounded-full border border-border bg-surface py-1 pr-1 pl-3">
+            <li key={t} className="flex items-center gap-2 rounded-(--radius-control) border border-border bg-surface py-1 pr-1 pl-3">
               <span aria-hidden className="size-2.5 rounded-full" style={{ background: colorDe(elegidos, t) }} />
               <span className="font-mono text-[13px] font-semibold">{t}</span>
               <button type="button" onClick={() => onCambio(elegidos.filter((x) => x !== t))} aria-label={`Sacar ${t}`} className="grid size-7 place-items-center rounded-full text-text-3 hover:bg-surface-2 hover:text-text">
@@ -275,7 +275,7 @@ function ElegirActivos({ elegidos, onCambio }: { elegidos: string[]; onCambio: (
           ))}
           {elegidos.length > 1 && (
             <li>
-              <button type="button" onClick={() => onCambio([])} className="h-9 rounded-full px-3 text-chico text-text-2 hover:bg-surface-2 hover:text-text">
+              <button type="button" onClick={() => onCambio([])} className="h-9 rounded-(--radius-control) px-3 text-chico text-text-2 hover:bg-surface-2 hover:text-text">
                 Borrar todo
               </button>
             </li>

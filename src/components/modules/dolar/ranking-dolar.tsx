@@ -56,7 +56,7 @@ export function RankingDolar({ rankings }: { rankings: Record<ActivoDolar, Carga
   const unidad = activo === "USD" ? "USD" : activo;
 
   const columnas: Columna<ProveedorDolar>[] = [
-    { id: "pos", encabezado: "#", ancho: "40px", celda: (_, i) => <span className={cn("tabular text-chico", i === 0 ? "font-semibold text-accent" : "text-text-3")}>{i + 1}</span> },
+    { id: "pos", encabezado: "#", ancho: "40px", celda: (_, i) => <span className={cn("tabular text-chico", i === 0 ? "font-semibold text-text" : "text-text-3")}>{i + 1}</span> },
     {
       id: "proveedor",
       encabezado: "Proveedor",
@@ -165,7 +165,7 @@ export function RankingDolar({ rankings }: { rankings: Record<ActivoDolar, Carga
             onClickFila={setDetalle}
             filaMovil={(p, i) => (
               <span className="flex items-center gap-3">
-                <span className={cn("tabular w-4 text-chico", i === 0 ? "font-semibold text-accent" : "text-text-3")}>{i + 1}</span>
+                <span className={cn("tabular w-4 text-chico", i === 0 ? "font-semibold text-text" : "text-text-3")}>{i + 1}</span>
                 <ProviderMark proveedorId={p.id} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2 text-[15px] font-medium">

@@ -3,7 +3,7 @@
 import { LayoutGroup, m } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 import { useEsconderAlBajar } from "@/lib/use-esconder-al-bajar";
 
@@ -20,7 +20,8 @@ function estanPegadas(barraEl: HTMLElement | null, marcaEl: HTMLElement | null):
 }
 
 /**
- * Solapas de sección: control segmentado tipo Apple, pegajoso debajo de la nav, con indicador que se desliza.
+ * Solapas de sección: una fila subrayada, pegajosa debajo de la nav, con la línea que se desliza. No son botones ni
+ * filtros (esos son el control segmentado): dicen en qué parte de la sección estás.
  * Son rutas reales (/pesos/lecaps): se pueden compartir, indexar y volver atrás.
  *
  * Mientras se baja leyendo, ya pegadas arriba, se esconden junto con la barra superior; vuelven apenas se scrollea
@@ -37,18 +38,6 @@ export function SectionTabs({ solapas, etiqueta, sinSolapa = [] }: { solapas: So
   const marca = useRef<HTMLDivElement>(null);
   // Se pueden esconder recién cuando quedaron pegadas.
   const oculta = useEsconderAlBajar(barra, () => estanPegadas(barra.current, marca.current));
-  // Pegadas, llevan detrás una franja de fondo (de la barra de arriba para abajo, a todo el ancho): el contenido que pasa
-  // por debajo desaparece prolijo en vez de verse encimado alrededor de las píldoras.
-  const [pegadas, setPegadas] = useState(false);
-  useEffect(() => {
-    const revisar = () => setPegadas(estanPegadas(barra.current, marca.current));
-    window.addEventListener("scroll", revisar, { passive: true });
-    window.addEventListener("resize", revisar);
-    return () => {
-      window.removeEventListener("scroll", revisar);
-      window.removeEventListener("resize", revisar);
-    };
-  }, []);
 
   // En mobile, la solapa activa siempre queda a la vista (centrada) dentro del carrusel. Se mueve solo el carrusel, no
   // la página; al cargar, sin animación (un scroll suave al cargar se corta y la última solapa quedaba fuera de la vista).
@@ -68,20 +57,16 @@ export function SectionTabs({ solapas, etiqueta, sinSolapa = [] }: { solapas: So
       <div
         ref={barra}
         data-oculta={oculta || undefined}
-        data-pegadas={pegadas || undefined}
         className={cn(
-          "sticky top-[76px] z-30 -mx-4 mt-8 px-4 py-1 transition-[translate,opacity] duration-(--duration-short) ease-(--ease-standard) motion-reduce:transition-none md:-mx-10 md:px-10 lg:top-[92px] lg:mx-0 lg:mt-10 lg:px-0",
-          // La franja: desde arriba de todo (cubre también el espacio entre las dos barras) hasta debajo de las solapas.
-          pegadas &&
-            "before:pointer-events-none before:absolute before:bottom-[-6px] before:left-1/2 before:-z-10 before:h-[calc(100%+82px)] before:w-screen before:-translate-x-1/2 before:border-b before:border-border before:bg-bg/85 before:backdrop-blur-md lg:before:h-[calc(100%+98px)]",
+          "a-sangre sticky top-14 z-30 mt-5 border-b border-border bg-bg transition-[translate,opacity] duration-(--duration-short) ease-(--ease-standard) motion-reduce:transition-none lg:top-15 lg:mt-6",
           // Escondidas: suben fuera de la pantalla (por detrás de la barra superior, z-40) y no se pueden tocar.
-          oculta && "pointer-events-none -translate-y-[calc(100%+76px)] opacity-0 lg:-translate-y-[calc(100%+92px)]",
+          oculta && "pointer-events-none -translate-y-[calc(100%+56px)] opacity-0 lg:-translate-y-[calc(100%+60px)]",
         )}
       >
         <LayoutGroup id={`tabs-${etiqueta}`}>
           <nav aria-label={etiqueta}>
-            <div ref={contenedor} className="carril -mx-4 overflow-x-auto px-4 md:-mx-10 md:px-10 lg:-mx-1 lg:px-1">
-              <ul className="inline-flex h-12 min-w-max items-stretch rounded-full bg-surface-2 p-1">
+            <div ref={contenedor} className="carril -mx-4 overflow-x-auto px-4 md:-mx-10 md:px-10 lg:mx-0 lg:px-0">
+              <ul className="inline-flex h-11 min-w-max items-stretch gap-6 lg:h-12 lg:gap-8">
                 {solapas.map((s) => {
                   const activo = s.href === activa;
                   return (
@@ -91,14 +76,14 @@ export function SectionTabs({ solapas, etiqueta, sinSolapa = [] }: { solapas: So
                         scroll={false}
                         aria-current={activo ? "page" : undefined}
                         className={cn(
-                          "relative z-0 flex items-center rounded-full px-5 text-[15px] font-semibold whitespace-nowrap transition-colors duration-(--duration-short)",
-                          activo ? "text-on-inverse" : "text-text-2 hover:text-text",
+                          "relative flex items-center text-[15px] whitespace-nowrap transition-colors duration-(--duration-short)",
+                          activo ? "font-semibold text-text" : "font-medium text-text-2 hover:text-text",
                         )}
                       >
                         {activo && (
                           <m.span
                             layoutId="thumb-solapa"
-                            className="absolute inset-0 -z-10 rounded-full bg-inverse"
+                            className="absolute inset-x-0 bottom-0 h-[3px] bg-inverse"
                             transition={{ type: "spring", stiffness: 420, damping: 36, mass: 1 }}
                           />
                         )}

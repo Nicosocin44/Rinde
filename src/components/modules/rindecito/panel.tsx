@@ -208,7 +208,7 @@ export function PanelRindecito({ abierto, onCambio, pedido = null }: { abierto: 
       descripcion="El asistente de Rinde Pro, con los números de hoy."
       accion={
         estado.tipo === "listo" && charla.length > 0 && enCurso === null && !charlaLlena ? (
-          <button type="button" onClick={nuevaCharla} className="h-10 rounded-full px-3 text-chico font-medium text-text-2 hover:bg-surface-2 hover:text-text">
+          <button type="button" onClick={nuevaCharla} className="h-10 rounded-(--radius-control) px-3 text-chico font-medium text-text-2 hover:bg-surface-2 hover:text-text">
             Nueva charla
           </button>
         ) : undefined
@@ -314,7 +314,7 @@ function Bienvenida({ onElegir, activa }: { onElegir: (s: string) => void; activ
               type="button"
               disabled={!activa}
               onClick={() => onElegir(s)}
-              className="presionable min-h-10 disabled:pointer-events-none disabled:opacity-40 rounded-full border border-border px-4 py-2 text-left text-chico text-text hover:border-border-strong hover:bg-surface-2"
+              className="presionable min-h-10 disabled:pointer-events-none disabled:opacity-40 rounded-(--radius-control) border border-border px-4 py-2 text-left text-chico text-text hover:border-border-strong hover:bg-surface-2"
             >
               {s}
             </button>
@@ -361,7 +361,7 @@ function Cargando() {
       <Skeleton className="mt-2.5 h-4 w-72 max-w-full" />
       <div className="mt-6 flex flex-col gap-2">
         {[64, 52, 40, 60].map((w) => (
-          <Skeleton key={w} className="h-10 rounded-full" style={{ width: `${w}%` }} />
+          <Skeleton key={w} className="h-10 rounded-(--radius-control)" style={{ width: `${w}%` }} />
         ))}
       </div>
     </div>

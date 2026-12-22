@@ -44,7 +44,7 @@ export default function MercadosLayout({ children }: { children: React.ReactNode
         ]}
         sinSolapa={["/mercados/comparar", "/mercados/brokers"]}
       />
-      <div className="pt-8 lg:pt-12">{children}</div>
+      <div className="pt-6 lg:pt-8">{children}</div>
       <RefrescoEnVivo />
     </>
   );

@@ -1,27 +1,26 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LimiteError } from "@/components/escenas/limite-error";
-import { ScrollSuave } from "@/components/escenas/scroll-suave";
+import { LoQueViene, Titulares } from "@/components/modules/inicio/agenda";
 import { CintaCotizaciones } from "@/components/modules/inicio/cinta";
-import { Hero } from "@/components/modules/inicio/hero";
+import { ContraQue } from "@/components/modules/inicio/contra-que";
 import { armarHistoria } from "@/components/modules/inicio/historia/datos";
-import { EscenaAlertas } from "@/components/modules/inicio/historia/alertas";
-import { EscenaCartera } from "@/components/modules/inicio/historia/cartera";
-import { EscenaCierre } from "@/components/modules/inicio/historia/cierre";
-import { EscenaDolar } from "@/components/modules/inicio/historia/dolar";
-import { EscenaMacizo } from "@/components/modules/inicio/historia/macizo";
-import { EscenaProblema } from "@/components/modules/inicio/historia/problema";
-import { EscenaRespuesta } from "@/components/modules/inicio/historia/respuesta";
+import { Movidos } from "@/components/modules/inicio/movidos";
+import { Pizarra } from "@/components/modules/inicio/pizarra";
+import { Seccion } from "@/components/modules/inicio/seccion";
 import { DondeRinde } from "@/components/modules/pesos/donde-rinde";
 import { DatosEstructurados } from "@/components/ui/datos-estructurados";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { site } from "@/config/site";
-import { obtenerCotizaciones, obtenerMacro, obtenerPesos, obtenerPulso } from "@/lib/data";
+import { hoyAR } from "@/lib/calculos";
+import { obtenerCotizaciones, obtenerFeriados, obtenerMacro, obtenerMercados, obtenerMerval, obtenerNoticias, obtenerPesos } from "@/lib/data";
+import { MEDIOS } from "@/lib/data/adapters/medios";
 import { mercadoAbierto } from "@/lib/data/freshness";
-import { resumenDelDia } from "@/lib/data/servicios/inicio";
+import { proximosEventos } from "@/lib/data/servicios/inicio";
 import { FUENTES } from "@/lib/data/types";
-import { mejoresDelDia, paraComparador } from "@/lib/rankings/pesos";
+import { masMovidos } from "@/lib/rankings/movidos";
+import { mejorDeCadaTipo, mejoresDelDia, paraComparador } from "@/lib/rankings/pesos";
 
 export const revalidate = 60;
 
@@ -32,21 +31,36 @@ export const revalidate = 60;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /**
- * Inicio: la foto de hoy y la herramienta arriba; debajo, la historia del producto en escenas
- * (narrativa y coreografía en docs/PROGRESO.md). Cada escena va en su propio error boundary.
+ * Inicio: arriba la pizarra (el dólar, las tasas y el mercado en una pantalla) y la cinta de la Bolsa; después la
+ * herramienta, lo que se movió hoy, las noticias con lo que viene y la cartera. Cada bloque va en su propio error
+ * boundary y, si le falta su dato, no se muestra.
  */
 export default async function Inicio() {
-  const [cotizaciones, pesosR, macro, pulso, historia] = await Promise.all([obtenerCotizaciones(), obtenerPesos(), obtenerMacro(), obtenerPulso(), armarHistoria()]);
-  const cot = cotizaciones.ok ? cotizaciones.data : null;
-  const mep = cot?.find((c) => c.id === "mep") ?? null;
-  const oficial = cot?.find((c) => c.id === "oficial") ?? null;
+  const [cotizaciones, pesosR, macro, mercados, merval, noticias, feriados, historia] = await Promise.all([
+    obtenerCotizaciones(),
+    obtenerPesos(),
+    obtenerMacro(),
+    obtenerMercados(),
+    obtenerMerval().catch(() => null),
+    obtenerNoticias(),
+    obtenerFeriados(),
+    armarHistoria(),
+  ]);
+  const hoy = hoyAR();
+  const abierto = mercadoAbierto();
   const opciones = pesosR.ok ? pesosR.data.opciones : [];
-  const { liquida, a30 } = mejoresDelDia(opciones);
-  const curva = pesosR.ok ? pesosR.data.curva : null;
+
+  const acciones = mercados.ok ? mercados.data.acciones : [];
+  const cedears = mercados.ok ? mercados.data.cedears.map((c) => ({ ticker: c.ticker, nombre: c.nombre, precio: c.precioArs, variacion: c.variacion, volumen: c.volumenArs })) : [];
+  const accionesMovidas = masMovidos(acciones, { masOperados: 40 });
+  const cedearsMovidos = masMovidos(cedears, { masOperados: 60 });
+  const cinta = [...acciones.filter((a) => a.panel === "líder"), ...[...cedears].sort((a, b) => b.volumen - a.volumen).slice(0, 14)].flatMap((a) => (a.variacion === null || a.volumen <= 0 ? [] : [{ ...a, variacion: a.variacion }]));
+
+  const titulares = noticias.ok ? [...noticias.data.noticias].slice(0, 24).sort((a, b) => b.relevancia - a.relevancia).slice(0, 5) : [];
+  const eventos = proximosEventos(feriados, hoy, 6);
 
   return (
     <div className="flex flex-col">
-      <ScrollSuave />
       {/* El nombre con el que Google presenta el sitio (hoy muestra "donderinde.com.ar") y quiénes somos. */}
       <DatosEstructurados
         datos={{
@@ -56,75 +70,70 @@ export default async function Inicio() {
           ],
         }}
       />
-      <Hero mep={mep} oficial={oficial} mejorLiquida={liquida} mejorA30={a30} resumen={resumenDelDia(cot, macro.ok ? macro.data : null, curva)} abierto={mercadoAbierto()} />
-      <SourceNote
-        fuentes={[FUENTES.dolarapi, FUENTES.argentinadatos, FUENTES.data912]}
-        actualizado={cotizaciones.ok ? cotizaciones.asOf : null}
-        estado={cotizaciones.ok ? cotizaciones.status : "stale"}
+      <Pizarra
+        cotizaciones={cotizaciones.ok ? cotizaciones.data : []}
+        tasas={mejorDeCadaTipo(opciones).slice(0, 5)}
+        liquida={mejoresDelDia(opciones).liquida}
+        macro={macro.ok ? macro.data : null}
+        merval={merval}
+        sp500={mercados.ok ? (mercados.data.indices?.find((i) => i.ticker === "SPY") ?? null) : null}
+        abierto={abierto}
       />
+      <CintaCotizaciones activos={cinta} />
 
-      <CintaCotizaciones cotizaciones={cot ?? []} pulso={pulso} className="mt-10 lg:mt-14" />
+      <div className="mt-10 flex flex-col gap-14 lg:mt-14 lg:gap-20">
+        <Seccion id="donde-rinde" titulo="¿Dónde rinde más tu plata?" bajada="Billeteras, cuentas, fondos, plazos fijos y letras del Tesoro en la misma tasa y en pesos que ganás. Ordena la ganancia: ningún acuerdo comercial lo cambia." href="/pesos/billeteras" verTodo="Ver todas las tasas">
+          {opciones.length ? (
+            <Suspense>
+              <DondeRinde opciones={paraComparador(opciones)} />
+            </Suspense>
+          ) : (
+            <ErrorState titulo="No pudimos traer las tasas." detalle="Mostramos el comparador apenas vuelvan las fuentes." />
+          )}
+          <SourceNote
+            className="mt-4"
+            fuentes={[FUENTES.argentinadatos, FUENTES.cnv, FUENTES.data912]}
+            actualizado={pesosR.ok ? pesosR.asOf : null}
+            estado={pesosR.ok ? pesosR.status : "stale"}
+            metodologia="/metodologia#donde-rinde"
+          />
+        </Seccion>
 
-      {/* La herramienta: lámina tinta, quieta y lista para usar. */}
-      <section id="donde-rinde" aria-labelledby="titulo-rinde" className="inversa lamina lamina-cerrada a-lo-ancho -mt-6 scroll-mt-24 pt-20 pb-14 lg:-mt-10 lg:pt-28 lg:pb-20">
-        <div className="mb-8 grid gap-4 lg:mb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-end lg:gap-16">
-          <h2 id="titulo-rinde" className="text-h1 text-balance">
-            ¿Dónde rinde más tu plata?
-          </h2>
-          <p className="max-w-[46ch] text-bajada">
-            Billeteras, cuentas, fondos, plazos fijos y letras del Tesoro en la misma tasa (TEA) y en pesos que ganás. El orden es por ganancia: ningún acuerdo comercial lo cambia.
-          </p>
-        </div>
-        {opciones.length ? (
-          <Suspense>
-            <DondeRinde opciones={paraComparador(opciones)} />
-          </Suspense>
-        ) : (
-          <ErrorState titulo="No pudimos traer las tasas." detalle="Mostramos el comparador apenas vuelvan las fuentes." />
+        {mercados.ok && (accionesMovidas.suben.length > 0 || accionesMovidas.bajan.length > 0) && (
+          <LimiteError nombre="Lo que más se movió">
+            <Seccion id="movidos" titulo={abierto ? "Lo que más se está moviendo" : "Lo que más se movió en la última rueda"} bajada="Entre lo más operado del día en la Bolsa argentina." href="/mercados" verTodo="Ver todo el mercado">
+              <div className="grid gap-x-14 gap-y-10 lg:grid-cols-2">
+                <Movidos titulo="Acciones argentinas" {...accionesMovidas} />
+                <Movidos titulo="CEDEARs" {...cedearsMovidos} />
+              </div>
+              <SourceNote className="mt-4" fuentes={[FUENTES.data912]} actualizado={mercados.asOf} estado={mercados.status} />
+            </Seccion>
+          </LimiteError>
         )}
-        <SourceNote
-          className="mt-6"
-          fuentes={[FUENTES.argentinadatos, FUENTES.cnv, FUENTES.data912]}
-          actualizado={pesosR.ok ? pesosR.asOf : null}
-          estado={pesosR.ok ? pesosR.status : "stale"}
-          metodologia="/metodologia#donde-rinde"
-        />
-      </section>
 
-      {/* La historia. */}
-      {historia.piezas && (
-        <LimiteError nombre="El problema">
-          <EscenaProblema piezas={historia.piezas} />
-        </LimiteError>
-      )}
-      {historia.tasas && historia.tasas.opciones.length >= 3 && (
-        <LimiteError nombre="La respuesta">
-          <EscenaRespuesta opciones={historia.tasas.opciones} asOf={historia.tasas.asOf} estado={historia.tasas.estado} />
-        </LimiteError>
-      )}
-      {historia.dolar && historia.dolar.proveedores.length >= 3 && (
-        <LimiteError nombre="El dólar">
-          <EscenaDolar proveedores={historia.dolar.proveedores} asOf={historia.dolar.asOf} estado={historia.dolar.estado} />
-        </LimiteError>
-      )}
-      {historia.cartera && (
-        <LimiteError nombre="Tu cartera">
-          <EscenaCartera serie={historia.cartera.serie} inicio={historia.cartera.inicio} vsInflacion={historia.cartera.vsInflacion} vsDolar={historia.cartera.vsDolar} />
-        </LimiteError>
-      )}
-      {historia.alertas && (
-        <LimiteError nombre="Alertas">
-          <EscenaAlertas alertas={historia.alertas} />
-        </LimiteError>
-      )}
-      {historia.macizo && (
-        <LimiteError nombre="Macizo o hueco">
-          <EscenaMacizo {...historia.macizo} />
-        </LimiteError>
-      )}
-      <LimiteError nombre="Empezá">
-        <EscenaCierre />
-      </LimiteError>
+        <div className="grid gap-x-14 gap-y-14 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+          {titulares.length > 0 && (
+            <LimiteError nombre="Noticias">
+              <Seccion id="noticias" titulo="Noticias" href="/noticias" verTodo="Ver todas">
+                <Titulares noticias={titulares} medios={MEDIOS.map((m) => ({ id: m.id, nombre: m.nombre }))} />
+              </Seccion>
+            </LimiteError>
+          )}
+          {eventos.length > 0 && (
+            <LimiteError nombre="Lo que viene">
+              <Seccion id="agenda" titulo="Lo que viene">
+                <LoQueViene eventos={eventos} hoy={hoy} />
+              </Seccion>
+            </LimiteError>
+          )}
+        </div>
+
+        {historia.cartera && (
+          <LimiteError nombre="Tu cartera">
+            <ContraQue serie={historia.cartera.serie} vsInflacion={historia.cartera.vsInflacion} vsDolar={historia.cartera.vsDolar} />
+          </LimiteError>
+        )}
+      </div>
     </div>
   );
 }

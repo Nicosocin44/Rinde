@@ -4,6 +4,16 @@
 
 La idea en una línea: **calma con pulso.** Un fondo sereno y ordenado, donde los números están vivos. Como entrar a una tienda de Apple: nada grita, todo está en su lugar y cada detalle responde al tacto.
 
+> **La pizarra, 22/12/2026 (rama `rediseno-pizarra`, propuesta: vale si se aprueba el Pull Request).** Nico pidió una interfaz "mucho más clara, profesional y de finanzas". La idea sale de la pizarra de una casa de cambio y del tablero de la Bolsa: un tablero verde oscuro que enmarca, y adentro blanco con tablas limpias. Lo que cambia:
+> - **Color:** blanco en vez de crema, verde pizarra en vez de negro, y más verde y rojo donde algo sube o baja (§3).
+> - **Tipografía:** una sola familia, Archivo (Omnibus-Type, Buenos Aires), a la mitad del tamaño anterior (§4).
+> - **Forma:** radios de 6, 10, 12 y 16 px. Sin píldoras, sin láminas de 44 px, sin nada inclinado (§5).
+> - **Cada control tiene su forma:** línea abajo = dónde estoy; segmentado claro = qué filtro; color pleno = qué puedo hacer (§6 y §8).
+> - **Inicio:** el tablero del día reemplaza a la historia por escenas (§10).
+> - **Movimiento:** quedan los que dicen que un número cambió. Se van el relleno que sube, el titular palabra por palabra y el scroll con coreografía (§7).
+>
+> Donde lo de más abajo contradiga a este cuadro o a las tablas "La pizarra", ganan estos.
+>
 > **Rediseño del 17/11/2026 (rama `rediseno`).** Los fundadores sintieron que la primera versión era "muy clásica de IA" y pidieron el nivel de moahu.com.ar, Apple y Whoop. Lo que cambia:
 > - **Tipografía con carácter:** Bricolage Grotesque para títulos y cifras, Instrument Sans para el texto (§4).
 > - **Láminas:** secciones con esquinas de 44 px que alternan papel y tinta.
@@ -116,9 +126,28 @@ Los tokens se definen como CSS variables (`--color-*`) y se exponen en Tailwind 
 
 Los valores ya están verificados con contraste AA (≥ 4,5:1) para texto chico sobre `bg` y `surface`, en ambos modos. Si se ajusta un color, se vuelve a verificar.
 
-### Tokens vigentes desde el rediseño (17/11/2026)
+### La pizarra (22/12/2026): los tokens vigentes
 
-Reemplazan las tablas de arriba, que quedan como referencia histórica.
+| Token | Claro | Oscuro | Pizarra (`.pizarra`, igual en los dos temas) |
+|---|---|---|---|
+| `bg` | `#FFFFFF` | `#0B110E` | `#0C2D22` |
+| `bg-raised` | `#F4F7F5` | `#101814` | `#092419` |
+| `surface` / `surface-2` | `#FFFFFF` / `#EEF3F0` | `#141D18` / `#1C2822` | `#123A2C` / `#184636` |
+| `text` / `text-2` / `text-3` | `#0E1A15` / `#43514A` / `#5C6A63` | `#EEF3F0` / `#A9B6AF` / `#8A9891` | `#F5FAF7` / `#BACDC4` / `#9AB3A7` |
+| `gain` / `loss` | `#08763F` / `#C4222B` | `#3ECF82` / `#FF7175` | `#56DC96` / `#FF8F8F` |
+| `accent` | `#1459B8` | `#82B7F8` | `#FFC93C` |
+| `inverse` (botón principal) | `#0C3327` | `#EEF3F0` | `#F5FAF7` |
+| `mejor` (fila ganadora) | `#FFF6DA` | sol al 11 % | sol al 12 % |
+
+- **Verde y rojo:** suba y baja, y también plata que ganás o perdés. En tablas, la variación lleva fondo al 10 %.
+- **Sol:** lo mejor de hoy (la fila ganadora y su etiqueta), la cinta, la sección activa del menú y un solo botón por pantalla.
+- **Azul:** un link o algo elegido. No compite con suba y baja.
+- **Verde pizarra:** el marco (menú, tablero del Inicio, pie) y el botón principal. Nunca una tarjeta suelta.
+- Todos los pares de texto y fondo dan 4,5:1 o más (medidos el 22/12/2026).
+
+### Tokens del rediseño anterior (17/11/2026)
+
+Quedan como referencia histórica, igual que las tablas de arriba.
 
 | Token | Papel (light) | Tinta (dark) |
 |---|---|---|
@@ -151,6 +180,24 @@ Reemplazan las tablas de arriba, que quedan como referencia histórica.
 ---
 
 ## 4. Tipografía
+
+### La pizarra (22/12/2026): la escala vigente
+
+Una sola familia variable, **Archivo** (Omnibus-Type, Buenos Aires, OFL), para títulos, texto y cifras. Los títulos se distinguen por peso (700) y ancho (105 %), no por otra letra. Tiene cifras tabulares (verificadas: el 1 y el 8 miden lo mismo). Geist Mono sigue para los códigos.
+
+| Estilo | Celular · compu | Peso |
+|---|---|---|
+| Display (la frase del Inicio) | 32 · 52 px | 700 |
+| H1 | 28 · 38 | 700 |
+| H2 | 22 · 28 | 700 |
+| H3 | 18 · 20 | 650 |
+| Cifra héroe | 44 · 56 | 650, tabular |
+| Cifra card | 24 · 30 | 650, tabular |
+| Bajada | 16 · 17, en tinta | 400 |
+
+Siguen las reglas de abajo sobre color de la prosa, etiquetas en minúscula y cifras alineadas a la derecha. Las familias y los tamaños de la tabla que sigue quedan como referencia.
+
+### Escala anterior (17/11/2026)
 
 | Rol | Fuente | Notas |
 |---|---|---|
@@ -190,6 +237,8 @@ Reemplazan las tablas de arriba, que quedan como referencia histórica.
 
 ## 5. Espacio, forma y profundidad
 
+> **La pizarra (22/12/2026):** radios de 6 (chips), 10 (botones, inputs y segmentados), 12 (cards) y 16 (paneles y sheets). Círculo completo solo para puntos, interruptores, barras finas y Rindecito. Entre bloques, 56–80 px. En toda pantalla, el primer dato de la tabla o del gráfico tiene que verse sin scrollear en 1440×900.
+
 - **Grilla:** 12 columnas, máximo 1280 px de contenido (1440 en tablas anchas), gutter de 24 px (16 en mobile), márgenes laterales de 24 / 40 / 64 px según el ancho.
 - **Escala de espacio:** 4, 8, 12, 16, 24, 32, 48, 64, 96, 128. Entre secciones grandes: 96–128 px en desktop.
 - **Radios (la jerarquía se nota en el radio):** píldora completa (botones, chips, controles segmentados y nav), 16 (inputs), 24 (cards), 32 (tarjetas de color y paneles), 44 (láminas: secciones enteras de la home). Nunca mezclar radios dentro de un mismo componente.
@@ -200,6 +249,12 @@ Reemplazan las tablas de arriba, que quedan como referencia histórica.
 ---
 
 ## 6. Navegación y layout
+
+> **La pizarra (22/12/2026):**
+> - **Menú:** barra opaca a todo el ancho (56 · 60 px) en verde pizarra. La sección activa lleva una línea sol de 3 px que se desliza. "Mi cartera" es el botón sol.
+> - **Barra de pulso:** pegada debajo, con MEP, oficial, CCL, blue, riesgo país y mejor tasa.
+> - **Solapas:** fila subrayada de borde a borde, no un segmentado.
+> - **Celular:** barra inferior opaca y pegada al borde. Rindecito vive adentro, a la derecha: antes tapaba precios.
 
 ### Desktop
 - **Barra superior:** una cápsula flotante de 64 px, translúcida, separada 16 px del borde, que toma sombra al scrollear.
@@ -241,6 +296,7 @@ Reemplazan las tablas de arriba, que quedan como referencia histórica.
 Consecuencias concretas:
 - **Cinta de cotizaciones (primera excepción, pedida por los fundadores el 17/11/2026):** gira sola y continua, como una rueda (referencia: la franja de rulo.com.ar). Con `prefers-reduced-motion` queda quieta.
 - **Botón de Rindecito (segunda excepción, pedida por los fundadores el 19/12/2026, "para que se entienda que hay algo ahí"):** cada 3,6 s el punto sol de la "r" late (crece a 1,6 y vuelve) y del círculo sale un anillo fino en `sol` que se agranda a 1,55 y se apaga; después, pausa. Es un latido con pausa, no un brillo que recorre el borde ni algo que flota: el botón en sí no se mueve. Se frena al pasar el mouse y con el foco, y con `prefers-reduced-motion` queda quieto.
+- **Cinta desde La pizarra (22/12/2026):** derecha, fina (40 px) y en sol, al pie del tablero. Pasa lo más operado de la Bolsa, porque los dólares ya están arriba. Se frena al pasar el mouse.
 - **Punto "En vivo":** late **una vez** cuando llega un dato nuevo y después queda quieto (antes latía cada 2 s).
 - **Prohibido:** elementos que flotan, gradientes que giran, brillos que recorren bordes y skeletons con barrido infinito. Los skeletons quedan quietos con opacidad fija.
 - **Herramientas:** todo lo atado al scroll se hace con **GSAP + ScrollTrigger**. Motion queda para las microinteracciones (botones, solapas, sheets, indicadores que se deslizan). **Lenis** (scroll suave) va solo en la home, nunca en tablas ni en la app.
@@ -282,14 +338,14 @@ Consecuencias concretas:
 
 | Componente | Especificación |
 |---|---|
-| **Button** | Píldora en Bricolage semibold, en alturas 40 / 48 / 56. Al pasar el mouse, un relleno sube desde abajo (primario: tinta → sol; sol: sol → tinta; secundario: borde → relleno invertido). Si lleva `flecha`, la flecha dentro de un círculo sale en diagonal y entra una nueva. Al presionar baja a `scale(0.97)` |
-| **SegmentedControl** | Riel en píldora `surface-2` y un "thumb" en píldora `inverse` que se desliza. Teclado: flechas |
+| **Button** | Rectángulo de radio 10, semibold, en alturas 36 / 44 / 48. Primario en verde pizarra, `sol` (uno por pantalla), secundario con borde, fantasma sin fondo. Al pasar el mouse cambia de tono. Con `flecha`, una flecha simple avanza 3 px. Al presionar baja a `scale(0.98)` |
+| **SegmentedControl** | Para filtrar o cambiar la vista sin salir de la pantalla. Riel `surface-2` de radio 10 y un "thumb" claro (`thumb`) que se desliza. Teclado: flechas |
 | **Card** | `surface` + hairline + radio 14 + padding 20/24. Sin sombra. Hover (si es clickeable): borde `border-strong` y press |
 | **Stat** | Label (en minúscula, `text-3`) → cifra → delta + contexto en una línea → sparkline opcional |
 | **Delta** | `+0,25 %` con ▲ en `gain`, `−0,10 %` con ▼ en `loss`. Fondo `gain`/`loss` al 10 % solo en tablas |
 | **NumberTicker** | Ver interacción firma 1. Acepta formato es-AR y `decimal.js` |
 | **Sparkline** | 80×24 px, trazo 1,5, sin ejes, con punto final |
-| **DataTable** | Encabezado pegajoso, label en minúscula `text-3`, filas de 52 px, sin cebra, hover `surface-2`, números a la derecha y tabulares, columnas ordenables (flecha que rota), la fila "mejor" con `accent-soft` y la etiqueta "Mejor". En mobile se convierte en lista |
+| **DataTable** | Encabezado pegajoso, label en minúscula `text-3`, filas de 52 px, sin cebra, encabezado sobre `bg-raised`, hover `surface-2`, números a la derecha y tabulares, columnas ordenables (flecha que rota), la fila "mejor" en `mejor` y la etiqueta "Mejor" en sol. En mobile se convierte en lista |
 | **ProviderMark** | Monograma de 28 px: cuadrado de radio 8, fondo neutro y dos letras en peso 600. Mismo tamaño para todos. Los logos reales llegan después, con permiso y normalizados |
 | **FreshnessBadge** | Punto + "En vivo" / "Demorado 20 min" / "Cierre 16 nov" / "Datos de ejemplo" (este último en `warn`) |
 | **SourceNote** | Desde el 18/11/2026 solo muestra el `EstadoDiscreto`. Las fuentes están en el pie. |
@@ -318,7 +374,7 @@ Consecuencias concretas:
 - **Ejes:** solo el eje Y a la derecha, con 3–4 valores en `text-3` de 11 px. Eje X con 4–6 fechas. Sin título de ejes si el encabezado ya lo dice.
 - **Tooltip:** no es una caja flotante gigante. La información va al encabezado (scrub) y, si hace falta, a un chip chico pegado al punto.
 - **Curvas de rendimiento (LECAPs, bonos):** puntos de 9 px con el **ticker siempre al lado**, sin encimarse (si no entra, se ve al tocar el punto), y la curva ajustada suave (spline o Nelson-Siegel) en `accent`, de 2 px, con degradé debajo. De fondo, los **tramos corto, mediano y largo** con su nombre arriba (solo el del medio sombreado, sin líneas verticales). Arriba del gráfico, la tasa promedio de cada tramo con su cambio en la semana: ▲ y en verde si subió, ▼ y en rojo si bajó, en puntos. Sin la curva de la semana anterior dibujada: el cambio va solo en las cifras (pedido de Nico, 18/12/2026). Los puntos atípicos van huecos y fuera del ajuste. Con dos curvas (Globales y Bonares), cada una lleva su nombre al final; en el celular, solo en la leyenda. **Hover sincronizado** con la tabla de al lado. El punto seleccionado crece y se pinta de `accent`. (Desde el 18/12/2026: antes el ticker solo se veía con hover y no había tramos.)
-- **Comparaciones de rendimiento:** barras horizontales finas (8 px) con radio completo, ordenadas, con el valor al final de la barra. La "mejor" en `accent` y el resto en gris.
+- **Comparaciones de rendimiento:** barras horizontales finas (8 px) con radio completo, ordenadas, con el valor al final de la barra. La "mejor" en `gain` (es plata que ganás) y el resto en gris.
 - **Distribución de cartera:** donut fino (anillo de 14 px) con el total en el centro, o una barra apilada horizontal. Leyenda como lista con porcentajes, no como cuadraditos de color sueltos.
 - **Interés compuesto:** área apilada (aportes en gris, intereses en celeste) con la cifra final grande arriba.
 - **Rendimiento por mes (cartera):** barras verticales desde el cero, en el mismo lugar que el gráfico de valor (selector Línea / Barras en la fila de botones, sin sumar otro bloque). Para arriba en `gain` si el mes ganó, para abajo en `loss` si perdió, con la punta redondeada; el mes en curso, más tenue. El cero es la línea más marcada. Al tocar o pasar el mouse, el mes y su porcentaje van al encabezado y arriba de la barra; sin tocar nada, el encabezado dice cuántos meses dieron positivo. Crecen desde el cero al aparecer y quedan quietas.
@@ -331,7 +387,11 @@ Consecuencias concretas:
 
 > Las cifras son ilustrativas. Siempre salen de los datos.
 
-### Inicio (desktop)
+### Inicio
+
+> **La pizarra (22/12/2026).** De arriba para abajo: el tablero (la frase del día; los siete dólares con compra, venta, variación y 30 días; la mejor tasa de cada tipo en TNA y TEA; riesgo país, Merval, S&P 500 e inflación), la cinta, "¿Dónde rinde más tu plata?", lo que más se movió, noticias con lo que viene, y la cartera contra la inflación. En 1440×900 el tablero y la cinta entran enteros.
+
+### Inicio anterior (desktop)
 
 > Reemplazado el 17/11/2026: la home ahora es la portada ("la foto de hoy" en una frase), la cinta, el comparador y una historia en 8 escenas. La narrativa y la coreografía están en `docs/PROGRESO.md`. El wireframe de abajo queda como referencia histórica.
 ```

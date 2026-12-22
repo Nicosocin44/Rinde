@@ -10,10 +10,14 @@ import type { CotizacionDolar, CurvaLecaps, Macro, OpcionPesos, Pulso } from "..
 export function armarPulso(cotizaciones: CotizacionDolar[] | null, macro: Macro | null, opciones: OpcionPesos[] | null): Pulso {
   const mep = cotizaciones?.find((c) => c.id === "mep");
   const oficial = cotizaciones?.find((c) => c.id === "oficial");
+  const ccl = cotizaciones?.find((c) => c.id === "ccl");
+  const blue = cotizaciones?.find((c) => c.id === "blue");
   const mejor = opciones ? mejoresDelDia(opciones).liquida : null;
   return {
     mep: mep ? { valor: mep.venta, variacion: mep.variacion } : null,
     oficial: oficial ? { valor: oficial.venta, variacion: oficial.variacion } : null,
+    ccl: ccl ? { valor: ccl.venta, variacion: ccl.variacion } : null,
+    blue: blue ? { valor: blue.venta, variacion: blue.variacion } : null,
     riesgoPais: macro?.riesgoPais ? { valor: macro.riesgoPais.valor, variacion: macro.riesgoPais.variacion } : null,
     mejorTasa: mejor ? { tna: mejor.tna, tea: mejor.tea, nombre: mejor.nombre, tipo: mejor.tipo } : null,
     mercadoAbierto: mercadoAbierto(),

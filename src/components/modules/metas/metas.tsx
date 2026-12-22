@@ -153,7 +153,7 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, opciones, altern
   if (metas === null) {
     return (
       <div aria-busy className="flex flex-col gap-6">
-        <Skeleton className="h-12 w-40 rounded-full" />
+        <Skeleton className="h-12 w-40 rounded-(--radius-control)" />
         {[0, 1].map((i) => (
           <div key={i} className="flex flex-col gap-4 border-t border-border py-8">
             <Skeleton className="h-7 w-48" />
@@ -224,7 +224,7 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, opciones, altern
             <h2 id="titulo-ejemplo" className="text-label">
               Así se ve una meta
             </h2>
-            <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-micro text-text-2">Datos de ejemplo</span>
+            <span className="rounded-(--radius-chip) bg-surface-2 px-2.5 py-0.5 text-micro text-text-2">Datos de ejemplo</span>
             <span className="text-micro text-text-3">Los montos son inventados; las tasas, la inflación y el dólar son los de hoy.</span>
           </div>
           <ul>

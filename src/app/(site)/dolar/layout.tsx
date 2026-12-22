@@ -16,7 +16,7 @@ export default function DolarLayout({ children }: { children: React.ReactNode })
           { href: "/dolar/conversor", label: "Conversor" },
         ]}
       />
-      <div className="pt-8 lg:pt-12">{children}</div>
+      <div className="pt-6 lg:pt-8">{children}</div>
       <RefrescoEnVivo fueraDeHorario={60} />
     </>
   );

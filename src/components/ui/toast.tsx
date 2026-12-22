@@ -26,7 +26,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(146px+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-4 lg:inset-x-auto lg:right-6 lg:bottom-[92px] lg:items-end"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-4 lg:inset-x-auto lg:right-6 lg:bottom-[92px] lg:items-end"
       >
         <AnimatePresence initial={false}>
           {toasts.map((t) => (
@@ -37,7 +37,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, transition: { duration: 0.16 } }}
               transition={{ type: "spring", stiffness: 420, damping: 36 }}
-              className="pointer-events-auto flex max-w-[min(440px,100%)] items-center gap-4 rounded-full bg-inverse py-2.5 pr-2.5 pl-4 text-chico font-medium text-on-inverse shadow-(--shadow-overlay)"
+              className="pointer-events-auto flex max-w-[min(440px,100%)] items-center gap-4 rounded-(--radius-control) bg-inverse py-2.5 pr-2.5 pl-4 text-chico font-medium text-on-inverse shadow-(--shadow-overlay)"
             >
               <span className="truncate">{t.texto}</span>
               {t.accion ? (
@@ -47,7 +47,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                     t.accion?.onClick();
                     setToasts((x) => x.filter((y) => y.id !== t.id));
                   }}
-                  className="shrink-0 rounded-full px-2.5 py-1 font-semibold opacity-80 hover:opacity-100"
+                  className="shrink-0 rounded-(--radius-chip) px-2.5 py-1 font-semibold opacity-80 hover:opacity-100"
                 >
                   {t.accion.etiqueta}
                 </button>

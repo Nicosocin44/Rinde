@@ -114,7 +114,7 @@ function BorrarCuenta({ email, alCancelar, alBorrar }: { email: string; alCancel
           type="button"
           onClick={borrar}
           disabled={borrando}
-          className="inline-flex h-11 items-center rounded-full border border-loss px-5 text-[15px] font-medium text-loss transition-colors hover:bg-loss/10 disabled:opacity-60"
+          className="inline-flex h-11 items-center rounded-(--radius-control) border border-loss px-5 text-[15px] font-medium text-loss transition-colors hover:bg-loss/10 disabled:opacity-60"
           data-testid="confirmar-borrar-cuenta"
         >
           {borrando ? "Borrando…" : "Borrar mi cuenta"}

@@ -22,7 +22,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <ShellProvider>
       <ToastProvider>
-        <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-full focus:bg-inverse focus:px-4 focus:py-2 focus:text-on-inverse">
+        <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-(--radius-control) focus:bg-inverse focus:px-4 focus:py-2 focus:text-on-inverse">
           Saltar al contenido
         </a>
         <Suspense>

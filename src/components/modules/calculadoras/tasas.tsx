@@ -59,7 +59,7 @@ export function ConversorTasas() {
                 <p className="text-[17px] font-semibold">{f.t.toUpperCase()}</p>
                 <p className="text-chico text-text-2">{EXPLICACION[f.t]}</p>
               </div>
-              <p className={cn("tabular text-[40px] leading-none font-medium tracking-[-0.03em]", f.t === tipo && "text-text-3")}>{porcentaje(f.v, 2)}</p>
+              <p className={cn("tabular text-[36px] leading-none font-semibold tracking-[-0.02em]", f.t === tipo && "text-text-3")}>{porcentaje(f.v, 2)}</p>
             </li>
           ))}
         </ul>

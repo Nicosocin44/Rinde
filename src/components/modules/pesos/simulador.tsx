@@ -150,7 +150,7 @@ export function Simulador({ opciones, deApps = [], inflacionRem }: { opciones: O
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-chico text-text-3">
                     {f.titulo}
-                    {f.elegida && <span className="rounded-full border border-accent px-2 text-micro font-medium text-accent">Elegida</span>}
+                    {f.elegida && <span className="rounded-(--radius-chip) border border-accent px-2 text-micro font-medium text-accent">Elegida</span>}
                   </p>
                   <p className="truncate text-[15px] font-medium">
                     {f.o.nombre}

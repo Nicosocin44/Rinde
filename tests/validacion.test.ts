@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { normalizarCuentas, normalizarFondos, normalizarLecaps } from "@/lib/data/servicios/pesos";
 import { combinarCotizaciones, normalizarRanking, oficialDeComparaDolar } from "@/lib/data/servicios/dolar";
 import { ajusteNelsonSiegel } from "@/lib/data/validacion";
+import { mejorDeCadaTipo, mejoresDelDia } from "@/lib/rankings/pesos";
 
 /** 11. Validación: una LECAP vencida y un FCI duplicado quedan excluidos con su motivo. */
 
@@ -129,6 +130,60 @@ describe("11. validación de sanidad", () => {
     const belo = opciones.find((o) => o.proveedorId === "belo")!;
     expect(belo.tope).toBeNull();
     expect(belo.tea).toBeCloseTo(0.20917, 4);
+  });
+
+  // Salvo donde se aclara, son textos reales de ArgentinaDatos del 22/12/2026. La fuente los reescribe seguido (ese
+  // día cambió los de Ualá y Banco Nación en tres horas): por eso hay más de una redacción.
+  describe("cuentas: un tramo de saldo no tapa una condición real", () => {
+    const cuenta = (fondo: string, condicionesCorto: string) =>
+      normalizarCuentas([{ fondo, tna: 0.2, tope: 1_000_000, fecha: "2026-12-22", condicionesCorto }], "2026-12-22").opciones[0]!;
+
+    it.each([
+      ["BRUBANK CUENTA MAX SELECCIONADA", "Cuenta Max, solo cartera seleccionada hasta $2.000.000"],
+      // Redacciones posibles, no vistas en la fuente.
+      ["BRUBANK CUENTA MAX SELECCIONADA", "Cartera seleccionada por el banco, hasta $2.000.000"],
+      ["BNA", "Para clientes con sueldo acreditado, hasta $2.000.000"],
+    ])("%s, «%s»: es especial y muestra su condición", (fondo, texto) => {
+      const o = cuenta(fondo, texto);
+      expect(o.condicionEspecial).toBe(true);
+      expect(o.condicion).toBe(texto);
+    });
+
+    it.each([
+      ["BRUBANK CUENTA MAX", "Cuenta Max hasta $1.000.000"],
+      ["BICA CUENTA POSITIVA 4", "de $1 hasta $750.000"],
+      ["BICA CUENTA POSITIVA 2", "de $2.250.001 hasta $20.000.000"],
+    ])("%s, «%s»: es un tramo común, comparable", (fondo, texto) => {
+      const o = cuenta(fondo, texto);
+      expect(o.condicionEspecial).toBe(false);
+      expect(o.condicion).toBeUndefined();
+      expect(o.detalle).toBe(texto);
+    });
+
+    it.each([
+      ["UALA", "Mantener entre $10.000 y $1.000.000."],
+      ["UALA", "Rinde 19% TNA por saldo entre $10.000 y $1.000.000."],
+      ["CARREFOUR BANCO", "Permite ingresar $ 4.876.800 / mes"],
+    ])("%s, «%s»: no es especial y la aclaración se sigue viendo", (fondo, texto) => {
+      const o = cuenta(fondo, texto);
+      expect(o.condicionEspecial).toBe(false);
+      expect(o.condicion).toBe(texto);
+    });
+
+    it("la mejor tasa sin plazo no puede ser la de una cartera seleccionada", () => {
+      const fila = { fecha: "2026-12-22" };
+      const { opciones } = normalizarCuentas(
+        [
+          { ...fila, fondo: "BRUBANK CUENTA MAX", tna: 0.19, tope: 1_000_000, condicionesCorto: "Cuenta Max hasta $1.000.000" },
+          { ...fila, fondo: "BRUBANK CUENTA MAX SELECCIONADA", tna: 0.22, tope: 2_000_000, condicionesCorto: "Cuenta Max, solo cartera seleccionada hasta $2.000.000" },
+          { ...fila, fondo: "NARANJA X", tna: 0.2, tope: 1_000_000, condicionesCorto: "" },
+        ],
+        "2026-12-22",
+      );
+      expect(opciones).toHaveLength(3);
+      expect(mejoresDelDia(opciones).liquida?.id).toBe("cuenta:naranja-x");
+      expect(mejorDeCadaTipo(opciones).map((o) => o.id)).not.toContain("cuenta:brubank-cuenta-max-seleccionada");
+    });
   });
 
   it("dólar: excluye cotizaciones viejas, en cero y atípicas; los P2P van aparte", () => {

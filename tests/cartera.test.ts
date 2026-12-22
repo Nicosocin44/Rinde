@@ -1,3 +1,4 @@
+import { carteraDemo } from "@data/samples/cartera-demo";
 import { describe, expect, it } from "vitest";
 import {
   derivarPosiciones,
@@ -125,5 +126,19 @@ describe("9. cartera multi-moneda", () => {
       totalArs(valuarPosiciones(derivarPosiciones(movs, mapa, fecha), mapa, { mep: 1, precios: new Map() }, fecha)).toNumber();
     expect(valor("2026-01-16")).toBeCloseTo(1_000_000 + (1_000_000 * 0.24 * 15) / 365, 6);
     expect(valor("2026-03-01")).toBeCloseTo(1_019_726.0274, 3);
+  });
+});
+
+describe("cartera de ejemplo", () => {
+  it("el plazo fijo se renueva cada 30 días: nunca aparece vencido", () => {
+    for (const [hoy, inicio, vencimiento] of [
+      ["2026-11-19", "2026-10-21", "2026-11-20"],
+      ["2026-11-20", "2026-11-20", "2026-12-20"],
+      ["2027-03-01", "2027-02-18", "2027-03-20"],
+    ] as const) {
+      const demo = carteraDemo(hoy);
+      expect(demo.activos.find((a) => a.tipo === "plazo_fijo")).toMatchObject({ inicio, vencimiento });
+      expect(demo.movimientos.find((m) => m.id === "d13")!.fecha).toBe(inicio);
+    }
   });
 });

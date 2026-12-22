@@ -117,6 +117,11 @@ const secciones: Seccion[] = [
                 las borra dentro de los 30 días y no las usa para entrenar sus modelos. Nosotros no las guardamos: solo te mostramos lo que se leyó, y se suma a tu cartera únicamente lo que confirmes. Guardamos cuántas
                 capturas se leyeron cada día, para el límite diario. Si querés, recortá tu nombre o tu número de cuenta antes de subirlas.
               </p>
+              <p>
+                <strong>Los mails de Rinde Pro usan la cartera guardada en tu cuenta:</strong> el informe de los domingos, para decirte cómo te fue, y los avisos de tu cartera, para contarte qué vence y qué plata podría
+                rendir más. Nuestro servidor hace la cuenta y el mail sale por Resend, nuestro proveedor de mails. Guardamos qué aviso te mandamos y cuándo, para no repetirlo. Los apagás cuando quieras: desde el
+                link de cada mail y, los avisos de la cartera, también en Alertas.
+              </p>
             </>
           ),
         },

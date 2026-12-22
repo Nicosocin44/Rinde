@@ -99,6 +99,10 @@ p { margin: 0; }
 .sin-cartera { background: var(--papel); border-radius: 3.5mm; padding: 5mm 6mm; display: flex; flex-direction: column; gap: 2mm; }
 .sin-cartera p { font-size: 10.5pt; line-height: 1.5; color: var(--texto-2); }
 .sin-cartera b { color: var(--tinta); }
+.ideas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4mm; }
+.ideas div { border: 1px solid var(--borde); border-radius: 3.5mm; padding: 3.8mm 4.2mm; }
+.ideas b { display: block; font: 700 10.5pt/1.25 var(--display); letter-spacing: -0.01em; margin-bottom: 1.2mm; }
+.ideas p { font-size: 8.8pt; line-height: 1.42; color: var(--texto-2); }
 table { width: 100%; border-collapse: collapse; font-size: 9pt; }
 th { text-align: left; font: 600 7pt/1.2 var(--cuerpo); letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-3); padding: 0 2mm 1.6mm; border-bottom: 1.5px solid var(--tinta); }
 td { padding: 2.2mm 2mm; border-bottom: 1px solid var(--borde); font-variant-numeric: tabular-nums; }
@@ -246,14 +250,16 @@ function paginaCartera(c: ContenidoInforme, cartera: CarteraInforme): string {
       <table><thead><tr><th>Activo</th><th class="der">Valor</th><th class="der">Semana</th></tr></thead><tbody>${filas}</tbody></table>
       ${cartera.proximos ? `<p class="nota" style="margin-top:2mm">${esc(cartera.proximos)}</p>` : ""}
     </div>
-  </div>`;
+  </div>
+  ${cartera.ideas.length ? `<div class="ideas">${cartera.ideas.map((i) => `<div><b>${esc(i.titulo)}</b><p>${esc(i.cuenta)}</p></div>`).join("")}</div>` : ""}`;
   } else {
     bloque = `<h2>Tu cartera, desde el próximo informe</h2>
   <div class="sin-cartera">
     <p>Cargá tu cartera en <b>donderinde.com.ar/cartera</b> con tu cuenta de Rinde. El domingo que viene vas a ver acá cuánto ganó o perdió en la semana, activo por activo, y cómo le fue contra el dólar MEP, el plazo fijo y la inflación.</p>
   </div>`;
   }
-  const maximo = cartera ? 7 : 11;
+  // Con ideas hay menos lugar: la página es de alto fijo.
+  const maximo = !cartera ? 11 : cartera.ideas.length ? 4 : 7;
   const agenda = c.agenda.slice(0, maximo).map(filaAgenda).join("");
   return `<section class="pagina">
   ${cabecera("Tu cartera", "sol")}

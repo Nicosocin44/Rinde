@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CARTERA_DEMO } from "@data/samples/cartera-demo";
+import { carteraDemo } from "@data/samples/cartera-demo";
 import { hoyAR } from "@/lib/calculos/fechas";
 import type { Activo, Movimiento } from "@/lib/calculos/cartera";
 import { aSubir } from "@/lib/cartera/fusion";
@@ -26,7 +26,7 @@ async function leerLocal(): Promise<Lectura> {
   } catch {
     // sigue a la demo
   }
-  return { datos: CARTERA_DEMO, estado: "demo", subidos: 0 };
+  return { datos: carteraDemo(hoyAR()), estado: "demo", subidos: 0 };
 }
 
 /**

@@ -1,9 +1,11 @@
 "use client";
 
 import { Download, Plus, Upload } from "lucide-react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { TARIFARIOS_BROKERS } from "@data/ar/comisiones-brokers";
+import { PRO_ACTIVO } from "@/config/pro";
 import { pais } from "@/config/countries/ar";
 import { BarrasRendimiento } from "@/components/charts/barras-rendimiento";
 import { PriceChart } from "@/components/charts/price-chart";
@@ -18,7 +20,8 @@ import { movimientosACsv } from "@/lib/cartera/repositorio";
 import { rendimientoMensualCartera } from "@/lib/cartera/valuacion";
 import { cobros, comisionesPagadas } from "@/lib/cartera/resumenes";
 import type { PosicionValuada } from "@/lib/calculos";
-import { generarIdeas } from "@/lib/insights/reglas";
+import { ideasDeCartera } from "@/lib/insights/cartera";
+import { abrirPro, tieneProGuardado } from "@/lib/pro/cliente";
 import { dinero, fechaCorta, MASCARA, numero } from "@/lib/format";
 import { CuentaCartera } from "./cuenta";
 import { ImportarCartera } from "./importar";
@@ -31,6 +34,24 @@ import { useCartera } from "./use-cartera";
 type Grafico = "linea" | "barras";
 
 const MOV: Record<string, string> = { compra: "Compra", venta: "Venta", deposito: "Depósito", retiro: "Retiro", cupon: "Cupón", dividendo: "Dividendo", interes: "Interés" };
+
+/** Debajo de las ideas: con Pro, dónde se apagan los avisos por mail; sin Pro, que existen. */
+function IdeasPorMail({ recibe }: { recibe: boolean }) {
+  return (
+    <p className="text-chico text-text-2" data-testid="ideas-por-mail">
+      {recibe ? "Lo que vence y la plata quieta también te lo avisamos por mail. " : "Con Rinde Pro te avisamos por mail lo que vence y la plata que podría rendir más. "}
+      {recibe ? (
+        <Link href="/alertas" className="font-medium text-accent hover:underline">
+          Cambiarlo
+        </Link>
+      ) : (
+        <button type="button" onClick={abrirPro} className="font-medium text-accent hover:underline">
+          Ver Rinde Pro
+        </button>
+      )}
+    </p>
+  );
+}
 
 export function CarteraVista() {
   const params = useSearchParams();
@@ -51,23 +72,13 @@ export function CarteraVista() {
     if (subidos) toast(subidos.cantidad === 1 ? "Sumamos a tu cuenta el movimiento que tenías en este navegador" : `Sumamos a tu cuenta los ${subidos.cantidad} movimientos que tenías en este navegador`);
   }, [subidos, toast]);
 
-  const ideas = useMemo(() => {
-    if (!analisis || !precios) return [];
-    const meses = analisis.inicio ? Math.round((Date.parse(analisis.hoy) - Date.parse(analisis.inicio)) / (30.44 * 86_400_000)) : 0;
-    return generarIdeas({
-      posiciones: analisis.posiciones,
-      total: analisis.totalArs,
-      hoy: analisis.hoy,
-      feriados: new Set(pais.feriadosRespaldo),
-      mejorLiquida: precios.mejores.liquida,
-      mejorPlazoFijo30: precios.mejores.a30?.tipo === "plazo_fijo" ? precios.mejores.a30 : null,
-      lecaps: precios.mejores.lecaps,
-      rendimientoArs: analisis.rendimiento.ars?.twr?.toNumber() ?? null,
-      inflacionPeriodo: analisis.benchmarks.ipc,
-      mesesPeriodo: meses,
-      objetivoPesos: datos?.ajustes?.objetivoPesos ? datos.ajustes.objetivoPesos / 100 : null,
-    });
-  }, [analisis, precios, datos]);
+  const ideas = useMemo(
+    () =>
+      analisis && precios && datos
+        ? ideasDeCartera({ activos: datos.activos, movimientos: datos.movimientos, analisis, precios, feriados: new Set(pais.feriadosRespaldo), objetivoPesos: datos.ajustes?.objetivoPesos })
+        : [],
+    [analisis, precios, datos],
+  );
 
   // El rendimiento de cada mes: valúa la cartera en cada fin de mes, así que se calcula recién al abrir las barras.
   const mensual = useMemo(
@@ -287,7 +298,7 @@ export function CarteraVista() {
       </section>
 
       <Comparacion a={analisis} />
-      <Ideas ideas={ideas} />
+      <Ideas ideas={ideas} pie={PRO_ACTIVO ? <IdeasPorMail recibe={conCuenta && tieneProGuardado()} /> : undefined} />
       {/*
         Dos columnas en la compu (izquierda: distribución, comisiones y cobros; derecha: posiciones) y abajo, a todo el
         ancho, las noticias. En el celular, una sola: las columnas se disuelven (`contents`) y `order` pone las posiciones

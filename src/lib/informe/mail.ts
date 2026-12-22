@@ -1,7 +1,8 @@
 import { site } from "@/config/site";
+import { delta, pesos } from "@/lib/format";
 import { diaCorto, finDeSemana, hora, rangoSemana } from "./fechas";
 import { esc } from "./plantilla";
-import type { ContenidoInforme } from "./tipos";
+import type { CarteraInforme, ContenidoInforme } from "./tipos";
 
 /**
  * El mail del informe semanal Pro: lo principal de la semana y el PDF adjunto. Tablas y estilos en línea, como piden
@@ -20,7 +21,29 @@ export function sitioPublico(): string {
   return url.startsWith("https://") ? url.replace(/\/$/, "") : "https://www.donderinde.com.ar";
 }
 
-export function mailInforme(c: ContenidoInforme, urlBaja: string): Mail {
+/** "Tu cartera esta semana": cuánto vale, cuánto se movió y qué hay para hacer. Vacío si no tiene cartera en su cuenta. */
+function bloqueCartera(cartera: CarteraInforme): string {
+  if (!cartera) return "";
+  const ideas = cartera.ideas
+    .map(
+      (i) => `<div style="padding-top:14px;">
+      <div style="font-weight:600;font-size:15px;line-height:1.35;">${esc(i.titulo)}</div>
+      <div style="font-size:14px;line-height:1.5;color:#4d4c48;padding-top:3px;">${esc(i.cuenta)}</div>
+    </div>`,
+    )
+    .join("");
+  const tono = cartera.variacion > 0 ? COLOR.gana : cartera.variacion < 0 ? COLOR.pierde : COLOR.neutro;
+  return `<tr><td class="pad" style="padding:22px 32px 6px;">
+    <div style="font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#66655f;padding-bottom:8px;">Tu cartera esta semana</div>
+    <div style="border-top:2px solid #111110;padding-top:12px;">
+      <span style="${DISPLAY}font-weight:800;font-size:26px;line-height:1.1;letter-spacing:-0.8px;">${esc(pesos(cartera.total, 0))}</span>
+      <span style="font-weight:600;font-size:15px;color:${tono};white-space:nowrap;padding-left:8px;">${esc(delta(cartera.variacion, 1))}</span>
+    </div>${ideas}
+    <div style="padding-top:12px;font-size:13px;"><a href="${sitioPublico()}/cartera" style="color:#1766c2;text-decoration:none;">Ver mi cartera →</a></div>
+  </td></tr>`;
+}
+
+export function mailInforme(c: ContenidoInforme, urlBaja: string, cartera: CarteraInforme = null): Mail {
   const r = c.redaccion;
   const rango = rangoSemana(c.lunes, finDeSemana(c.lunes, c.ultimo)).replace(/ de \d{4}$/, "");
   const numeros = c.cifras.filter((x) => ["mep", "oficial", "blue", "riesgo", "merval"].includes(x.id));
@@ -90,6 +113,7 @@ export function mailInforme(c: ContenidoInforme, urlBaja: string): Mail {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:2px solid #111110;font-size:15px;">${filasNumeros}</table>
     <div style="font-size:12px;color:#66655f;padding-top:8px;">${esc(c.notaCifras)}</div>
   </td></tr>
+  ${bloqueCartera(cartera)}
   ${
     noticias
       ? `<tr><td class="pad" style="padding:22px 32px 4px;">
@@ -130,6 +154,7 @@ export function mailInforme(c: ContenidoInforme, urlBaja: string): Mail {
     "",
     ...numeros.map((x) => `${x.nombre}: ${x.valor}${x.detalle ? ` (${x.detalle})` : ""}`),
     "",
+    ...(cartera ? [`Tu cartera esta semana: ${pesos(cartera.total, 0)} (${delta(cartera.variacion, 1)})`, ...cartera.ideas.flatMap((i) => [i.titulo, i.cuenta]), ""] : []),
     ...r.noticias.slice(0, 3).flatMap((n) => [n.titulo, n.resumen, n.fuentes[0] ? `Leer en ${n.fuentes[0].medio}: ${n.fuentes[0].url}` : "", ""]),
     "El informe completo va adjunto en PDF.",
     "",

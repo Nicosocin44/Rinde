@@ -1,4 +1,5 @@
 import { precioCuenta, type Activo, type Movimiento } from "@/lib/calculos/cartera";
+import { diasEntre, sumarDias } from "@/lib/calculos/fechas";
 
 /**
  * CARTERA DE EJEMPLO. Se muestra siempre rotulada como "Datos de ejemplo".
@@ -42,4 +43,17 @@ const movimientos: Movimiento[] = [
   { id: "d13", activoId: "plazo_fijo:bna-1021", fecha: "2026-10-21", tipo: "deposito", cantidad: "2000000", precio: "1" },
 ];
 
-export const CARTERA_DEMO = { version: 1 as const, activos, movimientos, ajustes: { id: "ajustes" as const, objetivoPesos: 50 } };
+/**
+ * La cartera de ejemplo a una fecha. El plazo fijo se renueva solo cada 30 días: con la fecha fija, al mes el ejemplo
+ * mostraba un plazo fijo vencido.
+ */
+export function carteraDemo(hoy: string) {
+  const pf = "plazo_fijo:bna-1021";
+  const inicio = sumarDias("2026-10-21", Math.floor(Math.max(0, diasEntre("2026-10-21", hoy)) / 30) * 30);
+  return {
+    version: 1 as const,
+    activos: activos.map((a) => (a.id === pf ? { ...a, inicio, vencimiento: sumarDias(inicio, 30) } : a)),
+    movimientos: movimientos.map((m) => (m.activoId === pf ? { ...m, fecha: inicio } : m)),
+    ajustes: { id: "ajustes" as const, objetivoPesos: 50 },
+  };
+}

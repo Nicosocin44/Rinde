@@ -256,7 +256,7 @@ describe("PDF y mail", () => {
     expect(html).toContain("$ 19.849");
   });
   it("con cartera muestra el total y las comparaciones", () => {
-    const html = htmlInforme(contenido(), { total: 12_480_000, variacion: 0.015, contraMep: 0.014, contraPlazoFijo: null, contraInflacion: 0.01, filas: [{ nombre: "GGAL", valor: 3_120_000, variacion: null }], proximos: "Vence: LECAP S30E7 el 30/1." }, fuentes);
+    const html = htmlInforme(contenido(), { total: 12_480_000, variacion: 0.015, contraMep: 0.014, contraPlazoFijo: null, contraInflacion: 0.01, filas: [{ nombre: "GGAL", valor: 3_120_000, variacion: null }], proximos: "Vence: LECAP S30E7 el 30/1.", ideas: [] }, fuentes);
     expect(html).toContain("Tu cartera esta semana");
     expect(html).toContain("$ 12.480.000");
     expect(html).toContain("Contra el dólar MEP");
@@ -276,6 +276,28 @@ describe("PDF y mail", () => {
     expect(m.html).toContain("El informe completo va adjunto");
     expect(m.html).not.toMatch(/recomendaci[oó]n de inversi[oó]n/i);
     expect(m.texto).toContain("Dejar de recibir el informe: https://www.donderinde.com.ar/mail/baja?t=abc");
+  });
+});
+
+describe("tu cartera en el informe", () => {
+  const ideas = [{ titulo: "Tus $ 500.000 en Broker <X> podrían rendir más", cuenta: "Hoy no rinden nada.", enlace: { etiqueta: "Ver", href: "/pesos/billeteras" } }];
+  const cartera = { total: 12_480_000, variacion: -0.015, contraMep: null, contraPlazoFijo: null, contraInflacion: null, filas: [{ nombre: "GGAL", valor: 3_120_000, variacion: null }], proximos: null, ideas };
+
+  it("el mail muestra el total, la semana y las ideas; sin cartera, no aparece el bloque", () => {
+    const con = mailInforme(contenido(), "https://x.com/baja", cartera);
+    expect(con.html).toContain("Tu cartera esta semana");
+    expect(con.html).toMatch(/\$\s12\.480\.000/);
+    expect(con.html).toContain("Broker &lt;X&gt;");
+    expect(con.texto).toContain("Tu cartera esta semana: $ 12.480.000");
+    expect(con.asunto).not.toContain("12.480.000");
+    expect(mailInforme(contenido(), "https://x.com/baja").html).not.toContain("Tu cartera esta semana");
+  });
+
+  it("el PDF suma las ideas y le deja lugar: menos eventos", () => {
+    const agenda = Array.from({ length: 10 }, (_, i) => ({ fecha: "2026-12-22", hora: "16:00", pais: "AR" as const, titulo: `Evento ${i}`, detalle: "" }));
+    const html = htmlInforme(contenido({ agenda }), cartera, { display: "AA", cuerpo: "BB", mono: "CC" });
+    expect(html).toContain("Broker &lt;X&gt;");
+    expect(html.match(/Evento \d/g)).toHaveLength(4);
   });
 });
 

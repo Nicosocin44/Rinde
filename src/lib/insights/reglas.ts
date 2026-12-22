@@ -1,7 +1,7 @@
-import { diferenciaMensual, habilesEntre, teaCapitalizacionDiaria } from "@/lib/calculos";
-import type { PosicionValuada } from "@/lib/calculos";
+import { diasEntre, diferenciaMensual, habilesEntre, teaCapitalizacionDiaria, VENTANA_COBROS_DIAS } from "@/lib/calculos";
+import type { PosicionValuada, SinReinvertir } from "@/lib/calculos";
 import type { OpcionPesos } from "@/lib/data/types";
-import { diaCercano, pesos, porcentaje, puntos } from "@/lib/format";
+import { diaCercano, fechaCorta, pesos, porcentaje, puntos } from "@/lib/format";
 
 /**
  * Motor de ideas: "¿dónde rendiría más mi plata?". Reglas deterministas, testeadas y explicables
@@ -11,7 +11,7 @@ import { diaCercano, pesos, porcentaje, puntos } from "@/lib/format";
 
 export type Idea = {
   id: string;
-  regla: "liquidez" | "vencimiento" | "curva" | "perdida_real" | "concentracion" | "moneda";
+  regla: "liquidez" | "vencimiento" | "vencido" | "sin_reinvertir" | "curva" | "perdida_real" | "concentracion" | "moneda";
   titulo: string;
   /** La cuenta, en una o dos líneas. */
   cuenta: string;
@@ -36,26 +36,57 @@ export type EntradaIdeas = {
   mesesPeriodo: number;
   /** Objetivo de pesos en la cartera (0 a 1), si la persona lo fijó. */
   objetivoPesos: number | null;
+  /** Lo cobrado por ventas, dividendos y cupones que todavía no se volvió a invertir. */
+  sinReinvertir?: SinReinvertir | null;
 };
+
+/** Menos que esto por mes no vale el aviso. */
+const EXTRA_MINIMO = 500;
+/** Un plazo fijo o una letra que venció hace más que esto ya no se recuerda. */
+const VENCIDO_MAXIMO_DIAS = 60;
 
 export function generarIdeas(e: EntradaIdeas): Idea[] {
   const ideas: Idea[] = [];
 
-  // 1. Liquidez mejorable: saldo en billetera o cuenta con TNA ≥ 2 pp por debajo de la mejor con liquidez inmediata.
+  /** Cuánto más por mes daría `monto` en la mejor opción sin plazo (hasta su tope), contra lo que rinde hoy. */
+  const extraMensual = (monto: number, teaActual: number, mejor: OpcionPesos) => diferenciaMensual(Math.min(monto, mejor.tope ?? Infinity), teaActual, mejor.tea).toNumber();
+
+  // 1. Liquidez mejorable: saldo en billetera o cuenta con TNA ≥ 2 pp por debajo de la mejor con liquidez inmediata, o
+  //    sin tasa (el efectivo de la cuenta del broker, por ejemplo).
   if (e.mejorLiquida) {
+    const mejor = e.mejorLiquida;
     for (const p of e.posiciones) {
-      if (p.activo.tipo !== "billetera" || !p.activo.tna) continue;
-      const brecha = e.mejorLiquida.tna - p.activo.tna;
-      if (brecha < 0.02) continue;
+      if (p.activo.tipo !== "billetera" || p.activo.moneda !== "ARS") continue;
+      // La plata ya está en la mejor: la diferencia sería contra la tasa vieja que cargó la persona.
+      if (p.activo.proveedorId && p.activo.proveedorId === mejor.proveedorId) continue;
+      const tna = p.activo.tna ?? 0;
+      if (mejor.tna - tna < 0.02) continue;
       const monto = p.valorArs.toNumber();
-      const teaActual = teaCapitalizacionDiaria(p.activo.tna).toNumber();
-      const extra = diferenciaMensual(Math.min(monto, e.mejorLiquida.tope ?? Infinity), teaActual, e.mejorLiquida.tea).toNumber();
-      if (extra < 500) continue;
+      const extra = extraMensual(monto, tna ? teaCapitalizacionDiaria(tna).toNumber() : 0, mejor);
+      if (extra < EXTRA_MINIMO) continue;
+      const hoy = tna ? `Rinden ${porcentaje(tna, 1)} TNA; en` : p.activo.tna === undefined ? "Los cargaste sin una tasa. Si hoy no rinden nada, en" : "Hoy no rinden nada; en";
       ideas.push({
         id: `liquidez-${p.activoId}`,
         regla: "liquidez",
         titulo: `Tus ${pesos(monto)} en ${p.activo.nombre} podrían rendir más`,
-        cuenta: `Rinden ${porcentaje(p.activo.tna, 1)} TNA; en ${e.mejorLiquida.nombre} rendirían ${porcentaje(e.mejorLiquida.tna, 1)}, también disponibles al instante: son ≈ ${pesos(extra, 0)} más por mes.`,
+        cuenta: `${hoy} ${mejor.nombre} rendirían ${porcentaje(mejor.tna, 1)}${tna ? "" : " TNA"}, también disponibles al instante: son ≈\u00a0${pesos(extra, 0)} más por mes.`,
+        impactoMensual: extra,
+        enlace: { etiqueta: "Ver todas las opciones", href: "/pesos/billeteras" },
+      });
+    }
+  }
+
+  // 1 bis. Cobros sin reinvertir: ventas, dividendos y cupones en pesos que no se usaron en otra compra. Los cobros en
+  //        dólares no se comparan con una tasa en pesos.
+  if (e.mejorLiquida && e.sinReinvertir) {
+    const monto = e.sinReinvertir.ars.toNumber();
+    const extra = extraMensual(monto, 0, e.mejorLiquida);
+    if (extra >= EXTRA_MINIMO) {
+      ideas.push({
+        id: "sin-reinvertir",
+        regla: "sin_reinvertir",
+        titulo: `Cobraste ${pesos(monto, 0)} y no cargaste en qué los pusiste`,
+        cuenta: `Son ventas, dividendos y cupones de los últimos ${VENTANA_COBROS_DIAS} días, menos lo que compraste después. Si siguen quietos, en ${e.mejorLiquida.nombre} rendirían ${porcentaje(e.mejorLiquida.tna, 1)} TNA, disponibles al instante: son ≈\u00a0${pesos(extra, 0)} por mes.`,
         impactoMensual: extra,
         enlace: { etiqueta: "Ver todas las opciones", href: "/pesos/billeteras" },
       });
@@ -77,6 +108,23 @@ export function generarIdeas(e: EntradaIdeas): Idea[] {
         ? `Cobrás ${pesos(p.valorArs.toNumber())}. Hoy la mejor tasa a 30 días es ${porcentaje(mejor.tna, 1)} TNA en ${mejor.nombre}${p.activo.tna ? ` (la tuya era ${porcentaje(p.activo.tna, 1)})` : ""}.`
         : `Cobrás ${pesos(p.valorArs.toNumber())}.`,
       enlace: { etiqueta: "Comparar tasas a 30 días", href: "/pesos/plazo-fijo" },
+    });
+  }
+
+  // 2 bis. Ya venció y sigue cargado: la plata está quieta, o la cartera quedó desactualizada.
+  for (const p of e.posiciones) {
+    const v = p.activo.vencimiento;
+    if (!v || (p.activo.tipo !== "plazo_fijo" && p.activo.tipo !== "lecap") || v >= e.hoy || diasEntre(v, e.hoy) > VENCIDO_MAXIMO_DIAS) continue;
+    const monto = p.valorArs.toNumber();
+    const extra = e.mejorLiquida ? extraMensual(monto, 0, e.mejorLiquida) : 0;
+    const quieta = e.mejorLiquida && extra >= EXTRA_MINIMO ? ` Si esa plata quedó quieta, en ${e.mejorLiquida.nombre} son ≈\u00a0${pesos(extra, 0)} por mes.` : "";
+    ideas.push({
+      id: `vencido-${p.activoId}`,
+      regla: "vencido",
+      titulo: `Tu ${p.activo.tipo === "plazo_fijo" ? "plazo fijo" : p.activo.nombre} venció el ${fechaCorta(v)}`,
+      cuenta: `Eran ≈\u00a0${pesos(monto, 0)} y siguen en tu cartera.${quieta} Si lo renovaste o ya la usaste, cargalo y tu cartera queda al día.`,
+      ...(quieta ? { impactoMensual: extra } : {}),
+      enlace: { etiqueta: "Comparar opciones", href: "/pesos/simulador" },
     });
   }
 
@@ -129,6 +177,6 @@ export function generarIdeas(e: EntradaIdeas): Idea[] {
     }
   }
 
-  const prioridad: Record<Idea["regla"], number> = { vencimiento: 0, liquidez: 1, perdida_real: 2, curva: 3, moneda: 4, concentracion: 5 };
+  const prioridad: Record<Idea["regla"], number> = { vencimiento: 0, vencido: 1, liquidez: 2, sin_reinvertir: 3, perdida_real: 4, curva: 5, moneda: 6, concentracion: 7 };
   return ideas.sort((a, b) => prioridad[a.regla] - prioridad[b.regla] || (b.impactoMensual ?? 0) - (a.impactoMensual ?? 0));
 }

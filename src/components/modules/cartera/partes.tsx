@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { CATEGORICOS, Donut } from "@/components/charts/donut";
 import { Cifra } from "@/components/ui/cifra";
 import { Delta } from "@/components/ui/delta";
@@ -165,7 +165,8 @@ export function Distribucion({ a }: { a: AnalisisCartera }) {
   );
 }
 
-export function Ideas({ ideas }: { ideas: Idea[] }) {
+/** `pie`: cómo recibirlas por mail (Rinde Pro). */
+export function Ideas({ ideas, pie }: { ideas: Idea[]; pie?: ReactNode }) {
   const { m } = useSaldos();
   if (ideas.length === 0) return null;
   return (
@@ -191,6 +192,7 @@ export function Ideas({ ideas }: { ideas: Idea[] }) {
           </li>
         ))}
       </ul>
+      {pie}
     </section>
   );
 }

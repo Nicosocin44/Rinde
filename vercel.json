@@ -36,6 +36,13 @@
       "path": "/api/alertas/revisar",
       "requestMethod": "POST"
     },
+    "cartera-avisos": {
+      "schedule": "0 10 * * 1-5",
+      "timezone": "America/Argentina/Buenos_Aires",
+      "jitter": 5,
+      "path": "/api/cartera/avisos",
+      "requestMethod": "POST"
+    },
     "instagram-renovar": {
       "schedule": "0 9 * * 1",
       "timezone": "America/Argentina/Buenos_Aires",

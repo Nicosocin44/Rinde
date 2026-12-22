@@ -1,4 +1,4 @@
-import { CARTERA_DEMO } from "@data/samples/cartera-demo";
+import { carteraDemo } from "@data/samples/cartera-demo";
 import { hoyAR } from "@/lib/calculos/fechas";
 import { tasaPorPeriodo, valorFuturo, valorReal } from "@/lib/calculos/interes-compuesto";
 import { gananciaConTope } from "@/lib/calculos/tasas";
@@ -59,7 +59,8 @@ function aTasa(o: OpcionPesos): OpcionTasa {
 
 export async function armarHistoria(): Promise<DatosHistoria> {
   const hoy = hoyAR();
-  const ids = CARTERA_DEMO.activos.filter((a) => !["billetera", "plazo_fijo", "fci", "efectivo_usd"].includes(a.tipo)).map((a) => a.id);
+  const demo = carteraDemo(hoy);
+  const ids = demo.activos.filter((a) => !["billetera", "plazo_fijo", "fci", "efectivo_usd"].includes(a.tipo)).map((a) => a.id);
   const [pesos, ranking, macro, precios, foto] = await Promise.all([
     obtenerPesos(),
     obtenerRanking("USD"),
@@ -69,10 +70,10 @@ export async function armarHistoria(): Promise<DatosHistoria> {
   ]);
 
   // 1 · El problema: dónde está repartida la plata (cartera de ejemplo).
-  const analisis = precios ? analizarCartera(CARTERA_DEMO.activos, CARTERA_DEMO.movimientos, precios, hoy) : null;
+  const analisis = precios ? analizarCartera(demo.activos, demo.movimientos, precios, hoy) : null;
   const elegidos = ["billetera:mercadopago", "plazo_fijo:bna-1021", "efectivo_usd:ahorro", "cedear:AAPL", "lecap:T30J7", "cripto:BTC"];
   const piezas: Pieza[] = elegidos.flatMap((id) => {
-    const activo = CARTERA_DEMO.activos.find((a) => a.id === id);
+    const activo = demo.activos.find((a) => a.id === id);
     if (!activo) return [];
     const pos = analisis?.posiciones.find((p) => p.activo.id === id);
     return [{ id, nombre: activo.nombre, tipo: activo.tipo, proveedorId: activo.proveedorId, valorArs: pos ? pos.valorArs.toNumber() : null }];

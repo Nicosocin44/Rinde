@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ContaleARindecito } from "@/components/modules/metas/contale-a-rindecito";
 import { Metas } from "@/components/modules/metas/metas";
 import { SourceNote } from "@/components/ui/frescura";
 import { obtenerCotizaciones, obtenerMacro, obtenerPesos } from "@/lib/data";
@@ -22,8 +21,6 @@ export default async function Page() {
   const mep = c.ok ? (c.data.find((x) => x.id === "mep")?.venta ?? null) : null;
   return (
     <>
-      <h1 className="mb-8 text-h2">¿Cuánto tengo que juntar por mes para mi meta?</h1>
-      <ContaleARindecito />
       <Metas
         referencia={referencia}
         inflacionMensual={inflacionMensual}

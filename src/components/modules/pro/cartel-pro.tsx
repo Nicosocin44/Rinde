@@ -12,17 +12,11 @@ import { useSesion } from "@/lib/cuenta/sesion";
 import { pesos } from "@/lib/format";
 import { cambiarModo } from "@/lib/preferencias";
 import { confirmarConMercadoPago, llamarPro, suscripcionActual } from "@/lib/pro/api";
+import { BENEFICIOS_PRO } from "@/lib/pro/beneficios";
 import { guardarPro } from "@/lib/pro/cliente";
 import { esPro, mensajeCanje, normalizarCodigo, type Suscripcion } from "@/lib/pro/estado";
 
 const CAMPO = "h-12 w-full rounded-(--radius-control) border border-border-strong bg-surface-2 px-3.5 text-[16px] outline-none focus:border-accent";
-
-const BENEFICIOS: { titulo: string; detalle: string }[] = [
-  { titulo: "Modo Pro en todo el sitio", detalle: "TEM, TIR, duration, implícitos y más detalle en cada tabla." },
-  { titulo: "Informe semanal en PDF", detalle: "Lo que movió el mercado y dónde rindió más la plata." },
-  { titulo: "Alertas por mail", detalle: "Te avisamos cuando el dólar o una tasa llegan a tu número. Hasta 20 alertas." },
-  { titulo: "Sin publicidad", detalle: "Si algún día sumamos anuncios, vos no los vas a ver." },
-];
 
 const FECHA = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Argentina/Buenos_Aires" });
 
@@ -162,7 +156,7 @@ export function CartelPro({
 function Beneficios() {
   return (
     <ul className="flex flex-col gap-3.5">
-      {BENEFICIOS.map((b) => (
+      {BENEFICIOS_PRO.map((b) => (
         <li key={b.titulo} className="flex gap-3">
           <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent" aria-hidden>
             <Check className="size-3.5" strokeWidth={2.5} />

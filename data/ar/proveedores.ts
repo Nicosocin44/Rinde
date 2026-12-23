@@ -136,8 +136,8 @@ export const PROVEEDORES: Proveedor[] = [
   // ───── Brokers y administradoras de fondos ─────
   P({ id: "cocos", nombre: "Cocos", sigla: "CC", tipo: "broker", regulador: "CNV", sitio: "https://cocos.capital" }),
   P({ id: "balanz", nombre: "Balanz", sigla: "BZ", tipo: "broker", regulador: "CNV", sitio: "https://balanz.com" }),
-  P({ id: "iol", nombre: "IOL", sigla: "IO", tipo: "broker", regulador: "CNV", sitio: "https://www.invertironline.com" }),
-  P({ id: "ppi", nombre: "PPI", sigla: "PP", tipo: "broker", regulador: "CNV", sitio: "https://portfoliopersonal.com" }),
+  P({ id: "iol", nombre: "IOL", sigla: "IO", tipo: "broker", regulador: "CNV", sitio: "https://www.invertironline.com", alias: ["invertironline", "invertir online"] }),
+  P({ id: "ppi", nombre: "PPI", sigla: "PP", tipo: "broker", regulador: "CNV", sitio: "https://portfoliopersonal.com", alias: ["portfolio personal"] }),
   P({ id: "bullmarket", nombre: "Bull Market", sigla: "BM", tipo: "broker", regulador: "CNV", sitio: "https://bullmarket.com.ar" }),
   P({ id: "allaria", nombre: "Allaria", sigla: "AL", tipo: "broker", regulador: "CNV", sitio: "https://allaria.com.ar" }),
   P({ id: "adcap", nombre: "Adcap", sigla: "AD", tipo: "broker", regulador: "CNV", sitio: "https://www.ad-cap.com.ar" }),

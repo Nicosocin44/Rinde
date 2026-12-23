@@ -12,6 +12,7 @@ import { compararAlternativas, sumarMeses, type AporteMeta, type EstadoMeta, typ
 import { cn } from "@/lib/cn";
 import { dinero, mesAnio, mesLargo, pesosCompacto, porcentaje, simboloMoneda } from "@/lib/format";
 import { LIQUIDEZ_OPCION } from "@/components/modules/pesos/etiquetas";
+import { lugarCorto, lugarExplicado, type LugarDelPlan } from "@/lib/metas/donde";
 import { avanceEnTexto, comoVenis, loQueFalta, type ComoVenis } from "@/lib/metas/estado";
 import { TIPOS_INSTRUMENTO } from "@/lib/metas/instrumentos";
 import { planDeMeta, type PlanMeta } from "@/lib/metas/plan";
@@ -36,7 +37,22 @@ export type AccionesMeta = {
  * Una meta. Arriba la respuesta ("Poné $ X por mes"), cuánto llevás y cuánto falta; después, cómo venís en una frase; y
  * abajo, tres renglones que contestan solos y se abren para ver el detalle. Sin `acciones` es la meta de ejemplo.
  */
-export function DetalleMeta({ meta, estado: e, datos, acciones, celebrar = false }: { meta: Meta; estado: EstadoMeta; datos: DatosDeHoy; acciones?: AccionesMeta; celebrar?: boolean }) {
+export function DetalleMeta({
+  meta,
+  estado: e,
+  lugar,
+  datos,
+  acciones,
+  celebrar = false,
+}: {
+  meta: Meta;
+  estado: EstadoMeta;
+  /** De dónde sale la tasa de lo que va a poner. null = todavía no dijo dónde. */
+  lugar: LugarDelPlan | null;
+  datos: DatosDeHoy;
+  acciones?: AccionesMeta;
+  celebrar?: boolean;
+}) {
   const { hoy, contexto, alternativas } = datos;
   const esDesktop = useEsDesktop();
   const { compartir } = useCompartir();
@@ -81,7 +97,7 @@ export function DetalleMeta({ meta, estado: e, datos, acciones, celebrar = false
       )}
 
       <div className="flex flex-col self-start lg:sticky lg:top-24">
-        <TarjetaMeta meta={meta} estado={e} pasada={pasada} mep={datos.mep} celebrar={celebrar} ejemplo={!acciones} />
+        <TarjetaMeta meta={meta} estado={e} lugar={lugar} pasada={pasada} mep={datos.mep} celebrar={celebrar} onLugar={acciones?.onPlan} />
 
         {acciones && (
           <div className="mt-3 flex gap-2">
@@ -125,7 +141,7 @@ export function DetalleMeta({ meta, estado: e, datos, acciones, celebrar = false
         </Renglon>
         {plan.camino.length > 1 && (plan.aporte > 0 || e.saldo > 0) && !pasada && (
           <Renglon key={esDesktop ? "compu" : "celular"} titulo="Mes a mes" respuesta={llegada ? `Llegás en ${mesAnio(llegada)}` : "Todavía no alcanza"} abiertoInicial={esDesktop}>
-            <MesAMes meta={meta} estado={e} datos={datos} plan={plan} fechaDe={fechaDe} llegada={llegada} />
+            <MesAMes meta={meta} estado={e} lugar={lugar} datos={datos} plan={plan} fechaDe={fechaDe} llegada={llegada} />
           </Renglon>
         )}
         {comparadas.length > 1 && (
@@ -161,7 +177,25 @@ export function DetalleMeta({ meta, estado: e, datos, acciones, celebrar = false
 }
 
 /** La tarjeta de la meta: lila mientras juntás, sol cuando llegás. Es la que se comparte. */
-function TarjetaMeta({ meta, estado: e, pasada, mep, celebrar, ejemplo }: { meta: Meta; estado: EstadoMeta; pasada: boolean; mep: number | null; celebrar: boolean; ejemplo: boolean }) {
+function TarjetaMeta({
+  meta,
+  estado: e,
+  lugar,
+  pasada,
+  mep,
+  celebrar,
+  onLugar,
+}: {
+  meta: Meta;
+  estado: EstadoMeta;
+  lugar: LugarDelPlan | null;
+  pasada: boolean;
+  mep: number | null;
+  celebrar: boolean;
+  /** Elegir o cambiar dónde pone la plata. Sin esto es la meta de ejemplo. */
+  onLugar?: () => void;
+}) {
+  const ejemplo = !onLugar;
   const ref = useTituloCompacto<HTMLHeadingElement>(ejemplo ? "" : meta.nombre);
   const Titulo = ejemplo ? "h3" : "h1";
   const $ = (x: number) => dinero(x, meta.moneda, 0);
@@ -196,6 +230,16 @@ function TarjetaMeta({ meta, estado: e, pasada, mep, celebrar, ejemplo }: { meta
             {porMes ? (cifra > 0 ? "y llegás en " : "y llegás igual en ") : pasada ? "tu fecha era " : "para "}
             {mesLargo(meta.fechaObjetivo)}
           </p>
+          {/* Con qué se hizo la cuenta, al lado del número: de acá se cambia. */}
+          {porMes &&
+            (onLugar ? (
+              <button type="button" onClick={onLugar} className="-mb-2 flex min-h-11 items-center gap-1.5 text-left text-chico">
+                <span>{lugarCorto(lugar)}.</span>
+                <span className="font-semibold underline underline-offset-4">{lugar ? "Cambiar" : "Elegí dónde la ponés"}</span>
+              </button>
+            ) : (
+              <p className="mt-1 text-chico">{lugarCorto(lugar)}.</p>
+            ))}
         </div>
       )}
       <Anillo estado={e} moneda={meta.moneda} className="mx-auto mt-4 w-full max-w-[216px] sm:max-w-[240px]" />
@@ -243,6 +287,7 @@ const NOMBRE_HITO = ["25 %", "50 %", "75 %", "Meta"];
 function MesAMes({
   meta,
   estado: e,
+  lugar,
   datos,
   plan,
   fechaDe,
@@ -250,12 +295,13 @@ function MesAMes({
 }: {
   meta: Meta;
   estado: EstadoMeta;
+  lugar: LugarDelPlan | null;
   datos: DatosDeHoy;
   plan: PlanMeta;
   fechaDe: (mes: number) => string;
   llegada: string | null;
 }) {
-  const { hoy, contexto, referencia } = datos;
+  const { hoy, contexto } = datos;
   const $ = (x: number) => dinero(x, meta.moneda, 0);
   const sigue = plan.hitos.findIndex((h) => !h.listo);
   const conInflacion = meta.moneda === "ARS" && contexto.inflacionMensual > 0;
@@ -286,9 +332,8 @@ function MesAMes({
         etiquetaMes={(n) => mesAnio(sumarMeses(hoy, n))}
       />
       <p className="max-w-xl text-bajada-chica">
-        Suponemos que ponés {$(plan.aporte)} por mes y que{" "}
-        {e.teaPlan > 0 ? `rinde ${porcentaje(e.teaPlan, 1)} al año (${meta.teaManual === null && referencia ? `${referencia.nombre}, la opción sin plazo que más rinde hoy` : "la tasa que elegiste"}).` : "no rinde."}
-        {conInflacion && <> Lo que cuesta sube con la inflación esperada, {porcentaje(contexto.inflacionMensual, 1)} por mes: hoy son {$(e.objetivoHoy)} y para {mesLargo(meta.fechaObjetivo)}, unos {$(e.objetivoFinal)}.</>}
+        Son {$(plan.aporte)} por mes {lugarExplicado(lugar, e.objetivoFinal)}
+        {conInflacion && <> El Banco Central releva una inflación esperada de {porcentaje(contexto.inflacionMensual, 1)} por mes: lo que hoy cuesta {$(e.objetivoHoy)}, en {mesLargo(meta.fechaObjetivo)} costaría unos {$(e.objetivoFinal)}.</>}
       </p>
     </div>
   );

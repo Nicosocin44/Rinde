@@ -476,17 +476,20 @@ Aporte para una meta = (meta − C0 × (1 + i)^n) × i / (((1 + i)^n − 1) × (
   (la TEA es la del día en que pusiste la plata; un retiro resta; "Actualizar valores" lo reemplaza por el valor real)
 Tasa mensual i = (1 + TEA)^(1/12) − 1
   i_saldo: TEA promedio de lo que ya tenés, ponderada por valor
-  i_plan: la mejor opción sin plazo de hoy, o la que elijas, para lo que pongas de acá en adelante
+  i_plan: la tasa que paga hoy el lugar donde dijiste que ponés la plata, para lo que pongas de acá en adelante (0 si no lo dijiste)
 Objetivo en el mes n = objetivo de hoy × (1 + π)^n     (π: inflación mensual esperada del REM; solo metas en pesos)
 Aporte por mes = (objetivo en la fecha − saldo × (1 + i_saldo)^n) × i_plan / ((1 + i_plan)^n − 1)     (aportes al final de cada mes)
 Meses para llegar: se simula mes a mes hasta que lo invertido más lo nuevo supera el objetivo de ese mes
 Rendimiento real = lo que tenés − Σ aporte × IPC de hoy / IPC del día del aporte     (IPC del INDEC; después del último dato, REM)
 Equivalencia en dólares = monto / dólar MEP de hoy (venta)`}</Formula>
         <p className="mt-3">
-          Los valores son estimados: los fondos y billeteras cambian su tasa todos los días, así que conviene corregirlos de vez en cuando con lo que muestra tu app. &quot;Vas bien&quot;
+          La cuenta sale del lugar que elegís (tu billetera, broker, fondo o banco), con la tasa que paga hoy; si no elegiste ninguno, usa el último donde pusiste plata y, si
+          todavía no pusiste, no suma rendimiento. La caución de cada broker va neta: TNA del mercado − comisión del broker − derechos de BYMA, las dos con IVA (si el
+          broker publica un máximo, se usa ese máximo). Si un lugar paga su tasa hasta un tope y la meta lo pasa, la cuenta no lo descuenta: te lo avisa. Los valores son
+          estimados: los fondos y billeteras cambian su tasa todos los días, así que conviene corregirlos de vez en cuando con lo que muestra tu app. &quot;Vas bien&quot;
           quiere decir que con lo que dijiste que ponés por mes llegás a tu fecha. La comparación con la mejor opción de hoy solo aparece si la diferencia es de al menos un
           punto. &quot;Dónde rinde más&quot; recalcula el plan con la mejor opción de cada tipo y ordena solo por tasa, sin mirar si es afiliado. Los
-          vencimientos salen de la fecha en que pusiste la plata más el plazo de la opción. Las metas en dólares no se ajustan por inflación y, salvo que elijas otro, suponen que los dólares no rinden.
+          vencimientos salen de la fecha en que pusiste la plata más el plazo de la opción. Las metas en dólares no se ajustan por inflación y, salvo que digas otra cosa, los dólares no rinden.
           En &quot;Dónde está tu plata&quot;, cada lugar muestra lo que vale hoy y si rinde; la plata que no rinde (sin invertir o dólares guardados) va junta en una sola fila.
         </p>
       </>
@@ -651,7 +654,7 @@ Ganancia con $ 1.000.000 a 30 días = monto × TNA × 30 / 365`}</Formula>
         <p>
           Rindecito contesta con Claude Haiku, un modelo de IA de Anthropic. No busca en internet: lee una foto de lo que muestra {site.name} en ese momento (dólares, tasas en pesos, LECAPs, bonos, los CEDEARs más operados,
           el panel líder y cripto), con la hora y el estado de cada dato. Puede pedir el precio de un activo puntual con su variación del mes y del año, y los balances de una empresa: los mismos de su ficha, de la SEC o
-          de la CNV (ver <a href="#balances">Balances</a>). Las cuentas no las hace de cabeza: usa las mismas fórmulas que las calculadoras del sitio. Si le contás una meta (&quot;un viaje en dos meses&quot;), hace la cuenta de <a href="#metas">Metas de ahorro</a> con los supuestos de hoy: cuánto poner por mes guardando la plata y cuánto en la opción sin plazo que más rinde.
+          de la CNV (ver <a href="#balances">Balances</a>). Las cuentas no las hace de cabeza: usa las mismas fórmulas que las calculadoras del sitio. Si le contás una meta (&quot;un viaje en dos meses&quot;), hace la cuenta de <a href="#metas">Metas de ahorro</a> con la tasa de hoy del lugar donde decís que ponés la plata; si no lo decís, no suma rendimiento y te lo pregunta. En la página de Metas la cuenta queda ahí mismo, lista para guardar.
         </p>
         <ul>
           <li>Solo responde sobre lo que está en {site.name} y sobre finanzas personales en la Argentina. Si le preguntás otra cosa, te lo dice y no contesta.</li>

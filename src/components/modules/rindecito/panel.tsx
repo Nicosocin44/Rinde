@@ -1,19 +1,16 @@
 "use client";
 
 import { ArrowUp } from "lucide-react";
-import Link from "next/link";
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/estados";
 import { Sheet } from "@/components/ui/sheet";
 import { useSesion } from "@/lib/cuenta/sesion";
 import { abrirPro } from "@/lib/pro/cliente";
-import type { PedidoRindecito } from "@/lib/rindecito/abrir";
 import { consultarEstado, guardarCharla, leerCharla, preguntar, type EstadoRindecito, type TurnoCharla } from "@/lib/rindecito/cliente";
-import { bloques, type Pedazo } from "@/lib/rindecito/formato";
 import { DISCLAIMER_RINDECITO, RINDECITO } from "@/lib/rindecito/reglas";
-import { cn } from "@/lib/cn";
 import { Monograma } from "./monograma";
+import { Respuesta } from "./respuesta";
 
 const SUGERENCIAS = [
   "¿Dónde rinden más $ 1.000.000 a 30 días?",
@@ -24,7 +21,7 @@ const SUGERENCIAS = [
 
 type Estado = EstadoRindecito | { tipo: "cargando" };
 
-export function PanelRindecito({ abierto, onCambio, pedido = null }: { abierto: boolean; onCambio: (a: boolean) => void; pedido?: PedidoRindecito | null }) {
+export function PanelRindecito({ abierto, onCambio }: { abierto: boolean; onCambio: (a: boolean) => void }) {
   const sesion = useSesion();
   const userId = sesion.estado === "con" ? sesion.id : null;
   const [estado, setEstado] = useState<Estado>({ tipo: "cargando" });
@@ -78,13 +75,11 @@ export function PanelRindecito({ abierto, onCambio, pedido = null }: { abierto: 
   const charlaLlena = preguntas >= RINDECITO.preguntasPorCharla;
   const puedeEscribir = estado.tipo === "listo" && !sinCupo && !charlaLlena;
 
-  /** Manda una pregunta. `base` es la charla a la que se suma (vacía para empezar una nueva). */
-  async function enviar(texto: string, base: TurnoCharla[] = charla) {
+  async function enviar(texto: string) {
     const pregunta = texto.trim().slice(0, RINDECITO.largoPregunta);
-    const llena = base.filter((t) => t.rol === "usuario").length >= RINDECITO.preguntasPorCharla;
-    if (!pregunta || enCurso !== null || estado.tipo !== "listo" || sinCupo || llena || !userId) return;
+    if (!pregunta || enCurso !== null || !puedeEscribir || !userId) return;
     const anterior = charla;
-    const conPregunta: TurnoCharla[] = [...base, { rol: "usuario", texto: pregunta }];
+    const conPregunta: TurnoCharla[] = [...charla, { rol: "usuario", texto: pregunta }];
     setCharla(conPregunta);
     setEntrada("");
     setError(null);
@@ -101,21 +96,6 @@ export function PanelRindecito({ abierto, onCambio, pedido = null }: { abierto: 
     if (r.quedan !== undefined) setEstado((e) => (e.tipo === "listo" ? { ...e, quedan: r.quedan! } : e));
     setEnCurso(null);
   }
-
-  // Una pregunta que llegó desde otra página (por ejemplo, "Contale tu meta"). Se atiende una sola vez, cuando ya se
-  // sabe si puede preguntar: si puede, sale sola (en una charla nueva si la de ahora está llena); si no (sin sesión,
-  // sin Pro o sin preguntas hoy), queda escrita en el campo para cuando pueda.
-  const atendido = useRef(0);
-  useEffect(() => {
-    if (!pedido || pedido.n === atendido.current || !abierto) return;
-    if (estado.tipo === "cargando" || enCurso !== null) return;
-    atendido.current = pedido.n;
-    const texto = pedido.texto;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- responde una sola vez a un pedido que llega de otra página (un evento de afuera)
-    if (estado.tipo === "listo" && !sinCupo) void enviar(texto, charlaLlena ? [] : charla);
-    else setEntrada(texto);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo cuando llega un pedido o cambia el estado; enviar lee la charla de este render
-  }, [pedido, abierto, estado.tipo, enCurso]);
 
   function nuevaCharla() {
     setCharla([]);
@@ -254,51 +234,6 @@ export function PanelRindecito({ abierto, onCambio, pedido = null }: { abierto: 
 
 function Pregunta({ texto }: { texto: string }) {
   return <p className="ml-10 rounded-[20px] rounded-br-md bg-surface-2 px-4 py-2.5 text-[15px] leading-6 break-words whitespace-pre-wrap text-text">{texto}</p>;
-}
-
-function Respuesta({ texto, onIr }: { texto: string; onIr: () => void }) {
-  return (
-    <div className="flex flex-col gap-3 text-[15px] leading-6 text-text">
-      {bloques(texto).map((b, i) =>
-        b.tipo === "parrafo" ? (
-          <p key={i} className="break-words">
-            <Pedazos pedazos={b.pedazos} onIr={onIr} />
-          </p>
-        ) : (
-          <ListaRespuesta key={i} ordenada={b.ordenada} items={b.items} onIr={onIr} />
-        ),
-      )}
-    </div>
-  );
-}
-
-function ListaRespuesta({ ordenada, items, onIr }: { ordenada: boolean; items: Pedazo[][]; onIr: () => void }) {
-  const Lista = ordenada ? "ol" : "ul";
-  return (
-    <Lista className={cn("flex flex-col gap-1.5 pl-5", ordenada ? "list-decimal" : "list-disc marker:text-text-3")}>
-      {items.map((it, i) => (
-        <li key={i} className="pl-1 break-words">
-          <Pedazos pedazos={it} onIr={onIr} />
-        </li>
-      ))}
-    </Lista>
-  );
-}
-
-function Pedazos({ pedazos, onIr }: { pedazos: Pedazo[]; onIr: () => void }) {
-  return pedazos.map((p, i) => (
-    <Fragment key={i}>
-      {p.tipo === "texto" ? (
-        p.texto
-      ) : p.tipo === "negrita" ? (
-        <strong className="font-semibold tabular-nums">{p.texto}</strong>
-      ) : (
-        <Link href={p.ruta} onClick={onIr} className="font-medium underline decoration-border-strong underline-offset-[3px] hover:decoration-text">
-          {p.ruta}
-        </Link>
-      )}
-    </Fragment>
-  ));
 }
 
 function Bienvenida({ onElegir, activa }: { onElegir: (s: string) => void; activa: boolean }) {

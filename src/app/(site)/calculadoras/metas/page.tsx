@@ -3,7 +3,8 @@ import { Metas } from "@/components/modules/metas/metas";
 import { SourceNote } from "@/components/ui/frescura";
 import { obtenerCotizaciones, obtenerMacro, obtenerPesos } from "@/lib/data";
 import { FUENTES } from "@/lib/data/types";
-import { alternativasParaMetas, opcionesParaMetas } from "@/lib/metas/instrumentos";
+import { alternativasParaMetas } from "@/lib/metas/instrumentos";
+import { lugaresDeHoy } from "@/lib/metas/lugares-de-hoy";
 import { supuestosMeta } from "@/lib/metas/supuestos";
 
 export const revalidate = 3600;
@@ -26,7 +27,7 @@ export default async function Page() {
         inflacionMensual={inflacionMensual}
         ipc={m.ok ? m.data.inflacionMensual.slice(-MESES_IPC) : []}
         mep={mep}
-        opciones={p.ok ? opcionesParaMetas(p.data.opciones) : []}
+        lugares={p.ok ? lugaresDeHoy(p.data.opciones) : []}
         alternativas={p.ok ? alternativasParaMetas(p.data.opciones) : []}
       />
       <SourceNote
@@ -38,7 +39,7 @@ export default async function Page() {
       >
         <span aria-hidden>·</span>
         <span>
-          Supuestos: {referencia ? `mejor TEA sin plazo (${referencia.nombre})` : "sin tasas del día"}
+          {p.ok ? "Tasa de hoy del lugar que elijas" : "Sin tasas del día"}
           {inflacionAnual ? ", inflación esperada del REM" : ""}
           {m.ok && m.data.inflacionMensual.length ? " e IPC del INDEC" : ""}
           {mep ? " · dólar MEP de hoy" : ""}

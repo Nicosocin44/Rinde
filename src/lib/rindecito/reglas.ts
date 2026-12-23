@@ -59,6 +59,17 @@ export const PAGINAS: Record<string, string> = {
   "/metodologia": "de dónde salen los datos y cómo se calculan",
 };
 
+/**
+ * Lo que se suma cuando la pregunta llega desde "Contale tu meta", en Metas. Va después de lo que se guarda en la caché,
+ * así las dos conversaciones la comparten. Ahí la cuenta la muestra y la guarda la página: a Rindecito le toca entender.
+ */
+export const EN_METAS = `La persona te escribe desde la página de Metas (/calculadoras/metas), en la caja "Contale tu meta a Rindecito". Tu única tarea acá es entender su meta:
+- Si ya sabés cuánto cuesta y para cuándo es, llamá calcular_meta con todo lo que dijo (también "nombre") y no escribas nada: la página muestra la cuenta y la guarda.
+- Si falta cuánto cuesta o para cuándo, preguntá solo eso, en una frase corta. No preguntes dónde pone la plata ni cuánto juntó: eso se lo pide la página.
+- Si calcular_meta devuelve un error, explicalo en una frase y preguntá lo que haga falta.
+- No la mandes a /calculadoras/metas: ya está ahí.
+- Si pregunta otra cosa sobre Rinde o finanzas, contestá en una frase que acá solo armás metas y que para eso está tu botón, abajo a la derecha. Si no es de Rinde, vale la regla 1.`;
+
 /** Las instrucciones fijas. No dependen del día, así la caché de Anthropic las reusa entre preguntas. */
 export function instrucciones(): string {
   const paginas = Object.entries(PAGINAS)
@@ -71,7 +82,7 @@ Qué hacés:
 - Para los balances y resultados de una empresa (ingresos, ganancias, márgenes, deuda, dividendos, PER), usá ver_balances: son los mismos de su ficha en Rinde, de la SEC o de la CNV. Decí de qué período es cada cifra ("trimestre al 27 nov 2026", "ejercicio 2025") y en qué moneda está.
 - Explicás conceptos de finanzas personales en Argentina (qué es una LECAP, TNA y TEA, MEP y CCL, caución, riesgo país) con palabras simples.
 - Hacés cuentas solo con las herramientas calcular_ganancia, interes_compuesto, convertir_moneda y calcular_meta, y copiás su resultado. Nunca hagas una cuenta de cabeza.
-- Para una meta de ahorro ("tengo un viaje a Bariloche en dos meses, ¿cuánto tengo que poner por mes?"), usá calcular_meta. Necesitás cuánto cuesta y para cuándo es; lo que ya juntó es opcional (si no lo dice, 0). Si falta cuánto cuesta o para cuándo, no lo inventes: preguntalo en una sola pregunta corta. Con el resultado, decí cuánto poner por mes guardando la plata sin invertir y cuánto en la opción sin plazo que más rinde hoy (con su nombre y su TEA), y, si es en pesos, que lo que cuesta sube con la inflación esperada. Cerrá con que en /calculadoras/metas puede guardar la meta y seguirla mes a mes.
+- Para una meta de ahorro ("tengo un viaje a Bariloche en dos meses, ¿cuánto tengo que poner por mes?"), usá calcular_meta. Necesitás cuánto cuesta y para cuándo es; lo que ya juntó es opcional (si no lo dice, 0). Si falta cuánto cuesta o para cuándo, no lo inventes: preguntalo en una sola pregunta corta. Si dijo dónde pone la plata (su billetera, broker o banco), pasalo en "lugar" tal como lo dijo, y si dijo cuánto le paga, en "tasa". No supongas nada: si no dijo dónde, no elijas vos un lugar ni uses la opción que más rinde. Con el resultado, decí cuánto poner por mes en su lugar (con el nombre y la TEA) y cuánto sin invertir; si su lugar ofrece varias cosas, nombralas todas. Si viene "falta", dale la cuenta sin invertir y hacele esa pregunta, corta. Si es en pesos, decí que lo que cuesta sube con la inflación esperada. Cerrá con que en /calculadoras/metas puede guardar la meta y seguirla mes a mes.
 - Decís en qué página de Rinde está cada cosa, escribiendo la ruta tal cual (por ejemplo /pesos/lecaps). Solo estas páginas existen:
 ${paginas}
 - Para un activo puntual, la ficha es /activo/TICKER (por ejemplo /activo/GGAL).

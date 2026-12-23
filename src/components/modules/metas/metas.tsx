@@ -7,12 +7,13 @@ import { Skeleton } from "@/components/ui/estados";
 import { LeerParametro } from "@/components/ui/leer-parametro";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
-import { construirIndice, evaluarMeta, hoyAR, nivelEnFecha, sumarMeses, type ContextoMeta, type InstrumentoMeta, type Meta } from "@/lib/calculos";
+import { construirIndice, hoyAR, nivelEnFecha, sumarMeses, type ContextoMeta, type InstrumentoMeta, type Meta } from "@/lib/calculos";
 import { cn } from "@/lib/cn";
 import type { PuntoSerie } from "@/lib/data/types";
 import { alCambiarMetas, borrarMeta, guardarMeta, listarMetas } from "@/lib/metas/almacen";
 import { mensajeDeAporte } from "@/lib/metas/estado";
-import { SIN_INVERTIR, type AlternativaUI, type OpcionInstrumento } from "@/lib/metas/instrumentos";
+import { evaluarConLugar, type LugarConTasa } from "@/lib/metas/donde";
+import { SIN_INVERTIR, type AlternativaUI } from "@/lib/metas/instrumentos";
 import type { OrdenMetas } from "@/lib/metas/orden";
 import type { ReferenciaMeta } from "@/lib/metas/supuestos";
 import { CrearMeta } from "./crear";
@@ -28,7 +29,8 @@ type Props = {
   ipc: PuntoSerie[];
   /** Dólar MEP de hoy (venta), para mostrar equivalencias. */
   mep: number | null;
-  opciones: OpcionInstrumento[];
+  /** Dónde puede poner la plata cada uno, con la tasa de hoy. */
+  lugares: LugarConTasa[];
   /** La mejor opción de cada tipo, para comparar dónde poner lo de cada mes. */
   alternativas: AlternativaUI[];
 };
@@ -65,7 +67,6 @@ function conTransicion(aplicar: () => void, alTerminar: () => void) {
  * mejor opción sin plazo de hoy. Los montos son de ejemplo; las tasas, la inflación y el dólar son los reales de hoy.
  */
 function metaDeEjemplo(hoy: string, referencia: ReferenciaMeta, alternativas: AlternativaUI[]): Meta {
-  // La misma opción que usa el plan (la mejor sin plazo con tope de al menos $ 1 M), para que todo cierre.
   const deLaLista = referencia ? alternativas.find((a) => a.nombre === referencia.nombre) : undefined;
   const instrumento: InstrumentoMeta = referencia
     ? { id: deLaLista?.id ?? "ejemplo", nombre: referencia.nombre, tipo: deLaLista?.tipo ?? "fci", tea: referencia.tea }
@@ -79,6 +80,7 @@ function metaDeEjemplo(hoy: string, referencia: ReferenciaMeta, alternativas: Al
     fechaObjetivo: sumarMeses(hoy, 9),
     aporteMensual: 270_000,
     teaManual: null,
+    lugar: instrumento,
     creada,
     aportes: [0, 1, 2, 3].map((i) => ({ id: `ejemplo-${i}`, fecha: sumarMeses(creada, i), monto: 250_000, instrumento })),
     ajustes: [],
@@ -89,7 +91,7 @@ function metaDeEjemplo(hoy: string, referencia: ReferenciaMeta, alternativas: Al
  * Metas de ahorro. Tres pantallas en la misma página, porque las metas viven en el navegador de cada uno: la lista, cada
  * meta (?meta=id) y crear una. Atrás y adelante del navegador funcionan.
  */
-export function Metas({ referencia, inflacionMensual, ipc, mep, opciones, alternativas }: Props) {
+export function Metas({ referencia, inflacionMensual, ipc, mep, lugares, alternativas }: Props) {
   const toast = useToast();
   const [metas, setMetas] = useState<Meta[] | null>(null);
   // La fecha solo se usa después de leer las metas del navegador (nunca en el HTML del servidor).
@@ -102,14 +104,16 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, opciones, altern
   /** Las hojas de una meta arrancan de cero en cada apertura. */
   const [apertura, setApertura] = useState(0);
   /** La de meta nueva, no: si se cerró sin guardar, lo escrito sigue ahí. */
-  const [borrador, setBorrador] = useState({ n: 0, nombre: "" });
+  const [borrador, setBorrador] = useState<{ n: number; inicial: Partial<Meta> }>({ n: 0, inicial: {} });
   const guardada = useRef(false);
+  /** Mientras se guarda una meta nueva, la pantalla no se actualiza sola: se vería la lista un instante antes de la meta. */
+  const guardando = useRef(false);
   /** true si a esta pantalla se llegó desde la lista: volver es "atrás", y la lista queda donde estaba. */
   const desdeLista = useRef(false);
 
   useEffect(() => {
     let vivo = true;
-    const leer = () => listarMetas().then((m) => vivo && setMetas(m));
+    const leer = () => listarMetas().then((m) => vivo && !guardando.current && setMetas(m));
     void leer();
     const desuscribir = alCambiarMetas(() => void leer());
     return () => {
@@ -126,16 +130,17 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, opciones, altern
     const proyectada = inflacionMensual !== null ? inflacionMensual * 100 : undefined;
     return (fecha: string) => nivelEnFecha(indice, fecha, proyectada)?.toNumber() ?? null;
   }, [ipc, inflacionMensual]);
-  const datos: DatosDeHoy = { hoy, contexto, referencia, mep, nivel, alternativas };
+  const datos: DatosDeHoy = { hoy, contexto, referencia, lugares, mep, nivel, alternativas };
 
-  /** Va a una meta, a crear, o (null) vuelve a la lista. `tarjeta` es la que se transforma en el camino. */
-  const ir = useCallback((destino: string | null, tarjeta: string | null = null) => {
+  /** Va a una meta, a crear, o (null) vuelve a la lista. `tarjeta` es la que se transforma en el camino; `nuevas`, las metas si cambiaron. */
+  const ir = useCallback((destino: string | null, tarjeta: string | null = null, nuevas?: Meta[]) => {
     flushSync(() => {
       setCompartida(tarjeta);
       setCelebra(null);
     });
     conTransicion(
       () => {
+        if (nuevas) setMetas(nuevas);
         setVista(destino);
         if (destino !== null) window.scrollTo({ top: 0, behavior: "instant" });
       },
@@ -161,7 +166,7 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, opciones, altern
   }, []);
 
   const cargando = metas === null;
-  const evaluadas = (metas ?? []).map((meta) => ({ meta, estado: evaluarMeta(meta, contexto, hoy) }));
+  const evaluadas = (metas ?? []).map((meta) => evaluarConLugar(meta, lugares, contexto, hoy));
   const abierta = evaluadas.find((x) => x.meta.id === vista) ?? null;
   const vacia = metas?.length === 0;
   const creando = cargando || vacia || vista === CREAR;
@@ -171,10 +176,26 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, opciones, altern
     setApertura((n) => n + 1);
     setHoja(cual);
   };
-  const aMano = (nombre: string) => {
-    if (guardada.current || nombre) setBorrador((b) => ({ n: b.n + 1, nombre }));
+  const aMano = (inicial: Partial<Meta>) => {
+    // Con los mismos datos que la última vez (la cuenta de Rindecito, abierta de nuevo) sigue lo que se había cambiado.
+    if (guardada.current || (inicial.nombre && inicial !== borrador.inicial)) setBorrador((b) => ({ n: b.n + 1, inicial }));
     guardada.current = false;
     setHoja("nueva");
+  };
+  const guardarNueva = async (m: Meta) => {
+    guardando.current = true;
+    try {
+      await guardarMeta(m);
+      const nuevas = await listarMetas();
+      guardada.current = true;
+      setHoja(null);
+      ir(m.id, null, nuevas);
+      toast("Listo, tu meta quedó guardada.");
+    } catch {
+      toast("No pudimos guardar tu meta en este navegador. Probá de nuevo.");
+    } finally {
+      guardando.current = false;
+    }
   };
   const cerrar = (abierto: boolean) => {
     if (!abierto) setHoja(null);
@@ -187,7 +208,7 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, opciones, altern
       {/* Mientras lee el navegador: la pantalla para crear (la que viene en la página) o, si ya hay metas, la forma de la lista. */}
       {creando && (
         <div className={cn(cargando && "con-metas:hidden")}>
-          <CrearMeta onVolver={cargando || vacia ? undefined : () => ir(null)} onAMano={aMano} />
+          <CrearMeta datos={datos} onVolver={cargando || vacia ? undefined : () => ir(null)} onAMano={aMano} onGuardar={guardarNueva} />
         </div>
       )}
       {cargando && <Esperando />}
@@ -200,7 +221,7 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, opciones, altern
             </h2>
             <span className="rounded-full bg-surface-2 px-3 py-1 text-chico font-medium text-text-2">Datos de ejemplo</span>
           </div>
-          <DetalleMeta meta={ejemplo} estado={evaluarMeta(ejemplo, contexto, hoy)} datos={datos} />
+          <DetalleMeta {...evaluarConLugar(ejemplo, lugares, contexto, hoy)} datos={datos} />
         </section>
       )}
 
@@ -229,6 +250,7 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, opciones, altern
           key={abierta.meta.id}
           meta={abierta.meta}
           estado={abierta.estado}
+          lugar={abierta.lugar}
           datos={datos}
           celebrar={celebra === abierta.meta.id}
           acciones={{
@@ -253,7 +275,7 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, opciones, altern
       )}
 
       <p className="mt-12 max-w-2xl text-chico text-text-3">
-        Los valores son estimados con la tasa del día en que pusiste la plata, y el plan usa las tasas y la inflación esperada de hoy, que cambian todos los días. No es una promesa de rendimiento ni una
+        Los valores son estimados con la tasa del día en que pusiste la plata, y el plan usa la tasa de hoy del lugar que elegiste y la inflación que releva el Banco Central, que cambian. No es una promesa de rendimiento ni una
         recomendación. Tus metas se guardan solo en este navegador.{" "}
         <Link href="/metodologia#metas" className="underline decoration-border-strong decoration-dotted underline-offset-4 hover:text-text">
           Ver la fórmula
@@ -263,20 +285,12 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, opciones, altern
       <HojaNuevaMeta
         key={borrador.n}
         abierta={hoja === "nueva"}
-        nombreInicial={borrador.nombre}
+        inicial={borrador.inicial}
         hoy={hoy}
         contexto={contexto}
-        referencia={referencia}
-        opciones={opciones}
+        lugares={lugares}
         onCerrar={() => setHoja(null)}
-        onGuardar={async (m) => {
-          await guardarMeta(m);
-          guardada.current = true;
-          setMetas(await listarMetas());
-          setHoja(null);
-          ir(m.id);
-          toast("Listo, tu meta quedó guardada.");
-        }}
+        onGuardar={guardarNueva}
       />
       {abierta && (
         <>
@@ -285,10 +299,10 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, opciones, altern
               key={apertura}
               meta={abierta.meta}
               hoy={hoy}
-              opciones={opciones}
+              lugares={lugares}
               onGuardar={async (a) => {
                 const nueva = { ...abierta.meta, aportes: [...abierta.meta.aportes, a] };
-                const despues = evaluarMeta(nueva, contexto, hoy);
+                const despues = evaluarConLugar(nueva, lugares, contexto, hoy).estado;
                 const llego = !abierta.estado.cumplida && despues.cumplida;
                 // Antes de guardar: la tarjeta tiene que saber que se pinta de sol cuando llegue el cambio.
                 if (llego) setCelebra(nueva.id);
@@ -317,6 +331,7 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, opciones, altern
             meta={abierta.meta}
             hoy={hoy}
             contexto={contexto}
+            lugares={lugares}
             onCerrar={() => setHoja(null)}
             onGuardar={async (m) => {
               const antes = abierta.meta;

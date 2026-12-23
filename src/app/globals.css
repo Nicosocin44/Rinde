@@ -698,6 +698,8 @@
 
 /* Texto sobre tarjetas de color pleno: todo pasa a tinta. */
 .sobre-color {
+  /* Siempre es una superficie clara: las listas y los controles del navegador también, en los dos temas. */
+  color-scheme: light;
   --c-text: #111110;
   --c-text-2: rgba(17, 17, 16, 0.8);
   --c-text-3: rgba(17, 17, 16, 0.72);
@@ -753,6 +755,8 @@
   [data-rindecito]:hover .rindecito-onda,
   [data-rindecito]:hover .rindecito-sol { animation: none; }
 }
+/* Donde Rindecito ya está en la página (la caja de Metas), el botón redondo sobra: la tapaba y abría otra cosa, el chat. */
+body:has([data-rindecito-aca]) [data-rindecito] { display: none; }
 [data-rindecito]:focus-visible .rindecito-onda,
 [data-rindecito]:focus-visible .rindecito-sol { animation: none; }
 @media (prefers-reduced-motion: reduce) {

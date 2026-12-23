@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: martes 22/12/2026, rediseño de Metas (rama `metas-rediseno`).
+> Escrito para los fundadores. Última actualización: martes 22/12/2026, Metas con tu billetera o broker, y Rindecito que contesta ahí mismo (rama `metas-tu-lugar`).
 
 ## Cómo verlo
 
@@ -11,6 +11,54 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Metas: Rindecito contesta ahí mismo (rama `metas-tu-lugar`, 22/12/2026)
+
+Pedido de Benja, con una captura del chat: *"Cuando se lo pregunto me lleva a los mensajes con Rindecito. Que lo haga todo en Metas."* Antes, contarle la meta abría el chat, y la meta había que cargarla a mano después.
+
+- **La respuesta sale en la misma caja lila.** Mientras piensa dice "Haciendo la cuenta…" y después la caja se transforma en la cuenta: cuánto poner por mes, cuándo llegás, cuánto cuesta (con la inflación, si es en pesos) y lo que ya juntaste.
+- **"Guardar meta"** la guarda y abre su pantalla. "Cambiar algo" abre el formulario con todo cargado. "Contale otra" empieza de nuevo.
+- **Si le falta un dato, lo pregunta ahí** y se le contesta en el mismo campo.
+- **No supone dónde ponés la plata:** si no lo dijiste, o si en ese lugar hay varias opciones, lo elegís en la tarjeta y la cifra se actualiza. Si no tenemos la tasa de tu lugar, te la pide.
+- **Los números los hace el sitio, no la IA.** Rindecito solo entiende la frase; la cifra sale de las mismas fórmulas que el formulario, así que lo que ves es lo que se guarda.
+- **Sin Pro o sin cupo,** el aviso sale en la caja y lo que escribiste no se pierde.
+- **El chat de siempre** (el botón de abajo a la derecha) sigue igual.
+
+- **La caja siempre a la vista.** Benja: *"No puedo usarlo bien"*. En una ventana angosta, la barra de abajo y el botón redondo tapaban el campo, la lista y la flecha. Ahora la caja se compacta por debajo de 340 px, sube sola al tocar el campo, y el botón redondo no aparece donde ya está la caja. Medido en 278, 320, 360, 375, 390, 768, 853 × 449, 1024, 1280 y 1440 px.
+
+Se hizo en dos partes (`metas-tu-lugar` y `metas-rindecito-ahi-mismo`) y quedó todo junto en `metas-tu-lugar`: es una sola revisión.
+
+Probado con el navegador en 360, 375, 768, 1280 y 1440 px, en claro y oscuro, **con respuestas de Rindecito simuladas**: en esta compu no está la clave de la IA. Falta probarlo con la IA real antes de publicarlo.
+
+### Decisiones para revisar
+
+- **Cada mensaje en Metas gasta una pregunta del día,** igual que en el chat. Si Rindecito pregunta algo y le contestás, son dos.
+- **La charla de Metas y la del chat no se mezclan:** lo que le contás en una no aparece en la otra.
+- **La meta no se guarda sola:** siempre hace falta tocar "Guardar meta".
+
+---
+
+## Metas: la cuenta sale de tu billetera o tu broker (rama `metas-tu-lugar`, 22/12/2026)
+
+Pedido de Benja, con una captura de "Suponemos que ponés $ 30.000 por mes y que rinde 24,7 %…": *"No supongas nada. Que en Rindecito puedas poner qué broker tenés o qué billetera tenés que usás y que calcule en base a eso."* Antes, si no escribías una tasa a mano, el plan usaba la mejor opción sin plazo del día, la tuvieras o no.
+
+- **"Dónde ponés la plata"**, en la caja de Rindecito, al armar una meta y en "Ajustar el plan". Se elige de una lista con la tasa de hoy: billeteras, brokers, otros fondos y bancos, todos (antes el selector mostraba solo los 12 que más pagan de cada tipo). Van por nombre, no por tasa: no es un ranking, es para encontrar el tuyo.
+- **Si tu lugar no está,** "Otro lugar" pide el nombre y cuánto rinde.
+- **Si no lo dijiste, no se supone nada:** la cuenta no suma rendimiento, lo dice y te pide que lo elijas. En las metas que ya tienen plata cargada, usa el último lugar donde pusiste, y también lo dice.
+- **La tarjeta de la meta** muestra con qué se hizo la cuenta, al lado del número ("En IOL, al 23,2 %. Cambiar"), y "Mes a mes" lo explica entero. Ya no dice "Suponemos".
+- **Rindecito** (`calcular_meta`) recibe el lugar como lo escriba la persona ("mercadopago", "caución en IOL"). Si ese lugar tiene varias opciones, las da todas; si no tenemos su tasa, lo dice y se la pregunta; si no dijo dónde, da la cuenta sin invertir y pregunta. Nunca elige uno.
+- **Se recuerda en el navegador** (`rinde:lugar`): se dice una vez y queda para la próxima meta y para Rindecito.
+- **Las fórmulas (`src/lib/calculos/metas.ts`) no cambiaron:** cambia qué tasa se les da. La lógica está en `src/lib/metas/donde.ts` y `lugares-de-hoy.ts`, con tests.
+
+### Decisiones para revisar
+
+- **Los brokers van con su caución,** a 7 y a 30 días, y con su fondo si tiene uno en nuestros datos. La tasa de la caución ya descuenta la comisión de cada broker (de `comisiones-brokers.ts`) y los derechos de BYMA. En Adcap, Allaria y Balanz se descuenta el máximo que publican.
+- **De los bancos va el plazo fijo a 30 días,** además de su cuenta y su fondo si los tenemos. Los otros plazos se cargan con "Otro lugar".
+- **El tope no se descuenta, se avisa.** Naranja X paga su tasa hasta $ 1 M: si la meta lo pasa, se dice, pero la cuenta sigue con esa tasa.
+- **La inflación esperada sigue en la cuenta** (REM del Banco Central), ahora dicha como lo que es: un dato del Banco Central y no algo que suponemos nosotros. Sin eso, una meta en pesos pediría menos de lo que hace falta.
+- **"Si todo rindiera lo mejor de hoy" y "Dónde rinde más" siguen,** solo como comparación. No entran en la cuenta.
 
 ---
 
@@ -39,7 +87,7 @@ Probado con metas de $ 95.515 a $ 257 millones, en pesos y en dólares, con nomb
 - **"Mover fecha" es nuevo:** abre "Ajustar el plan", con la fecha y lo que podés poner por mes.
 - **El ícono sale del nombre de la meta** (`src/lib/metas/iconos.ts`): "viaje" lleva avión; si no reconoce nada, uno general. No se elige a mano.
 - **Se fue la columna "Con $ X llegás en"** de la comparación de tasas. Quedan la tasa y lo que habría que poner por mes.
-- **Rindecito hace la cuenta pero no guarda la meta.** Hay que cargarla a mano después. Se puede sumar.
+- **Rindecito hace la cuenta pero no guarda la meta.** Resuelto el mismo día en la rama `metas-tu-lugar`.
 
 ### De las cuentas, para mirar aparte (no se tocó)
 

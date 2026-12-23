@@ -83,6 +83,35 @@ Probado con una base simulada en memoria (a quién llega, que no se repita, que 
 
 ---
 
+## Las capturas también leen la tenencia (rama `capturas-tenencia`, 23/12/2026)
+
+> Benja, con la captura de un error: "Quiero que tome todas las posiciones y otra captura con los movimientos (si son muchos, no alcanzan las capturas)".
+
+- **Qué pasaba:** al subir la pantalla de tenencia, la rechazaba ("no hay movimientos para cargar"), aunque muestra lo más importante: qué tenés, cuánto y cuánto pagaste.
+- **Ahora carga todas las posiciones.** De cada una sale una compra por lo que se pagó ("valor inicial" ÷ nominales). Si la pantalla no muestra ese total, sale del precio promedio o de la ganancia.
+- **Desde cuándo: se pregunta.** La captura dice cuánto se pagó, pero no cuándo. Sin la fecha, la cartera diría que toda la ganancia fue en un día. La persona elige: "más o menos desde el…" o "no me acuerdo: contalas desde hoy", que arranca con el precio de hoy. No se puede sumar sin contestar.
+- **Con los movimientos, sin contar nada dos veces:**
+  - si están todas las compras y ventas de un activo (dan justo los nominales), van esas, con su fecha, en vez de la posición;
+  - si falta alguna, queda la posición, y los movimientos aparecen sin tildar, con el motivo;
+  - es la misma regla que ya usaban los Excel de Balanz. Vale también para el archivo de cualquier broker que se suba después.
+- **Si son muchos movimientos:** con la tenencia alcanza. Además, ahora entran 10 capturas por vez y 20 por día (antes, 5 y 10), se leen de a tres a la vez, y "Otra captura" suma a lo ya leído sin perderlo.
+- **Subir la tenencia de nuevo no duplica:** compara con lo guardado y dice si coincide o cuánto falta.
+- **Capturas que se pisan** (se baja un poco y se saca otra): lo repetido va una sola vez.
+- **Controla lo que leyó la IA:** si el precio, la cantidad, lo que pagaste y la ganancia no cierran entre sí, la fila queda para revisar. De cada posición se ve también el total, para compararlo con la pantalla del broker.
+- **Bonos, ON y cripto en pesos:** se pasan a dólares, que es como los lleva la cartera, al MEP de la fecha elegida, y la fila lo dice.
+- **Lo que no se suma, con su motivo:** los fondos comunes (la cartera todavía no los valúa) y los CEDEARs o acciones que la pantalla muestra en dólares.
+- **Archivos:** `src/lib/cartera/fotos/tenencia.ts` (posiciones → filas, puro), `brokers/index.ts` (junta tenencia y movimientos), `desde-cuando.tsx` (la pregunta). No hay migración nueva.
+
+**Probado:** 14 tests nuevos con las cuentas hechas a mano, y el recorrido completo en Chrome a 360, 390 y 1440 px, en claro y oscuro, **con lecturas simuladas**: en esta compu no está la clave de la IA. **Falta** probarlo con capturas reales de cada broker.
+
+### Decisiones para revisar
+
+- **Una sola fecha para todas las posiciones.** Es aproximada. Para la exacta de cada compra están los movimientos. Se podría dejar una fecha por posición.
+- **20 capturas por día.** Si alguien Pro las gasta todas, todos los días, cuesta alrededor de US$ 1,20 por mes (antes, US$ 0,60). Se cambia en `fotos/reglas.ts`.
+- **Los pesos sin invertir en el broker no se cargan;** los dólares, sí. Es lo que ya hace la cartera con los archivos.
+
+---
+
 ## Cargar la cartera con fotos de las operaciones (punto 31.3, rama `importar-fotos`, 21/12/2026)
 
 > Benja: "Que sea solo pro, probemos con haiku por el momento y ok".

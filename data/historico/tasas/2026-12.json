@@ -3659,77 +3659,77 @@
    "BELO": {
     "tna": 0.19,
     "tope": null,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "BICA CUENTA POSITIVA 2": {
     "tna": 0.16,
     "tope": 20000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "BICA CUENTA POSITIVA 3": {
     "tna": 0.19,
     "tope": 2250000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "BICA CUENTA POSITIVA 4": {
     "tna": 0.22,
     "tope": 750000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "BNA": {
     "tna": 0.14,
     "tope": 2000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "BRUBANK CUENTA MAX": {
     "tna": 0.19,
     "tope": 1000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "BRUBANK CUENTA MAX SELECCIONADA": {
     "tna": 0.22,
     "tope": 2000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "CARREFOUR BANCO": {
     "tna": 0.2,
     "tope": null,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "CRESIUM": {
     "tna": 0.2095,
     "tope": null,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "FIWIND": {
     "tna": 0.25,
     "tope": 750000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "MONTEMAR PAY": {
     "tna": 0.19,
     "tope": null,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "NARANJA X": {
     "tna": 0.2,
     "tope": 1000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "NARANJA X FRASCOS 14-27": {
     "tna": 0.2,
     "tope": 30000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "NARANJA X FRASCOS 28": {
     "tna": 0.2,
     "tope": 30000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "NARANJA X FRASCOS 7-13": {
     "tna": 0.2,
     "tope": 30000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "REBA": {
     "tna": 0.21,
@@ -3739,27 +3739,27 @@
    "SUPERVIELLE": {
     "tna": 0.14,
     "tope": 1000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "SUPERVIELLE HIT IOL": {
     "tna": 0.14,
     "tope": null,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "UALA": {
     "tna": 0.19,
     "tope": 1000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "UALA PLUS 1": {
     "tna": 0.2,
     "tope": 1000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "UALA PLUS 2": {
     "tna": 0.24,
     "tope": 1000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    }
   },
   "fondos": {
@@ -3861,58 +3861,58 @@
   },
   "letras": {
    "T15E7": {
-    "precio": 158.57,
-    "tea": 0.2726,
+    "precio": 158.63,
+    "tea": 0.2783,
     "vencimiento": "2027-01-15",
-    "dias": 24
+    "dias": 23
    },
    "S29E7": {
-    "precio": 108.85,
-    "tea": 0.2797,
+    "precio": 108.96,
+    "tea": 0.2762,
     "vencimiento": "2027-01-29",
-    "dias": 38
+    "dias": 37
    },
    "S16F7": {
-    "precio": 101.78,
-    "tea": 0.2768,
+    "precio": 101.79,
+    "tea": 0.282,
     "vencimiento": "2027-02-16",
-    "dias": 56
+    "dias": 55
    },
    "S26F7": {
-    "precio": 103.66,
-    "tea": 0.2784,
+    "precio": 103.67,
+    "tea": 0.2826,
     "vencimiento": "2027-02-26",
-    "dias": 66
+    "dias": 65
    },
    "T30A7": {
-    "precio": 143.66,
-    "tea": 0.2934,
+    "precio": 143.5,
+    "tea": 0.3003,
     "vencimiento": "2027-04-30",
-    "dias": 129
+    "dias": 128
    },
    "T31Y7": {
-    "precio": 135.35,
-    "tea": 0.2945,
+    "precio": 135.37,
+    "tea": 0.2961,
     "vencimiento": "2027-05-31",
-    "dias": 160
+    "dias": 159
    },
    "T30J7": {
-    "precio": 135.75,
+    "precio": 135.85,
     "tea": 0.3068,
     "vencimiento": "2027-06-30",
-    "dias": 190
+    "dias": 189
    },
    "S16L7": {
-    "precio": 103.15,
-    "tea": 0.3161,
+    "precio": 103.2,
+    "tea": 0.3168,
     "vencimiento": "2027-07-16",
-    "dias": 206
+    "dias": 205
    },
    "TY30P": {
-    "precio": 102.15,
-    "tea": 0.3142,
+    "precio": 102.1,
+    "tea": 0.3149,
     "vencimiento": "2030-05-30",
-    "dias": 1255
+    "dias": 1254
    }
   }
  }

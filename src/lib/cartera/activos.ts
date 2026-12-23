@@ -1,4 +1,5 @@
 import { BONOS_USD } from "@data/ar/bonos-usd";
+import { NOMBRES_CEDEARS } from "@data/ar/cedears-nombres";
 import { LECAPS } from "@data/ar/lecaps";
 import { CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
 import type { Moneda, TipoActivo } from "@/lib/calculos/cartera";
@@ -28,7 +29,7 @@ const CRIPTO: Record<string, string> = { BTC: "Bitcoin", ETH: "Ether", USDT: "Te
 /** Nombre de un instrumento que conocemos, o null si no está en nuestras listas. */
 export function nombreConocido(tipo: TipoActivo, ticker: string): string | null {
   const t = ticker.trim().toUpperCase();
-  if (tipo === "cedear") return CEDEARS[t]?.nombre ?? null;
+  if (tipo === "cedear") return CEDEARS[t]?.nombre ?? NOMBRES_CEDEARS[t] ?? null;
   if (tipo === "accion") return PANEL_LIDER[t] ?? null;
   if (tipo === "bono") return BONOS_USD.find((b) => b.ticker === t)?.nombre ?? null;
   if (tipo === "lecap") {

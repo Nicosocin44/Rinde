@@ -98,11 +98,12 @@ Probado con una base simulada en memoria (a quién llega, que no se repita, que 
 - **Subir la tenencia de nuevo no duplica:** compara con lo guardado y dice si coincide o cuánto falta.
 - **Capturas que se pisan** (se baja un poco y se saca otra): lo repetido va una sola vez.
 - **Controla lo que leyó la IA:** si el precio, la cantidad, lo que pagaste y la ganancia no cierran entre sí, la fila queda para revisar. De cada posición se ve también el total, para compararlo con la pantalla del broker.
+- **Si la pantalla no dice el tipo** (Balanz muestra solo el ticker), se confirma contra nuestras listas: NVDA es un CEDEAR aunque la IA lo tome por una acción. De paso, la cartera ahora reconoce 200 CEDEARs más por su nombre (ASTS, TQQQ…), que antes salían con un aviso de más.
 - **Bonos, ON y cripto en pesos:** se pasan a dólares, que es como los lleva la cartera, al MEP de la fecha elegida, y la fila lo dice.
 - **Lo que no se suma, con su motivo:** los fondos comunes (la cartera todavía no los valúa) y los CEDEARs o acciones que la pantalla muestra en dólares.
 - **Archivos:** `src/lib/cartera/fotos/tenencia.ts` (posiciones → filas, puro), `brokers/index.ts` (junta tenencia y movimientos), `desde-cuando.tsx` (la pregunta). No hay migración nueva.
 
-**Probado:** 14 tests nuevos con las cuentas hechas a mano, y el recorrido completo en Chrome a 360, 390 y 1440 px, en claro y oscuro, **con lecturas simuladas**: en esta compu no está la clave de la IA. **Falta** probarlo con capturas reales de cada broker.
+**Probado:** 15 tests nuevos con las cuentas hechas a mano, y el recorrido completo en Chrome a 360, 390 y 1440 px, en claro y oscuro, **con lecturas simuladas**: en esta compu no está la clave de la IA. **Falta** probarlo con capturas reales de cada broker.
 
 ### Decisiones para revisar
 

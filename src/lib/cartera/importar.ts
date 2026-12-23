@@ -282,7 +282,7 @@ export function interpretarPlanilla(filas: string[][], cartera: Pick<DatosCarter
         let activo = existentes.get(id) ?? nuevos.get(id);
         if (!activo) {
           const conocido = cuenta ? null : nombreConocido(tipoActivo, ticker);
-          if (!cuenta && !conocido && tipoActivo !== "cripto") avisos.push(`No encontramos ${ticker} en nuestra lista: lo valuamos al precio que cargaste.`);
+          if (!cuenta && !conocido && tipoActivo !== "cripto") avisos.push(`No encontramos ${ticker} en nuestra lista: fijate que el ticker esté bien. Si no tenemos su precio, queda al que cargaste.`);
           const tnaTexto = celda("tna") ? numeroDe(celda("tna")) : null;
           const tna = tnaTexto ? (d(tnaTexto).gt(1) ? d(tnaTexto).div(100).toNumber() : d(tnaTexto).toNumber()) : undefined;
           if ((tipoActivo === "billetera" || tipoActivo === "plazo_fijo") && tna === undefined) avisos.push("Sin TNA: no le sumamos intereses.");

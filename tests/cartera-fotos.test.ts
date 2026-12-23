@@ -182,6 +182,26 @@ describe("fotos: la tenencia (golden, a mano)", () => {
     expect(filas({ ticker: "NVDA", moneda: "USD", cantidad: "10", valor_inicial: "80" }).omitidas[0]!.motivo).toContain("pasá la pantalla de tu broker a pesos");
   });
 
+  it("la pantalla de Balanz: solo el ticker, la ganancia en plata y en %, y sin errores de más", () => {
+    // Números inventados, con las columnas de la pantalla real: Ticker, Nominales, Precio, V. Actual, V. Inicial, Rendimiento y % de R.
+    const fila = (ticker: string, tipo_activo: PosicionLeida["tipo_activo"], cantidad: string, precio_actual: string, valor_actual: string, valor_inicial: string, ganancia: string, rendimiento_pct: string) =>
+      pos({ ticker, tipo_activo, cantidad, precio_actual, valor_actual, valor_inicial, ganancia, rendimiento_pct });
+    const posiciones = [
+      fila("ASTS", "cedear", "20", "3372.5", "67450", "130000", "-62550", "-48.12"),
+      // La IA la tomó por una acción argentina: la pantalla no dice el tipo.
+      fila("TQQQ", "accion", "51", "3642.5", "185768", "200000", "-14232", "-7.12"),
+      fila("GGAL", "cedear", "10", "5665", "56650", "50000", "6650", "13.3"),
+    ];
+    const r = leer([foto("Captura 1", { posiciones, fecha_tenencia: "15:34" })]);
+    expect(r.filas.map((f) => [f.activo?.id, f.estado, Math.round(Number(f.cantidad) * Number(f.precio))])).toEqual([
+      ["cedear:ASTS", "lista", 130000],
+      ["cedear:TQQQ", "lista", 200000],
+      ["accion:GGAL", "lista", 50000],
+    ]);
+    // La hora del precio no es una fecha: la tenencia es de hoy.
+    expect(r.filas[0]!.movimiento!.nota).toBe("Tenencia de tu captura al 21/12/2026");
+  });
+
   it("si los números de la fila no cierran entre sí, queda para revisar", () => {
     const duda = (p: Partial<PosicionLeida>) => filas({ ticker: "NVDA", cantidad: "12", valor_inicial: "114003", valor_actual: "120000", ...p }).dudas.get(1);
     expect(duda({ precio_actual: "10000", ganancia: "5997" })).toBeUndefined();

@@ -4,7 +4,7 @@ import type { ArchivoLeido } from "@/lib/cartera/brokers";
 import type { Omitida } from "@/lib/cartera/brokers/tipos";
 import { COLUMNAS, fechaDe } from "@/lib/cartera/importar";
 import { fechaCorta, pesos } from "@/lib/format";
-import { filasDeLectura, type LecturaFoto, type PosicionLeida } from "./lectura";
+import { filasDeLectura, tipoSeguro, type LecturaFoto, type PosicionLeida } from "./lectura";
 import { FOTOS } from "./reglas";
 
 /**
@@ -84,7 +84,8 @@ export function filasDePosiciones(posiciones: readonly PosicionLeida[], fecha: s
   const r: FilasTenencia = { filas: [[...COLUMNAS]], numeros: [], dudas: new Map(), omitidas: [], sinFecha: [] };
   const nota = notaTenencia(fecha, "tu captura");
 
-  posiciones.slice(0, FOTOS.posicionesPorFoto).forEach((p, k) => {
+  posiciones.slice(0, FOTOS.posicionesPorFoto).forEach((leida, k) => {
+    const p = { ...leida, tipo_activo: tipoSeguro(leida.tipo_activo, leida.ticker) };
     const n = k + 1;
     const ticker = p.ticker.trim().toUpperCase();
     const activo = p.activo.trim();

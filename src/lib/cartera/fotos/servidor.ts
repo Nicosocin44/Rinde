@@ -60,7 +60,7 @@ export async function leerFoto(base64: string, tipo: TipoImagen, signal?: AbortS
           role: "user",
           content: [
             { type: "image", source: { type: "base64", media_type: tipo, data: base64 } },
-            { type: "text", text: "Leé las operaciones de esta captura." },
+            { type: "text", text: "Leé las posiciones y las operaciones de esta captura." },
           ],
         },
       ],

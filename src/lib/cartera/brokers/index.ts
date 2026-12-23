@@ -1,26 +1,33 @@
-import type { Activo, Movimiento } from "@/lib/calculos/cartera";
+import type { Activo, Movimiento, TipoActivo } from "@/lib/calculos/cartera";
 import { d } from "@/lib/calculos/decimal";
-import { interpretarPlanilla, numeroDe, type FilaImportada, type Importacion } from "../importar";
+import { fechaCorta, numero } from "@/lib/format";
+import { esCuenta, monedaDe } from "../activos";
+import { fechaDe, interpretarPlanilla, numeroDe, type FilaImportada, type Importacion } from "../importar";
 import type { DatosCartera } from "../repositorio";
-import { balanzMovimientos, balanzTenencia, fechaDelNombre, fechaDeTenencia, formatoBalanz, tenenciaImportadaHasta, tickersCompletos, type TenenciaActivo } from "./balanz";
+import { balanzMovimientos, balanzTenencia, fechaDelNombre, formatoBalanz, leerNotaTenencia, tenenciaImportadaHasta, tickersCompletos, type TenenciaActivo } from "./balanz";
 import { aplicarMapeo, type Mapeo } from "./columnas";
 import type { Omitida } from "./tipos";
 
 /**
  * Importar uno o varios archivos a la vez: nuestra planilla, lo que exporta Balanz (que se reconoce por los títulos de
- * las columnas) o el archivo de cualquier broker argentino con un `mapeo` de columnas que indica el usuario. Puro, como
- * `interpretarPlanilla`: nada se guarda acá.
+ * las columnas), el archivo de cualquier broker argentino con un `mapeo` de columnas que indica el usuario, o lo que se
+ * leyó de unas capturas (la tenencia y los movimientos). Puro, como `interpretarPlanilla`: nada se guarda acá.
  */
 
-export type Formato = "planilla" | "balanz-movimientos" | "balanz-tenencia" | "columnas";
+type FormatoCaptura = "captura-tenencia" | "captura-movimientos";
+export type Formato = "planilla" | "balanz-movimientos" | "balanz-tenencia" | "columnas" | FormatoCaptura;
 
 export function detectarFormato(filas: string[][]): Formato {
   const balanz = formatoBalanz(filas);
   return balanz === "movimientos" ? "balanz-movimientos" : balanz === "tenencia" ? "balanz-tenencia" : "planilla";
 }
 
-/** `mapeo`: las columnas que indicó el usuario, para un archivo que no es nuestra planilla ni de Balanz. `broker`: para la nota. */
-export type ArchivoLeido = { nombre: string; filas: string[][]; mapeo?: Mapeo; broker?: string };
+/**
+ * `mapeo`: las columnas que indicó el usuario, para un archivo que no es nuestra planilla ni de Balanz. `broker`: para la
+ * nota. Lo demás es de las capturas, que ya vienen como filas de nuestra planilla: `formato`, el día de la tenencia
+ * (`fecha`), el número de cada fila en la captura (`numeros`) y lo que no se suma (`omitidas`).
+ */
+export type ArchivoLeido = { nombre: string; filas: string[][]; mapeo?: Mapeo; broker?: string; formato?: FormatoCaptura; fecha?: string; numeros?: number[]; omitidas?: Omitida[] };
 
 /**
  * ¿Hay que preguntar qué es cada columna? Sí, si no es de Balanz y no se reconoce como nuestra planilla (no encontramos
@@ -82,6 +89,37 @@ function avisarVentasDeMas(filas: FilaImportada[], previos: Movimiento[], consej
   }
 }
 
+const COMPRA_O_VENTA = ["compra", "venta"];
+
+/** Cuánto hay de cada ticker en unos movimientos: compras menos ventas. */
+function cantidadPorTicker(movimientos: Movimiento[], activoDe: ReadonlyMap<string, Activo>) {
+  const r = new Map<string, ReturnType<typeof d>>();
+  for (const m of movimientos) {
+    const ticker = activoDe.get(m.activoId)?.ticker?.toUpperCase();
+    if (!ticker || !COMPRA_O_VENTA.includes(m.tipo)) continue;
+    r.set(ticker, (r.get(ticker) ?? d(0)).plus(m.tipo === "compra" ? m.cantidad : d(m.cantidad).neg()));
+  }
+  return r;
+}
+
+/** Hasta cuándo está contado un activo que viene de una captura de tenencia, y desde cuándo lo contamos. */
+type Contado = { hasta: string; desde: string };
+
+/**
+ * Un movimiento de un activo que ya está contado en una captura de tenencia no se suma de nuevo: queda sin tildar, y se
+ * puede tildar si es de otro broker. `cruda` es la fila de la planilla (el lector puede no haberla entendido).
+ */
+function yaContada(fila: FilaImportada, cruda: string[], contados: ReadonlyMap<string, Contado>): FilaImportada {
+  const c = contados.get((cruda[3] ?? "").toUpperCase());
+  const fecha = fechaDe(cruda[0] ?? "");
+  if (!c || !fecha || fila.estado === "repetida" || fila.estado === "omitida") return fila;
+  const motivo = COMPRA_O_VENTA.includes(cruda[1] ?? "")
+    ? fecha <= c.hasta && `Ya está contado en tu tenencia del ${fechaCorta(c.hasta, true)}. Tildalo solo si es de otro broker.`
+    : fecha < c.desde && `Es de antes del ${fechaCorta(c.desde, true)}, el día desde el que contamos esta posición.`;
+  if (!motivo) return fila;
+  return { ...fila, estado: fila.movimiento ? "repetida" : "omitida", motivos: [motivo] };
+}
+
 /**
  * Interpreta los archivos en orden: primero las tenencias (su fecha marca qué movimientos ya están contados), después el
  * resto. Cada archivo ve los activos y movimientos que dejaron los anteriores, así lo repetido entre archivos también se
@@ -90,18 +128,23 @@ function avisarVentasDeMas(filas: FilaImportada[], previos: Movimiento[], consej
  * Si con la tenencia de Balanz (la de los archivos o la ya guardada) viene el archivo de Movimientos y en él están todas
  * las compras y ventas de un activo (`tickersCompletos`), ese activo se carga con cada una en vez de una sola compra al
  * precio promedio: la de la tenencia nueva se omite y la guardada se reemplaza (`reemplazos`).
+ *
+ * Con una captura de tenencia es igual, con los movimientos de otras capturas o del archivo del broker. Si de un activo
+ * falta alguna compra o venta (pasa cuando son muchas y no entran en las capturas), queda la posición y sus movimientos
+ * de hasta ese día no se suman. Una posición de un activo que ya está en la cartera tampoco: se compara la cantidad.
  */
 export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<DatosCartera, "activos" | "movimientos">, hoy: string, nuevoId: () => string): ImportacionArchivos {
-  const conFormato = archivos.map((a) => ({ ...a, formato: a.mapeo ? ("columnas" as const) : detectarFormato(a.filas) }));
-  const ordenados = [...conFormato].sort((a, b) => Number(b.formato === "balanz-tenencia") - Number(a.formato === "balanz-tenencia"));
+  const conFormato = archivos.map((a) => ({ ...a, formato: a.formato ?? (a.mapeo ? ("columnas" as const) : detectarFormato(a.filas)) }));
+  const esTenencia = (f: Formato) => f === "balanz-tenencia" || f === "captura-tenencia";
+  const ordenados = [...conFormato].sort((a, b) => Number(esTenencia(b.formato)) - Number(esTenencia(a.formato)));
   let tenenciaHasta = tenenciaImportadaHasta(cartera.movimientos.map((m) => m.nota));
 
   // Las tenencias (guardadas y de los archivos) contra los boletos de los archivos de Movimientos.
   const activoDe = new Map(cartera.activos.map((a) => [a.id, a]));
-  const guardadas: (TenenciaActivo & { movimiento: Movimiento })[] = cartera.movimientos.flatMap((m) => {
-    const fecha = m.tipo === "compra" ? fechaDeTenencia(m.nota) : null;
+  const guardadas = cartera.movimientos.flatMap((m): (TenenciaActivo & { movimiento: Movimiento; deCaptura: boolean })[] => {
+    const nota = m.tipo === "compra" ? leerNotaTenencia(m.nota) : null;
     const activo = activoDe.get(m.activoId);
-    return fecha && activo?.ticker ? [{ ticker: activo.ticker.toUpperCase(), moneda: activo.moneda, cantidad: m.cantidad, fecha, movimiento: m }] : [];
+    return nota && activo?.ticker ? [{ ticker: activo.ticker.toUpperCase(), moneda: activo.moneda, cantidad: m.cantidad, fecha: nota.fecha, movimiento: m, deCaptura: nota.origen === "tu captura" }] : [];
   });
   const nuevas: TenenciaActivo[] = conFormato
     .filter((a) => a.formato === "balanz-tenencia")
@@ -112,8 +155,41 @@ export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<Dato
         .map((f) => ({ ticker: f[3]!, moneda: f[5]!, cantidad: numeroDe(f[6]!) ?? "0", fecha }));
     });
   const boletos = conFormato.filter((a) => a.formato === "balanz-movimientos").flatMap((a) => balanzMovimientos(a.filas, null).filas.slice(1));
-  const completos = tickersCompletos([...guardadas, ...nuevas], boletos);
-  const reemplazadas = guardadas.filter((t) => completos.has(t.ticker));
+  const completosBalanz = tickersCompletos([...guardadas.filter((t) => !t.deCaptura), ...nuevas], boletos);
+
+  // Lo mismo con las capturas de tenencia, contra los movimientos de cualquier broker. Un activo que ya está en la
+  // cartera no se toma de la captura nueva: manda lo guardado.
+  const enCartera = cantidadPorTicker(cartera.movimientos, activoDe);
+  const hayEnCartera = (ticker: string) => enCartera.get(ticker)?.gt(0) ?? false;
+  const deCapturas = new Map<string, TenenciaActivo & { desde: string }>();
+  for (const a of conFormato) {
+    if (a.formato !== "captura-tenencia") continue;
+    for (const f of a.filas.slice(1)) {
+      const ticker = f[3]!.toUpperCase();
+      if (!ticker || hayEnCartera(ticker)) continue;
+      // El mismo activo en dos brokers: se suma.
+      const antes = deCapturas.get(ticker);
+      const cantidad = d(numeroDe(f[6]!) ?? "0").plus(antes?.cantidad ?? 0).toString();
+      deCapturas.set(ticker, { ticker, moneda: f[5]!, cantidad, fecha: a.fecha ?? hoy, desde: antes && antes.desde < f[0]! ? antes.desde : f[0]! });
+    }
+  }
+  const movimientosDe = (a: (typeof conFormato)[number]) =>
+    a.formato === "captura-movimientos"
+      ? a.filas.slice(1)
+      : a.formato === "columnas"
+        ? aplicarMapeo(a.filas, a.mapeo!, a.broker ?? "Broker")
+            .filas.slice(1)
+            .map((f) => f.map((c, i) => (i === 5 && !c ? monedaDe(f[4] as TipoActivo) : c)))
+        : [];
+  const guardadasDeCaptura = guardadas.filter((t) => t.deCaptura);
+  const completosCaptura = tickersCompletos([...guardadasDeCaptura, ...deCapturas.values()], [...boletos, ...conFormato.flatMap(movimientosDe)]);
+  const contados = new Map<string, Contado>();
+  for (const t of [...guardadasDeCaptura.map((t) => ({ ...t, desde: t.movimiento.fecha })), ...deCapturas.values()]) {
+    if (!completosCaptura.has(t.ticker)) contados.set(t.ticker, { hasta: t.fecha, desde: t.desde });
+  }
+
+  const completos = new Set([...completosBalanz, ...completosCaptura]);
+  const reemplazadas = guardadas.filter((t) => (t.deCaptura ? completosCaptura : completosBalanz).has(t.ticker));
   const sinReemplazadas = cartera.movimientos.filter((m) => !reemplazadas.some((t) => t.movimiento.id === m.id));
 
   const conMovimientos = new Set(sinReemplazadas.map((m) => m.activoId));
@@ -125,16 +201,24 @@ export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<Dato
     let r: Importacion;
     let omitidas: Omitida[] = [];
     let origen: number[] | null = null;
+    // Las filas de la planilla que leyó `interpretarPlanilla` (la fila n es crudas[n − 1]), para mirar lo ya contado.
+    let crudas = a.filas;
     if (a.formato === "planilla") {
       r = interpretarPlanilla(a.filas, acumulado, hoy, nuevoId);
+    } else if (a.formato === "captura-tenencia" || a.formato === "captura-movimientos") {
+      omitidas = a.omitidas ?? [];
+      origen = a.numeros ?? null;
+      r = a.filas.length > 1 ? interpretarPlanilla(a.filas, acumulado, hoy, nuevoId) : { ok: true, filas: [], activos: [] };
     } else if (a.formato === "columnas") {
       const convertido = aplicarMapeo(a.filas, a.mapeo!, a.broker ?? "Broker");
+      crudas = convertido.filas;
       omitidas = convertido.omitidas;
       origen = convertido.origen;
       r = convertido.filas.length > 1 ? interpretarPlanilla(convertido.filas, acumulado, hoy, nuevoId) : { ok: true, filas: [], activos: [] };
     } else {
       const fechaTenencia = a.formato === "balanz-tenencia" ? (fechaDelNombre(a.nombre) ?? hoy) : null;
       const convertido = fechaTenencia ? balanzTenencia(a.filas, fechaTenencia, completos) : balanzMovimientos(a.filas, tenenciaHasta, completos);
+      crudas = convertido.filas;
       if (fechaTenencia && (!tenenciaHasta || fechaTenencia > tenenciaHasta)) tenenciaHasta = fechaTenencia;
       omitidas = convertido.omitidas;
       origen = convertido.origen;
@@ -143,7 +227,19 @@ export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<Dato
     if (!r.ok) return { ok: false, error: archivos.length > 1 ? `${a.nombre}: ${r.error}` : r.error };
 
     const propias = r.filas.map((f) => {
+      const cruda = crudas[f.n - 1] ?? [];
       const fila: FilaImportada = { ...f, n: origen ? (origen[f.n - 2] ?? f.n) : f.n, archivo: a.nombre };
+      if (a.formato === "captura-tenencia") {
+        fila.tenencia = true;
+        const ticker = (cruda[3] ?? "").toUpperCase();
+        if (completosCaptura.has(ticker)) {
+          return { ...fila, estado: "omitida" as const, movimiento: null, motivos: [`Usamos cada compra y venta de ${ticker}, con su fecha, en vez de una sola por lo que pagaste en total.`] };
+        }
+        // Ya está en la cartera: sin tildar, para no contarla dos veces. El motivo se completa al final, con todo sumado.
+        if (fila.activo && (ticker ? hayEnCartera(ticker) : conMovimientos.has(fila.activo.id))) return { ...fila, estado: "repetida" as const, motivos: [] };
+        return fila;
+      }
+      if (a.formato !== "planilla" && a.formato !== "balanz-tenencia") return yaContada(fila, cruda, contados);
       // Una tenencia de un activo que ya tiene movimientos en la cartera los puede duplicar.
       if (a.formato === "balanz-tenencia" && fila.activo && conMovimientos.has(fila.activo.id) && (fila.estado === "lista" || fila.estado === "aviso")) {
         fila.estado = "aviso";
@@ -153,7 +249,8 @@ export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<Dato
     });
     if (a.formato === "balanz-movimientos") avisarVentasDeMas(propias, acumulado.movimientos, "importá primero Mis instrumentos.");
     if (a.formato === "columnas") avisarVentasDeMas(propias, acumulado.movimientos, "cargá primero lo que tenías (con la planilla).");
-    filas.push(...[...propias, ...omitidas.map((o) => omitida(o, a.nombre))].sort((x, y) => x.n - y.n));
+    if (a.formato === "captura-movimientos") avisarVentasDeMas(propias, acumulado.movimientos, "subí también la captura de tu tenencia.");
+    filas.push(...[...propias, ...omitidas.map((o) => ({ ...omitida(o, a.nombre), ...(a.formato === "captura-tenencia" ? { tenencia: true } : {}) }))].sort((x, y) => x.n - y.n));
     activos.push(...r.activos);
     acumulado.activos.push(...r.activos);
     acumulado.movimientos.push(...propias.filter((f) => (f.estado === "lista" || f.estado === "aviso") && f.movimiento).map((f) => f.movimiento!));
@@ -161,8 +258,25 @@ export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<Dato
 
   if (!filas.length) return { ok: false, error: archivos.length > 1 ? "Los archivos no tienen movimientos." : "El archivo no tiene movimientos." };
 
+  // Las posiciones que ya estaban en la cartera, contra lo que va a quedar con lo que se suma ahora.
+  const quedan = cantidadPorTicker(acumulado.movimientos, new Map(acumulado.activos.map((x) => [x.id, x])));
+  for (const f of filas) {
+    if (!f.tenencia || f.estado !== "repetida" || f.motivos.length || !f.activo) continue;
+    if (esCuenta(f.activo.tipo)) {
+      f.motivos = [`Ya tenés ${f.activo.nombre} en tu cartera.`];
+      continue;
+    }
+    const ticker = f.activo.ticker!;
+    const tenes = quedan.get(ticker.toUpperCase()) ?? d(0);
+    f.motivos = [
+      tenes.eq(f.cantidad ?? 0)
+        ? "Ya está en tu cartera, con la misma cantidad."
+        : `En tu cartera hay ${numero(tenes.toNumber(), 6, 0)} ${ticker} y en la captura, ${numero(Number(f.cantidad), 6, 0)}: subí la captura de los movimientos que faltan. Tildala solo si es de otro broker.`,
+    ];
+  }
+
   // Cada tenencia guardada que se reemplaza, con las filas nuevas de ese activo hasta el día de la tenencia.
-  const deMovimientos = new Set(conFormato.filter((a) => a.formato === "balanz-movimientos").map((a) => a.nombre));
+  const deMovimientos = new Set(conFormato.filter((a) => a.formato === "balanz-movimientos" || a.formato === "columnas" || a.formato === "captura-movimientos").map((a) => a.nombre));
   const reemplazos: Reemplazo[] = [...new Set(reemplazadas.map((t) => t.ticker))]
     .map((ticker) => {
       const propias = reemplazadas.filter((t) => t.ticker === ticker);

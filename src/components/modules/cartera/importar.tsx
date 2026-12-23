@@ -1,21 +1,24 @@
 "use client";
 
 import { Camera, Download, FileSpreadsheet, FileUp, ShieldCheck } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ProviderMark } from "@/components/ui/provider-mark";
 import { Sheet } from "@/components/ui/sheet";
-import type { TipoMovimiento } from "@/lib/calculos/cartera";
+import { divisorPrecio, type TipoMovimiento } from "@/lib/calculos/cartera";
 import { hoyAR } from "@/lib/calculos/fechas";
+import { esCuenta } from "@/lib/cartera/activos";
 import { interpretarArchivos, necesitaMapeo, type ArchivoLeido, type ImportacionArchivos } from "@/lib/cartera/brokers";
 import type { Mapeo } from "@/lib/cartera/brokers/columnas";
 import { ajustarFotos } from "@/lib/cartera/fotos/lectura";
+import { archivosDeFotos, vaEnDolares, type Desde, type FotoLeida } from "@/lib/cartera/fotos/tenencia";
 import { filasDeExcel, leerCsv, planillaModelo, type EstadoFila, type FilaImportada } from "@/lib/cartera/importar";
 import { validarImportacion, type DatosCartera, type PortfolioRepository } from "@/lib/cartera/repositorio";
 import { dinero, fechaCorta, numero } from "@/lib/format";
 import { abrirPro } from "@/lib/pro/cliente";
 import { cn } from "@/lib/cn";
-import { ImportarFotos, type FotoLeida } from "./importar-fotos";
+import { DesdeCuando } from "./desde-cuando";
+import { ImportarFotos } from "./importar-fotos";
 import { guardarMapeo, MapeoColumnas, mapeoGuardado } from "./mapeo-columnas";
 import type { EstadoCartera } from "./use-cartera";
 
@@ -34,6 +37,8 @@ type Lista = Extract<ImportacionArchivos, { ok: true }>;
 
 /** Identifica una fila aunque vengan varios archivos (cada uno numera las suyas desde 1). */
 const claveFila = (f: FilaImportada) => `${f.archivo ?? ""}#${f.n}`;
+/** Las que vienen tildadas: lo que ya está en la cartera se puede sumar igual, pero hay que elegirlo. */
+const deEntrada = (f: FilaImportada) => (f.estado === "lista" || f.estado === "aviso") && f.movimiento !== null;
 const seleccionable = (f: FilaImportada) => (f.estado === "lista" || f.estado === "aviso" || f.estado === "repetida") && f.movimiento !== null;
 
 type Origen = "balanz" | "cocos" | "iol" | "ppi" | "bullmarket" | "allaria" | "sbs" | "adcap" | "otro" | "planilla" | "fotos";
@@ -59,6 +64,19 @@ const ORIGENES: { id: Origen; nombre: string; proveedorId?: string }[] = [
 
 const nombreDe = (o: Origen | null) => ORIGENES.find((x) => x.id === o)?.nombre ?? "tu broker";
 
+/** El MEP por fecha, sin esperar a que se valúe la cartera. Si falla, undefined: la fila dice que no se pudo pasar. */
+const pedirMep = () =>
+  fetch("/api/cartera/precios?ids=")
+    .then((r) => (r.ok ? (r.json() as Promise<{ mep: [string, number][] }>) : null))
+    .then((j) => j?.mep)
+    .catch(() => undefined);
+
+function irALaPregunta() {
+  const pregunta = document.querySelector<HTMLElement>('[data-testid="desde-cuando"]');
+  pregunta?.scrollIntoView({ block: "center" });
+  pregunta?.querySelector("input")?.focus({ preventScroll: true });
+}
+
 function bajar(contenido: string, nombre: string, tipo: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([contenido], { type: tipo }));
@@ -72,6 +90,7 @@ function bajar(contenido: string, nombre: string, tipo: string) {
  * la cartera). Antes de guardar se ve qué se entendió de cada fila y se elige qué sumar: nada se guarda sin verlo.
  */
 export function ImportarCartera({
+  mep,
   abierto,
   onCambio,
   datos,
@@ -79,6 +98,8 @@ export function ImportarCartera({
   repo,
   alTerminar,
 }: {
+  /** El MEP por fecha, para pasar a dólares los bonos que una captura muestra en pesos. */
+  mep?: [string, number][];
   abierto: boolean;
   onCambio: (abierto: boolean) => void;
   datos: DatosCartera | null;
@@ -96,8 +117,13 @@ export function ImportarCartera({
   const [mapeando, setMapeando] = useState<{ leidos: ArchivoLeido[]; indice: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [trabajando, setTrabajando] = useState(false);
-  /** Si lo que se revisa salió de fotos: lo que no se pudo leer de cada una. */
-  const [deFotos, setDeFotos] = useState<{ avisos: string[] } | null>(null);
+  /**
+   * Si lo que se revisa salió de fotos: las leídas, lo que no se pudo leer, desde cuándo tiene las posiciones (null si no
+   * lo dijo) y cuáles lo necesitan.
+   */
+  const [deFotos, setDeFotos] = useState<{ fotos: FotoLeida[]; avisos: string[]; desde: Desde | null; sinFecha: ReadonlySet<string>; mep?: [string, number][] } | null>(null);
+  /** Volvió a la pantalla de subir para sumar otra captura a las ya leídas. */
+  const [pidiendoMas, setPidiendoMas] = useState(false);
 
   const reiniciar = () => {
     setResultado(null);
@@ -105,6 +131,7 @@ export function ImportarCartera({
     setMarcadas(new Set());
     setError(null);
     setDeFotos(null);
+    setPidiendoMas(false);
     if (archivo.current) archivo.current.value = "";
   };
 
@@ -158,24 +185,46 @@ export function ImportarCartera({
     }
   };
 
-  const interpretar = (leidos: ArchivoLeido[], dudas?: ReadonlyMap<string, readonly string[]>) => {
-    // La cartera de ejemplo no cuenta: ni para reusar activos ni para marcar repetidos.
-    const actual = estado === "propia" && datos ? datos : { activos: [], movimientos: [] };
-    const leido = interpretarArchivos(leidos, actual, hoyAR(), () => crypto.randomUUID());
-    if (!leido.ok) return setError(leido.error);
-    const r = dudas ? ajustarFotos(leido, dudas) : leido;
+  // La cartera de ejemplo no cuenta: ni para reusar activos ni para marcar repetidos.
+  const leer = (leidos: ArchivoLeido[]) => interpretarArchivos(leidos, estado === "propia" && datos ? datos : { activos: [], movimientos: [] }, hoyAR(), () => crypto.randomUUID());
+
+  const interpretar = (leidos: ArchivoLeido[]) => {
+    const r = leer(leidos);
+    if (!r.ok) return setError(r.error);
     setNombreArchivo(leidos.map((a) => a.nombre).join(", "));
     setResultado(r);
-    setMarcadas(new Set(r.filas.filter((x) => x.estado === "lista" || x.estado === "aviso").map(claveFila)));
+    setMarcadas(new Set(r.filas.filter(deEntrada).map(claveFila)));
   };
 
-  const alLeerFotos = (fotos: FotoLeida[], avisos: string[]) => {
+  /** Arma la vista previa de todas las capturas leídas. Mientras no diga desde cuándo tiene las posiciones, van sin fecha. */
+  const interpretarFotos = (fotos: FotoLeida[], avisos: string[], desde: Desde | null, serie = mep) => {
+    /** El último MEP hasta esa fecha (la serie es semanal), o null si no llega tan atrás. */
+    const mepEn = (fecha: string) => {
+      const dato = serie?.findLast(([f]) => f <= fecha);
+      return dato ? { fecha: dato[0], valor: dato[1] } : null;
+    };
     setError(null);
-    setDeFotos({ avisos });
-    interpretar(
-      fotos.map((f) => ({ nombre: f.nombre, filas: f.filas })),
-      new Map(fotos.map((f) => [f.nombre, f.dudas])),
-    );
+    const { archivos, dudas, sinFecha } = archivosDeFotos(fotos, hoyAR(), desde ?? { tipo: "fecha", fecha: hoyAR() }, mepEn);
+    const leido = leer(archivos);
+    if (!leido.ok) return setError(leido.error);
+    const r = ajustarFotos(leido, dudas);
+    // Lo que tildó o destildó se respeta; el resto queda como viene.
+    const antes = new Map((resultado?.filas ?? []).map((f) => [claveFila(f), deEntrada(f)]));
+    const tildada = (f: FilaImportada) => {
+      const clave = claveFila(f);
+      return seleccionable(f) && (antes.has(clave) && marcadas.has(clave) !== antes.get(clave) ? marcadas.has(clave) : deEntrada(f));
+    };
+    setMarcadas(new Set(r.filas.filter(tildada).map(claveFila)));
+    setResultado(r);
+    setDeFotos({ fotos, avisos, desde, sinFecha, mep: serie });
+    setPidiendoMas(false);
+  };
+
+  /** Con la cartera recién abierta, los precios pueden no haber llegado: si hay algo en pesos para pasar a dólares, se esperan. */
+  const alLeerFotos = async (fotos: FotoLeida[], avisos: string[], desde: Desde | null) => {
+    const hayQuePasar = fotos.some((f) => f.lectura.posiciones.some(vaEnDolares));
+    const serie = mep?.length || !hayQuePasar ? mep : await pedirMep();
+    interpretarFotos(fotos, avisos, desde, serie);
   };
 
   const verPro = () => {
@@ -198,6 +247,7 @@ export function ImportarCartera({
   const sumar = async () => {
     if (!resultado) return;
     const elegidas = resultado.filas.filter((f) => marcadas.has(claveFila(f)) && f.movimiento);
+    const cuantas = cuantosTexto(elegidas);
     const usados = new Set(elegidas.map((f) => f.activo!.id));
     setTrabajando(true);
     try {
@@ -210,7 +260,7 @@ export function ImportarCartera({
       const reemplazados = resultado.reemplazos.filter((r) => r.filas.length > 0 && r.filas.every((f) => marcadas.has(`${f.archivo}#${f.n}`)));
       for (const m of reemplazados.flatMap((r) => r.movimientos)) await repo.borrarMovimiento(m.id);
       cambiar(false);
-      alTerminar(elegidas.length === 1 ? "Sumamos 1 movimiento a tu cartera" : `Sumamos ${elegidas.length} movimientos a tu cartera`);
+      alTerminar(`Sumamos ${cuantas}`);
     } catch {
       setError("No pudimos guardar. Probá de nuevo en un minuto.");
     } finally {
@@ -235,20 +285,46 @@ export function ImportarCartera({
     </p>
   );
 
+  const elegidas = resultado?.filas.filter((f) => marcadas.has(claveFila(f))) ?? [];
+  // Con posiciones y movimientos juntos, el botón dice cuántas filas: las dos cuentas no entran en un celular.
+  const mezcla = elegidas.some((f) => f.tenencia) && elegidas.some((f) => !f.tenencia);
+  // Se pregunta desde cuándo solo si hay alguna posición para sumar de la que se ve lo que pagó, pero no cuándo. Una vez
+  // que contestó, la pregunta queda: puede cambiar la respuesta aunque con ella no se pueda sumar ninguna.
+  const preguntar = deFotos !== null && resultado !== null && resultado.filas.some((f) => (seleccionable(f) || deFotos.desde !== null) && deFotos.sinFecha.has(claveFila(f)));
+  const faltaDesde = deFotos !== null && !deFotos.desde && elegidas.some((f) => deFotos.sinFecha.has(claveFila(f)));
+
   return (
-    <Sheet abierto={abierto} onCambio={cambiar} titulo={resultado ? "Revisá antes de sumar" : mapeando ? "¿Qué es cada columna?" : "Importar movimientos"}
-      descripcion={resultado || mapeando ? undefined : "Desde tu broker, una planilla o capturas de tus operaciones. Antes de guardar te mostramos lo que entendimos."} ancho={600}>
+    <Sheet abierto={abierto} onCambio={cambiar} titulo={pidiendoMas ? "Sumá otra captura" : resultado ? "Revisá antes de sumar" : mapeando ? "¿Qué es cada columna?" : "Importar movimientos"}
+      descripcion={resultado || mapeando ? undefined : "Desde tu broker, una planilla o capturas. Antes de guardar te mostramos lo que entendimos."} ancho={600}>
       {input}
-      {resultado ? (
-        <Revision resultado={resultado} nombreArchivo={nombreArchivo} marcadas={marcadas} setMarcadas={setMarcadas} deFotos={deFotos}>
+      {pidiendoMas && deFotos ? (
+        <div className="flex flex-col gap-5">
+          <p className="text-chico text-text-2">
+            {deFotos.fotos.length === 1 ? "Ya leímos una captura" : `Ya leímos ${deFotos.fotos.length} capturas`}. Lo que subas ahora se suma a eso.{" "}
+            <button type="button" onClick={() => setPidiendoMas(false)} className="font-medium text-text underline underline-offset-2">
+              Volver a revisar
+            </button>
+          </p>
+          <ImportarFotos leidas={deFotos.fotos.length} alLeer={(nuevas, avisos) => alLeerFotos([...deFotos.fotos, ...nuevas], avisos, deFotos.desde)} alVerPro={verPro} />
+        </div>
+      ) : resultado ? (
+        <Revision
+          resultado={resultado}
+          nombreArchivo={nombreArchivo}
+          marcadas={marcadas}
+          setMarcadas={setMarcadas}
+          deFotos={deFotos}
+          pregunta={preguntar && deFotos && <DesdeCuando valor={deFotos.desde} onCambio={(desde) => interpretarFotos(deFotos.fotos, deFotos.avisos, desde, deFotos.mep)} />}
+        >
           {mensajeError}
           {/* Fijo abajo: con muchas filas, el botón queda siempre a la vista. */}
           <div className="sticky -bottom-6 -mb-6 flex items-center gap-3 border-t border-border bg-surface pt-4 pb-6">
-            <Button variante="primario" onClick={sumar} disabled={trabajando || marcadas.size === 0} data-testid="confirmar-importar">
-              {trabajando ? "Guardando…" : marcadas.size === 1 ? "Sumar 1 movimiento" : `Sumar ${marcadas.size} movimientos`}
+            {/* Si falta la fecha, el botón lleva a la pregunta: con muchas posiciones queda lejos. */}
+            <Button variante="primario" onClick={faltaDesde ? irALaPregunta : sumar} disabled={trabajando || marcadas.size === 0} data-testid="confirmar-importar">
+              {trabajando ? "Guardando…" : faltaDesde ? "Decinos desde cuándo" : `Sumar ${mezcla ? `${elegidas.length} filas` : cuantosTexto(elegidas)}`}
             </Button>
-            <Button variante="fantasma" onClick={() => (deFotos ? reiniciar() : archivo.current?.click())} disabled={trabajando}>
-              {deFotos ? "Subir otras capturas" : "Elegir otro archivo"}
+            <Button variante="fantasma" onClick={() => (deFotos ? setPidiendoMas(true) : archivo.current?.click())} disabled={trabajando}>
+              {deFotos ? "Otra captura" : "Elegir otro archivo"}
             </Button>
           </div>
         </Revision>
@@ -297,7 +373,7 @@ export function ImportarCartera({
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-[15px] font-medium">Subir capturas</span>
-                <span className="text-chico text-text-2">¿No tenés el archivo? Sacale captura a tus operaciones en la app y las leemos por vos.</span>
+                <span className="text-chico text-text-2">¿No tenés el archivo? Sacale captura a lo que tenés en tu broker y lo cargamos por vos.</span>
               </span>
               <span className="shrink-0 self-start rounded-full border border-border px-2 text-micro font-medium text-text-2">Rinde Pro</span>
             </button>
@@ -352,7 +428,7 @@ export function ImportarCartera({
             </div>
           )}
 
-          {origen === "fotos" && <ImportarFotos alLeer={alLeerFotos} alVerPro={verPro} />}
+          {origen === "fotos" && <ImportarFotos alLeer={(fotos, avisos) => alLeerFotos(fotos, avisos, null)} alVerPro={verPro} />}
 
           {origen && origen !== "fotos" && (
             <>
@@ -413,19 +489,29 @@ export function ImportarCartera({
   );
 }
 
+/** "12 posiciones y 4 movimientos". */
+function cuantosTexto(filas: FilaImportada[]): string {
+  const posiciones = filas.filter((f) => f.tenencia).length;
+  const movimientos = filas.length - posiciones;
+  const partes = [posiciones > 0 && `${posiciones} ${posiciones === 1 ? "posición" : "posiciones"}`, (movimientos > 0 || !posiciones) && `${movimientos} ${movimientos === 1 ? "movimiento" : "movimientos"}`];
+  return partes.filter(Boolean).join(" y ");
+}
+
 function Revision({
   resultado,
   nombreArchivo,
   marcadas,
   setMarcadas,
   deFotos,
+  pregunta,
   children,
 }: {
   resultado: Lista;
   nombreArchivo: string;
   marcadas: Set<string>;
   setMarcadas: (s: Set<string>) => void;
-  deFotos: { avisos: string[] } | null;
+  deFotos: { avisos: string[]; desde: Desde | null; sinFecha: ReadonlySet<string> } | null;
+  pregunta?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const cuenta = (e: EstadoFila) => resultado.filas.filter((f) => f.estado === e).length;
@@ -444,14 +530,19 @@ function Revision({
     setMarcadas(s);
   };
   const variosArchivos = new Set(resultado.filas.map((f) => f.archivo)).size > 1;
+  // Se llega desde el botón de abajo de una pantalla larga: la revisión empieza por arriba.
+  const inicio = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Con llaves: en Chrome nuevo scrollIntoView devuelve una promesa, y un efecto no puede devolver eso.
+    void inicio.current?.scrollIntoView({ block: "start" });
+  }, []);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div ref={inicio} className="flex flex-col gap-5">
       {deFotos ? (
         <p className="text-chico text-text-2">
-          En {variosArchivos ? "tus capturas" : "tu captura"} leímos {resultado.filas.length} {resultado.filas.length === 1 ? "movimiento" : "movimientos"}: {partes.join(", ")}. Fijate que la fecha, la cantidad y el precio
-          coincidan con {variosArchivos ? "tus capturas" : "tu captura"}.
-          {cuenta("error") > 0 && " Los que tienen error no se suman: cargalos a mano con «Cargar movimiento»."}
+          En {variosArchivos ? "tus capturas" : "tu captura"} leímos {cuantosTexto(resultado.filas)}: {partes.join(", ")}. Fijate que las cantidades y los precios coincidan con {variosArchivos ? "tus capturas" : "tu captura"}.
+          {cuenta("error") > 0 && " Lo que tiene error no se suma: cargalo a mano con «Cargar movimiento»."}
         </p>
       ) : (
         <p className="text-chico text-text-2">
@@ -472,9 +563,10 @@ function Revision({
           Las sumamos una por una y sacamos la compra al precio promedio que habíamos armado con la tenencia de Balanz (si destildás alguna, la dejamos como estaba).
         </p>
       )}
+      {pregunta}
       <ul className="flex flex-col border-t border-border" data-testid="filas-importadas">
         {resultado.filas.map((f) => (
-          <FilaVista key={claveFila(f)} fila={f} marcada={marcadas.has(claveFila(f))} alAlternar={() => alternar(claveFila(f))} conArchivo={variosArchivos} />
+          <FilaVista key={claveFila(f)} fila={f} marcada={marcadas.has(claveFila(f))} alAlternar={() => alternar(claveFila(f))} conArchivo={variosArchivos} sinFecha={!!deFotos && !deFotos.desde && deFotos.sinFecha.has(claveFila(f))} />
         ))}
       </ul>
       {children}
@@ -482,11 +574,14 @@ function Revision({
   );
 }
 
-function FilaVista({ fila, marcada, alAlternar, conArchivo }: { fila: FilaImportada; marcada: boolean; alAlternar: () => void; conArchivo: boolean }) {
+/** `sinFecha`: una posición de la que todavía no dijo desde cuándo la tiene. */
+function FilaVista({ fila, marcada, alAlternar, conArchivo, sinFecha }: { fila: FilaImportada; marcada: boolean; alAlternar: () => void; conArchivo: boolean; sinFecha: boolean }) {
   const marca = MARCA[fila.estado];
   const moneda = fila.activo?.moneda ?? "ARS";
   const importe = fila.monto !== null ? dinero(Number(fila.monto), moneda) : fila.cantidad && fila.precio ? `${numero(Number(fila.cantidad), 6, 0)} a ${dinero(Number(fila.precio), moneda)}` : null;
   const puedeSumarse = seleccionable(fila);
+  // De una posición, el total también: es lo que muestra la pantalla del broker, así se compara de un vistazo.
+  const total = fila.tenencia && fila.activo && !esCuenta(fila.activo.tipo) && fila.cantidad && fila.precio ? (Number(fila.cantidad) * Number(fila.precio)) / divisorPrecio(fila.activo.tipo) : null;
 
   return (
     <li className="border-b border-border">
@@ -495,12 +590,12 @@ function FilaVista({ fila, marcada, alAlternar, conArchivo }: { fila: FilaImport
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
             <span className="min-w-0 truncate text-[15px] font-medium">
-              {fila.estado === "omitida" && fila.texto ? (
+              {fila.estado === "omitida" && fila.texto && !fila.activo ? (
                 fila.texto
               ) : (
                 <>
-                  {fila.tipo ? MOV[fila.tipo] : "Fila " + fila.n}
-                  {fila.activo ? ` · ${fila.activo.nombre}` : fila.texto && ` · ${fila.texto}`}
+                  {fila.tenencia && fila.activo ? "" : `${fila.tipo ? MOV[fila.tipo] : "Fila " + fila.n}${fila.activo || fila.texto ? " · " : ""}`}
+                  {fila.activo ? fila.activo.nombre : fila.texto}
                 </>
               )}
               {fila.activo?.ticker && fila.activo.ticker !== fila.activo.nombre && <span className="text-text-3"> {fila.activo.ticker}</span>}
@@ -510,7 +605,8 @@ function FilaVista({ fila, marcada, alAlternar, conArchivo }: { fila: FilaImport
           <span className="text-chico text-text-3">
             Fila {fila.n}
             {conArchivo && fila.archivo && ` de ${fila.archivo}`}
-            {fila.fecha && ` · ${fechaCorta(fila.fecha, true)}`}
+            {total !== null && ` · ${dinero(total, moneda)} en total`}
+            {fila.fecha && !sinFecha && ` · ${fila.tenencia ? "desde el " : ""}${fechaCorta(fila.fecha, true)}`}
             {marca.texto && <span className={cn("font-medium", marca.clase)}> · {marca.texto}</span>}
           </span>
           {fila.motivos.length > 0 && <span className={cn("text-chico", fila.estado === "error" ? "text-loss" : fila.estado === "aviso" ? "text-warn" : "text-text-3")}>{fila.motivos.join(" ")}</span>}

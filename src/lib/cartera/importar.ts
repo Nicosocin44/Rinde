@@ -197,6 +197,8 @@ export type FilaImportada = {
   texto: string;
   /** El archivo de donde salió, cuando se suben varios a la vez. */
   archivo?: string;
+  /** true si es una posición de una captura de tenencia (lo que tenés), no un movimiento que hiciste. */
+  tenencia?: boolean;
 };
 
 export type Importacion =

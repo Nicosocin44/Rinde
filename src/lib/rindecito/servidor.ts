@@ -8,8 +8,10 @@ import { obtenerBalances, obtenerBonos, obtenerCotizaciones, obtenerCripto, obte
 import { delta, fechaCorta, numero, pesos, porcentaje } from "@/lib/format";
 import { balancesParaRindecito } from "./balances";
 import { armarFoto } from "./foto";
+import { lugaresDeHoy } from "@/lib/metas/lugares-de-hoy";
 import { supuestosMeta } from "@/lib/metas/supuestos";
-import { ESQUEMAS, calcularGanancia, calcularMeta, convertirMoneda, interesCompuesto, type NombreHerramienta } from "./herramientas";
+import type { MetaContada } from "@/lib/metas/contada";
+import { ESQUEMAS, calcularGanancia, calcularMeta, convertirMoneda, interesCompuesto, metaContada, type NombreHerramienta } from "./herramientas";
 
 /**
  * Lo que Rindecito necesita del servidor: la foto del día (memorizada unos minutos, así cada pregunta no vuelve a
@@ -154,9 +156,11 @@ export async function verBalances(entrada: string): Promise<Record<string, unkno
   return balancesParaRindecito(b, ticker, v && precioUsd ? { v, precioUsd } : null);
 }
 
-export async function ejecutar(nombre: NombreHerramienta, entrada: unknown): Promise<{ texto: string; error: boolean }> {
+/** `meta`: solo con calcular_meta, y solo si la cuenta se pudo hacer. Es lo que usa la página de Metas. */
+export async function ejecutar(nombre: NombreHerramienta, entrada: unknown): Promise<{ texto: string; error: boolean; meta?: MetaContada }> {
   try {
     let salida: unknown;
+    let meta: MetaContada | undefined;
     switch (nombre) {
       case "buscar_activo":
         salida = await buscarActivo(ESQUEMAS.buscar_activo.parse(entrada).ticker);
@@ -179,11 +183,16 @@ export async function ejecutar(nombre: NombreHerramienta, entrada: unknown): Pro
       case "calcular_meta": {
         const e = ESQUEMAS.calcular_meta.parse(entrada);
         const [p, m] = await Promise.all([seguro(obtenerPesos()), seguro(obtenerMacro())]);
-        salida = calcularMeta(e, supuestosMeta(p?.ok ? p.data.opciones : null, m?.ok ? m.data.rem?.proximos12m : null), hoyAR());
+        const opciones = p?.ok ? p.data.opciones : null;
+        const { inflacionMensual } = supuestosMeta(opciones, m?.ok ? m.data.rem?.proximos12m : null);
+        const lugares = opciones ? lugaresDeHoy(opciones) : [];
+        const cuenta = calcularMeta(e, { inflacionMensual, lugares }, hoyAR());
+        if (!("error" in cuenta)) meta = metaContada(e, lugares, hoyAR());
+        salida = cuenta;
         break;
       }
     }
-    return { texto: JSON.stringify(salida), error: false };
+    return { texto: JSON.stringify(salida), error: false, meta };
   } catch {
     return { texto: JSON.stringify({ error: "No pude hacer esa consulta en este momento." }), error: true };
   }

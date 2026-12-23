@@ -1,6 +1,8 @@
 "use client";
 
 import { supabase } from "@/lib/cuenta/cliente";
+import type { MetaContada } from "@/lib/metas/contada";
+import { RINDECITO } from "./reglas";
 
 /** Lado navegador de Rindecito: el estado (¿puede usarlo?, ¿cuántas le quedan?), las preguntas y la charla guardada. */
 
@@ -13,7 +15,13 @@ export type EstadoRindecito =
   | { tipo: "no-disponible" }
   | { tipo: "error" };
 
-export type Resultado = { ok: true; texto: string; firma: string; quedan: number } | { ok: false; error: string; quedan?: number };
+type Falla = { ok: false; error: string; quedan?: number; /** No es una falla: no tiene la sesión abierta, o no tiene Pro. */ acceso?: "sin-sesion" | "sin-pro" };
+type FinDeRespuesta = { fin: true; texto: string; firma: string; quedan: number };
+type FinDeMeta = { meta: MetaContada; quedan: number };
+
+export type Resultado = { ok: true; texto: string; firma: string; quedan: number } | Falla;
+/** Desde Metas: la meta ya entendida o, si le faltó un dato, lo que pregunta Rindecito. */
+export type ResultadoMeta = { ok: true; meta: MetaContada; quedan: number } | Extract<Resultado, { ok: true }> | Falla;
 
 const RUTA = "/api/rindecito";
 const SIN_CONEXION = "No pudimos conectarnos. Revisá tu conexión y probá de nuevo.";
@@ -40,7 +48,7 @@ export async function consultarEstado(): Promise<EstadoRindecito> {
   }
 }
 
-export type Evento = { t: string } | { r: number } | { fin: true; texto: string; firma: string; quedan: number } | { error: string; quedan?: number };
+export type Evento = { t: string } | { r: number } | FinDeRespuesta | FinDeMeta | { error: string; quedan?: number };
 
 /** El texto que se ve mientras llega la respuesta, después de cada evento. */
 export function aplicarEvento(texto: string, e: Evento): string {
@@ -50,14 +58,15 @@ export function aplicarEvento(texto: string, e: Evento): string {
   return texto;
 }
 
-export async function preguntar(charla: TurnoCharla[], alEscribir: (texto: string) => void, signal?: AbortSignal): Promise<Resultado> {
+/** Manda la charla y lee la respuesta línea por línea, hasta el evento que la termina. */
+async function pedir(cuerpo: { mensajes: TurnoCharla[]; pantalla?: "metas" }, alEscribir: (texto: string) => void, signal?: AbortSignal): Promise<{ ok: true; fin: FinDeRespuesta | FinDeMeta } | Falla> {
   try {
     const auth = await encabezados();
-    if (!auth) return { ok: false, error: "Ingresá con tu mail para usar Rindecito." };
-    const res = await fetch(RUTA, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ mensajes: charla }), signal });
+    if (!auth) return { ok: false, error: "Ingresá con tu mail para usar Rindecito.", acceso: "sin-sesion" };
+    const res = await fetch(RUTA, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify(cuerpo), signal });
     if (!res.ok || !res.body) {
       const j = (await res.json().catch(() => ({}))) as { error?: string; quedan?: number };
-      return { ok: false, error: j.error ?? SIN_CONEXION, quedan: j.quedan };
+      return { ok: false, error: j.error ?? SIN_CONEXION, quedan: j.quedan, acceso: res.status === 401 ? "sin-sesion" : res.status === 403 ? "sin-pro" : undefined };
     }
     const lector = res.body.pipeThrough(new TextDecoderStream()).getReader();
     let resto = "";
@@ -71,7 +80,7 @@ export async function preguntar(charla: TurnoCharla[], alEscribir: (texto: strin
         if (!l.trim()) continue;
         const e = JSON.parse(l) as Evento;
         texto = aplicarEvento(texto, e);
-        if ("fin" in e) return { ok: true, texto: e.texto, firma: e.firma, quedan: e.quedan };
+        if ("fin" in e || "meta" in e) return { ok: true, fin: e };
         if ("error" in e) return { ok: false, error: e.error, quedan: e.quedan };
         alEscribir(texto);
       }
@@ -81,6 +90,19 @@ export async function preguntar(charla: TurnoCharla[], alEscribir: (texto: strin
   } catch {
     return { ok: false, error: SIN_CONEXION };
   }
+}
+
+export async function preguntar(charla: TurnoCharla[], alEscribir: (texto: string) => void, signal?: AbortSignal): Promise<Resultado> {
+  const r = await pedir({ mensajes: charla }, alEscribir, signal);
+  if (!r.ok) return r;
+  return "fin" in r.fin ? { ok: true, texto: r.fin.texto, firma: r.fin.firma, quedan: r.fin.quedan } : { ok: false, error: SIN_CONEXION };
+}
+
+/** "Contale tu meta": entiende la meta y la devuelve en datos, o pregunta lo que falta. De una charla larga va el final. */
+export async function contarMeta(charla: TurnoCharla[], signal?: AbortSignal): Promise<ResultadoMeta> {
+  const r = await pedir({ mensajes: charla.slice(-(RINDECITO.preguntasPorCharla * 2 - 1)), pantalla: "metas" }, () => {}, signal);
+  if (!r.ok) return r;
+  return "meta" in r.fin ? { ok: true, meta: r.fin.meta, quedan: r.fin.quedan } : { ok: true, texto: r.fin.texto, firma: r.fin.firma, quedan: r.fin.quedan };
 }
 
 // La charla queda guardada mientras la pestaña esté abierta (no en la cuenta ni en el navegador para siempre).

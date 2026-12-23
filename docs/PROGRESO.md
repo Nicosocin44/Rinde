@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: martes 22/12/2026, cuentas con condición y tramo (rama `cuentas-condicion-tramo`).
+> Escrito para los fundadores. Última actualización: martes 22/12/2026, rediseño de Metas (rama `metas-rediseno`).
 
 ## Cómo verlo
 
@@ -11,30 +11,6 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
-
----
-
-## Una cuenta que no puede tener cualquiera ya no gana el ranking (rama `cuentas-condicion-tramo`, 22/12/2026)
-
-**Cambia rankings: lo revisa el otro socio.**
-
-**Qué pasaba:** la mejor tasa sin plazo del sitio era la Cuenta Max "seleccionada" de Brubank (22 % TNA, 24,6 % TEA). Su condición dice "Cuenta Max, solo cartera seleccionada hasta $2.000.000": la tienen solo los clientes que elige el banco. Como el texto también nombra un tramo de saldo ("hasta $"), `normalizarCuentas` la tomaba por un tramo común y borraba la condición.
-
-**Qué cambió** (`src/lib/data/servicios/pesos.ts`): si un texto es un tramo y además tiene una condición real, manda la condición. La cuenta queda como especial, con su condición a la vista, y no compite. Los tramos comunes ("Cuenta Max hasta $1.000.000", "de $1 hasta $750.000") siguen igual.
-
-**Comparado contra ArgentinaDatos (22/12/2026, 22 filas), con la versión vieja y la nueva sobre la misma descarga:**
-
-- **Cambia una sola cuenta:** `cuenta:brubank-cuenta-max-seleccionada`. Las otras 14 quedan idénticas.
-- **Mejor tasa sin plazo:** pasa de Brubank (22,00 % TNA, 24,60 % TEA) al fondo Vinci Compass Liquidez (21,95 % TNA, 24,49 % TEA). **La cinta sigue diciendo "22,0 % TNA"** porque redondea a un decimal: lo que cambia es de quién es la tasa.
-- **"¿Dónde rinde más?" con $ 1 M o $ 2 M:** sale Brubank y sube el resto.
-- La Cuenta Max común de Brubank (19 % TNA, hasta $ 1.000.000) sigue en el ranking.
-
-En el simulador de Pesos se puede elegir igual, con el aviso "con condiciones: …" (`simulador.tsx` muestra ese texto una sola vez).
-
-### Decisiones para revisar
-
-- **"Cartera seleccionada" cuenta como condición aunque el texto no diga "solo".** ArgentinaDatos reescribe estos textos seguido: el 22/12 cambió los de Ualá, Banco Nación y Fiwind en menos de tres horas.
-- **Las cuentas con condiciones no se ven en Pesos → Billeteras.** Ya era así; ahora también vale para esta. /metodologia dice que "se muestran aparte", pero hoy solo están en el simulador y en lo que lee Rindecito. Falta decidir si se agrega un bloque aparte o se corrige el texto.
 
 ---
 
@@ -69,6 +45,30 @@ Probado con metas de $ 95.515 a $ 257 millones, en pesos y en dólares, con nomb
 
 1. **Sin un monto por mes declarado, lo esperado a hoy da 0** y la pantalla vieja decía siempre "Vas adelantado". La nueva no usa ese dato.
 2. **Los meses se cuentan enteros.** Del 22/12 al 17/10 cuenta 9 y no 9,8: pide US$ 44 por mes en vez de US$ 40, y una meta puede quedar "unos días después" de su fecha por eso.
+
+---
+
+## Una cuenta que no puede tener cualquiera ya no gana el ranking (rama `cuentas-condicion-tramo`, 22/12/2026)
+
+**Cambia rankings: lo revisa el otro socio.**
+
+**Qué pasaba:** la mejor tasa sin plazo del sitio era la Cuenta Max "seleccionada" de Brubank (22 % TNA, 24,6 % TEA). Su condición dice "Cuenta Max, solo cartera seleccionada hasta $2.000.000": la tienen solo los clientes que elige el banco. Como el texto también nombra un tramo de saldo ("hasta $"), `normalizarCuentas` la tomaba por un tramo común y borraba la condición.
+
+**Qué cambió** (`src/lib/data/servicios/pesos.ts`): si un texto es un tramo y además tiene una condición real, manda la condición. La cuenta queda como especial, con su condición a la vista, y no compite. Los tramos comunes ("Cuenta Max hasta $1.000.000", "de $1 hasta $750.000") siguen igual.
+
+**Comparado contra ArgentinaDatos (22/12/2026, 22 filas), con la versión vieja y la nueva sobre la misma descarga:**
+
+- **Cambia una sola cuenta:** `cuenta:brubank-cuenta-max-seleccionada`. Las otras 14 quedan idénticas.
+- **Mejor tasa sin plazo:** pasa de Brubank (22,00 % TNA, 24,60 % TEA) al fondo Vinci Compass Liquidez (21,95 % TNA, 24,49 % TEA). **La cinta sigue diciendo "22,0 % TNA"** porque redondea a un decimal: lo que cambia es de quién es la tasa.
+- **"¿Dónde rinde más?" con $ 1 M o $ 2 M:** sale Brubank y sube el resto.
+- La Cuenta Max común de Brubank (19 % TNA, hasta $ 1.000.000) sigue en el ranking.
+
+En el simulador de Pesos se puede elegir igual, con el aviso "con condiciones: …" (`simulador.tsx` muestra ese texto una sola vez).
+
+### Decisiones para revisar
+
+- **"Cartera seleccionada" cuenta como condición aunque el texto no diga "solo".** ArgentinaDatos reescribe estos textos seguido: el 22/12 cambió los de Ualá, Banco Nación y Fiwind en menos de tres horas.
+- **Las cuentas con condiciones no se ven en Pesos → Billeteras.** Ya era así; ahora también vale para esta. /metodologia dice que "se muestran aparte", pero hoy solo están en el simulador y en lo que lee Rindecito. Falta decidir si se agrega un bloque aparte o se corrige el texto.
 
 ---
 

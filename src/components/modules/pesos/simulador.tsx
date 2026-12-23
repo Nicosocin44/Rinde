@@ -154,8 +154,9 @@ export function Simulador({ opciones, deApps = [], inflacionRem }: { opciones: O
                   </p>
                   <p className="truncate text-[15px] font-medium">
                     {f.o.nombre}
-                    {/* Una elegida puede ser un banco a otro plazo, otra clase de fondo o otra cuenta del mismo banco. */}
-                    {f.elegida && f.o.detalle && f.o.tipo !== "lecap" && f.o.tipo !== "caucion" && <span className="font-normal text-text-2"> · {f.o.detalle}</span>}
+                    {/* Una elegida puede ser un banco a otro plazo, otra clase de fondo o otra cuenta del mismo banco. Si el
+                        detalle es la condición, va una sola vez: entera, en la aclaración de abajo. */}
+                    {f.elegida && f.o.detalle && f.o.detalle !== f.o.condicion && f.o.tipo !== "lecap" && f.o.tipo !== "caucion" && <span className="font-normal text-text-2"> · {f.o.detalle}</span>}
                   </p>
                   <p className="text-micro text-pretty">
                     {porcentaje(f.o.tea, 1)} TEA{f.nota ? ` · ${f.nota}` : ""}

@@ -39,7 +39,10 @@ function tasas(tna: number, dias: number | null) {
 
 // ───────────────────────── Billeteras y cuentas remuneradas ─────────────────────────
 
-const PATRON_CONDICION = /clientes|solo |plan sueldo|acumul|sumá|suma |personas jur|cartera consumo|operaciones/i;
+/** Una condición real: no la cumple cualquiera (ser cliente de sueldo, consumir, que el banco te elija). */
+const PATRON_CONDICION = /clientes|solo |plan sueldo|acumul|sumá|suma |personas jur|cartera (consumo|seleccionada)|operaciones/i;
+/** Un tramo de saldo: "de $1 hasta $750.000". Por sí solo no es una condición. */
+const PATRON_TRAMO = /\bde \$|\bdesde \$|hasta \$/i;
 
 /** "BICA CUENTA POSITIVA 3" → "BICA CUENTA POSITIVA"; "UALA PLUS 2" → "UALA PLUS"; "NARANJA X FRASCOS 7-13" → "NARANJA X FRASCOS". */
 function nombreBase(fondo: string): string {
@@ -78,7 +81,9 @@ export function normalizarCuentas(filas: z.infer<typeof adCuentasSchema>, hoy: s
       continue;
     }
     const condicion = (f.condicionesCorto || f.condiciones || "").trim() || undefined;
-    const esTramo = /\bde \$|\bdesde \$|hasta \$/i.test(condicion ?? "");
+    // Un mismo texto puede ser las dos cosas ("solo cartera seleccionada hasta $2.000.000"): la condición manda.
+    const esTramo = PATRON_TRAMO.test(condicion ?? "");
+    const condicionEspecial = PATRON_CONDICION.test(condicion ?? "");
     candidatas.push({
       id: `cuenta:${nombreBase(f.fondo).toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
       nombre,
@@ -89,8 +94,8 @@ export function normalizarCuentas(filas: z.infer<typeof adCuentasSchema>, hoy: s
       plazoDias: plazoFrasco,
       liquidez: esFrasco ? "al_vencimiento" : "inmediata",
       tope: f.tope && f.tope > 0 ? f.tope : null,
-      condicion: esTramo ? undefined : condicion,
-      condicionEspecial: !esTramo && PATRON_CONDICION.test(condicion ?? ""),
+      condicion: esTramo && !condicionEspecial ? undefined : condicion,
+      condicionEspecial,
       garantia: proveedor.tipo === "banco" ? "SEDESA" : "Sin garantía",
       riesgo: proveedor.tipo === "banco" ? "muy bajo" : "bajo",
       asOf: f.fecha,

@@ -15,7 +15,7 @@ import { EstadoDiscreto } from "@/components/ui/estado-dato";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
-import { fechaDeTenencia } from "@/lib/cartera/brokers/balanz";
+import { leerNotaTenencia } from "@/lib/cartera/brokers/balanz";
 import { movimientosACsv } from "@/lib/cartera/repositorio";
 import { rendimientoMensualCartera } from "@/lib/cartera/valuacion";
 import { cobros, comisionesPagadas } from "@/lib/cartera/resumenes";
@@ -147,6 +147,7 @@ export function CarteraVista() {
   const formulario = (
     <>
     <ImportarCartera
+      mep={precios?.mep}
       abierto={importando}
       onCambio={setImportando}
       datos={datos}
@@ -348,15 +349,10 @@ export function CarteraVista() {
                 <div className="min-w-0">
                   <p className="text-[15px] font-medium">
                     {MOV[mov.tipo]}
-                    {fechaDeTenencia(mov.nota) && " al precio promedio"}
+                    {leerNotaTenencia(mov.nota) && " al precio promedio"}
                   </p>
                   <p className="text-chico text-text-3">{fechaCorta(mov.fecha, true)}</p>
-                  {/* Una compra armada con "Mis Instrumentos" de Balanz: el total al precio promedio, no una compra real. */}
-                  {fechaDeTenencia(mov.nota) && (
-                    <p className="mt-1 text-micro text-text-3">
-                      De la tenencia de Balanz al {fechaCorta(fechaDeTenencia(mov.nota)!, true)}. Para ver cada compra, importá el Excel «Movimientos» de Balanz desde tu primera compra.
-                    </p>
-                  )}
+                  <NotaTenencia nota={mov.nota} />
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="tabular whitespace-nowrap text-[15px]">
@@ -376,6 +372,18 @@ export function CarteraVista() {
         )}
       </Sheet>
     </div>
+  );
+}
+
+/** Una compra armada con una tenencia (el Excel de Balanz o una captura): el total al precio promedio, no una compra real. */
+function NotaTenencia({ nota }: { nota: string | undefined }) {
+  const t = leerNotaTenencia(nota);
+  if (!t) return null;
+  return (
+    <p className="mt-1 text-micro text-text-3">
+      De la tenencia de {t.origen} al {fechaCorta(t.fecha, true)}. Para ver cada compra,{" "}
+      {t.origen === "Balanz" ? "importá el Excel «Movimientos» de Balanz desde tu primera compra." : "subí capturas de todos tus movimientos de este activo, o el archivo de tu broker."}
+    </p>
   );
 }
 

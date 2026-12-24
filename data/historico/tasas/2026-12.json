@@ -4069,8 +4069,8 @@
     "fecha": "2026-12-23"
    },
    "BNA": {
-    "tna": 0.01,
-    "tope": 1000000,
+    "tna": 0.28,
+    "tope": 4000000,
     "fecha": "2026-12-23"
    },
    "BRUBANK CUENTA MAX": {
@@ -4089,7 +4089,7 @@
     "fecha": "2026-12-23"
    },
    "CRESIUM": {
-    "tna": 0.2095,
+    "tna": 0.2135,
     "tope": null,
     "fecha": "2026-12-23"
    },
@@ -4306,7 +4306,6 @@
     "vencimiento": "2030-05-30",
     "dias": 1254
    }
-  },
-  "letrasSinCierre": true
+  }
  }
 }

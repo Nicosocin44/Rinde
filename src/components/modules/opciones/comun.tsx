@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Solapa } from "@/components/shell/solapa";
 import { NumberField } from "@/components/ui/money-input";
 import { SegmentedControl } from "@/components/ui/segmented";
 import type { CadenaOpciones, VencimientoOpciones } from "@/lib/data/types";
@@ -19,25 +19,13 @@ const SOLAPAS = [
 export function SubnavOpciones() {
   const ruta = usePathname();
   return (
-    <nav aria-label="Opciones" className="carril -mx-4 overflow-x-auto px-4">
-      <ul className="inline-flex h-11 items-stretch rounded-full bg-surface-2 p-1">
-        {SOLAPAS.map((s) => {
-          const activa = ruta === s.href;
-          return (
-            <li key={s.href} className="flex">
-              <Link
-                href={s.href}
-                aria-current={activa ? "page" : undefined}
-                className={cn(
-                  "flex items-center rounded-full px-4 text-[14px] font-semibold whitespace-nowrap transition-colors duration-(--duration-short)",
-                  activa ? "bg-inverse text-on-inverse" : "text-text-2 hover:text-text",
-                )}
-              >
-                {s.etiqueta}
-              </Link>
-            </li>
-          );
-        })}
+    <nav aria-label="Opciones" className="relative -mx-4 after:absolute after:inset-x-4 after:bottom-0 after:-z-10 after:h-px after:bg-border isolate">
+      <ul className="carril flex h-12 items-stretch overflow-x-auto px-1 lg:px-0">
+        {SOLAPAS.map((s) => (
+          <li key={s.href} className="flex">
+            <Solapa href={s.href} label={s.etiqueta} activa={ruta === s.href} grupo="linea-opciones" />
+          </li>
+        ))}
       </ul>
     </nav>
   );

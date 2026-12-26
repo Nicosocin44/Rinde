@@ -138,6 +138,18 @@ Probado con metas de $ 95.515 a $ 257 millones, en pesos y en dólares, con nomb
 
 ---
 
+## Las solapas, subrayadas (rama `solapas-linea`, 26/12/2026)
+
+Pedido de Benja, con una captura de cómo las quería.
+
+- **Dónde:** las solapas de Dólar, Pesos y Mercados, las internas de Opciones y el filtro por sector de los CEDEARs. Son texto sobre una línea, con la elegida en negrita y subrayada.
+- **Qué sigue igual:** son las mismas rutas, se pegan arriba, se esconden al bajar y en el celular la elegida queda a la vista. Al elegir otra, las demás no se corren.
+- **Código:** `components/shell/solapa.tsx` (la comparten las dos barras) y `estilo="linea"` en `SegmentedControl`.
+
+### Decisiones para revisar
+
+- **El menú de arriba y los controles cortos siguen en óvalo** (Simple/Pro, los rangos de los gráficos, Panel líder/general): cambian lo que se ve, no son secciones.
+
 ## Una cuenta que no puede tener cualquiera ya no gana el ranking (rama `cuentas-condicion-tramo`, 22/12/2026)
 
 **Cambia rankings: lo revisa el otro socio.**

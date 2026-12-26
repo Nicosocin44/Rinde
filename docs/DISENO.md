@@ -207,7 +207,7 @@ Reemplazan las tablas de arriba, que quedan como referencia histórica.
   - Centro: Inicio · Dólar · Pesos · Bonos · Mercados · Calculadoras. El ítem activo es una píldora invertida que se **desliza** entre ítems (layout animation).
   - Derecha: buscador ⌘K, toggle Simple/Pro, tema, y el botón "Mi cartera" (primario).
 - **Barra de pulso** (debajo de la nav, 36 px, solo en desktop): MEP, oficial, riesgo país y la mejor tasa, con *number ticker*. **No es un marquee que se desplaza**: son cuatro valores quietos que se actualizan.
-- **Solapas de sección** (ej. /pesos): control segmentado tipo Apple, pegajoso (*sticky*) debajo de la nav, con indicador que se desliza.
+- **Solapas de sección** (ej. /pesos): texto sobre una línea de lado a lado de la pantalla; la activa, en negrita y con un subrayado de 3 px que se desliza de una a otra. Pegajosas (*sticky*) debajo de la nav. Pedido de Benja del 26/12/2026: antes iban en óvalo. Las internas de una sección (Opciones) usan el mismo estilo (`Solapa`).
 
 ### Mobile (se diseña primero)
 - **Título grande** estilo iOS que se colapsa al scrollear y pasa a la barra superior.
@@ -266,7 +266,7 @@ Consecuencias concretas:
 ### Interacciones firma (estas nos distinguen; tienen que estar impecables)
 
 1. **Number ticker:** cuando un precio cambia, los dígitos ruedan como un odómetro (solo los que cambian) y la cifra se tiñe de verde o rojo un 20 % durante 600 ms, para luego volver. Sin parpadeos.
-2. **Indicador deslizante:** en controles segmentados, solapas y nav, el fondo o punto activo viaja con `spring-ui` (`layoutId` compartido).
+2. **Indicador deslizante:** en controles segmentados, solapas y nav, el fondo, el subrayado o el punto activo viaja con `spring-ui` (`layoutId` compartido).
 3. **Scrub del gráfico:** al pasar el cursor o el dedo, una línea vertical fina sigue al puntero con un punto en la serie, y **la cifra del encabezado cambia al valor de ese momento**, con su fecha. Al soltar, vuelve al valor actual con una transición suave.
 4. **Card → detalle (elemento compartido):** al tocar la card del MEP en Inicio, la card se transforma en el encabezado de /dolar (View Transitions API, con Motion como fallback).
 5. **Dibujo de gráficos:** la primera vez que un gráfico entra en pantalla, la línea se dibuja en 600 ms (`pathLength`) y el relleno aparece después con un fundido.
@@ -284,7 +284,7 @@ Consecuencias concretas:
 | Componente | Especificación |
 |---|---|
 | **Button** | Píldora en Bricolage semibold, en alturas 40 / 48 / 56. Al pasar el mouse, un relleno sube desde abajo (primario: tinta → sol; sol: sol → tinta; secundario: borde → relleno invertido). Si lleva `flecha`, la flecha dentro de un círculo sale en diagonal y entra una nueva. Al presionar baja a `scale(0.97)` |
-| **SegmentedControl** | Riel en píldora `surface-2` y un "thumb" en píldora `inverse` que se desliza. Teclado: flechas |
+| **SegmentedControl** | Riel en píldora `surface-2` y un "thumb" en píldora `inverse` que se desliza. Teclado: flechas. Con `estilo="linea"`, se ve como las solapas de sección: es para listas largas de categorías (los sectores de los CEDEARs), no para controles de dos o tres opciones |
 | **Card** | `surface` + hairline + radio 14 + padding 20/24. Sin sombra. Hover (si es clickeable): borde `border-strong` y press |
 | **Stat** | Label (en minúscula, `text-3`) → cifra → delta + contexto en una línea → sparkline opcional |
 | **Delta** | `+0,25 %` con ▲ en `gain`, `−0,10 %` con ▼ en `loss`. Fondo `gain`/`loss` al 10 % solo en tablas |

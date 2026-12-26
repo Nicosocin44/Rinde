@@ -3,13 +3,14 @@
 import { Check, CircleAlert, Plus } from "lucide-react";
 import { useTituloCompacto } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
+import { CifraGrande } from "@/components/ui/cifra-grande";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { resumenMetas } from "@/lib/calculos";
 import { cn } from "@/lib/cn";
 import { dinero, mesAnio } from "@/lib/format";
 import { comoVenis, type TonoMeta } from "@/lib/metas/estado";
 import { ordenarMetas, type MetaEvaluada, type OrdenMetas } from "@/lib/metas/orden";
-import { AnilloChico, CifraGrande, IconoMeta } from "./piezas";
+import { AnilloChico, IconoMeta } from "./piezas";
 import { Volver } from "./volver";
 
 const ORDENES: { valor: OrdenMetas; etiqueta: string; ariaLabel: string }[] = [

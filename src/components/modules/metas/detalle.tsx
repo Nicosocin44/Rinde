@@ -4,6 +4,7 @@ import { CalendarDays, Check, Plus, RefreshCw, Share, Trash2 } from "lucide-reac
 import { Monograma } from "@/components/modules/rindecito/monograma";
 import { useTituloCompacto } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
+import { CifraGrande } from "@/components/ui/cifra-grande";
 import { CompartirResultado, useCompartir, type Compartible } from "@/components/ui/compartir";
 import { MenuOpciones, type OpcionMenu } from "@/components/ui/menu";
 import { NumberTicker } from "@/components/ui/number-ticker";
@@ -18,7 +19,7 @@ import { TIPOS_INSTRUMENTO } from "@/lib/metas/instrumentos";
 import { planDeMeta, type PlanMeta } from "@/lib/metas/plan";
 import { useEsDesktop } from "@/lib/use-media";
 import { CaminoMeta } from "./camino";
-import { Anillo, CifraGrande, IconoMeta } from "./piezas";
+import { Anillo, IconoMeta } from "./piezas";
 import { alMep, Plata, respuestaPlata } from "./plata";
 import type { DatosDeHoy } from "./tipos";
 import { Volver } from "./volver";

@@ -7,10 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return (
-    <>
-      <h1 className="mb-8 text-h2">TNA, TEA y TEM: la misma tasa, tres formas de contarla</h1>
-      <ConversorTasas />
-    </>
-  );
+  return <ConversorTasas />;
 }

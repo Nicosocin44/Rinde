@@ -128,7 +128,7 @@ Cada módulo se diseña en **tres capas** (glance → trend → deep dive):
 
 ### 7.6 Calculadoras
 
-Cada calculadora: inputs a la izquierda (o arriba en mobile), resultado grande + gráfico a la derecha, explicación en una línea, botón "Compartir resultado" (genera una imagen) y link a la fórmula.
+Cada calculadora es una frase con huecos que se tocan ("Pongo $ 1.000.000 en un plazo fijo a 30 días, al 24,25 %"), con la respuesta grande al lado (abajo en mobile), siempre a la vista. Después, el gráfico y los detalles que se abren, el botón "Compartir" (genera una imagen) y el link a la fórmula. La portada muestra la respuesta de hoy de cada una.
 
 - **Interés compuesto:** capital inicial, aporte mensual, tasa, plazo y frecuencia de capitalización. Gráfico apilado de aportes vs intereses. Resultado nominal y real (con inflación supuesta).
 - **Jubilación y metas:** "¿cuánto necesito ahorrar por mes para tener X a los Y años?" en USD y en pesos reales. Incluye una regla de retiro sostenible, explicada.

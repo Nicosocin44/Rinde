@@ -15,6 +15,32 @@ export const GRUPOS_SIMULADOR: { etiqueta: string; tipos: OpcionPesos["tipo"][] 
   { etiqueta: "LECAPs y BONCAPs", tipos: ["lecap"] },
 ];
 
+export type MejorDeTipo = { titulo: string; o: OpcionPesos; nota?: string };
+
+/** La mejor opción de cada tipo para un plazo, sin las que piden condiciones. Los tipos que no tienen ninguna no aparecen. */
+export function mejoresPorTipo(opciones: OpcionPesos[], dias: number): MejorDeTipo[] {
+  const candidatas = opciones.filter((o) => !o.condicionEspecial);
+  const mejorDe = (filtro: (o: OpcionPesos) => boolean) => candidatas.filter(filtro).sort((a, b) => b.tea - a.tea)[0] ?? null;
+  const grupos: { titulo: string; o: OpcionPesos | null; nota?: string }[] = [
+    { titulo: "Billetera o cuenta", o: mejorDe((o) => (o.tipo === "billetera" || o.tipo === "cuenta") && o.liquidez === "inmediata") },
+    { titulo: "Fondo de dinero", o: mejorDe((o) => o.tipo === "fci") },
+    { titulo: "Plazo fijo", o: mejorDe((o) => o.tipo === "plazo_fijo" && o.plazoDias !== null && o.plazoDias <= dias), nota: "renovándolo al mismo plazo" },
+    { titulo: "Caución", o: mejorDe((o) => o.tipo === "caucion" && o.plazoDias !== null && o.plazoDias <= dias) },
+    {
+      titulo: "LECAP",
+      o:
+        candidatas
+          .filter((o) => o.tipo === "lecap" && o.plazoDias !== null)
+          .sort((a, b) => Math.abs((a.plazoDias ?? 0) - dias) - Math.abs((b.plazoDias ?? 0) - dias))[0] ?? null,
+      nota: "la de vencimiento más parecido",
+    },
+  ];
+  return grupos.filter((g): g is MejorDeTipo => g.o !== null);
+}
+
+/** Con qué abre el Simulador. */
+export const SIMULADOR = { monto: 1_000_000, dias: 90 } as const;
+
 /** Cómo se lee cada opción en la lista: lo que la distingue de las otras del mismo tipo, y su TEA. */
 export function etiquetaOpcion(o: OpcionPesos): string {
   const tea = `${porcentaje(o.tea, 1)} TEA`;

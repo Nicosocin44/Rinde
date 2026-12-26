@@ -1,91 +1,122 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Cifra } from "@/components/ui/cifra";
 import { CompartirResultado } from "@/components/ui/compartir";
 import { MetricExplainer } from "@/components/ui/metric-explainer";
-import { MoneyInput, NumberField } from "@/components/ui/money-input";
-import { SegmentedControl } from "@/components/ui/segmented";
-import { interesPlazoFijo, tasaReal, teaDesdeTna } from "@/lib/calculos";
-import { delta, numero, pesos, porcentaje } from "@/lib/format";
+import { Renglon } from "@/components/ui/renglon";
 import { cn } from "@/lib/cn";
-import { MarcoCalculadora, Resultado } from "./marco";
+import { cuentaPlazoFijo, enPorcentaje, PLAZO_FIJO } from "@/lib/calculadoras/cuentas";
+import { delta, numero, pesos, porcentaje } from "@/lib/format";
+import { Frase, HuecoLista, HuecoMonto, HuecoNumero } from "./frase";
+import { MarcoCalculadora, Respuesta } from "./marco";
+import { TituloCalculadora } from "./titulo";
 
-export function CalculadoraPlazoFijo({ tnaSugerida, bancoSugerido, inflacionMensual }: { tnaSugerida: number; bancoSugerido: string; inflacionMensual: number }) {
-  const [monto, setMonto] = useState(1_000_000);
-  const [tna, setTna] = useState(Math.round(tnaSugerida * 10000) / 100);
-  const [dias, setDias] = useState("30");
+const PLAZOS = [30, 60, 90, 180, 365].map((d) => ({ valor: d, etiqueta: `${d} días` }));
 
-  const r = useMemo(() => {
-    const d = Number(dias);
-    const interes = interesPlazoFijo(monto, tna / 100, d).toNumber();
-    const tea = teaDesdeTna(tna / 100, d).toNumber();
-    const inflacionPeriodo = Math.pow(1 + inflacionMensual, d / 30) - 1;
-    const real = tasaReal(interes / monto, inflacionPeriodo).toNumber();
-    return { d, interes, tea, inflacionPeriodo, real };
-  }, [monto, tna, dias, inflacionMensual]);
+export function CalculadoraPlazoFijo({ tnaSugerida, bancoSugerido, inflacionMensual }: { tnaSugerida: number; bancoSugerido: string | null; inflacionMensual: number }) {
+  const [monto, setMonto] = useState<number>(PLAZO_FIJO.monto);
+  const sugerida = enPorcentaje(tnaSugerida, 2);
+  const [tna, setTna] = useState(sugerida);
+  const [dias, setDias] = useState<number>(PLAZO_FIJO.dias);
+  const r = useMemo(() => cuentaPlazoFijo({ monto, tna, dias, inflacionMensual }), [monto, tna, dias, inflacionMensual]);
 
   return (
     <MarcoCalculadora
+      tema="celeste"
       ancla="plazo-fijo"
-      entradas={
-        <>
-          <MoneyInput etiqueta="Monto" valor={monto} onChange={setMonto} tamano="lg" />
-          <NumberField etiqueta="TNA" valor={tna} onChange={setTna} sufijo="%" min={0} max={300} paso={0.25} decimales={2} />
-          <div className="flex flex-col gap-1.5">
-            <span className="text-label">Plazo</span>
-            <SegmentedControl
-              etiqueta="Plazo en días"
-              ancho="lleno"
-              valor={dias}
-              onChange={setDias}
-              opciones={["30", "60", "90", "180", "365"].map((d) => ({ valor: d, etiqueta: `${d} d` }))}
-            />
-          </div>
-          <p className="text-micro">
-            Sugerimos la mejor TNA a 30 días de hoy ({bancoSugerido}). La inflación esperada sale del REM del BCRA ({porcentaje(inflacionMensual, 1)} por mes).
+      titulo={<TituloCalculadora corto="Plazo fijo">¿Cuánto cobro y le gano a la inflación?</TituloCalculadora>}
+      frase={
+        <Frase etiqueta="Tu plazo fijo">
+          Pongo <HuecoMonto etiqueta="Monto" valor={monto} onChange={setMonto} /> en un plazo fijo a <HuecoLista etiqueta="Plazo" valor={dias} onChange={setDias} opciones={PLAZOS} cola="," /> al{" "}
+          <HuecoNumero etiqueta="TNA" valor={tna} onChange={setTna} sufijo="%" min={0} max={300} paso={0.25} decimales={2} /> de TNA.
+        </Frase>
+      }
+      respuesta={
+        <Respuesta
+          tema="celeste"
+          etiqueta={`En ${dias} días cobrás`}
+          cifra={r.cobra}
+          datos={[
+            { k: "Ganás", v: pesos(r.interes) },
+            { k: r.real >= 0 ? "Le ganás a la inflación por" : "Perdés contra la inflación por", v: porcentaje(Math.abs(r.real), 2) },
+          ]}
+        >
+          <CompartirResultado
+            tamano="sm"
+            texto="Compartir"
+            color="celeste"
+            titulo={`Plazo fijo de ${pesos(monto)} a ${dias} días`}
+            cifra={`+ ${pesos(r.interes)}`}
+            detalle={`Al ${porcentaje(tna / 100, 2)} TNA (${porcentaje(r.tea, 1)} TEA).`}
+            nombreArchivo="plazo-fijo"
+          />
+        </Respuesta>
+      }
+    >
+      <Carrera
+        titulo={`En ${dias} días`}
+        filas={[
+          { nombre: "Tu plazo fijo", valor: r.rinde, destacada: true },
+          { nombre: "La inflación esperada", valor: r.inflacionPeriodo },
+        ]}
+      />
+      <div className="mt-8 border-t border-border">
+        <Renglon titulo="Si lo renovás todo el año" respuesta={`${porcentaje(r.tea, 2)} TEA`}>
+          <p className="max-w-2xl text-bajada-chica">
+            Si cada {dias} días volvés a poner todo, con los intereses adentro y a la misma tasa, en un año ganás {porcentaje(r.tea, 2)}. Es la tasa que sirve para comparar con otras opciones.
           </p>
-        </>
-      }
-      resultado={
-        <>
-          <Resultado
-            etiqueta={`Al vencimiento, en ${r.d} días, cobrás`}
-            cifra={<Cifra valor={monto + r.interes} decimales={0} />}
-            detalle={
-              <>
-                <span className="tabular font-medium text-text">{pesos(r.interes)}</span> de intereses. Si lo renovás todo el año al mismo plazo y tasa, rinde {porcentaje(r.tea, 2)} TEA.
-              </>
-            }
-          />
-          <div className="grid gap-px overflow-hidden rounded-(--radius-card) border border-border bg-border sm:grid-cols-3">
-            {[
-              { k: "Intereses", v: pesos(r.interes) },
-              { k: `Inflación esperada en ${r.d} días`, v: porcentaje(r.inflacionPeriodo, 1) },
-              { k: "Le ganás a la inflación", v: delta(r.real, 2), tono: r.real >= 0 ? "text-gain" : "text-loss" },
-            ].map((x) => (
-              <div key={x.k} className="bg-surface px-5 py-4">
-                <p className="text-chico text-text-2">{x.k}</p>
-                <p className={cn("tabular mt-1 text-[22px] font-medium tracking-[-0.02em]", x.tono)}>{x.v}</p>
-              </div>
-            ))}
+        </Renglon>
+        <Renglon titulo="De dónde sale la tasa" respuesta={bancoSugerido ?? undefined}>
+          <div className="flex flex-col items-start gap-4">
+            <p className="max-w-2xl text-bajada-chica">
+              {bancoSugerido ? `Arranca con la TNA a 30 días más alta de hoy: ${porcentaje(sugerida / 100, 2)}, en ${bancoSugerido}. Si tu banco paga otra, escribila en la frase.` : "Escribí en la frase la TNA que te ofrece tu banco."} La inflación es la que espera el
+              mercado: {porcentaje(inflacionMensual, 1)} por mes.
+            </p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link href="/pesos/plazo-fijo" className="text-chico font-semibold text-accent hover:underline">
+                Ver lo que paga cada banco
+              </Link>
+              <MetricExplainer
+                etiqueta="Ver la cuenta de los intereses"
+                titulo="¿Cómo se calculan los intereses?"
+                formula="Intereses = monto × TNA × días ÷ 365"
+                pasos={[
+                  { etiqueta: "Monto", valor: pesos(monto) },
+                  { etiqueta: "TNA", valor: porcentaje(tna / 100, 2) },
+                  { etiqueta: "Días", valor: numero(dias, 0) },
+                ]}
+                resultado={pesos(r.interes, 2)}
+                fuente="Fórmula de interés simple del plazo fijo tradicional"
+                ancla="/metodologia#plazo-fijo"
+              />
+            </div>
           </div>
-          <MetricExplainer
-            titulo="¿Cómo se calculan los intereses?"
-            formula="Intereses = monto × TNA × días ÷ 365"
-            pasos={[
-              { etiqueta: "Monto", valor: pesos(monto) },
-              { etiqueta: "TNA", valor: porcentaje(tna / 100, 2) },
-              { etiqueta: "Días", valor: numero(r.d, 0) },
-            ]}
-            resultado={pesos(r.interes, 2)}
-            fuente="Fórmula de interés simple del plazo fijo tradicional"
-            ancla="/metodologia#plazo-fijo"
-            className="self-start"
-          />
-        </>
-      }
-      pie={<CompartirResultado titulo={`Plazo fijo de ${pesos(monto)} a ${r.d} días`} cifra={`+ ${pesos(r.interes)}`} detalle={`Al ${porcentaje(tna / 100, 2)} TNA (${porcentaje(r.tea, 1)} TEA).`} nombreArchivo="plazo-fijo" />}
-    />
+        </Renglon>
+      </div>
+    </MarcoCalculadora>
+  );
+}
+
+/** Dos barras que corren desde el mismo punto: se ve de un golpe quién gana y por cuánto. */
+function Carrera({ titulo, filas }: { titulo: string; filas: { nombre: string; valor: number; destacada?: boolean }[] }) {
+  const maximo = Math.max(...filas.map((f) => f.valor), 1e-9);
+  return (
+    <section aria-label={titulo}>
+      <h2 className="text-h3">{titulo}</h2>
+      <ul className="mt-4 flex flex-col gap-4">
+        {filas.map((f) => (
+          <li key={f.nombre}>
+            <p className="flex items-baseline justify-between gap-4 text-[16px]">
+              <span>{f.nombre}</span>
+              <span className="tabular font-display text-[19px] font-bold tracking-[-0.02em]">{delta(f.valor, 2).replace("+", "")}</span>
+            </p>
+            <div aria-hidden className="mt-1.5 h-3 overflow-hidden rounded-full bg-surface-2">
+              <div className={cn("h-full origin-left rounded-full transition-transform duration-(--duration-long) ease-(--ease-standard)", f.destacada ? "bg-(--tema)" : "bg-text-3/50")} style={{ transform: `scaleX(${Math.max(0, f.valor) / maximo})` }} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

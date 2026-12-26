@@ -1,101 +1,80 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Sparkline } from "@/components/charts/sparkline";
-import { Cifra } from "@/components/ui/cifra";
+import { AreaApilada, type PuntoApilado } from "@/components/charts/area-apilada";
 import { CompartirResultado } from "@/components/ui/compartir";
-import { MoneyInput } from "@/components/ui/money-input";
-import { actualizarMonto, construirIndice, inflacionAcumulada } from "@/lib/calculos";
+import { cuentaInflacion, fechaInicialInflacion, INFLACION } from "@/lib/calculadoras/cuentas";
 import type { PuntoSerie } from "@/lib/data/types";
-import { mesAnio, nombreMes, pesos, porcentaje } from "@/lib/format";
-import { MarcoCalculadora, Resultado } from "./marco";
+import { mesAnio, mesLargo, pesos, pesosCompacto, porcentaje } from "@/lib/format";
+import { Frase, HuecoLista, HuecoMonto } from "./frase";
+import { Leyenda } from "./leyenda";
+import { MarcoCalculadora, Respuesta } from "./marco";
+import { TituloCalculadora } from "./titulo";
 
-const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"].map((etiqueta, i) => ({ valor: i + 1, etiqueta }));
 
 /** "¿Cuánto valen hoy $X de [fecha]?" con el IPC del INDEC (índice armado con el producto acumulado). */
 export function CalculadoraInflacion({ serie }: { serie: PuntoSerie[] }) {
-  const ultimo = serie.at(-1)!;
-  const [monto, setMonto] = useState(100_000);
-  const anioUltimo = Number(ultimo.fecha.slice(0, 4));
-  const [anio, setAnio] = useState(anioUltimo - 3);
-  const [mes, setMes] = useState(Number(ultimo.fecha.slice(5, 7)));
+  const ultimo = serie.at(-1)!.fecha;
+  const [monto, setMonto] = useState<number>(INFLACION.monto);
+  const [fecha, setFecha] = useState(() => fechaInicialInflacion(serie));
+  const [scrub, setScrub] = useState<PuntoApilado | null>(null);
+  const { mes, anio } = fecha;
+  const r = useMemo(() => cuentaInflacion(serie, monto, anio, mes), [serie, monto, anio, mes]);
+  const anios = useMemo(() => [...new Set(serie.map((p) => Number(p.fecha.slice(0, 4))))].sort((a, b) => b - a).map((a) => ({ valor: a, etiqueta: String(a) })), [serie]);
 
-  const r = useMemo(() => {
-    const indice = construirIndice(serie.map((p) => ({ fecha: p.fecha, valor: p.valor * 100 })));
-    const clave = `${anio}-${String(mes).padStart(2, "0")}`;
-    const origen = indice.find((p) => p.mes === clave);
-    const destino = indice.at(-1);
-    if (!origen || !destino || clave > ultimo.fecha.slice(0, 7)) return null;
-    const meses = serie.filter((p) => p.fecha.slice(0, 7) > clave).map((p) => p.valor * 100);
-    return {
-      hoy: actualizarMonto(monto, origen.indice, destino.indice).toNumber(),
-      acumulada: inflacionAcumulada(meses).toNumber(),
-      meses: meses.length,
-      tramo: serie.filter((p) => p.fecha.slice(0, 7) > clave).map((p) => p.valor),
-    };
-  }, [serie, monto, anio, mes, ultimo.fecha]);
-
-  const anios = Array.from(new Set(serie.map((p) => Number(p.fecha.slice(0, 4))))).sort((a, b) => b - a);
+  const puntos = r?.camino.map((p, x) => ({ x, base: monto, extra: p.valor - monto })) ?? [];
+  const mesDe = (x: number) => mesAnio(`${r?.camino[x]?.mes ?? ultimo.slice(0, 7)}-01`);
+  const leido = scrub ?? puntos.at(-1);
+  const cuando = `${MESES[mes - 1]!.etiqueta} de ${anio}`;
 
   return (
     <MarcoCalculadora
+      tema="coral"
       ancla="inflacion"
-      entradas={
-        <>
-          <MoneyInput etiqueta="Monto" valor={monto} onChange={setMonto} tamano="lg" />
-          <div className="grid grid-cols-2 gap-3">
-            <Selector etiqueta="Mes" valor={mes} onChange={setMes} opciones={MESES.map((m, i) => ({ valor: i + 1, etiqueta: m }))} />
-            <Selector etiqueta="Año" valor={anio} onChange={setAnio} opciones={anios.map((a) => ({ valor: a, etiqueta: String(a) }))} />
-          </div>
-          <p className="text-micro">Usamos el IPC nacional del INDEC hasta {nombreMes(ultimo.fecha)} de {ultimo.fecha.slice(0, 4)}, el último dato publicado. Tomamos los precios al cierre de cada mes.</p>
-        </>
+      titulo={<TituloCalculadora corto="Inflación">¿Cuánto valen hoy mis pesos de antes?</TituloCalculadora>}
+      frase={
+        <Frase etiqueta="Tus pesos de antes">
+          Tenía <HuecoMonto etiqueta="Monto" valor={monto} onChange={setMonto} /> a fines de <HuecoLista etiqueta="Mes" valor={mes} onChange={(m) => setFecha({ mes: m, anio })} opciones={MESES} /> de{" "}
+          <HuecoLista etiqueta="Año" valor={anio} onChange={(a) => setFecha({ mes, anio: a })} opciones={anios} cola="." />
+        </Frase>
       }
-      resultado={
+      respuesta={
         r ? (
-          <>
-            <Resultado
-              etiqueta={`${pesos(monto)} de fines de ${MESES[mes - 1]!.toLowerCase()} de ${anio} equivalen hoy a`}
-              cifra={<Cifra valor={r.hoy} decimales={0} />}
-              detalle={
-                <>
-                  Los precios subieron <span className="tabular font-medium text-text">{porcentaje(r.acumulada, 1)}</span> en {r.meses} meses. Lo que costaba {pesos(monto)} hoy cuesta {pesos(r.hoy)}.
-                </>
-              }
+          <Respuesta
+            tema="coral"
+            etiqueta="Para comprar lo mismo, hoy necesitás"
+            cifra={r.hoy}
+            datos={[
+              { k: "Los precios subieron", v: porcentaje(r.acumulada, 1) },
+              { k: "Pasaron", v: r.meses === 1 ? "1 mes" : `${r.meses} meses` },
+            ]}
+          >
+            <CompartirResultado
+              tamano="sm"
+              texto="Compartir"
+              color="coral"
+              titulo={`${pesos(monto)} de ${cuando} hoy son`}
+              cifra={pesos(r.hoy)}
+              detalle={`Inflación acumulada: ${porcentaje(r.acumulada, 1)} (IPC, INDEC).`}
+              nombreArchivo="inflacion"
             />
-            <div>
-              <p className="mb-2 text-chico text-text-2">Inflación mensual en el período</p>
-              <Sparkline valores={r.tramo} ancho={640} alto={80} tono="neutro" relleno className="w-full" />
-              <div className="mt-1 flex justify-between text-micro">
-                <span>{mesAnio(`${anio}-${String(mes).padStart(2, "0")}-01`)}</span>
-                <span>{mesAnio(ultimo.fecha)}</span>
-              </div>
-            </div>
-          </>
+          </Respuesta>
         ) : (
-          <p className="text-text-2">Elegí una fecha anterior a {nombreMes(ultimo.fecha)} de {ultimo.fecha.slice(0, 4)}.</p>
+          <section aria-label="Resultado" aria-live="polite" className="sobre-color flex flex-col justify-center rounded-(--radius-panel) bg-coral p-5 sm:p-7">
+            <p className="text-h3">Todavía no hay datos de {cuando}.</p>
+            <p className="mt-2 text-bajada-chica">El último mes publicado es {mesLargo(ultimo)}. Elegí ese o uno anterior.</p>
+          </section>
         )
       }
-      pie={r && <CompartirResultado titulo={`${pesos(monto)} de ${MESES[mes - 1]} ${anio} hoy son`} cifra={pesos(r.hoy)} detalle={`Inflación acumulada: ${porcentaje(r.acumulada, 1)} (IPC, INDEC).`} nombreArchivo="inflacion" />}
-    />
-  );
-}
-
-function Selector<T extends number>({ etiqueta, valor, onChange, opciones }: { etiqueta: string; valor: T; onChange: (v: T) => void; opciones: { valor: T; etiqueta: string }[] }) {
-  return (
-    <label className="flex flex-col gap-1.5">
-      <span className="text-label">{etiqueta}</span>
-      <select
-        value={valor}
-        onChange={(e) => onChange(Number(e.target.value) as T)}
-        className="h-11 appearance-none rounded-(--radius-control) border border-border-strong bg-surface-2 bg-[length:16px] bg-[right_12px_center] bg-no-repeat px-3.5 pr-9 text-[16px] font-medium outline-none focus:border-accent"
-        style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2380868f' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
-      >
-        {opciones.map((o) => (
-          <option key={o.valor} value={o.valor}>
-            {o.etiqueta}
-          </option>
-        ))}
-      </select>
-    </label>
+    >
+      {r && puntos.length > 1 && leido && (
+        <>
+          <Leyenda pone={`Lo que tenías en ${mesDe(0)}`} gana="Lo que subieron los precios" lectura={`${mesDe(leido.x)}: ${pesos(leido.base + leido.extra)}`} />
+          <AreaApilada color="var(--tema)" puntos={puntos} onScrub={setScrub} formatoY={(v) => pesosCompacto(v)} formatoX={mesDe} descripcion={`Cuánto hace falta para comprar lo mismo que con ${pesos(monto)} en ${cuando}, mes a mes`} />
+        </>
+      )}
+      <p className="mt-5 text-chico text-text-3">Con el índice de precios del INDEC hasta {mesLargo(ultimo)}, el último publicado. Toma los precios al cierre de cada mes.</p>
+    </MarcoCalculadora>
   );
 }

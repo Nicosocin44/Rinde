@@ -8,7 +8,7 @@ import { Slider } from "@/components/ui/slider";
 import { gananciaConTope } from "@/lib/calculos";
 import type { OpcionPesos } from "@/lib/data/types";
 import { delta, pesos, porcentaje } from "@/lib/format";
-import { notaOpcion, opcionesParaElegir } from "@/lib/simulador";
+import { mejoresPorTipo, notaOpcion, opcionesParaElegir, SIMULADOR } from "@/lib/simulador";
 import { cn } from "@/lib/cn";
 import { TIPO_OPCION } from "./etiquetas";
 
@@ -22,8 +22,8 @@ const FLECHA = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
  * billetera, banco, fondo, caución o letra), con escenarios de inflación (baja, REM, alta) y el resultado nominal y real.
  */
 export function Simulador({ opciones, deApps = [], inflacionRem }: { opciones: OpcionPesos[]; deApps?: OpcionPesos[]; inflacionRem: number | null }) {
-  const [monto, setMonto] = useState(1_000_000);
-  const [dias, setDias] = useState(90);
+  const [monto, setMonto] = useState<number>(SIMULADOR.monto);
+  const [dias, setDias] = useState<number>(SIMULADOR.dias);
   const [escenario, setEscenario] = useState<Escenario>("rem");
   const [elegidas, setElegidas] = useState<string[]>([]);
   const [ultima, setUltima] = useState<string | null>(null);
@@ -47,27 +47,7 @@ export function Simulador({ opciones, deApps = [], inflacionRem }: { opciones: O
   };
 
   const filas = useMemo(() => {
-    const candidatas = opciones.filter((o) => !o.condicionEspecial);
-    const mejorDe = (filtro: (o: OpcionPesos) => boolean) => candidatas.filter(filtro).sort((a, b) => b.tea - a.tea)[0] ?? null;
-    const grupos: { titulo: string; o: OpcionPesos | null; nota?: string }[] = [
-      { titulo: "Billetera o cuenta", o: mejorDe((o) => (o.tipo === "billetera" || o.tipo === "cuenta") && o.liquidez === "inmediata") },
-      { titulo: "Fondo de dinero", o: mejorDe((o) => o.tipo === "fci") },
-      {
-        titulo: "Plazo fijo",
-        o: mejorDe((o) => o.tipo === "plazo_fijo" && o.plazoDias !== null && o.plazoDias <= dias),
-        nota: "renovándolo al mismo plazo",
-      },
-      { titulo: "Caución", o: mejorDe((o) => o.tipo === "caucion" && o.plazoDias !== null && o.plazoDias <= dias) },
-      {
-        titulo: "LECAP",
-        o:
-          candidatas
-            .filter((o) => o.tipo === "lecap" && o.plazoDias !== null)
-            .sort((a, b) => Math.abs((a.plazoDias ?? 0) - dias) - Math.abs((b.plazoDias ?? 0) - dias))[0] ?? null,
-        nota: "la de vencimiento más parecido",
-      },
-    ];
-    const mejores = grupos.filter((g): g is { titulo: string; o: OpcionPesos; nota?: string } => g.o !== null);
+    const mejores = mejoresPorTipo(opciones, dias);
     // Las elegidas que no están ya como la mejor de su tipo, con su propia aclaración (plazo, vencimiento, condiciones).
     const extra = elegidas
       .map((id) => todas.find((o) => o.id === id))

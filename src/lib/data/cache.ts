@@ -28,6 +28,11 @@ export async function conRespaldo<T>(clave: string, fuentes: Fuente[], cargar: (
   }
 }
 
+/** Lo último que devolvió bien un servicio, si este proceso ya lo cargó alguna vez. */
+export function ultimoDato<T>(clave: string): Envelope<T> | undefined {
+  return ultimoValido.get(clave) as Envelope<T> | undefined;
+}
+
 function mensajeHumano(error: unknown): string {
   const texto = error instanceof Error ? error.message : "";
   if (texto.includes("no respondió a tiempo")) return "La fuente no respondió a tiempo.";

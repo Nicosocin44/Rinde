@@ -12,7 +12,7 @@ export function armarPulso(cotizaciones: CotizacionDolar[] | null, macro: Macro 
   const oficial = cotizaciones?.find((c) => c.id === "oficial");
   const mejor = opciones ? mejoresDelDia(opciones).liquida : null;
   return {
-    mep: mep ? { valor: mep.venta, variacion: mep.variacion } : null,
+    mep: mep ? { valor: mep.venta, variacion: mep.variacion, ...(mep.respaldo === "ultimo_valido" ? { ultimoDato: mep.asOf } : {}) } : null,
     oficial: oficial ? { valor: oficial.venta, variacion: oficial.variacion } : null,
     riesgoPais: macro?.riesgoPais ? { valor: macro.riesgoPais.valor, variacion: macro.riesgoPais.variacion } : null,
     mejorTasa: mejor ? { tna: mejor.tna, tea: mejor.tea, nombre: mejor.nombre, tipo: mejor.tipo } : null,

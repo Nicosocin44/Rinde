@@ -273,6 +273,10 @@ Brecha = tipo de cambio / oficial − 1`}</Formula>
           <li>Excluimos cotizaciones de bancos con más de {pais.frescura.proveedorMaxHoras} horas y de exchanges con más de {pais.frescura.criptoMaxMin} minutos.</li>
           <li>Excluimos precios que se alejan más de {pais.bandas.desvioDolar * 100} % de la mediana, puntas cruzadas y spreads absurdos.</li>
           <li>
+            El MEP y el CCL salen de DolarAPI y los controlamos con CriptoYa. Si entre el precio de compra y el de venta hay más de {pais.bandas.dolarFinanciero.spreadMax * 100} %, o si
+            las dos fuentes no coinciden y el precio se aleja del cierre anterior, usamos el de CriptoYa. Si tampoco sirve, mostramos el último dato válido con su fecha y su hora.
+          </li>
+          <li>
             El dólar oficial por entidad junta dos fuentes: CriptoYa y ComparaDolar. Si las dos tienen la misma entidad, queda la de CriptoYa mientras esté al día; si no, la de
             ComparaDolar. No sumamos entidades que solo muestran su precio dentro de su app (Galicia, Santander, BBVA, Macro y Mercado Pago, en noviembre de 2026): no hay una fuente
             pública que las tenga al día.

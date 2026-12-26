@@ -52,6 +52,19 @@ export const ar = {
     /** Una cotización de dólar no puede alejarse más de esto de la mediana de su grupo. */
     desvioDolar: 0.25,
     spreadDolarMax: 0.2,
+    /**
+     * MEP y CCL. Medido en la historia de ArgentinaDatos (MEP desde 2018, al 24/12/2026): entre puntas el MEP nunca pasó de
+     * 4,03 %, y el 24/12/2026 llegó con 20,8 % (rueda corta, casi sin operaciones). En cambio hubo saltos reales de 15 %
+     * (14/08/2023) y 20 % (12/08/2019) en un día: por eso el salto solo descarta si ninguna otra fuente lo confirma.
+     */
+    dolarFinanciero: {
+      /** Diferencia máxima entre las puntas. */
+      spreadMax: 0.05,
+      /** Diferencia máxima entre DolarAPI y CriptoYa. */
+      desvioFuentes: 0.05,
+      /** Salto máximo contra el cierre anterior cuando no hay otra fuente para comparar. */
+      saltoMax: 0.1,
+    },
   },
 
   /** Letras: días hábiles mínimos al vencimiento para entrar en la curva. */

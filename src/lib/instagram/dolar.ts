@@ -9,11 +9,12 @@ const OTROS = ["oficial", "blue", "cripto"] as const;
 
 /**
  * El dólar del día: el MEP grande, la brecha con el oficial, el oficial, el blue y el cripto, y dónde comprar más
- * barato (el primero del ranking por precio, sin mirar acuerdos comerciales). Null sin el MEP.
+ * barato (el primero del ranking por precio, sin mirar acuerdos comerciales). Null sin el MEP, o si el que hay es el
+ * último válido y no el de ahora: publicar no se puede deshacer.
  */
 export function armarDolar(cotizaciones: CotizacionDolar[], masBarato: ProveedorDolar | null): PiezaInstagram | null {
   const mep = cotizaciones.find((c) => c.id === "mep");
-  if (!mep) return null;
+  if (!mep || mep.respaldo === "ultimo_valido") return null;
   const otros = OTROS.map((id) => cotizaciones.find((c) => c.id === id)).filter((c): c is CotizacionDolar => Boolean(c));
   const brecha = mep.brecha === null ? null : `Brecha con el oficial: ${porcentaje(mep.brecha, 1)}`;
   // La fecha es la del dato: un fin de semana, el MEP es el cierre del viernes.

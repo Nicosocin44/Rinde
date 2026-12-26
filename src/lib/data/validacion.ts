@@ -22,6 +22,52 @@ export function mediana(valores: number[]): number {
   return orden.length % 2 ? orden[medio]! : (orden[medio - 1]! + orden[medio]!) / 2;
 }
 
+// ───────────────────────── MEP y CCL ─────────────────────────
+
+/** El precio de un dólar en un momento: a cuánto comprás (`venta`) y a cuánto vendés (`compra`, si la fuente la da). */
+export type PrecioDolar = { venta: number; compra: number | null; asOf: string };
+
+export type LimitesFinanciero = { spreadMax: number; desvioFuentes: number; saltoMax: number };
+
+const distancia = (a: number, b: number) => Math.abs(a / b - 1);
+
+/** ¿Las puntas están a una distancia posible? Sin punta compradora no hay qué comparar: alcanza con que haya precio. */
+export function puntasPlausibles(compra: number | null, venta: number, spreadMax: number): boolean {
+  if (!esNumeroSano(venta) || venta <= 0) return false;
+  return !compra || compra <= 0 || distancia(venta, compra) <= spreadMax;
+}
+
+/**
+ * Elige qué precio mostrar del MEP o del CCL (DATOS_Y_FORMULAS.md §4.9). En orden:
+ *  1. `principal` (DolarAPI), si sus puntas son plausibles y la otra fuente no la desmiente;
+ *  2. `alternativa` (CriptoYa), si no se aleja del cierre anterior más que `saltoMax`;
+ *  3. `ultimoValido`, con su propia hora;
+ *  4. null: no se muestra. Nunca se inventa ni se promedia un valor.
+ * Si las dos fuentes coinciden, un salto grande se acepta: es una devaluación, no un error. Si difieren, gana la que quedó
+ * más cerca del cierre anterior, y tampoco puede saltar más que `saltoMax`, porque nadie la confirma.
+ */
+export function elegirDolarFinanciero(
+  e: { principal: PrecioDolar | null; alternativa: PrecioDolar | null; cierreAnterior: number | null; ultimoValido: PrecioDolar | null },
+  limites: LimitesFinanciero,
+): { precio: PrecioDolar | null; origen: "principal" | "otra_fuente" | "ultimo_valido" | null; motivo: string | null } {
+  const alternativa = e.alternativa && puntasPlausibles(e.alternativa.compra, e.alternativa.venta, limites.spreadMax) ? e.alternativa : null;
+  const cierre = e.cierreAnterior !== null && e.cierreAnterior > 0 ? e.cierreAnterior : null;
+  const salta = (venta: number) => cierre !== null && distancia(venta, cierre) > limites.saltoMax;
+
+  const motivoDe = (p: PrecioDolar | null): string | null => {
+    if (!p || !esNumeroSano(p.venta) || p.venta <= 0) return "Sin precio";
+    if (!puntasPlausibles(p.compra, p.venta, limites.spreadMax)) return "Las puntas están demasiado lejos una de la otra";
+    if (alternativa && distancia(p.venta, alternativa.venta) <= limites.desvioFuentes) return null;
+    if (alternativa && cierre !== null && distancia(alternativa.venta, cierre) < distancia(p.venta, cierre)) return "No coincide con la otra fuente ni con el cierre anterior";
+    return salta(p.venta) ? "Se aleja demasiado del cierre anterior y ninguna otra fuente lo confirma" : null;
+  };
+
+  const motivo = motivoDe(e.principal);
+  if (motivo === null) return { precio: e.principal, origen: "principal", motivo };
+  if (alternativa && !salta(alternativa.venta)) return { precio: alternativa, origen: "otra_fuente", motivo };
+  return e.ultimoValido ? { precio: e.ultimoValido, origen: "ultimo_valido", motivo } : { precio: null, origen: null, motivo };
+}
+
 /** Deja una sola fila por clave. `preferir` decide cuál queda cuando hay repetidas (devuelve true si `a` gana). */
 export function deduplicar<T>(
   filas: T[],

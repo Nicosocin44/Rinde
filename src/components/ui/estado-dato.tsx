@@ -18,6 +18,9 @@ export function textoEstado(estado: EstadoDato, asOf?: string | null): string {
   }
 }
 
+/** "Último dato: 23 dic, 17:00". Para un valor que no es de ahora entre otros que sí. */
+export const textoUltimoDato = (asOf: string): string => `Último dato: ${fechaCorta(asOf)}, ${hora(asOf)}`;
+
 const COLOR: Record<EstadoDato, string> = { live: "bg-gain", delayed: "bg-warn", sample: "bg-warn", stale: "bg-warn", close: "bg-current opacity-60" };
 
 /**

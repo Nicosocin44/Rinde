@@ -716,6 +716,22 @@
   color: var(--c-text);
 }
 
+/* Hueco de una frase (calculadoras): teñido con el color del tema; mientras se escribe, pleno y con texto en tinta. */
+.hueco {
+  isolation: isolate;
+  background: color-mix(in oklab, var(--tema) 34%, transparent);
+}
+@media (hover: hover) {
+  .hueco:hover { background: color-mix(in oklab, var(--tema) 58%, transparent); }
+}
+.hueco:focus-within {
+  background: var(--tema);
+  color: var(--color-tinta);
+  outline: 2px solid var(--c-text);
+  outline-offset: 2px;
+}
+.hueco :focus-visible { outline: none; }
+
 /* Cinta de cotizaciones: gira sola y continua, como una rueda (pedido de los fundadores, 17/11/2026).
    Hay tres copias del contenido: al llegar a un tercio, vuelve al inicio sin que se note. */
 .cinta {

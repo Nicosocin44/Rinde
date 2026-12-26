@@ -8,7 +8,8 @@ import { faltaLaTasa, lugarInicialDe, metaDesde, paraGuardar, type MetaContada }
 import { evaluarConLugar, paraElPlan } from "@/lib/metas/donde";
 import { recordarLugar } from "@/lib/metas/lugar-guardado";
 import { ElegirLugar } from "./elegir-lugar";
-import { CifraGrande, IconoMeta } from "./piezas";
+import { CifraGrande } from "@/components/ui/cifra-grande";
+import { IconoMeta } from "./piezas";
 import { alMep } from "./plata";
 import type { DatosDeHoy } from "./tipos";
 

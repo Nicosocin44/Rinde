@@ -1,17 +1,15 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CON_ENCABEZADO_PROPIO } from "./encabezado";
+import { Volver } from "@/components/modules/metas/volver";
 
-/** "← Todas las calculadoras" arriba de cada calculadora (Calculadoras no tiene solapas: la portada de la sección hace de menú). */
+/** "← Todas las calculadoras" arriba de cada calculadora (la sección no tiene solapas). Metas trae el suyo: también vuelve a "Mis metas". */
 export function VolverCalculadoras() {
   const pathname = usePathname();
-  if (pathname === "/calculadoras" || pathname === CON_ENCABEZADO_PROPIO) return null;
+  if (pathname === "/calculadoras" || pathname === "/calculadoras/metas") return null;
   return (
-    <Link href="/calculadoras" className="mb-6 inline-flex items-center gap-1.5 self-start text-chico font-medium text-text-2 hover:text-text">
-      <ArrowLeft className="size-4" /> Todas las calculadoras
-    </Link>
+    <div className="mb-3 lg:mb-6">
+      <Volver />
+    </div>
   );
 }

@@ -1,70 +1,95 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AreaApilada } from "@/components/charts/area-apilada";
-import { Cifra } from "@/components/ui/cifra";
+import { AreaApilada, type PuntoApilado } from "@/components/charts/area-apilada";
 import { CompartirResultado } from "@/components/ui/compartir";
-import { MoneyInput, NumberField } from "@/components/ui/money-input";
-import { Slider } from "@/components/ui/slider";
-import { aporteNecesario, capitalParaRetiro, proyeccion, tasaPorPeriodo } from "@/lib/calculos";
-import { dolares, porcentaje, pesosCompacto } from "@/lib/format";
-import { MarcoCalculadora, Resultado } from "./marco";
+import { NumberField } from "@/components/ui/money-input";
+import { Renglon } from "@/components/ui/renglon";
+import { cuentaJubilacion, JUBILACION, type EntradaJubilacion } from "@/lib/calculadoras/cuentas";
+import { dolares, pesosCompacto, porcentaje } from "@/lib/format";
+import { Frase, HuecoMonto, HuecoNumero } from "./frase";
+import { Leyenda } from "./leyenda";
+import { MarcoCalculadora, Respuesta } from "./marco";
+import { TituloCalculadora } from "./titulo";
+
+const tasa = (v: number) => porcentaje(v / 100, Number.isInteger(v) ? 0 : 1);
 
 /**
  * Jubilación, en dólares y con tasa REAL (descontada la inflación en dólares): así la meta no se "achica" sola.
  * Capital necesario = gasto anual / tasa de retiro (regla del 4 %). Las metas de ahorro tienen su propia pantalla (/calculadoras/metas).
  */
 export function Jubilacion() {
-  const [gastoMensual, setGastoMensual] = useState(1500);
-  const [actual, setActual] = useState(5_000);
-  const [anios, setAnios] = useState(25);
-  const [tasaReal, setTasaReal] = useState(4);
-  const [retiro, setRetiro] = useState(4);
-
-  const r = useMemo(() => {
-    const objetivo = capitalParaRetiro(gastoMensual * 12, retiro / 100).toNumber();
-    const i = tasaPorPeriodo(tasaReal / 100, 12);
-    const n = anios * 12;
-    const aporte = aporteNecesario(objetivo, actual, i, n, true).toNumber();
-    const serie = proyeccion(actual, aporte, i, n, true)
-      .filter((q) => q.periodo % 12 === 0)
-      .map((q) => ({ x: q.periodo / 12, base: q.aportado.toNumber(), extra: q.intereses.toNumber() }));
-    return { objetivo, aporte, serie, totalAportado: actual + aporte * n };
-  }, [gastoMensual, actual, anios, tasaReal, retiro]);
+  const [e, setE] = useState<EntradaJubilacion>(JUBILACION);
+  const cambiar = (campo: keyof EntradaJubilacion) => (v: number) => setE((t) => ({ ...t, [campo]: v }));
+  const [scrub, setScrub] = useState<PuntoApilado | null>(null);
+  const r = useMemo(() => cuentaJubilacion(e), [e]);
+  const enAnios = `${e.anios} ${e.anios === 1 ? "año" : "años"}`;
+  const fin = r.serie.at(-1)!;
+  const mostrado = scrub ?? fin;
 
   return (
     <MarcoCalculadora
+      tema="lila"
       ancla="jubilacion"
-      entradas={
-        <>
-          <MoneyInput etiqueta="Querés gastar por mes" moneda="US$" valor={gastoMensual} onChange={setGastoMensual} />
-          <MoneyInput etiqueta="Ya tenés ahorrado" moneda="US$" valor={actual} onChange={setActual} />
-          <Slider etiqueta="Años hasta jubilarte" valor={anios} onChange={setAnios} min={1} max={45} formato={(v) => `${v} años`} />
-          <NumberField etiqueta="Rendimiento real anual" valor={tasaReal} onChange={setTasaReal} sufijo="% sobre inflación" min={-5} max={20} paso={0.5} decimales={1} />
-          <NumberField etiqueta="Tasa de retiro anual" valor={retiro} onChange={setRetiro} sufijo="%" min={1} max={10} paso={0.5} decimales={1} />
-        </>
+      titulo={<TituloCalculadora corto="Jubilación">¿Cuánto tengo que ahorrar por mes para jubilarme?</TituloCalculadora>}
+      frase={
+        <Frase etiqueta="Tu jubilación">
+          Me jubilo en <HuecoNumero etiqueta="Tiempo hasta jubilarte" valor={e.anios} onChange={(v) => cambiar("anios")(Math.round(v))} sufijo={e.anios === 1 ? "año" : "años"} min={1} max={45} /> y quiero gastar{" "}
+          <HuecoMonto etiqueta="Querés gastar por mes" moneda="US$" valor={e.gastoMensual} onChange={cambiar("gastoMensual")} /> por mes. Ya tengo{" "}
+          <HuecoMonto etiqueta="Ya tenés ahorrado" moneda="US$" valor={e.actual} onChange={cambiar("actual")} /> ahorrados.
+        </Frase>
       }
-      resultado={
-        <>
-          <Resultado
-            etiqueta="Tenés que ahorrar por mes"
-            cifra={<Cifra valor={r.aporte} moneda="US$" decimales={0} />}
-            detalle={
+      respuesta={
+        <Respuesta
+          tema="lila"
+          etiqueta="Tenés que ahorrar por mes"
+          cifra={r.aporte}
+          moneda="USD"
+          nota={
+            r.aporte === 0 ? (
+              "Con lo que ya tenés, llegás sin poner más."
+            ) : (
               <>
-                Para llegar a <span className="tabular font-medium text-text">{dolares(r.objetivo, 0)}</span> en {anios} años, con un rendimiento de {porcentaje(tasaReal / 100, 1)} anual por encima de la inflación.
-                {r.aporte === 0 && " Con lo que ya tenés, llegás sin aportar más."}
+                Así juntás <strong className="tabular">{dolares(r.objetivo, 0)}</strong> en {enAnios}.
               </>
-            }
+            )
+          }
+          datos={[
+            { k: "Lo que ponés en total", v: dolares(fin.base, 0) },
+            { k: "Lo que ganás", v: dolares(fin.extra, 0) },
+          ]}
+        >
+          <CompartirResultado
+            tamano="sm"
+            texto="Compartir"
+            color="lila"
+            titulo={`Para jubilarme gastando ${dolares(e.gastoMensual, 0)} por mes`}
+            cifra={`${dolares(r.aporte, 0)} por mes`}
+            detalle={`Durante ${enAnios}, con ${porcentaje(e.tasaReal / 100, 1)} de rendimiento real.`}
+            nombreArchivo="jubilacion"
           />
-          <AreaApilada puntos={r.serie} formatoY={(v) => pesosCompacto(v, "US$")} formatoX={(x) => (x === 0 ? "Hoy" : `${x}a`)} />
-          <div className="max-w-2xl rounded-(--radius-card) bg-surface-2 px-5 py-4 text-chico text-text-2">
-            <p className="mb-1 font-medium text-text">¿Qué es la regla del {porcentaje(retiro / 100, 0)}?</p>
-            Si cada año retirás el {porcentaje(retiro / 100, 1)} de tu capital (ajustado por inflación), históricamente el capital alcanzó para unos 30 años en carteras diversificadas de EE.UU. Es una
-            referencia, no una garantía: con menos rendimiento o más años de retiro, conviene una tasa más baja (3 % a 3,5 %).
-          </div>
-        </>
+        </Respuesta>
       }
-      pie={<CompartirResultado titulo={`Para jubilarme gastando ${dolares(gastoMensual, 0)} por mes`} cifra={`${dolares(r.aporte, 0)} por mes`} detalle={`Durante ${anios} años, con ${porcentaje(tasaReal / 100, 1)} de rendimiento real.`} nombreArchivo="jubilacion" />}
-    />
+    >
+      <Leyenda pone="Lo que ponés" gana="Lo que ganás" lectura={`Año ${mostrado.x}: ${pesosCompacto(mostrado.base + mostrado.extra, "US$")}`} />
+      <AreaApilada color="var(--tema)" puntos={r.serie} onScrub={setScrub} formatoY={(v) => pesosCompacto(v, "US$")} formatoX={(x) => (x === 0 ? "Hoy" : `${x} ${x === 1 ? "año" : "años"}`)} />
+      <div className="mt-8 border-t border-border">
+        <Renglon titulo="Cuánto rinde" respuesta={`${tasa(e.tasaReal)} por año, sobre la inflación`}>
+          <div className="grid gap-5 sm:grid-cols-[260px_minmax(0,1fr)] sm:items-end sm:gap-8">
+            <NumberField etiqueta="Rendimiento real anual" valor={e.tasaReal} onChange={cambiar("tasaReal")} sufijo="% sobre inflación" min={-5} max={20} paso={0.5} decimales={1} />
+            <p className="max-w-xl text-bajada-chica">Es lo que gana tu plata por encima de la inflación en dólares. Así, los {dolares(e.gastoMensual, 0)} por mes compran lo mismo que hoy.</p>
+          </div>
+        </Renglon>
+        <Renglon titulo="Cuánto sacás por año" respuesta={`${tasa(e.retiro)} de lo que juntaste`}>
+          <div className="grid gap-5 sm:grid-cols-[260px_minmax(0,1fr)] sm:items-start sm:gap-8">
+            <NumberField etiqueta="Tasa de retiro anual" valor={e.retiro} onChange={cambiar("retiro")} sufijo="%" min={1} max={10} paso={0.5} decimales={1} />
+            <p className="max-w-xl text-bajada-chica">
+              La regla del 4 %: si cada año sacás ese porcentaje, ajustado por inflación, históricamente la plata alcanzó para unos 30 años en carteras diversificadas de EE. UU. Es una referencia, no una
+              garantía: para más años, conviene entre 3 % y 3,5 %.
+            </p>
+          </div>
+        </Renglon>
+      </div>
+    </MarcoCalculadora>
   );
 }

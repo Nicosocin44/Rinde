@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { OpcionPesos } from "@/lib/data/types";
 import { billeterasDeApps } from "@/lib/rankings/pesos";
-import { etiquetaOpcion, notaOpcion, opcionesParaElegir } from "@/lib/simulador";
+import { etiquetaOpcion, mejoresPorTipo, notaOpcion, opcionesParaElegir } from "@/lib/simulador";
 
 const opcion = (o: Partial<OpcionPesos>): OpcionPesos => ({
   id: "x",
@@ -89,5 +89,21 @@ describe("billeteras que pagan con un fondo", () => {
     );
     expect(apps).toHaveLength(1);
     expect(apps[0]).toMatchObject({ id: "fci:mercado-fondo-a", nombre: "Mercado Pago", tipo: "billetera", tea: 0.209, detalle: "Rinde con el fondo Mercado Fondo" });
+  });
+});
+
+describe("La mejor de cada tipo (Simulador y portada de Calculadoras)", () => {
+  it("el plazo fijo entra solo si termina a tiempo, y la letra es la de vencimiento más parecido", () => {
+    const a90 = mejoresPorTipo(OPCIONES, 90);
+    expect(a90.find((m) => m.titulo === "Plazo fijo")?.o.id).toBe("pf:nacion-90");
+    expect(a90.find((m) => m.titulo === "LECAP")?.o.id).toBe("lecap:S16F7");
+    const a30 = mejoresPorTipo(OPCIONES, 30);
+    expect(a30.find((m) => m.titulo === "Plazo fijo")?.o.id).toBe("pf:nacion-30");
+    expect(a30.find((m) => m.titulo === "LECAP")?.o.id).toBe("lecap:T15E7");
+  });
+
+  it("deja afuera las que piden condiciones, y un tipo sin opciones no aparece", () => {
+    const r = mejoresPorTipo([opcion({ id: "a", tea: 0.4, condicionEspecial: true }), opcion({ id: "b", tea: 0.2 })], 30);
+    expect(r.map((m) => [m.titulo, m.o.id])).toEqual([["Billetera o cuenta", "b"]]);
   });
 });

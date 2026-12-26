@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: martes 22/12/2026, Metas con tu billetera o broker, y Rindecito que contesta ahí mismo (rama `metas-tu-lugar`).
+> Escrito para los fundadores. Última actualización: sábado 26/12/2026, el MEP y el CCL se controlan antes de mostrarse (rama `validar-mep-ccl`).
 
 ## Cómo verlo
 
@@ -11,6 +11,48 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## El MEP y el CCL se controlan antes de mostrarse (rama `validar-mep-ccl`, 24/12/2026)
+
+El 24/12 a las 16:42, en una rueda corta por Nochebuena, el sitio mostró **"MEP $ 1.928,80, +15,24 %"**. DolarAPI había contestado compra 1.597 y venta 1.928,80 (20,8 % entre puntas). CriptoYa lo tenía a 1.664,79, el cierre del 23 fue 1.663,10 y el oficial estaba a 1.655. El ranking de proveedores controlaba esa diferencia; las cotizaciones por tipo de dólar, no.
+
+**Fuentes verificadas el 24/12/2026 a las 16:49:** DolarAPI (`/v1/dolares`) seguía con 1.597 / 1.928,80; el CCL venía bien (1.748,80 / 1.751,30). CriptoYa (`/api/dolar`) daba MEP 1.664,79 y CCL 1.749,76 con AL30. ArgentinaDatos llegaba hasta el 23/12.
+
+**Verificado de nuevo el 26/12 a las 18:55:** DolarAPI sigue con 1.597 / 1.928,80 y le renueva la hora cada 5 minutos, así que por antigüedad no se descarta nunca. ArgentinaDatos ya guardó 1.928,80 como cierre del 24 y del 25. Con esos datos, el informe del domingo 27 diría "Dólar MEP: $ 1.928,80 (+16,1 %)"; con este cambio dice "$ 1.663,10 (+0,1 %)".
+
+**La regla** (`elegirDolarFinanciero`, función pura en `src/lib/data/validacion.ts`):
+
+1. Va el precio de DolarAPI si las puntas están a menos de 5 % y CriptoYa no lo desmiente.
+2. Si no, el de CriptoYa, mientras esté al día y no se aleje más de 10 % del cierre anterior.
+3. Si tampoco, el último dato válido con su hora: lo último que mostramos o el último cierre. Se ve "Último dato: 23 dic, 17:00" en lugar de la variación.
+4. Si no hay nada, no se muestra. Nunca se promedia ni se inventa.
+
+**De dónde salen los límites:** de la historia de ArgentinaDatos. Desde 2018, el MEP nunca tuvo más de 4,03 % entre puntas. En cambio sí tuvo saltos reales de 15 % (14/08/2023) y 20 % (12/08/2019) en un día, por eso un salto grande se muestra si las dos fuentes coinciden.
+
+**Qué más usaba ese dato:**
+
+| Dónde | Qué pasaba | Cómo queda |
+|---|---|---|
+| Barra de arriba, Inicio, /dolar, conversor, metas, fichas, Siguiendo, Rindecito, imágenes para compartir | Leen las mismas cotizaciones | Reciben el precio ya controlado |
+| Ranking: "Dólar MEP en un broker" | Le pedía el MEP a DolarAPI por su cuenta | Usa el controlado. Sin las dos puntas de ahora, no aparece |
+| Alertas, en el sitio y por mail | Se podían disparar con 1.928,80 | Usan el controlado. Con el último dato válido quedan "Sin dato": no avisan ni cambian de estado |
+| Instagram | Podía publicarlo | Con el último dato válido no arma la pieza |
+| Cartera en dólares, informe del domingo, gráficos, "¿Qué hubiera pasado si…?", comparador | Leen el histórico de ArgentinaDatos, que también guarda los días rotos (el CCL del 24/12/2024 quedó así) | Esos días se sacan al leer la fuente |
+
+Tests en `tests/dolar-financiero.test.ts`, con las respuestas reales de ese día. Mirado en el sitio compilado, en celular y escritorio, con CriptoYa andando y con CriptoYa caída (simulada).
+
+### Decisiones para revisar
+
+- **Con el precio de CriptoYa no hay "Vendés a".** Publica un solo precio, sin puntas: en /dolar va un guion y el conversor usa ese precio en los dos sentidos.
+- **Un día sin cierre válido queda vacío en el histórico.** No se rellena con CriptoYa. En el informe, la semana del MEP termina en el último día válido.
+- **Una alerta puede demorarse** mientras las dos fuentes fallan. Es preferible a un mail con un precio falso.
+- **El oficial, el blue, el cripto y el tarjeta no tienen este control:** el pedido era por el MEP y el CCL.
+
+### Para mirar aparte
+
+- **Mails del 24/12:** las alertas de MEP "por encima de" pudieron avisar con 1.928,80 antes de este arreglo. No se revisó la base.
 
 ---
 

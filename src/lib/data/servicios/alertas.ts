@@ -8,7 +8,9 @@ import { cargarPesos } from "./pesos";
 export async function fotoMercado(): Promise<FotoMercado> {
   const [cot, pesos, usd, usdt] = await Promise.all([cargarCotizaciones(), cargarPesos(), cargarRanking("USD"), cargarRanking("USDT")]);
   const dolares: FotoMercado["dolares"] = {};
-  if (cot.ok) for (const c of cot.data) dolares[c.id] = c.venta;
+  // El último dato válido se muestra, pero no avisa: si el MEP estaba en $ 1.700 y volvemos al cierre de ayer, parecería que
+  // bajó. Sin dato, la alerta queda como estaba y se revisa en la vuelta siguiente.
+  if (cot.ok) for (const c of cot.data) if (c.respaldo !== "ultimo_valido") dolares[c.id] = c.venta;
   const opciones = pesos.ok ? pesos.data.opciones : [];
   const { liquida } = mejoresDelDia(opciones);
   const pf = opciones.filter((o) => o.tipo === "plazo_fijo" && o.plazoDias === 30).sort((a, b) => b.tea - a.tea)[0];

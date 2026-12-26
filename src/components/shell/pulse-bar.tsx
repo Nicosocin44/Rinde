@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Cifra } from "@/components/ui/cifra";
 import { Delta } from "@/components/ui/delta";
+import { textoUltimoDato } from "@/components/ui/estado-dato";
 import { PuntoVivo } from "@/components/ui/frescura";
 import type { Pulso } from "@/lib/data/types";
 import { porcentaje } from "@/lib/format";
@@ -41,7 +42,7 @@ export function PulseBar({ inicial }: { inicial: Pulso }) {
             {pulso.mep ? (
               <>
                 <Cifra valor={pulso.mep.valor} animado compuesta={false} className="font-medium text-text" claseDecimales="text-text" />
-                <Delta valor={pulso.mep.variacion} />
+                {pulso.mep.ultimoDato ? <span className="text-text-3">{textoUltimoDato(pulso.mep.ultimoDato)}</span> : <Delta valor={pulso.mep.variacion} />}
               </>
             ) : (
               <span className="text-text-3">—</span>

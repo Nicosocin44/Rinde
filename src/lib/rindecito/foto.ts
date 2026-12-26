@@ -1,4 +1,4 @@
-import { textoEstado } from "@/components/ui/estado-dato";
+import { textoEstado, textoUltimoDato } from "@/components/ui/estado-dato";
 import type { DatosPesos } from "@/lib/data/servicios/pesos";
 import type { Merval } from "@/lib/data/servicios/mercados";
 import type { Accion, BonoUsd, Cargado, Cedear, Cripto, CotizacionDolar, Macro, OpcionPesos } from "@/lib/data/types";
@@ -33,7 +33,8 @@ function bloqueDolar(r: EntradaFoto["dolar"]): string {
   const filas = r.data.map((c) => {
     const compra = c.compra !== null ? `compra ${pesos(c.compra)} · ` : "";
     const brecha = c.brecha !== null && c.id !== "oficial" ? ` · brecha ${porcentaje(c.brecha, 1)}` : "";
-    return `- ${c.nombre}: ${compra}venta ${pesos(c.venta)}${enElDia(c.variacion)}${brecha}`;
+    const deCuando = c.respaldo === "ultimo_valido" ? ` · ${textoUltimoDato(c.asOf)}` : "";
+    return `- ${c.nombre}: ${compra}venta ${pesos(c.venta)}${enElDia(c.variacion)}${brecha}${deCuando}`;
   });
   return `## Dólar [${estado(r)}]\n${filas.join("\n")}`;
 }

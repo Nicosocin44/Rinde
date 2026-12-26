@@ -4,6 +4,7 @@ import { Sparkline } from "@/components/charts/sparkline";
 import { Cifra } from "@/components/ui/cifra";
 import { Delta } from "@/components/ui/delta";
 import { Destello } from "@/components/ui/destello";
+import { textoUltimoDato } from "@/components/ui/estado-dato";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { obtenerCotizaciones } from "@/lib/data";
@@ -36,8 +37,14 @@ export default async function Cotizaciones() {
               </Destello>
             </ViewTransition>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px]">
-              <Delta valor={mep.variacion} className="font-medium" />
-              <span className="text-text-2">contra el cierre anterior</span>
+              {mep.respaldo === "ultimo_valido" ? (
+                <span className="text-text-2">{textoUltimoDato(mep.asOf)}</span>
+              ) : (
+                <>
+                  <Delta valor={mep.variacion} className="font-medium" />
+                  <span className="text-text-2">contra el cierre anterior</span>
+                </>
+              )}
             </div>
             <p className="max-w-md text-bajada">
               Es el dólar legal más usado para ahorrar: se compra con pesos en un broker. Está {mep.brecha !== null ? porcentaje(Math.abs(mep.brecha), 1) : "—"}{" "}
@@ -83,7 +90,7 @@ function FilaDolar({ c, destacado }: { c: CotizacionDolar; destacado: boolean })
     <li className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-border py-4 md:grid-cols-[minmax(0,1.4fr)_120px_120px_96px_96px_96px] md:py-0 md:h-[68px]", destacado && "")}>
       <div className="min-w-0">
         <p className="text-[16px] font-medium">{c.nombre}</p>
-        <p className="truncate text-chico text-text-3">{c.descripcion}</p>
+        <p className="truncate text-chico text-text-3">{c.respaldo === "ultimo_valido" ? textoUltimoDato(c.asOf) : c.descripcion}</p>
       </div>
       <div className="text-right">
         <p className="text-micro md:hidden">Comprás a</p>

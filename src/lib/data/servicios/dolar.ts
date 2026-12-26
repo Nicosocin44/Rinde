@@ -1,16 +1,17 @@
 import { pais } from "@/config/countries/ar";
 import { resolverProveedor } from "@data/ar/proveedores";
 import { brecha, spread } from "@/lib/calculos";
+import { aUTC, esHabil } from "@/lib/calculos/fechas";
 import * as ad from "../adapters/argentinadatos";
 import * as comparadolar from "../adapters/comparadolar";
 import * as criptoya from "../adapters/criptoya";
 import * as dolarapi from "../adapters/dolarapi";
-import { conRespaldo } from "../cache";
+import { conRespaldo, ultimoDato } from "../cache";
 import { estadoEnVivo, peorEstado } from "../freshness";
-import { FUENTES, type ActivoDolar, type CotizacionDolar, type Excluido, type ProveedorDolar, type PuntoSerie, type RankingDolar, type TipoDolar } from "../types";
-import { mediana } from "../validacion";
+import { FUENTES, type ActivoDolar, type CotizacionDolar, type Excluido, type Fuente, type ProveedorDolar, type PuntoSerie, type RankingDolar, type TipoDolar } from "../types";
+import { elegirDolarFinanciero, mediana, type PrecioDolar } from "../validacion";
 import type { z } from "zod";
-import type { comparaDolarSchema, criptoyaExchangesSchema, dolarApiSchema } from "../schemas";
+import type { comparaDolarSchema, criptoyaDolarSchema, criptoyaExchangesSchema, dolarApiSchema } from "../schemas";
 
 const CASAS: Record<string, { id: TipoDolar; nombre: string; descripcion: string; historico: string }> = {
   oficial: { id: "oficial", nombre: "Oficial", descripcion: "En el banco, para cualquier persona", historico: "oficial" },
@@ -26,54 +27,130 @@ export const ORDEN_DOLARES: TipoDolar[] = ["oficial", "mep", "ccl", "blue", "cri
 
 type HistoricoDolar = Awaited<ReturnType<typeof ad.historicoDolar>>;
 
-/** Variación contra el último cierre de un día anterior al dato actual. */
-function variacionContraCierre(actual: number, historico: HistoricoDolar, fechaActual: string): number | null {
-  const anterior = [...historico].reverse().find((p) => p.fecha < fechaActual.slice(0, 10));
-  if (!anterior || anterior.venta <= 0) return null;
-  return actual / anterior.venta - 1;
+/** El día local ("2026-12-24") de una hora de la fuente. */
+const diaLocal = (asOf: string) => new Date(new Date(asOf).getTime() + pais.utcOffset * 3_600_000).toISOString().slice(0, 10);
+
+/** El último cierre de un día anterior a `fecha`. */
+function cierreAnterior(historico: HistoricoDolar, fecha: string): number | null {
+  const anterior = historico.findLast((p) => p.fecha < fecha);
+  return anterior && anterior.venta > 0 ? anterior.venta : null;
 }
 
-/** Normaliza DolarAPI + histórico de ArgentinaDatos en cotizaciones con variación, brecha y sparkline. */
-export function normalizarCotizaciones(actuales: z.infer<typeof dolarApiSchema>, historicos: Map<string, HistoricoDolar>): CotizacionDolar[] {
+// ───────────────────────── MEP y CCL: validación y respaldo ─────────────────────────
+
+type Financiero = "mep" | "ccl";
+const esFinanciero = (id: TipoDolar): id is Financiero => id === "mep" || id === "ccl";
+
+/** Con qué se controlan (y, si hace falta, se reemplazan) el MEP y el CCL de DolarAPI. */
+export type RespaldosDolar = {
+  /** El precio de CriptoYa, si está al día. */
+  criptoya?: Partial<Record<Financiero, PrecioDolar>>;
+  /** Lo último que mostramos, ya validado. */
+  previas?: CotizacionDolar[];
+};
+
+const feriados: ReadonlySet<string> = new Set(pais.feriadosRespaldo);
+
+/**
+ * El MEP y el CCL de CriptoYa (con AL30, contado inmediato). Publica un solo precio, sin puntas. CriptoYa deja publicados
+ * precios de hace meses cuando un bono no opera, así que uno desactualizado no cuenta.
+ */
+export function financierosDeCriptoYa(r: z.infer<typeof criptoyaDolarSchema>, ahora: Date = new Date()): NonNullable<RespaldosDolar["criptoya"]> {
+  const salida: NonNullable<RespaldosDolar["criptoya"]> = {};
+  for (const id of ["mep", "ccl"] as const) {
+    const { price, timestamp } = r[id].al30.ci;
+    if (!price || price <= 0 || !(timestamp > 0)) continue;
+    const asOf = new Date(timestamp * 1000).toISOString();
+    if (estadoEnVivo(asOf, ahora) !== "stale") salida[id] = { venta: price, compra: null, asOf };
+  }
+  return salida;
+}
+
+/** El último precio válido: lo que mostrábamos recién o, si es más nuevo, el último cierre guardado (a la hora en que cierra el mercado). */
+function ultimoValido(previa: CotizacionDolar | undefined, historico: HistoricoDolar): PrecioDolar | null {
+  const cierre = historico.findLast((p) => p.venta > 0 && esHabil(p.fecha, feriados));
+  const deCierre: PrecioDolar | null = cierre
+    ? { venta: cierre.venta, compra: cierre.compra && cierre.compra > 0 ? cierre.compra : null, asOf: new Date(aUTC(cierre.fecha) + (pais.mercado.cierra - pais.utcOffset) * 3_600_000).toISOString() }
+    : null;
+  if (previa && (!deCierre || Date.parse(previa.asOf) > Date.parse(deCierre.asOf))) return { venta: previa.venta, compra: previa.compra, asOf: previa.asOf };
+  return deCierre;
+}
+
+/**
+ * Normaliza DolarAPI + histórico de ArgentinaDatos en cotizaciones con variación, brecha y sparkline. El MEP y el CCL
+ * pasan antes por `elegirDolarFinanciero`: si el de DolarAPI no es creíble, sale el de CriptoYa o el último válido.
+ */
+export function normalizarCotizaciones(
+  actuales: z.infer<typeof dolarApiSchema>,
+  historicos: Map<string, HistoricoDolar>,
+  respaldos: RespaldosDolar = {},
+): { cotizaciones: CotizacionDolar[]; excluidos: Excluido[] } {
   const oficial = actuales.find((c) => c.casa === "oficial");
-  const salida: CotizacionDolar[] = [];
-  for (const c of actuales) {
-    const meta = CASAS[c.casa];
-    if (!meta || !(c.venta > 0)) continue;
+  const cotizaciones: CotizacionDolar[] = [];
+  const excluidos: Excluido[] = [];
+  for (const [casa, meta] of Object.entries(CASAS)) {
+    const c = actuales.find((x) => x.casa === casa);
     const hist = historicos.get(meta.historico) ?? [];
-    const fechaLocal = new Date(new Date(c.fechaActualizacion).getTime() + pais.utcOffset * 3_600_000).toISOString();
+    let precio: PrecioDolar | null = c && c.venta > 0 ? { venta: c.venta, compra: c.compra && c.compra > 0 && casa !== "tarjeta" ? c.compra : null, asOf: c.fechaActualizacion } : null;
+    let respaldo: CotizacionDolar["respaldo"];
+    if (esFinanciero(meta.id)) {
+      const alternativa = respaldos.criptoya?.[meta.id] ?? null;
+      const dia = precio ?? alternativa;
+      const elegido = elegirDolarFinanciero(
+        {
+          principal: precio,
+          alternativa,
+          cierreAnterior: dia ? cierreAnterior(hist, diaLocal(dia.asOf)) : null,
+          ultimoValido: ultimoValido(respaldos.previas?.find((p) => p.id === meta.id), hist),
+        },
+        pais.bandas.dolarFinanciero,
+      );
+      precio = elegido.precio;
+      if (elegido.motivo) excluidos.push({ id: `${meta.nombre} de DolarAPI`, reason: elegido.motivo });
+      if (elegido.origen === "otra_fuente" || elegido.origen === "ultimo_valido") respaldo = elegido.origen;
+    }
+    if (!precio) continue;
+    const fecha = diaLocal(precio.asOf);
+    const cierre = cierreAnterior(hist, fecha);
     const serie = hist.slice(-30).map((p) => p.venta);
     // El último punto de la sparkline es el valor actual.
-    if (serie.length > 0 && hist[hist.length - 1]?.fecha === fechaLocal.slice(0, 10)) serie[serie.length - 1] = c.venta;
-    else serie.push(c.venta);
-    salida.push({
+    if (serie.length > 0 && hist[hist.length - 1]!.fecha >= fecha) serie[serie.length - 1] = precio.venta;
+    else serie.push(precio.venta);
+    cotizaciones.push({
       id: meta.id,
       nombre: meta.nombre,
       descripcion: meta.descripcion,
-      venta: c.venta,
-      compra: c.compra && c.compra > 0 && c.casa !== "tarjeta" ? c.compra : null,
-      variacion: variacionContraCierre(c.venta, hist, fechaLocal),
-      brecha: oficial && meta.id !== "oficial" ? brecha(c.venta, oficial.venta).toNumber() : null,
+      venta: precio.venta,
+      compra: precio.compra,
+      // Un precio que no es de ahora no tiene "variación del día".
+      variacion: respaldo === "ultimo_valido" || cierre === null ? null : precio.venta / cierre - 1,
+      brecha: oficial && oficial.venta > 0 && meta.id !== "oficial" ? brecha(precio.venta, oficial.venta).toNumber() : null,
       serie,
-      asOf: c.fechaActualizacion,
+      asOf: precio.asOf,
+      ...(respaldo ? { respaldo } : {}),
     });
   }
-  return salida.sort((a, b) => ORDEN_DOLARES.indexOf(a.id) - ORDEN_DOLARES.indexOf(b.id));
+  return { cotizaciones: cotizaciones.sort((a, b) => ORDEN_DOLARES.indexOf(a.id) - ORDEN_DOLARES.indexOf(b.id)), excluidos };
 }
 
+const CLAVE_COTIZACIONES = "dolar:cotizaciones";
+
 export async function cargarCotizaciones() {
-  return conRespaldo<CotizacionDolar[]>("dolar:cotizaciones", [FUENTES.dolarapi, FUENTES.argentinadatos], async () => {
-    const [actuales, ...hist] = await Promise.all([
+  return conRespaldo<CotizacionDolar[]>(CLAVE_COTIZACIONES, [FUENTES.dolarapi, FUENTES.criptoya, FUENTES.argentinadatos], async () => {
+    const [actuales, criptoYa, ...hist] = await Promise.all([
       dolarapi.dolaresActuales(),
+      criptoya.dolar().then((r) => financierosDeCriptoYa(r)).catch(() => ({})),
       ...Object.values(CASAS).map((c) => ad.historicoDolar(c.historico).catch(() => [] as HistoricoDolar)),
     ]);
     const historicos = new Map(Object.values(CASAS).map((c, i) => [c.historico, hist[i] ?? []]));
-    const data = normalizarCotizaciones(actuales, historicos);
+    const previas = ultimoDato<CotizacionDolar[]>(CLAVE_COTIZACIONES)?.data;
+    const { cotizaciones: data, excluidos } = normalizarCotizaciones(actuales, historicos, { criptoya: criptoYa, previas });
     if (data.length === 0) throw new Error("DolarAPI no devolvió cotizaciones válidas");
     const asOf = data.map((c) => c.asOf).sort().at(-1)!;
     // El dólar oficial y el mayorista no se mueven fuera del horario bancario; usamos el estado del MEP como referencia.
     const mep = data.find((c) => c.id === "mep");
-    return { data, asOf, status: estadoEnVivo(mep?.asOf ?? asOf) };
+    if (mep?.respaldo === "ultimo_valido") return { data, asOf: mep.asOf, status: "stale", excluded: excluidos };
+    return { data, asOf, status: estadoEnVivo(mep?.asOf ?? asOf), excluded: excluidos };
   });
 }
 
@@ -246,7 +323,7 @@ export function normalizarRanking(
 }
 
 export async function cargarRanking(activo: ActivoDolar) {
-  const fuentes = [FUENTES.criptoya, ...(activo === "USD" ? [FUENTES.comparadolar, FUENTES.dolarapi] : [])];
+  const fuentes: Fuente[] = [FUENTES.criptoya, ...(activo === "USD" ? [FUENTES.comparadolar, FUENTES.dolarapi] : [])];
   return conRespaldo<RankingDolar>(`dolar:ranking:${activo}`, fuentes, async () => {
     const ahora = new Date();
     let extras: RankingDolar["especiales"] = [];
@@ -257,13 +334,14 @@ export async function cargarRanking(activo: ActivoDolar) {
       const [bancos, compara, dolares] = await Promise.all([
         criptoya.bancos().catch(() => ({}) as Exchanges),
         comparadolar.dolares().catch(() => []),
-        dolarapi.dolaresActuales().catch(() => []),
+        cargarCotizaciones(),
       ]);
       const segunda = oficialDeComparaDolar(compara);
       cotizaciones = combinarCotizaciones(bancos, segunda.cotizaciones, ahora, pais.frescura.proveedorMaxHoras * 3600);
       condiciones = segunda.condiciones;
-      const mep = dolares.find((d) => d.casa === "bolsa");
-      if (mep && mep.compra) {
+      // Solo con las dos puntas de ahora: sin punta compradora, o con un precio de otro día, no se puede comparar.
+      const mep = dolares.ok ? dolares.data.find((d) => d.id === "mep") : undefined;
+      if (mep?.compra && mep.respaldo !== "ultimo_valido") {
         extras = [
           {
             id: "mep-broker",
@@ -277,7 +355,7 @@ export async function cargarRanking(activo: ActivoDolar) {
             costoMil: mep.venta * 1000,
             recibisMil: mep.compra * 1000,
             opera247: false,
-            asOf: mep.fechaActualizacion,
+            asOf: mep.asOf,
             condicion: "Necesitás una cuenta en un broker. Se compra un bono en pesos y se vende en dólares; la comisión del broker va aparte.",
           },
         ];

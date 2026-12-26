@@ -40,6 +40,29 @@ Probado con el navegador en 360, 375, 768, 1280 y 1440 px, en claro y oscuro, **
 
 ---
 
+## Calculadoras: rediseño de la sección (rama `calculadoras-rediseno`, 24/12/2026)
+
+Pedido de Benja: *"Quiero que rediseñes la sección de calculadoras"*. Antes, las seis eran el mismo formulario gris, con dos títulos arriba; en el celular había que bajar para ver el resultado, y la portada era una lista sin ningún número.
+
+- **Cada calculadora es una frase con huecos que se tocan:** "Pongo `$ 1.000.000` en un plazo fijo a `30 días`, al `24,25 %` de TNA". Se cambia ahí mismo y la respuesta está al lado (abajo en el celular), en la primera pantalla, en una tarjeta del color de su tema.
+- **La portada ya contesta:** cada calculadora muestra el resultado de hoy para un ejemplo. Es la misma cuenta con la que abre, así que los números coinciden.
+- **Las cuentas no cambiaron.** Se sacaron de las pantallas a `src/lib/calculadoras/cuentas.ts` y hay tests con los valores que mostraba el sitio antes del cambio. Del Simulador se separó "la mejor de cada tipo" (`mejoresPorTipo`), que usa también la portada.
+- **Nuevo en Inflación:** el gráfico mes a mes de cuánto hacía falta para comprar lo mismo. En Plazo fijo, dos barras: lo que rinde contra la inflación esperada.
+- **Arreglado de paso:** los resultados muy largos ya no se salen de su lugar (pendiente desde el 29/11); en los gráficos, los importes en dólares se cortaban a la derecha y las últimas fechas se pisaban; escribir "24.5" con punto ahora se entiende como 24,5 (antes daba 245).
+- **Estilos viejos en `localhost`:** a Benja la portada le abrió rota (tarjetas de 80 px). El service worker de la app instalable había quedado instalado en su Chrome y devolvía estilos guardados con la página nueva. Ahora en `localhost` no guarda nada y, si estaba, se borra solo. El sitio publicado no tenía el problema: ahí cada versión cambia el nombre de los archivos.
+- **Metas no se tocó.** Solo pasó su cifra grande a `src/components/ui/cifra-grande.tsx`, para usarla también acá.
+
+Probado con el navegador en 360, 375, 390, 768, 1024, 1280 y 1440 px, en claro y oscuro: montos de 15 cifras, campos vacíos, teclado, fechas sin dato y la portada sin ninguna fuente.
+
+### Decisiones para revisar
+
+- **El título "Calculadoras" va solo en la portada.** Adentro, el título es la pregunta de cada una, con "← Todas las calculadoras" arriba.
+- **Dos datos quedaron en renglones que se abren,** porque casi nadie los cambia: la inflación en Interés compuesto, y cuánto rinde y cuánto se saca por año en Jubilación. Cerrados, muestran con qué valor se hizo la cuenta.
+- **En la portada, Metas va con un ejemplo sin rendimiento** (US$ 800 en 8 meses: US$ 100 por mes) y Pesos a dólares, con el oficial.
+- **"Lo máximo que ganás" del Simulador** es la mejor de cada tipo sin condiciones especiales, a 90 días, la misma que sale primera al abrirlo.
+
+---
+
 ## Metas: la cuenta sale de tu billetera o tu broker (rama `metas-tu-lugar`, 22/12/2026)
 
 Pedido de Benja, con una captura de "Suponemos que ponés $ 30.000 por mes y que rinde 24,7 %…": *"No supongas nada. Que en Rindecito puedas poner qué broker tenés o qué billetera tenés que usás y que calcule en base a eso."* Antes, si no escribías una tasa a mano, el plan usaba la mejor opción sin plazo del día, la tuvieras o no.
@@ -1303,7 +1326,7 @@ Revisamos el sitio como lo recorre Google: las 197 páginas del mapa abren bien 
 
 ### Para revisar
 
-- **Un resultado muy largo se sale de su columna** en pantallas medianas (una notebook de 1024 px): pasa con $ 115.559.965, en pesos, desde antes de este cambio, y en dólares solo con montos muy grandes. Afecta a todas las calculadoras (el resultado tiene un tamaño fijo). Falta achicar la cifra cuando es larga.
+- **Un resultado muy largo se sale de su columna** en pantallas medianas (una notebook de 1024 px): pasa con $ 115.559.965, en pesos, desde antes de este cambio, y en dólares solo con montos muy grandes. Afecta a todas las calculadoras (el resultado tiene un tamaño fijo). Falta achicar la cifra cuando es larga. **Resuelto el 24/12/2026** con el rediseño de Calculadoras.
 
 ## Importar: títulos con errores, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`, 27/11/2026)
 

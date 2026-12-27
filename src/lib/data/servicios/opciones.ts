@@ -17,10 +17,10 @@ import {
 } from "@/lib/calculos";
 import * as d912 from "../adapters/data912";
 import { conRespaldo } from "../cache";
-import { mercadoAbierto } from "../freshness";
 import { FUENTES, type CadenaOpciones, type ComparableTasa, type Excluido, type FilaOpciones, type LadoOpcion, type VencimientoOpciones } from "../types";
 import { cargarDiasNoHabiles } from "./feriados";
 import { cargarPesos, type DatosPesos } from "./pesos";
+import { momentoDelPanel } from "./mercados";
 import type { z } from "zod";
 import type { d912OpcionesSchema } from "../schemas";
 
@@ -203,8 +203,7 @@ export async function cargarOpciones(ticker = "GGAL") {
         volHistorica: { d20: volatilidadAnual(cierres, 20), d60: volatilidadAnual(cierres, 60) },
         liquidacion: fechaLiquidacion(hoy, "24hs", sinLiquidacion),
       },
-      asOf: new Date().toISOString(),
-      status: mercadoAbierto() ? "delayed" : "close",
+      ...(await momentoDelPanel(acciones)),
       excluded: excluidos,
     };
   });

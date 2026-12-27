@@ -105,6 +105,16 @@ Se probó el sitio compilado con un navegador, usuarios de prueba, una base igua
 
 ---
 
+## Opciones y fichas: la fecha del cierre (rama `opciones-fecha-cierre`, 27/12/2026)
+
+El domingo 27/12 la página de opciones y las fichas de acciones y CEDEARs decían "Cierre del 27 dic", con los precios del jueves 24.
+
+- **Por qué:** ponían la hora del pedido. Un día sin rueda, data912 repite el último cierre con volumen 0.
+- **Cómo queda:** usan la misma regla que las listas de CEDEARs, acciones y bonos (`momentoData912`, en `src/lib/data/servicios/mercados.ts`). Sin rueda, o antes de que abra, es el cierre de la última. Con la rueda abierta, "Demorado", como antes.
+- **Tests:** `tests/fecha-de-cierre.test.ts`: un domingo, con la rueda abierta, después del cierre y antes de que abra, para opciones, una acción y un CEDEAR.
+
+---
+
 ## El MEP y el CCL se controlan antes de mostrarse (rama `validar-mep-ccl`, 24/12/2026)
 
 El 24/12 a las 16:42, en una rueda corta por Nochebuena, el sitio mostró **"MEP $ 1.928,80, +15,24 %"**. DolarAPI había contestado compra 1.597 y venta 1.928,80 (20,8 % entre puntas). CriptoYa lo tenía a 1.664,79, el cierre del 23 fue 1.663,10 y el oficial estaba a 1.655. El ranking de proveedores controlaba esa diferencia; las cotizaciones por tipo de dólar, no.

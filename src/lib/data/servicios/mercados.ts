@@ -26,6 +26,9 @@ const estadoData912 = (): "delayed" | "close" => (mercadoAbierto() ? "delayed" :
 /** ¿Hubo rueda hoy? Un feriado, un fin de semana o antes de que abra, data912 trae todo con volumen 0. */
 const huboRueda = (panel: Panel) => panel.some((p) => (p.v ?? 0) > 0);
 
+/** Hora y estado de los precios de un panel de data912 (los usan las opciones y las fichas): ver `momentoData912`. */
+export const momentoDelPanel = (panel: Panel) => momentoData912(huboRueda(panel));
+
 /**
  * De qué rueda son los precios de data912: null si es la de hoy; si no, el último día hábil anterior. Que haya volumen no
  * alcanza: después de la medianoche y hasta que limpia los datos, data912 sigue trayendo el volumen de la rueda de ayer.

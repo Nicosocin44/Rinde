@@ -1,0 +1,15 @@
+{
+  "fuente": "https://www.byma.com.ar/mercado/calendario-bursatil",
+  "revisado": "2026-12-27",
+  "conRuedaSinLiquidacion": {
+    "2026-03-23": "Puente turístico no laborable",
+    "2026-07-10": "Puente turístico no laborable",
+    "2026-11-06": "Día del Bancario",
+    "2026-12-07": "Puente turístico no laborable",
+    "2026-12-24": "Nochebuena"
+  },
+  "sinRueda": {
+    "2026-11-10": "Visita del papa León XIV (feriado bancario)",
+    "2026-12-31": "Fin de año"
+  }
+}

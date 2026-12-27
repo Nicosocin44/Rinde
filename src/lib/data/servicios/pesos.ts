@@ -25,7 +25,7 @@ import { conRespaldo } from "../cache";
 import { estadoPeriodico, mercadoAbierto, peorEstado } from "../freshness";
 import { FUENTES, type Caucion, type CurvaLecaps, type Excluido, type FondoMM, type Lecap, type OpcionPesos, type PlazoFijoBanco } from "../types";
 import { ajusteCuadratico, ajusteNelsonSiegel, deduplicar, enBanda } from "../validacion";
-import { cargarFeriados } from "./feriados";
+import { cargarDiasNoHabiles } from "./feriados";
 import type { z } from "zod";
 import { bymaCaucionGuardadaSchema } from "../schemas";
 import type { adCaucionesSchema, adCuentasSchema, adLetrasSchema, adPlazoFijoSchema, bymaCaucionesSchema, d912PanelSchema } from "../schemas";
@@ -555,8 +555,8 @@ export function curvaDeLaFoto(
 export async function curvaLecapsAnterior(curva: CurvaLecaps, hoy = hoyAR()): Promise<{ fecha: string; puntos: { id: string; dias: number; tea: number }[] } | null> {
   const fecha = fotoDeReferencia(Object.keys(HISTORIAL_TASAS), hoy);
   if (!fecha) return null;
-  const feriados = await cargarFeriados();
-  const puntos = curvaDeLaFoto(curva.letras, HISTORIAL_TASAS[fecha]!, fechaLiquidacion(fecha, "24hs", feriados));
+  const { sinLiquidacion } = await cargarDiasNoHabiles();
+  const puntos = curvaDeLaFoto(curva.letras, HISTORIAL_TASAS[fecha]!, fechaLiquidacion(fecha, "24hs", sinLiquidacion));
   return puntos.length > 0 ? { fecha, puntos } : null;
 }
 
@@ -599,7 +599,8 @@ export type DatosPesos = {
 export async function cargarPesos() {
   return conRespaldo<DatosPesos>("pesos", [FUENTES.argentinadatos, FUENTES.cnv, FUENTES.data912, FUENTES.byma], async () => {
     const hoy = hoyAR();
-    const feriados = await cargarFeriados();
+    // Todo lo de pesos cuenta por liquidación: los días en que no se liquida, BYMA no informa cauciones aunque haya rueda.
+    const { sinLiquidacion: feriados } = await cargarDiasNoHabiles();
     const [cuentasR, fondosR, pfR, caucionesR, caucionesBymaR, notasR, bonosR, letrasR] = await Promise.allSettled([
       ad.cuentasRemuneradas(),
       cargarComparaTasas(),

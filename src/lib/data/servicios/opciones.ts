@@ -19,7 +19,7 @@ import * as d912 from "../adapters/data912";
 import { conRespaldo } from "../cache";
 import { mercadoAbierto } from "../freshness";
 import { FUENTES, type CadenaOpciones, type ComparableTasa, type Excluido, type FilaOpciones, type LadoOpcion, type VencimientoOpciones } from "../types";
-import { cargarFeriados } from "./feriados";
+import { cargarDiasNoHabiles } from "./feriados";
 import { cargarPesos, type DatosPesos } from "./pesos";
 import type { z } from "zod";
 import type { d912OpcionesSchema } from "../schemas";
@@ -180,10 +180,10 @@ export async function cargarOpciones(ticker = "GGAL") {
   if (!def) return { ok: false as const, error: `No seguimos opciones de ${ticker}.`, source: [FUENTES.data912] };
   return conRespaldo<CadenaOpciones>(`opciones-${ticker}`, [FUENTES.data912, FUENTES.argentinadatos], async () => {
     const hoy = hoyAR();
-    const [panel, acciones, feriados, pesosR, historico] = await Promise.all([
+    const [panel, acciones, { sinLiquidacion }, pesosR, historico] = await Promise.all([
       d912.opciones(),
       d912.panel(def.panel),
-      cargarFeriados(),
+      cargarDiasNoHabiles(),
       cargarPesos().catch(() => null),
       d912.historico("stocks", def.ticker).catch(() => []),
     ]);
@@ -192,7 +192,7 @@ export async function cargarOpciones(ticker = "GGAL") {
     if (!accion || !precio) throw new Error(`Sin precio de ${def.ticker}`);
     const pesos = pesosR?.ok ? pesosR.data : null;
     const subyacente = { precio, compra: positivo(accion.px_bid), venta: positivo(accion.px_ask) };
-    const { vencimientos, excluidos } = normalizarOpciones({ panel, prefijo: def.prefijo, subyacente, hoy, feriados, tasa: (dias) => tasaParaPlazo(pesos, dias) });
+    const { vencimientos, excluidos } = normalizarOpciones({ panel, prefijo: def.prefijo, subyacente, hoy, feriados: sinLiquidacion, tasa: (dias) => tasaParaPlazo(pesos, dias) });
     if (vencimientos.length === 0) throw new Error(`Sin opciones vigentes de ${def.ticker}`);
     const cierres = historico.map((h) => ({ cierre: h.c }));
     return {
@@ -201,7 +201,7 @@ export async function cargarOpciones(ticker = "GGAL") {
         lote: def.lote,
         vencimientos: vencimientos.map((v) => ({ ...v, comparables: comparablesTasa(pesos, v.diasCobro) })),
         volHistorica: { d20: volatilidadAnual(cierres, 20), d60: volatilidadAnual(cierres, 60) },
-        liquidacion: fechaLiquidacion(hoy, "24hs", feriados),
+        liquidacion: fechaLiquidacion(hoy, "24hs", sinLiquidacion),
       },
       asOf: new Date().toISOString(),
       status: mercadoAbierto() ? "delayed" : "close",

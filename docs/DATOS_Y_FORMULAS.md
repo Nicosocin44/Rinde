@@ -58,6 +58,7 @@ Fuente externa ──► Adapter (fetch + timeout + reintento) ──► Schema 
 | Comisiones de brokers, cobros y remesas | **ArgentinaDatos** | Doc: *finanzas → otros → comisiones de brokers / comisiones de cobro / remesas* | Tabla manual |
 | Créditos hipotecarios UVA y préstamos | **ArgentinaDatos** | Doc: *finanzas → créditos* | — |
 | Feriados (para días hábiles) | **ArgentinaDatos** | Doc: *eventos → feriados* y *feriados bancarios* | Tabla estática de respaldo |
+| Días sin rueda y días sin liquidación | **Calendario bursátil de BYMA** | byma.com.ar/mercado/calendario-bursatil. Se copia a mano una vez por año en `data/ar/calendario-byma.json` | Los feriados de ArgentinaDatos |
 | Mercados globales (índices, commodities) | **Fase 2** | Requiere un proveedor con API key (ej. Twelve Data, Finnhub, Alpha Vantage). Revisar términos | data912 `usa_stocks` para acciones |
 
 ### Datos estáticos que tenés que construir y versionar
@@ -131,7 +132,7 @@ Todas en `src/lib/calculos/`, con decimal.js, documentadas con JSDoc y con un ej
 
 ### 5.3 LECAPs y BONCAPs
 
-Con `VF` = valor final por 100 VN, `P` = precio por 100 VN y `d` = días corridos desde la **liquidación** (CI = T+0; 24 hs = T+1 hábil, con feriados) hasta el vencimiento:
+Con `VF` = valor final por 100 VN, `P` = precio por 100 VN y `d` = días corridos desde la **liquidación** (CI = T+0; 24 hs = T+1 hábil, sin contar los días en que BYMA no liquida: feriados, puentes, 24/12 y 31/12) hasta el vencimiento:
 
 - Rendimiento directo: `VF / P − 1`
 - TNA: `(VF / P − 1) × 365 / d`

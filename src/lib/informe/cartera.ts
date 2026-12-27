@@ -9,7 +9,7 @@ import { cargarPreciosCartera } from "@/lib/data/servicios/cartera";
 import { accionables } from "@/lib/avisos/elegir";
 import { leerCartera } from "@/lib/cartera/servidor";
 import { ideasDeCartera } from "@/lib/insights/cartera";
-import { pais } from "@/config/countries/ar";
+import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
 import { combinar, contra, ordenar, resumenCartera, variacionSemana, type Periodo, type PosicionSemana, type Punto } from "./calculos";
 import { diaMes } from "./fechas";
 import type { CarteraInforme, ContenidoInforme, FilaCartera } from "./tipos";
@@ -99,7 +99,7 @@ export async function carteraDelUsuario(userId: string, c: ContenidoInforme): Pr
     contraInflacion: ref.inflacion !== null ? contra(resumen.variacion, ref.inflacion) : null,
     filas,
     proximos: proximos(activos, hoy),
-    ideas: accionables(ideasDeCartera({ activos, movimientos, analisis, precios, feriados: new Set(pais.feriadosRespaldo) }))
+    ideas: accionables(ideasDeCartera({ activos, movimientos, analisis, precios, feriados: NO_HABILES_RESPALDO.sinLiquidacion }))
       .slice(0, MAXIMO_IDEAS)
       .map(({ titulo, cuenta, enlace }) => ({ titulo, cuenta, enlace })),
   };

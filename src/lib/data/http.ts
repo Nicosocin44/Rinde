@@ -44,9 +44,9 @@ const idsDeSchema = new WeakMap<object, number>();
 let proximoId = 0;
 const idDe = (schema: object) => idsDeSchema.get(schema) ?? (idsDeSchema.set(schema, ++proximoId), proximoId);
 
-/** En desarrollo, lo guardado queda congelado: si algún código lo modificara (lo compartiría con otros pedidos), falla enseguida. */
-function congelar<T>(valor: T): T {
-  if (process.env.NODE_ENV === "production" || valor === null || typeof valor !== "object" || Object.isFrozen(valor)) return valor;
+/** En desarrollo y en los recorridos de prueba (RINDE_CONGELAR), lo guardado queda congelado: si algún código lo modificara (lo compartiría con otros pedidos), falla enseguida. */
+export function congelar<T>(valor: T): T {
+  if ((process.env.NODE_ENV === "production" && !process.env.RINDE_CONGELAR) || valor === null || typeof valor !== "object" || Object.isFrozen(valor)) return valor;
   for (const v of Object.values(valor)) congelar(v);
   return Object.freeze(valor);
 }

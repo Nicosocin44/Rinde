@@ -19,7 +19,9 @@
     "entorno:compilar": "node tests/entorno/levantar.mjs compilar",
     "entorno": "node tests/entorno/levantar.mjs",
     "entorno:fuentes": "node tests/entorno/fuentes.mjs",
-    "test:recorridos": "playwright test -c playwright.recorridos.config.ts"
+    "test:recorridos": "playwright test -c playwright.recorridos.config.ts",
+    "carga": "node tests/carga/visitas.mjs",
+    "carga:base": "node tests/carga/base.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

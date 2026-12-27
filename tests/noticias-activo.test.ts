@@ -58,6 +58,7 @@ describe("noticias de un activo · cómo se juntan", () => {
     const r = juntarNoticias({ propias: [propia], directas: [buscada("Galicia ganó más de lo esperado en el tercer trimestre", "El Cronista", "2026-11-19T13:00:00Z")], indirectas: [], ahora: AHORA });
     expect(r).toHaveLength(1);
     expect(r[0]!.tambienEn).toEqual([{ medioId: "cronista", url: expect.any(String) }]); // El Cronista es uno de nuestros medios (su logo)
+    expect(propia.tambienEn).toEqual([]); // la original no cambia: la comparten todas las visitas
   });
 
   it("de la más nueva a la más vieja, sin ruido, con el medio y el idioma", () => {

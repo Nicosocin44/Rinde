@@ -27,7 +27,9 @@ const SIN_DATO = /No pudimos (?:traer|conectarnos|cargar)|La fuente (?:está ca�
 
 async function visitar(ruta, forzar = true) {
   const t = Date.now();
-  const r = await fetch(`http://localhost:${PUERTO}${ruta}`, { headers: forzar ? { "x-prerender-revalidate": previewModeId } : {}, signal: AbortSignal.timeout(60_000) }).catch((e) => ({ status: 0, text: async () => `${e} ${e.cause ?? ""}` }));
+  const pedir = () => fetch(`http://localhost:${PUERTO}${ruta}`, { headers: forzar ? { "x-prerender-revalidate": previewModeId } : {}, signal: AbortSignal.timeout(60_000) });
+  // Entre caso y caso el servidor se reinicia: si quedó una conexión del anterior, se corta y se pide de nuevo.
+  const r = await pedir().catch(pedir).catch((e) => ({ status: 0, text: async () => `${e} ${e.cause ?? ""}` }));
   const cuerpo = await r.text();
   const t2 = ruta.startsWith("/api") ? cuerpo : texto(cuerpo);
   return { ruta, estado: r.status, ms: Date.now() - t, texto: t2, ceros: (t2.match(CERO) ?? []).length, roto: /\bNaN\b|Infinity|undefined|\[object/.test(t2), sinDato: SIN_DATO.test(t2) || /"ok":false/.test(t2), viejo: /Desactualizado|Último dato/.test(t2) || /"status":"stale"/.test(t2), enVivo: /En vivo/.test(t2) };

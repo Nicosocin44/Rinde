@@ -14,6 +14,12 @@ import { ToastProvider } from "@/components/ui/toast";
 import { obtenerPulso } from "@/lib/data";
 
 /**
+ * Lo máximo que dura guardada una página que no dice otra cosa. Sin esto, si al rearmarla los datos ya estaban en la
+ * memoria del servidor, Next no veía ningún vencimiento y la dejaba fija hasta la próxima publicación.
+ */
+export const revalidate = 3600;
+
+/**
  * Marco del sitio. Cada isla interactiva va en su propio <Suspense>: React las hidrata por separado y le
  * devuelve el control al navegador entre una y otra (menos bloqueo del hilo principal en celulares).
  */

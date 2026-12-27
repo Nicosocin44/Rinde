@@ -31,6 +31,7 @@ export async function ingresar(page: Page, email: string) {
   await page.getByTestId("menu-entrar").click();
   await page.getByRole("textbox", { name: "Tu mail" }).fill(email);
   await page.getByRole("button", { name: "Mandarme el código" }).click();
+  await expect(page.getByTestId("codigo")).toBeVisible(); // recién ahí el mail ya salió
   await page.getByTestId("codigo").fill(await codigoDe(email));
   await page.getByRole("button", { name: "Ingresar", exact: true }).last().click();
   await expect(page.getByTestId("panel-tu-cuenta")).toContainText(email);

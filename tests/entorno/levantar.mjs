@@ -16,10 +16,14 @@ const GRABADO = join(import.meta.dirname, "grabado");
 export const PUERTO = Number(process.env.PUERTO ?? 3100);
 const next = join(RAIZ, "node_modules", "next", "dist", "bin", "next");
 
+const cargarAntes = (archivo) => `--import ${pathToFileURL(join(import.meta.dirname, archivo)).href}`;
 const entorno = (fuentes) => ({
   ...process.env,
-  NODE_OPTIONS: `--import ${pathToFileURL(join(import.meta.dirname, "fuentes-falsas.mjs")).href}`,
+  // Con MEDIR=1 anota cuánto trabaja el servidor (pruebas de carga).
+  NODE_OPTIONS: [cargarAntes("fuentes-falsas.mjs"), ...(process.env.MEDIR ? [cargarAntes("../carga/medir.mjs")] : [])].join(" "),
   RINDE_FUENTES: fuentes,
+  // Si algún código modificara un dato que comparten varias visitas, falla enseguida.
+  RINDE_CONGELAR: process.env.MEDIR ? "" : "1",
   NEXT_TELEMETRY_DISABLED: "1",
   NEXT_PUBLIC_SITE_URL: `http://localhost:${PUERTO}`,
   NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${PUERTO_FALSO}`,

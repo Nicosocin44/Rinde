@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { pro } from "@/config/pro";
 import { sincronizar, type Preapproval, type Suscripcion } from "./estado";
+import { cancelarSuscripcion, suscripcionesDe } from "./mercadopago";
 
 /**
  * Lado servidor de Pro: quién hace el pedido (por su sesión de Supabase) y la escritura de `suscripciones`, que solo
@@ -46,4 +47,24 @@ export async function guardarDesdeMercadoPago(mp: Preapproval): Promise<Suscripc
   // 23503: el usuario ya borró su cuenta. No hay nada que guardar.
   if (error && error.code !== "23503") throw error;
   return nueva;
+}
+
+/**
+ * Corta todo lo que Mercado Pago le podría cobrar a un usuario: la suscripción anotada y cualquier otra que tenga viva
+ * (por ejemplo, si pagó dos links). Si Mercado Pago no responde y hay un cobro en juego, falla: quien llama no tiene
+ * que dar la baja por hecha. Devuelve cómo quedó el usuario.
+ */
+export async function cancelarTodo(userId: string): Promise<Suscripcion | null> {
+  const actual = await leerSuscripcion(userId);
+  const anotada = actual?.mp_preapproval_id && actual.estado !== "cancelada" ? actual.mp_preapproval_id : null;
+  const suyas = await suscripcionesDe(userId).catch((e: unknown) => {
+    if (anotada) throw e;
+    return [];
+  });
+  // El buscador de Mercado Pago tarda en mostrar las nuevas: la anotada va siempre.
+  const vivas = new Set(suyas.filter((s) => s.status !== "cancelled").map((s) => s.id));
+  if (anotada) vivas.add(anotada);
+  let queda = actual;
+  for (const id of vivas) queda = await guardarDesdeMercadoPago(await cancelarSuscripcion(id));
+  return queda;
 }

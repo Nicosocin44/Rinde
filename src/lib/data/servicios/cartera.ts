@@ -2,12 +2,13 @@ import { z } from "zod";
 import * as ad from "../adapters/argentinadatos";
 import { API_BINANCE } from "../adapters/binance";
 import * as d912 from "../adapters/data912";
+import { conRespaldo } from "../cache";
 import { traerJson } from "../http";
 import { revalidar } from "../freshness";
 import { cargarCripto } from "./mercados";
 import { cargarPesos } from "./pesos";
 import { mejoresDelDia } from "@/lib/rankings/pesos";
-import type { OpcionPesos } from "../types";
+import { FUENTES, type OpcionPesos } from "../types";
 
 /**
  * Precios para valuar una cartera: actuales (con variación del día) e históricos semanales de los últimos
@@ -71,22 +72,33 @@ async function historicoBinance(simbolo: "BTC" | "ETH"): Promise<[string, number
   }
 }
 
+/** El MEP día por día. Si la fuente no contesta, el último que sirvió. */
+const cargarMep = () =>
+  conRespaldo("cartera:mep", [FUENTES.argentinadatos], async () => {
+    const serie = semanal((await ad.historicoDolar("bolsa")).map((p) => [p.fecha, p.venta]));
+    if (serie.length === 0) throw new Error("ArgentinaDatos no devolvió el MEP");
+    return { data: serie, asOf: serie.at(-1)![0], status: "close" as const };
+  });
+
+/** Falla si no hay dólar MEP: sin él no se puede sumar lo que está en dólares con lo que está en pesos. */
 export async function cargarPreciosCartera(ids: string[]): Promise<PreciosCartera> {
   const unicos = [...new Set(ids)].slice(0, 60);
   const porTipo = (t: string) => unicos.filter((i) => i.startsWith(`${t}:`)).map((i) => i.slice(t.length + 1));
-  const [cedears, stocks, bonos, notas, corp, cripto, mepH, ipc, pf, pesos] = await Promise.all([
+  const [cedears, stocks, bonos, notas, corp, cripto, mep, ipc, pf, pesos] = await Promise.all([
     porTipo("cedear").length ? d912.panel("arg_cedears").catch(() => []) : [],
     porTipo("accion").length ? d912.panel("arg_stocks").catch(() => []) : [],
     porTipo("bono").length || porTipo("lecap").length ? d912.panel("arg_bonds").catch(() => []) : [],
     porTipo("lecap").length ? d912.panel("arg_notes").catch(() => []) : [],
     porTipo("on").length ? d912.panel("arg_corp").catch(() => []) : [],
     porTipo("cripto").length ? cargarCripto() : null,
-    ad.historicoDolar("bolsa").catch(() => []),
+    cargarMep(),
     ad.inflacionMensual().catch(() => []),
     // Ya normalizada: la fuente mezcla fracción y porcentaje (dividir todo por 100 dejaba días de 2024 en 0,3 %).
     ad.depositos30Dias().catch(() => []),
     cargarPesos(),
   ]);
+
+  if (!mep.ok) throw new Error("Sin el dólar MEP no se puede valuar la cartera");
 
   const actuales: PreciosCartera["actuales"] = {};
   const historicos: PreciosCartera["historicos"] = {};
@@ -126,7 +138,7 @@ export async function cargarPreciosCartera(ids: string[]): Promise<PreciosCarter
   return {
     actuales,
     historicos,
-    mep: semanal(mepH.map((p) => [p.fecha, p.venta])),
+    mep: mep.data,
     ipc: ipc.filter((p) => p.fecha >= "2020-01-01").map((p) => [p.fecha, p.valor / 100]),
     pf30: semanal(pf.map((p) => [p.fecha, p.valor])),
     mejores: { liquida, a30, lecaps: opciones.filter((o) => o.tipo === "lecap") },

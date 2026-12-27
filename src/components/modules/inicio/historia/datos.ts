@@ -95,7 +95,8 @@ export async function armarHistoria(): Promise<DatosHistoria> {
 
   // 4 · Tu cartera contra la inflación y el dólar (índices base 100 desde el primer aporte).
   let cartera: DatosHistoria["cartera"] = null;
-  if (analisis && precios && analisis.serie.length > 4 && analisis.inicio) {
+  // Sin la inflación no hay comparación: una línea en 0 % sería falsa.
+  if (analisis && precios && precios.ipc.length > 0 && analisis.serie.length > 4 && analisis.inicio) {
     const base = analisis.serie[0]!;
     const mep0 = valorEn(precios.mep, base.fecha);
     let indiceIpc = 1;

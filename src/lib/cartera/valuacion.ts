@@ -76,7 +76,9 @@ function prepararValuacion(activosLista: Activo[], movimientos: Movimiento[], pr
   const activos = new Map(activosLista.map((a) => [a.id, a]));
   const ordenados = [...movimientos].sort((a, b) => a.fecha.localeCompare(b.fecha));
   const inicio = ordenados[0]?.fecha ?? null;
-  const mepHoy = precios.mep.at(-1)?.[1] ?? 1;
+  const mepHoy = precios.mep.at(-1)?.[1];
+  // Con cualquier otro número (un peso por dólar, por ejemplo) el total sería inventado.
+  if (!mepHoy) throw new Error("Falta el dólar MEP para valuar la cartera");
   const mepEn = (f: string) => (f >= hoy ? mepHoy : (valorEn(precios.mep, f) ?? mepHoy));
   const lecapPorTicker = new Map(LECAPS.map((l) => [l.ticker, l]));
 
@@ -98,6 +100,8 @@ function prepararValuacion(activosLista: Activo[], movimientos: Movimiento[], pr
       }
     }
     if (a.tipo === "efectivo_usd") return 1;
+    // Hoy, sin precio de mercado: va al costo y se avisa (`sinPrecio`). Para las fechas viejas vale el de la última operación.
+    if (f >= hoy) return undefined;
     const ultimo = [...ordenados].reverse().find((m) => m.activoId === a.id && m.fecha <= f && (m.tipo === "compra" || m.tipo === "venta"));
     return ultimo ? Number(ultimo.precio) : actual;
   };

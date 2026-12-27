@@ -65,10 +65,38 @@ const COLUMNA = (c) => {
 const OPERADOR = { eq: "=", neq: "<>", lt: "<", lte: "<=", gt: ">", gte: ">=" };
 const RESERVADOS = new Set(["select", "order", "limit", "offset", "on_conflict", "columns"]);
 
+/** Parte "a,b(c,d),"e,f"" en sus comas de afuera. */
+function separar(texto) {
+  const partes = [""];
+  let nivel = 0;
+  let enComillas = false;
+  for (const x of texto) {
+    if (x === '"') enComillas = !enComillas;
+    if (!enComillas) nivel += x === "(" ? 1 : x === ")" ? -1 : 0;
+    if (x === "," && !nivel && !enComillas) partes.push("");
+    else partes[partes.length - 1] += x;
+  }
+  return partes;
+}
+/** or=(a.is.null,and(b.eq.x,c.lt."fecha")) */
+function grupo(union, texto) {
+  const partes = separar(texto.slice(1, -1)).map((x) => {
+    const anidado = x.match(/^(and|or)(\(.*\))$/s);
+    if (anidado) return grupo(anidado[1], anidado[2]);
+    const [, c, resto] = x.match(/^([^.]+)\.(.*)$/s);
+    return filtros([[c, resto.replace(/^([a-z]+)\."(.*)"$/s, "$1.$2")]]).replace(/^ where /, "");
+  });
+  return `(${partes.join(` ${union} `)})`;
+}
+
 function filtros(p) {
   const partes = [];
   for (const [c, v] of p) {
     if (RESERVADOS.has(c)) continue;
+    if (c === "or" || c === "and") {
+      partes.push(grupo(c, v));
+      continue;
+    }
     const [, op, valor] = v.match(/^([a-z]+)\.(.*)$/s) ?? [];
     if (op === "in") partes.push(`${COLUMNA(c)} in (${valor.slice(1, -1).split(",").map((x) => comillas(x.replace(/^"|"$/g, ""))).join(",")})`);
     else if (op === "is") partes.push(`${COLUMNA(c)} is ${valor === "null" ? "null" : valor === "true" ? "true" : "false"}`);
@@ -112,7 +140,7 @@ async function rest(db, quien, req, url, cuerpo) {
       const set = cs.map((c) => `${ident(c)} = nuevo.${ident(c)}`).join(", ");
       const donde = filtros(p).replace(/^ where /, "");
       // Los filtros van sobre la tabla, no sobre los valores nuevos (que pueden tener las mismas columnas).
-      const sql = `update ${tabla} as t set ${set} from (select * from json_populate_record(null::${tabla}, ${comillas(JSON.stringify(cuerpo))}::json)) nuevo${donde ? ` where ${donde.replace(/(^| and )"/g, '$1t."')}` : ""}`;
+      const sql = `update ${tabla} as t set ${set} from (select * from json_populate_record(null::${tabla}, ${comillas(JSON.stringify(cuerpo))}::json)) nuevo${donde ? ` where ${donde.replace(/(^| and | or |\()"/g, '$1t."')}` : ""}`;
       filas = (await tx.query(`${sql}${devuelve ? ` returning ${columnas(p) === "*" ? "t.*" : columnas(p).replace(/"([a-z_]+)"/g, 't."$1"')}` : ""}`)).rows;
     } else if (req.method === "POST") {
       const lista = Array.isArray(cuerpo) ? cuerpo : [cuerpo];
@@ -221,6 +249,8 @@ export async function levantarFalso({ puerto = PUERTO_FALSO } = {}) {
   /** Claude de prueba: contesta lo que el test haya puesto en la cola (texto o una herramienta), en el formato de streaming. */
   function claude(res, cuerpo) {
     estado.pedidosIA.push(cuerpo);
+    // Una pregunta con esta palabra encuentra a Claude saturado, como en una hora pico.
+    if (JSON.stringify(cuerpo.messages).includes("SATURADO")) return res.writeHead(429, { "content-type": "application/json", "retry-after": "0" }).end(JSON.stringify({ type: "error", error: { type: "rate_limit_error", message: "prueba" } }));
     const r = estado.ia.shift() ?? { texto: "Respuesta de prueba." };
     const mandar = (type, datos) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...datos })}\n\n`);
     res.writeHead(200, { "content-type": "text/event-stream" });

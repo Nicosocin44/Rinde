@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 27/12/2026, los puentes turísticos con rueda y sin liquidación (rama `puentes-con-rueda`).
+> Escrito para los fundadores. Última actualización: domingo 27/12/2026, prueba con mucha gente a la vez (rama `aguantar-gente`).
 
 ## Cómo verlo
 
@@ -43,6 +43,37 @@ Hasta octubre de 2025 los puentes no tenían rueda. Desde el del 21/11/2025, la 
 
 ---
 
+## Revisión de pre-lanzamiento: mucha gente a la vez (rama `aguantar-gente`, 27/12/2026)
+
+Se simularon 50, 200 y 1.000 personas navegando a la vez, en esta compu, con un solo servidor y las fuentes grabadas. Nada tocó producción ni servicios de terceros. En producción, Vercel guarda las páginas en su red y suma servidores: esto es un piso.
+
+| 200 personas a la vez | Antes | Ahora |
+|---|---|---|
+| La mitad espera menos de | 4,2 s | 0,005 s |
+| 95 de cada 100 esperan menos de | 19,2 s | 0,2 s |
+| Una ficha, la mitad espera menos de | 18,1 s | 0,1 s |
+
+**Lo que se arregló:**
+
+| Dónde | Qué pasaba | Cómo queda |
+|---|---|---|
+| Fichas de los activos | Cada visita volvía a agrupar todas las noticias y a calcular el rendimiento de cada bono | Lo ya armado se comparte 10 segundos entre todas las visitas (`conRespaldo`, en `src/lib/data/cache.ts`). Con una fuente caída, tampoco la llama cada visita |
+| Mi cartera, Legal, Aprender, Alertas, Metodología, Brokers, dos calculadoras y el mapa del sitio | Podían quedar fijas hasta la siguiente publicación | Vencen como mucho en una hora (`revalidate` en el marco del sitio) |
+| Noticias de una ficha | Al juntar la misma nota de dos medios se modificaba la original | Se trabaja sobre una copia |
+
+**Pruebas nuevas:**
+
+- `tests/recorridos/a-la-vez.spec.ts`: 7 pruebas de lo mismo hecho dos veces a la vez (preguntas a Rindecito, códigos de un solo uso, alertas, movimientos).
+- `pnpm carga 200 40`: 200 personas durante 40 segundos, con `MEDIR=1 pnpm entorno` en otra terminal. Se niega a correr contra otra dirección que no sea esta compu.
+- `pnpm carga:base`: las consultas con 2.000 personas y 120.000 movimientos.
+
+**Decisiones para revisar:**
+
+- **Guardar cada ficha 30 segundos**, como Dólar y Mercados. Con 1.000 personas, 95 de cada 100 esperan hasta unos 2 segundos en lugar de 18. Lo que se cede: si hace rato que nadie la abre, la primera persona ve por un instante el precio anterior, con su hora. No está en esta rama.
+- Los datos pueden tardar hasta 10 segundos más en aparecer que antes. Con precios demorados 20 minutos no se nota; en cripto, sí hay hasta 10 segundos de diferencia.
+
+---
+
 ## Revisión de pre-lanzamiento: que todo funcione (rama `pre-lanzamiento`, 27/12/2026)
 
 Se probó el sitio compilado con un navegador, usuarios de prueba, una base igual a la nuestra (las 10 migraciones) y las fuentes grabadas. Nada tocó producción ni servicios de terceros.
@@ -62,9 +93,9 @@ Se probó el sitio compilado con un navegador, usuarios de prueba, una base igua
 
 **Cómo repetir las pruebas** (antes de publicar algo importante):
 
-1. `pnpm test`: los cálculos, los permisos de la base y las fuentes rotas (845 tests).
+1. `pnpm test`: los cálculos, los permisos de la base y las fuentes rotas (861 tests).
 2. `pnpm entorno:grabar`: compila y graba las fuentes del día. Una vez por día alcanza.
-3. `pnpm test:recorridos`: 23 recorridos con navegador, un minuto y medio. Usa el Chrome instalado.
+3. `pnpm test:recorridos`: 30 recorridos con navegador, dos minutos. Usa el Chrome instalado.
 4. `pnpm entorno:fuentes`: rompe las fuentes de seis maneras y revisa 47 direcciones.
 
 **Decisiones para revisar:**

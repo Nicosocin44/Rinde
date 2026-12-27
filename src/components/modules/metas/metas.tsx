@@ -7,10 +7,10 @@ import { Skeleton } from "@/components/ui/estados";
 import { LeerParametro } from "@/components/ui/leer-parametro";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
-import { construirIndice, hoyAR, nivelEnFecha, sumarMeses, type ContextoMeta, type InstrumentoMeta, type Meta } from "@/lib/calculos";
+import { construirIndice, hoyAR, nivelEnFecha, sumarMeses, type AporteMeta, type ContextoMeta, type InstrumentoMeta, type Meta } from "@/lib/calculos";
 import { cn } from "@/lib/cn";
 import type { PuntoSerie } from "@/lib/data/types";
-import { alCambiarMetas, borrarMeta, guardarMeta, listarMetas } from "@/lib/metas/almacen";
+import { alCambiarMetas, borrarMeta, cambiarMeta, guardarMeta, listarMetas } from "@/lib/metas/almacen";
 import { mensajeDeAporte } from "@/lib/metas/estado";
 import { evaluarConLugar, type LugarConTasa } from "@/lib/metas/donde";
 import { SIN_INVERTIR, type AlternativaUI } from "@/lib/metas/instrumentos";
@@ -34,6 +34,12 @@ type Props = {
   /** La mejor opción de cada tipo, para comparar dónde poner lo de cada mes. */
   alternativas: AlternativaUI[];
 };
+
+/** Suma un movimiento a una meta. Si ya está (dos clics seguidos), no lo repite. */
+const conAporte = (a: AporteMeta) => (m: Meta): Meta => (m.aportes.some((x) => x.id === a.id) ? m : { ...m, aportes: [...m.aportes, a] });
+
+/** Le pone a una meta el plan de otra (fecha, monto por mes y lugar), sin tocar la plata cargada. */
+const conPlanDe = (p: Meta) => (m: Meta): Meta => ({ ...m, fechaObjetivo: p.fechaObjetivo, aporteMensual: p.aporteMensual, lugar: p.lugar, teaManual: p.teaManual });
 
 /** Lo que dice la dirección (?meta=…) cuando se está creando una, en vez del id de una meta. */
 const CREAR = "crear";
@@ -183,6 +189,7 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, lugares, alterna
     setHoja("nueva");
   };
   const guardarNueva = async (m: Meta) => {
+    if (guardando.current) return;
     guardando.current = true;
     try {
       await guardarMeta(m);
@@ -267,8 +274,8 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, lugares, alterna
             },
             onBorrarMovimiento: async (a) => {
               const m = abierta.meta;
-              await guardarMeta({ ...m, aportes: m.aportes.filter((x) => x.id !== a.id) });
-              toast("Movimiento borrado.", { etiqueta: "Deshacer", onClick: () => void guardarMeta(m) });
+              await cambiarMeta(m, (x) => ({ ...x, aportes: x.aportes.filter((y) => y.id !== a.id) }));
+              toast("Movimiento borrado.", { etiqueta: "Deshacer", onClick: () => void cambiarMeta(m, conAporte(a)) });
             },
           }}
         />
@@ -301,13 +308,13 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, lugares, alterna
               hoy={hoy}
               lugares={lugares}
               onGuardar={async (a) => {
-                const nueva = { ...abierta.meta, aportes: [...abierta.meta.aportes, a] };
+                const nueva = conAporte(a)(abierta.meta);
                 const despues = evaluarConLugar(nueva, lugares, contexto, hoy).estado;
                 const llego = !abierta.estado.cumplida && despues.cumplida;
                 // Antes de guardar: la tarjeta tiene que saber que se pinta de sol cuando llegue el cambio.
                 if (llego) setCelebra(nueva.id);
                 setHoja(null);
-                await guardarMeta(nueva);
+                await cambiarMeta(abierta.meta, conAporte(a));
                 if (!llego) toast(mensajeDeAporte(abierta.estado, despues, a.monto));
               }}
             />
@@ -319,7 +326,7 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, lugares, alterna
               estado={abierta.estado}
               hoy={hoy}
               onGuardar={async (m) => {
-                await guardarMeta(m);
+                await cambiarMeta(m, (x) => ({ ...x, ajustes: m.ajustes }));
                 setHoja(null);
                 toast("Valores actualizados.");
               }}
@@ -335,9 +342,9 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, lugares, alterna
             onCerrar={() => setHoja(null)}
             onGuardar={async (m) => {
               const antes = abierta.meta;
-              await guardarMeta(m);
+              await cambiarMeta(m, conPlanDe(m));
               setHoja(null);
-              toast("Plan actualizado.", { etiqueta: "Deshacer", onClick: () => void guardarMeta(antes) });
+              toast("Plan actualizado.", { etiqueta: "Deshacer", onClick: () => void cambiarMeta(antes, conPlanDe(antes)) });
             }}
           />
         </>

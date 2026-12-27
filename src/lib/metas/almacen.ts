@@ -64,6 +64,17 @@ export async function guardarMeta(m: Meta): Promise<void> {
   window.dispatchEvent(new Event(AVISO));
 }
 
+/**
+ * Cambia una meta a partir de lo último guardado, no de la copia que tiene la pantalla: con la página abierta en dos
+ * pestañas, lo que se carga en una no pisa lo de la otra. `copia` vale solo si la meta ya no está.
+ */
+export async function cambiarMeta(copia: Meta, cambio: (m: Meta) => Meta): Promise<void> {
+  await db().transaction("rw", db().metas, async () => {
+    await db().metas.put(cambio((await db().metas.get(copia.id)) ?? copia));
+  });
+  window.dispatchEvent(new Event(AVISO));
+}
+
 export async function borrarMeta(id: string): Promise<void> {
   await db().metas.delete(id);
   window.dispatchEvent(new Event(AVISO));

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MoneyInput } from "@/components/ui/money-input";
 import { SegmentedControl } from "@/components/ui/segmented";
@@ -31,6 +31,8 @@ function lugarInicial(meta: Meta, lugares: LugarConTasa[]): InstrumentoMeta {
 
 export function FormMovimiento({ meta, hoy, lugares, onGuardar }: { meta: Meta; hoy: string; lugares: LugarConTasa[]; onGuardar: (a: AporteMeta) => void }) {
   const idFecha = useId();
+  // Un id por cada vez que se abre: dos clics seguidos en Guardar son el mismo movimiento.
+  const idMovimiento = useRef<string>(null);
   const [sentido, setSentido] = useState<"pongo" | "saco">("pongo");
   const [monto, setMonto] = useState(meta.aporteMensual);
   const [fecha, setFecha] = useState(hoy);
@@ -47,7 +49,7 @@ export function FormMovimiento({ meta, hoy, lugares, onGuardar }: { meta: Meta; 
       className="flex flex-col gap-5"
       onSubmit={(ev) => {
         ev.preventDefault();
-        if (valido) onGuardar({ id: nuevoId(), fecha, monto: sentido === "pongo" ? monto : -monto, instrumento: instrumento!, cargado: new Date().toISOString() });
+        if (valido) onGuardar({ id: (idMovimiento.current ??= nuevoId()), fecha, monto: sentido === "pongo" ? monto : -monto, instrumento: instrumento!, cargado: new Date().toISOString() });
       }}
     >
       {usados.length > 0 && (
@@ -157,6 +159,8 @@ export function HojaNuevaMeta({
 }) {
   const idForm = useId();
   const idNombre = useId();
+  // Un id por formulario: dos clics seguidos en Guardar son la misma meta.
+  const idMeta = useRef<string>(null);
   const [nombre, setNombre] = useState(inicial.nombre ?? "");
   const [moneda, setMoneda] = useState<Meta["moneda"]>(inicial.moneda ?? "ARS");
   const [objetivo, setObjetivo] = useState(inicial.objetivo ?? 0);
@@ -216,7 +220,7 @@ export function HojaNuevaMeta({
           ev.preventDefault();
           if (!valida) return;
           if (moneda === "ARS" && lugar) recordarLugar(lugar);
-          onGuardar(paraGuardar(borrador));
+          onGuardar({ ...paraGuardar(borrador), id: (idMeta.current ??= nuevoId()) });
         }}
       >
         <div className="flex flex-col gap-1.5">

@@ -26,3 +26,6 @@ __pycache__/
 
 # Exports de Search Console: son nuestros números y el repo es público (los lee scripts/seo-oportunidades.py)
 seo-data/
+
+# Entorno de pruebas: respuestas grabadas de las fuentes (pnpm entorno:grabar)
+tests/entorno/grabado/

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: sábado 26/12/2026, el MEP y el CCL se controlan antes de mostrarse (rama `validar-mep-ccl`).
+> Escrito para los fundadores. Última actualización: domingo 27/12/2026, arreglos de la revisión de pre-lanzamiento (rama `pre-lanzamiento`).
 
 ## Cómo verlo
 
@@ -11,6 +11,37 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Revisión de pre-lanzamiento: que todo funcione (rama `pre-lanzamiento`, 27/12/2026)
+
+Se probó el sitio compilado con un navegador, usuarios de prueba, una base igual a la nuestra (las 10 migraciones) y las fuentes grabadas. Nada tocó producción ni servicios de terceros.
+
+**Lo que se arregló:**
+
+| Dónde | Qué pasaba | Cómo queda |
+|---|---|---|
+| Borrar la cuenta con Rinde Pro | Se borraba la cuenta y Mercado Pago seguía cobrando todos los meses | Primero se cancela el cobro. Si Mercado Pago no contesta, no se borra nada y se avisa |
+| Mi cartera, sin la fuente del MEP | Lo que está en dólares se sumaba a un peso por dólar, y esa respuesta quedaba guardada para todos | Se usa el último MEP que sirvió. Si no hay, la pantalla dice que no pudo valuar |
+| Mi cartera, sin el precio de un activo | Se valuaba al precio de compra sin avisar | Sigue al costo, con el aviso "sin precio: valuado al costo" |
+| Cripto con precios viejos o vacíos | La página se rompía, y la ficha de BTC decía "En vivo" con un precio de hace días | Se descartan los precios viejos. Queda el último válido, con su hora |
+| Comparación del Inicio, sin la inflación | Decía "Inflación 0 %" | No se muestra |
+| Metas: doble clic en guardar | Se creaba dos veces | Una sola |
+| Metas en dos pestañas | La plata cargada en una se perdía al guardar en la otra | Se suman las dos |
+| Tope de mails de ingreso alcanzado | "Pediste varios códigos seguidos" a quien pedía el primero | Explica que hay mucha gente ingresando |
+
+**Cómo repetir las pruebas** (antes de publicar algo importante):
+
+1. `pnpm test`: los cálculos, los permisos de la base y las fuentes rotas (845 tests).
+2. `pnpm entorno:grabar`: compila y graba las fuentes del día. Una vez por día alcanza.
+3. `pnpm test:recorridos`: 23 recorridos con navegador, un minuto y medio. Usa el Chrome instalado.
+4. `pnpm entorno:fuentes`: rompe las fuentes de seis maneras y revisa 47 direcciones.
+
+**Decisiones para revisar:**
+
+- Al borrar la cuenta se pierden los días de Pro que quedaban pagos. El diálogo lo dice antes de confirmar.
+- Las metas y los seguidos no se borran con la cuenta: están en el navegador, no en la base. El diálogo también lo dice.
 
 ---
 

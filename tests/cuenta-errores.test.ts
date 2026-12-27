@@ -3,7 +3,9 @@ import { mensajeError } from "@/lib/cuenta/sesion";
 
 describe("mensajeError (inicio de sesión)", () => {
   it("demasiados pedidos", () => {
-    expect(mensajeError({ status: 429, code: "over_email_send_rate_limit", message: "email rate limit exceeded" })).toMatch(/varios códigos/);
+    // El tope de mails es del sitio entero: quien pide su primer código no hizo nada mal.
+    expect(mensajeError({ status: 429, code: "over_email_send_rate_limit", message: "email rate limit exceeded" })).toMatch(/Hay mucha gente ingresando/);
+    expect(mensajeError({ status: 429, code: "over_email_send_rate_limit", message: "For security purposes, you can only request this after 40 seconds." })).toMatch(/Recién te mandamos un código/);
   });
   it("mail mal escrito", () => {
     expect(mensajeError({ status: 400, code: "email_address_invalid", message: "Email address is invalid" })).toMatch(/Revisá el mail/);

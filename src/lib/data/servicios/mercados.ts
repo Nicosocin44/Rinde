@@ -12,7 +12,7 @@ import * as d912 from "../adapters/data912";
 import * as yahoo from "../adapters/yahoo";
 import * as wikidata from "../adapters/wikidata";
 import { conRespaldo } from "../cache";
-import { mercadoAbierto } from "../freshness";
+import { estadoEnVivo, mercadoAbierto } from "../freshness";
 import { FUENTES, type Accion, type BonoUsd, type Cedear, type Cripto, type Excluido, type IndiceEEUU, type ObligacionNegociable } from "../types";
 import { enBanda, mediana } from "../validacion";
 import { cargarFeriados } from "./feriados";
@@ -313,7 +313,7 @@ const CRIPTOS = [
 export async function cargarCripto() {
   return conRespaldo<Cripto[]>("cripto", [FUENTES.criptoya], async () => {
     const ahora = Date.now() / 1000;
-    const resultados = await Promise.all(
+    const todas = await Promise.all(
       CRIPTOS.map(async (c) => {
         // En dólares, BTC y ETH al precio de Binance (como la ficha); los exchanges locales en dólares quedan de respaldo.
         const principal = c.id === "btc" || c.id === "eth";
@@ -337,6 +337,11 @@ export async function cargarCripto() {
         } satisfies Cripto;
       }),
     );
-    return { data: resultados, asOf: new Date().toISOString(), status: "live" };
+    // Sin ningún exchange con un precio reciente no hay precio: la que no tiene no va, y si no queda ninguna es una falla
+    // (se muestra lo último que sirvió, con su hora). La hora es la del precio más nuevo, no la del momento en que se lee.
+    const resultados = todas.filter((c) => c.exchanges.length > 0);
+    const asOf = resultados.flatMap((c) => c.exchanges.map((e) => e.asOf)).sort().at(-1);
+    if (!asOf) throw new Error("ningún exchange tiene un precio reciente");
+    return { data: resultados, asOf, status: estadoEnVivo(asOf, new Date(), true) };
   });
 }

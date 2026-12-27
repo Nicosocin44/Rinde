@@ -11,7 +11,7 @@ export function Destello({ valor, children, className }: { valor: number | null 
   const [anterior, setAnterior] = useState(valor);
   const [tono, setTono] = useState<"sube" | "baja" | null>(null);
   const [pulso, setPulso] = useState(0);
-  if (valor !== anterior) {
+  if (!Object.is(valor, anterior)) {
     // Patrón "guardar información de renders anteriores" (como NumberTicker): React lo procesa antes de pintar.
     setAnterior(valor);
     if (typeof valor === "number" && typeof anterior === "number") {

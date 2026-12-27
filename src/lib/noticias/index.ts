@@ -108,13 +108,21 @@ export function clasificar(titulo: string, resumen: string): { mercados: Mercado
 
 const VACIAS = new Set("el la los las un una unos unas de del al a y o e en por para con sin que se su sus es son fue ser como mas mas lo le les ya hoy este esta estos estas tras ante sobre entre desde hasta cuanto cuando donde porque".split(" "));
 
+/** Las palabras de cada título, ya separadas: cada noticia se compara con todas las demás. */
+const separados = new Map<string, Set<string>>();
+
 function palabras(titulo: string): Set<string> {
-  return new Set(
+  const previas = separados.get(titulo);
+  if (previas) return previas;
+  const nuevas = new Set(
     sinAcentos(titulo)
       .replace(/[^a-z0-9%$ ]/g, " ")
       .split(/\s+/)
       .filter((p) => p.length > 2 && !VACIAS.has(p)),
   );
+  if (separados.size >= 3000) separados.clear();
+  separados.set(titulo, nuevas);
+  return nuevas;
 }
 
 /** Parecido entre dos títulos (Jaccard sobre palabras con contenido), de 0 a 1. */

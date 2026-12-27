@@ -99,7 +99,7 @@ export function juntarNoticias(p: {
     if (!n.titulo || !Number.isFinite(t) || t > ahora.getTime() + 10 * 60_000) return;
     const igual = [...lista, ...destino].find((x) => x.url === n.url || (Math.abs(Date.parse(x.fecha) - t) < 36 * HORA && mismaNoticia(x.titulo, n.titulo)));
     if (igual) {
-      if (igual.medioId !== n.medioId && !igual.tambienEn.some((m) => m.medioId === n.medioId)) igual.tambienEn.push({ medioId: n.medioId, url: n.url });
+      if (igual.medioId !== n.medioId && !igual.tambienEn.some((m) => m.medioId === n.medioId)) igual.tambienEn = [...igual.tambienEn, { medioId: n.medioId, url: n.url }]; // sin tocar la original: la comparten todas las visitas
       return;
     }
     destino.push(n);

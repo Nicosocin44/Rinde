@@ -213,7 +213,7 @@ export async function cargarFichaCripto(simbolo: SimboloCripto) {
         noticias,
       },
       asOf: criptos.asOf,
-      status: "live",
+      status: criptos.status,
     };
   });
 }

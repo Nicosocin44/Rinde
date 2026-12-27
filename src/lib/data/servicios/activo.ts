@@ -11,10 +11,9 @@ import type { PerfilEmpresa } from "../adapters/wikidata";
 import * as wikipedia from "../adapters/wikipedia";
 import * as yahoo from "../adapters/yahoo";
 import { conRespaldo } from "../cache";
-import { mercadoAbierto } from "../freshness";
 import { FUENTES, type Accion, type Cedear, type PuntoSerie } from "../types";
 import { cargarHistorico } from "./dolar";
-import { cargarMercados } from "./mercados";
+import { cargarMercados, momentoDelPanel } from "./mercados";
 import { ADR_DE_ACCION } from "@data/ar/sec";
 import { cargarNoticias } from "./noticias";
 import { noticiasDeActivo } from "./noticias-activo";
@@ -222,8 +221,7 @@ export async function cargarActivo(ticker: string) {
         noticias: noticiasFicha,
         parecidos: parecidos.slice(0, 6),
       },
-      asOf: new Date().toISOString(),
-      status: mercadoAbierto() ? "delayed" : "close",
+      ...(await momentoDelPanel(panelHoy)),
     };
   });
 }

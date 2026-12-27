@@ -2,6 +2,7 @@ import { BONOS_USD } from "@data/ar/bonos-usd";
 import { LECAPS } from "@data/ar/lecaps";
 import { CEDEARS } from "@data/ar/mercados";
 import { armarMes, lunesDelMes, type MesCalendario, type MesISO } from "@/lib/calendario/mes";
+import { diasEspeciales } from "@/lib/calendario/no-habiles";
 import { armarSemana, diasHabiles, empresasDelDia, eventoEEUU, eventoFed, eventoIndec, type EventoCalendario, type SemanaCalendario } from "@/lib/calendario/semana";
 import { cronograma } from "@/lib/calculos";
 import * as ad from "../adapters/argentinadatos";
@@ -36,7 +37,10 @@ export async function cargarSemana(lunes: string) {
 
     for (const i of valor(indecR, [])) if (enSemana(i.fecha)) eventos.push(...[eventoIndec(i)].filter((e): e is EventoCalendario => !!e));
     for (const f of valor(fedR, [])) if (enSemana(f)) eventos.push(eventoFed(f));
-    for (const f of valor(feriadosR, [])) if (enSemana(f.fecha)) eventos.push({ id: `feriado-${f.fecha}`, fecha: f.fecha, tipo: "feriado", pais: "AR", etiqueta: "Feriado", detalle: `${f.nombre ?? "Feriado"} · no hay rueda en Argentina` });
+    for (const d of diasEspeciales(valor(feriadosR, []))) {
+      const detalle = `${d.nombre} · ${d.etiqueta === "No se liquida" ? "hay rueda en Argentina, pero ese día no se liquida" : "no hay rueda en Argentina"}`;
+      if (enSemana(d.fecha)) eventos.push({ id: `feriado-${d.fecha}`, fecha: d.fecha, tipo: "feriado", pais: "AR", etiqueta: d.etiqueta, detalle });
+    }
 
     const opciones = valor(opcionesR, null);
     if (opciones?.ok) for (const v of opciones.data.vencimientos) if (enSemana(v.fecha)) eventos.push({ id: `opc-${v.fecha}`, fecha: v.fecha, tipo: "opciones", pais: "AR", etiqueta: "Opciones GGAL", detalle: "Vencen las opciones de GGAL de este mes", href: "/mercados/opciones" });

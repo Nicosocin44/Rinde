@@ -8,7 +8,8 @@ import { debeGuardarFoto, fechaDeLaRueda, fechaEnArgentina, ruedaAbierta } from 
  * diario con horas de demora: las horas de abajo son las de corridas reales de noviembre y diciembre de 2026.
  */
 
-const feriados = new Set(["2026-11-23", "2026-12-07", "2026-12-08"]);
+/** Los días sin rueda. El lunes 7/12, puente, no está: hubo rueda. */
+const feriados = new Set(["2026-11-23", "2026-12-08"]);
 /** Un instante en hora de Argentina (UTC−3). */
 const ar = (fechaHora: string) => new Date(`${fechaHora}:00-03:00`);
 
@@ -32,7 +33,7 @@ describe("la fecha de la foto es la de la rueda de la que salen los datos", () =
 
   it("los feriados se saltean: el martes 24/11, de madrugada, vale el viernes 20 (el lunes 23 fue feriado)", () => {
     expect(fechaDeLaRueda(ar("2026-11-24T02:47"), feriados)).toBe("2026-11-20");
-    expect(fechaDeLaRueda(ar("2026-12-08T19:00"), feriados)).toBe("2026-12-04");
+    expect(fechaDeLaRueda(ar("2026-12-08T19:00"), feriados)).toBe("2026-12-07");
   });
 
   it("sin la lista de feriados, al menos se saltean los fines de semana", () => {

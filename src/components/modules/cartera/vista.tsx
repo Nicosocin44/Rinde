@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { TARIFARIOS_BROKERS } from "@data/ar/comisiones-brokers";
 import { PRO_ACTIVO } from "@/config/pro";
-import { pais } from "@/config/countries/ar";
 import { BarrasRendimiento } from "@/components/charts/barras-rendimiento";
 import { PriceChart } from "@/components/charts/price-chart";
 import { Button } from "@/components/ui/button";
@@ -15,6 +14,7 @@ import { EstadoDiscreto } from "@/components/ui/estado-dato";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
+import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
 import { leerNotaTenencia } from "@/lib/cartera/brokers/balanz";
 import { movimientosACsv } from "@/lib/cartera/repositorio";
 import { rendimientoMensualCartera } from "@/lib/cartera/valuacion";
@@ -75,7 +75,7 @@ export function CarteraVista() {
   const ideas = useMemo(
     () =>
       analisis && precios && datos
-        ? ideasDeCartera({ activos: datos.activos, movimientos: datos.movimientos, analisis, precios, feriados: new Set(pais.feriadosRespaldo), objetivoPesos: datos.ajustes?.objetivoPesos })
+        ? ideasDeCartera({ activos: datos.activos, movimientos: datos.movimientos, analisis, precios, feriados: NO_HABILES_RESPALDO.sinLiquidacion, objetivoPesos: datos.ajustes?.objetivoPesos })
         : [],
     [analisis, precios, datos],
   );

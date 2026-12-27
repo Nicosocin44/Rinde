@@ -2,6 +2,7 @@ import { pais } from "@/config/countries/ar";
 import { resolverProveedor } from "@data/ar/proveedores";
 import { brecha, spread } from "@/lib/calculos";
 import { aUTC, esHabil } from "@/lib/calculos/fechas";
+import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
 import * as ad from "../adapters/argentinadatos";
 import * as comparadolar from "../adapters/comparadolar";
 import * as criptoya from "../adapters/criptoya";
@@ -49,8 +50,6 @@ export type RespaldosDolar = {
   previas?: CotizacionDolar[];
 };
 
-const feriados: ReadonlySet<string> = new Set(pais.feriadosRespaldo);
-
 /**
  * El MEP y el CCL de CriptoYa (con AL30, contado inmediato). Publica un solo precio, sin puntas. CriptoYa deja publicados
  * precios de hace meses cuando un bono no opera, así que uno desactualizado no cuenta.
@@ -68,7 +67,7 @@ export function financierosDeCriptoYa(r: z.infer<typeof criptoyaDolarSchema>, ah
 
 /** El último precio válido: lo que mostrábamos recién o, si es más nuevo, el último cierre guardado (a la hora en que cierra el mercado). */
 function ultimoValido(previa: CotizacionDolar | undefined, historico: HistoricoDolar): PrecioDolar | null {
-  const cierre = historico.findLast((p) => p.venta > 0 && esHabil(p.fecha, feriados));
+  const cierre = historico.findLast((p) => p.venta > 0 && esHabil(p.fecha, NO_HABILES_RESPALDO.sinRueda));
   const deCierre: PrecioDolar | null = cierre
     ? { venta: cierre.venta, compra: cierre.compra && cierre.compra > 0 ? cierre.compra : null, asOf: new Date(aUTC(cierre.fecha) + (pais.mercado.cierra - pais.utcOffset) * 3_600_000).toISOString() }
     : null;

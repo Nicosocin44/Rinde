@@ -148,7 +148,7 @@ TEA = (cuotaparte hoy / cuotaparte hace n días)^(365 / n) − 1`}</Formula>
     titulo: "Caución",
     contenido: (
       <>
-        <p>Tasa de la caución colocadora en pesos por plazo, de la última rueda informada. Sale de BYMA Data (la web pública de BYMA): para cada plazo que operó, la tasa promedio del día ponderada por monto; antes de que abra el mercado, el cierre de la rueda anterior. Los fines de semana y feriados BYMA no publica cauciones: mostramos la última rueda de BYMA que guardamos (la buscamos varias veces por día hábil y guardamos la más reciente). Si BYMA no responde, usamos ArgentinaDatos; de todas, vale la rueda más reciente. Si esa rueda tiene más de {pais.frescura.caucionMaxHabiles} días hábiles de atraso (sábados, domingos y feriados no cuentan), la marcamos como desactualizada y la sacamos del comparador.</p>
+        <p>Tasa de la caución colocadora en pesos por plazo, de la última rueda informada. Sale de BYMA Data (la web pública de BYMA): para cada plazo que operó, la tasa promedio del día ponderada por monto; antes de que abra el mercado, el cierre de la rueda anterior. Los fines de semana, los feriados y los días en que BYMA no liquida operaciones (los puentes turísticos y el 24/12, por ejemplo) no se publican cauciones: mostramos la última rueda de BYMA que guardamos (la buscamos varias veces por día hábil y guardamos la más reciente). Si BYMA no responde, usamos ArgentinaDatos; de todas, vale la rueda más reciente. Si esa rueda tiene más de {pais.frescura.caucionMaxHabiles} días hábiles de atraso (sábados, domingos, feriados y días sin liquidación no cuentan), la marcamos como desactualizada y la sacamos del comparador.</p>
         <p className="mt-3">
           La <strong>TNA neta</strong> de la tabla es lo que queda después de la comisión del broker más barato para caución y de los derechos de BYMA, los dos con IVA. Como los dos
           son anuales y proporcionales a los días, se restan de la TNA directamente.
@@ -631,7 +631,7 @@ Monto actualizado = monto × índice destino / índice origen   (índice = produ
       <>
         <p>
           Llega los domingos a las 10 de la mañana, por mail y con el PDF adjunto. Usa los datos hasta el último día con rueda de la semana. Las variaciones son contra el cierre del último día hábil de la semana
-          anterior: no cuentan los fines de semana ni los feriados.
+          anterior: no cuentan los fines de semana ni los días sin rueda.
         </p>
         <ul>
           <li>Dólares: precio de venta de cada día (ArgentinaDatos). Riesgo país: ArgentinaDatos. Merval: el MSCI Merval en pesos (Yahoo Finance). AL30 y CEDEARs: data912. Bitcoin: Binance, pasado a pesos con el dólar cripto.</li>

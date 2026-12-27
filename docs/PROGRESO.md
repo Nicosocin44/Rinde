@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 27/12/2026, arreglos de la revisión de pre-lanzamiento (rama `pre-lanzamiento`).
+> Escrito para los fundadores. Última actualización: domingo 27/12/2026, los puentes turísticos con rueda y sin liquidación (rama `puentes-con-rueda`).
 
 ## Cómo verlo
 
@@ -11,6 +11,35 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Los puentes turísticos tienen rueda, pero no se liquidan (rama `puentes-con-rueda`, 27/12/2026)
+
+El sitio tenía una sola lista, la de feriados, para dos preguntas distintas: si hay rueda y si se liquida. El lunes 07/12, puente turístico, GGAL, YPF y Pampa operaron, pero el sitio daba el mercado por cerrado y las tasas y opciones de ese día no se guardaron.
+
+**Verificado el 27/12/2026** en el [calendario bursátil de BYMA](https://www.byma.com.ar/mercado/calendario-bursatil) y contra el volumen de cinco años (data912):
+
+| Día | Rueda | Liquidación |
+|---|---|---|
+| Feriados, y el 10/11/2026 por la visita del Papa | No | No |
+| Puentes (23/03, 10/07 y 07/12/2026), Día del Bancario (06/11) y 24/12 | **Sí** | No |
+| 31/12/2026 | No | No |
+
+Hasta octubre de 2025 los puentes no tenían rueda. Desde el del 21/11/2025, la tuvieron los cuatro.
+
+**Cómo queda:** dos listas (`diasNoHabiles`, en `src/lib/calendario/no-habiles.ts`).
+
+- **Días sin rueda:** si el mercado está abierto, de qué día es un precio, el último cierre del dólar, las variaciones del informe y la fecha de cada foto del historial.
+- **Días sin liquidación:** cuándo se paga una compra a 24 hs (bonos, LECAPs, opciones), los días hábiles hasta un vencimiento y la caución. Un día sin liquidación BYMA no informa cauciones: por eso el 24/12 la lista vino vacía con el mercado abierto, y está bien que se vea la del 23.
+- **Calendario de Mercados:** los puentes y el 24/12 dicen "No se liquida", y el 31/12, "Sin rueda". Antes los puentes decían "no hay rueda", y el 24 y el 31 no aparecían.
+
+**Hay que hacerlo a mano una vez por año:** cuando BYMA publique su calendario 2027, copiar a `data/ar/calendario-byma.json` los días que marca "con negociación, sin liquidación" y los que no tienen rueda sin ser feriado (el 24/12 y el 31/12 de 2027 todavía no están). Un puente nuevo se reconoce solo, porque ArgentinaDatos lo informa como puente. La web y los scripts leen ese mismo archivo.
+
+- **Lo que no se recupera:** las tasas y las opciones del 07/12. Las fuentes solo dan el dato del momento.
+- **Corrige lo que dice abajo** la sección de la caución del 06/12: el lunes 07 sí hubo rueda; lo que no hubo fue caución.
+- **Sin confirmar:** si un tercer viernes cae en un puente, contamos que las opciones vencen el hábil anterior, como hasta ahora. En 2026 y 2027 no pasa.
+- **Tests:** `tests/no-habiles.test.ts` (cada tipo de día, lo que cambia en el sitio, que la web y los scripts den lo mismo y el calendario).
 
 ---
 

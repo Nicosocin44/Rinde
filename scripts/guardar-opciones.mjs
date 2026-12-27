@@ -15,7 +15,7 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pedirJson } from "./pedir.mjs";
-import { cargarFeriados, debeGuardarFoto, fechaDeLaRueda, ruedaAbierta } from "./rueda.mjs";
+import { cargarDiasSinRueda, debeGuardarFoto, fechaDeLaRueda, ruedaAbierta } from "./rueda.mjs";
 
 const BASE = "https://data912.com";
 const CARPETA = join(process.cwd(), "data", "historico", "opciones");
@@ -29,10 +29,10 @@ const precio = (x) => (typeof x === "number" && Number.isFinite(x) && x > 0 ? Ma
 
 async function main() {
   const ahora = new Date();
-  const feriados = await cargarFeriados();
-  const rueda = fechaDeLaRueda(ahora, feriados);
+  const sinRueda = await cargarDiasSinRueda();
+  const rueda = fechaDeLaRueda(ahora, sinRueda);
   // Con la rueda abierta, los precios todavía no son el cierre (y el de la rueda anterior ya no está).
-  if (ruedaAbierta(ahora, feriados)) {
+  if (ruedaAbierta(ahora, sinRueda)) {
     console.log(`La rueda del ${rueda} está abierta: el cierre se guarda después de las 17:30.`);
     return;
   }

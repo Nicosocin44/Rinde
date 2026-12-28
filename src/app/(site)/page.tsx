@@ -45,7 +45,7 @@ export default async function Inicio() {
   const curva = pesosR.ok ? pesosR.data.curva : null;
 
   return (
-    <div className="flex flex-col">
+    <div className="-mb-8 flex flex-col lg:-mb-12">
       <ScrollSuave />
       {/* El nombre con el que Google presenta el sitio (hoy muestra "donderinde.com.ar") y quiénes somos. */}
       <DatosEstructurados
@@ -66,7 +66,7 @@ export default async function Inicio() {
       <CintaCotizaciones cotizaciones={cot ?? []} pulso={pulso} className="mt-10 lg:mt-14" />
 
       {/* La herramienta: lámina tinta, quieta y lista para usar. */}
-      <section id="donde-rinde" aria-labelledby="titulo-rinde" className="inversa lamina lamina-cerrada a-lo-ancho -mt-6 scroll-mt-24 pt-20 pb-14 lg:-mt-10 lg:pt-28 lg:pb-20">
+      <section id="donde-rinde" aria-labelledby="titulo-rinde" className="inversa lamina lamina-cerrada a-lo-ancho -mt-6 scroll-mt-24 pt-16 pb-12 lg:-mt-10 lg:pt-20 lg:pb-16">
         <div className="mb-8 grid gap-4 lg:mb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-end lg:gap-16">
           <h2 id="titulo-rinde" className="text-h1 text-balance">
             ¿Dónde rinde más tu plata?

@@ -191,7 +191,7 @@ Reemplazan las tablas de arriba, que quedan como referencia histórica.
 ## 5. Espacio, forma y profundidad
 
 - **Grilla:** 12 columnas, máximo 1280 px de contenido (1440 en tablas anchas), gutter de 24 px (16 en mobile), márgenes laterales de 24 / 40 / 64 px según el ancho.
-- **Escala de espacio:** 4, 8, 12, 16, 24, 32, 48, 64, 96, 128. Entre secciones grandes: 96–128 px en desktop.
+- **Escala de espacio:** 4, 8, 12, 16, 24, 32, 48, 64, 96, 128. Entre secciones grandes: 96–128 px en desktop. En el Inicio, donde cada escena ya trae su propio aire (28/12/2026, pedido de Benja): 64 px entre láminas en desktop y 40 en el celular; adentro de cada escena, 64 arriba y 48 abajo (64 y 64 en el celular). Una escena fija con poco contenido no ocupa la pantalla entera (`fijo` y `topeFijo`, en `escena.tsx`).
 - **Radios (la jerarquía se nota en el radio):** píldora completa (botones, chips, controles segmentados y nav), 16 (inputs), 24 (cards), 32 (tarjetas de color y paneles), 44 (láminas: secciones enteras de la home). Nunca mezclar radios dentro de un mismo componente.
 - **Láminas:** secciones de ancho casi completo (con un hueco de 8–14 px a los costados), con esquinas de 44 px, que alternan papel y tinta (`.inversa` invierte los tokens dentro de la lámina).
 - **Profundidad:** casi no hay sombras. Las cards se separan con `surface` sobre `bg` + hairline. En dark, un brillo interno de 1 px arriba (`inset 0 1px 0 rgba(255,255,255,0.04)`). Sombra real solo en overlays (popover, sheet, palette).

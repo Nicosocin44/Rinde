@@ -13,7 +13,7 @@ const TOLERANCIA = 8;
  * la escena deja de quedar fija: fluye como una página común y nada se corta. El diseño no cambia (mismos títulos y
  * espacios); solo se pierde el efecto de escena pegada en esa pantalla.
  *
- * Mide el alto natural del contenido y marca la sección con `data-bajo`, que leen el CSS (globals.css) y el director
+ * Mide el alto natural del contenido contra el lugar que tiene la escena fija (`fijo` y `topeFijo` de Escena) y marca la sección con `data-bajo`, que leen el CSS (globals.css) y el director
  * (que reparte la coreografía en el recorrido, como en mobile). Vuelve a medir al cambiar el tamaño de la ventana.
  */
 export function SiNoEntra() {
@@ -32,7 +32,8 @@ export function SiNoEntra() {
       el.dataset.midiendo = "true";
       const alto = contenido.getBoundingClientRect().height;
       delete el.dataset.midiendo;
-      const bajo = alto > window.innerHeight + TOLERANCIA;
+      const lugar = Math.min((window.innerHeight * Number(el.dataset.fijo ?? 100)) / 100, Number(el.dataset.tope ?? Infinity));
+      const bajo = alto > lugar + TOLERANCIA;
       if ((el.dataset.bajo === "true") === bajo) return;
       el.dataset.bajo = String(bajo);
       window.dispatchEvent(new Event(EVENTO_ALTO_ESCENA));

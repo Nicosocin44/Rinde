@@ -34,11 +34,13 @@ export function EscenaProblema({ piezas }: { piezas: Pieza[] }) {
     <Escena
       etiqueta="El problema"
       alto={190}
+      fijo={88}
+      topeFijo={760}
       fluidoMobile
       director={<Director coreografia="problema" comienzo="top 85%" />}
       claseInterior="flex flex-col"
     >
-      <div className="flex h-full flex-col gap-5 pt-24 pb-28 md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-center md:gap-12 md:pt-20 md:pb-12">
+      <div className="flex h-full flex-col gap-5 py-16 md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-center md:gap-12 md:pt-16 md:pb-10">
         <div className="flex flex-col gap-3 md:gap-4 lg:gap-6">
           <h2 className="text-h1 text-balance max-md:text-[36px]">Tu plata está repartida y no sabés si rinde.</h2>
           <p className="max-w-[42ch] text-bajada">

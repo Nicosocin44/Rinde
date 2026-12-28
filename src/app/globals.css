@@ -813,10 +813,11 @@ body:has([data-rindecito-aca]) [data-rindecito] { display: none; }
   content-visibility: auto;
   contain-intrinsic-size: auto 100svh;
 }
+/* Mientras queda fija ocupa --fija (Escena) y va centrada en la pantalla: lo que no ocupa no es un hueco entre secciones. */
 .escena-interior {
   position: sticky;
-  top: 0;
-  height: 100svh;
+  top: calc((100svh - var(--fija)) / 2);
+  height: var(--fija);
   overflow: hidden;
 }
 /* Si el contenido no entra en la pantalla (data-bajo, lo marca SiNoEntra), la escena fluye: nada se corta.
@@ -849,6 +850,12 @@ body:has([data-rindecito-aca]) [data-rindecito] { display: none; }
   height: auto;
   overflow: visible;
 }
+/* Si fluye, no queda debajo del menú: no necesita tanto aire arriba. (Al medir valen los márgenes de la escena fija.) */
+@media (width >= 48rem) {
+  .escena[data-fluido="true"][data-bajo="true"]:not([data-midiendo]) .escena-interior > :first-child {
+    padding-block: 64px 48px;
+  }
+}
 /* Con movimiento reducido no hay coreografía: cada escena ocupa solo su alto natural. */
 @media (prefers-reduced-motion: reduce) {
   .escena {
@@ -858,6 +865,11 @@ body:has([data-rindecito-aca]) [data-rindecito] { display: none; }
     position: static;
     height: auto;
     overflow: visible;
+  }
+  @media (width >= 48rem) {
+    .escena[data-fluido="true"] .escena-interior > :first-child {
+      padding-block: 64px 48px;
+    }
   }
 }
 

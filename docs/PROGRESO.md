@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 27/12/2026, bancos repetidos en Plazo fijo y el ícono de Mariva (rama `logo-mariva`).
+> Escrito para los fundadores. Última actualización: lunes 28/12/2026, menos espacio entre las secciones del Inicio (rama `inicio-espacios`).
 
 ## Cómo verlo
 
@@ -11,6 +11,28 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Menos espacio entre las secciones del Inicio (rama `inicio-espacios`, 28/12/2026)
+
+> Benja, con una captura del hueco antes de "Te avisamos antes": "Achicá los espacios un poco, y por ende los del celular también".
+
+Del último texto de una sección al primero de la siguiente, en píxeles:
+
+| Antes de… | Notebook (1536 × 730) | Celular (375 × 812) |
+|---|---|---|
+| Tu plata está repartida | 222 → 159 | 148 → 108 |
+| Todas las tasas | 308 → 204 | 265 → 165 |
+| El dólar más barato | 142 → 102 | 200 → 124 |
+| ¿Le ganaste a la inflación? | 239 → 167 | 264 → 164 |
+| Te avisamos antes | 271 → 190 | 215 → 139 |
+| La misma plata | 358 → 221 | 285 → 185 |
+| Empezá gratis | 203 → 163 | 205 → 141 |
+
+- **De dónde salía el hueco:** además de los márgenes, cada escena ocupaba una pantalla entera mientras queda fija, aunque tuviera poco contenido. Ahora "Tu plata está repartida" y "Te avisamos antes" ocupan menos y van centradas, y en pantallas muy altas ninguna pasa de 900 px (`fijo` y `topeFijo`, en `src/components/escenas/escena.tsx`). El recorrido de las animaciones es el mismo.
+- **También** se achicó el espacio entre la última sección y el pie, solo en el Inicio.
+- **Revisado** en 1536, 1440, 1366, 768, 375 y 360 px, en claro y oscuro.
 
 ---
 

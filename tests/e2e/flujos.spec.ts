@@ -70,10 +70,10 @@ test.describe("flujos clave", () => {
 
   test("Pro: con una copia vieja de Pro en el navegador, tocar Pro abre el cartel", async ({ page, request }) => {
     // Solo con el plan Pro pago encendido (credenciales de Mercado Pago en el entorno).
-    test.skip(!(await (await request.get("/")).text()).includes("m==='pro'&&true"), "Pro pago apagado en este entorno");
+    test.skip(!(await (await request.get("/")).text()).includes("if(true){var p=null"), "Pro pago apagado en este entorno");
     await page.addInitScript(() => {
       localStorage.setItem("rinde:pro", JSON.stringify({ vence: null, verificado: Date.now() }));
-      localStorage.setItem("rinde:modo", "pro");
+      localStorage.setItem("rinde:modo-elegido", "pro");
     });
     await page.goto("/");
     const pro = page.getByRole("radiogroup", { name: "Nivel de detalle" }).getByRole("radio", { name: "Pro" });
@@ -84,10 +84,10 @@ test.describe("flujos clave", () => {
   });
 
   test("Pro: de Simple a Pro con una copia que ya no vale, vuelve a Simple y abre el cartel", async ({ page, request }) => {
-    test.skip(!(await (await request.get("/")).text()).includes("m==='pro'&&true"), "Pro pago apagado en este entorno");
+    test.skip(!(await (await request.get("/")).text()).includes("if(true){var p=null"), "Pro pago apagado en este entorno");
     await page.addInitScript(() => {
       localStorage.setItem("rinde:pro", JSON.stringify({ vence: null, verificado: Date.now() }));
-      localStorage.setItem("rinde:modo", "simple");
+      localStorage.setItem("rinde:modo-elegido", "simple");
     });
     await page.goto("/");
     const grupo = page.getByRole("radiogroup", { name: "Nivel de detalle" });

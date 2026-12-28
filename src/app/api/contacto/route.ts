@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto";
 import { site } from "@/config/site";
-import { armarMailContacto, consultaSchema, Limitador, mensajeDeError } from "@/lib/contacto/reglas";
+import { armarMailContacto, claveDeConexion, consultaSchema, Limitador, mensajeDeError } from "@/lib/contacto/reglas";
 import { enviarMail, envioConfigurado } from "@/lib/informe/envio";
 
 /** Hasta 5 consultas por hora desde la misma conexión. */
 const limite = new Limitador(5, 60 * 60_000);
+/** Y hasta 50 por día entre todos. */
+const limiteTotal = new Limitador(50, 24 * 60 * 60_000);
 
 const json = (cuerpo: unknown, status = 200) => Response.json(cuerpo, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -21,8 +23,8 @@ export async function POST(req: Request) {
 
   // En Vercel, x-forwarded-for trae la IP de quien escribe (Vercel la pisa: no se puede inventar).
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "sin-ip";
-  if (!limite.permitir(ip)) return json({ error: "Mandaste varias consultas seguidas. Probá de nuevo en un rato." }, 429);
-  if (!envioConfigurado()) return json({ error: `No pudimos enviarla. Escribinos a ${site.contacto}.` }, 503);
+  if (!limite.permitir(claveDeConexion(ip))) return json({ error: "Mandaste varias consultas seguidas. Probá de nuevo en un rato." }, 429);
+  if (!envioConfigurado() || !limiteTotal.permitir("todos")) return json({ error: `No pudimos enviarla. Escribinos a ${site.contacto}.` }, 503);
 
   const mail = armarMailContacto(consulta);
   try {

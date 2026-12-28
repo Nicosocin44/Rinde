@@ -63,8 +63,12 @@ export type FichaActivo = {
 
 /** Normaliza el ticker de la URL: mayúsculas, solo letras, números y punto (BRK.B). */
 export function normalizarTicker(t: string): string | null {
-  const x = decodeURIComponent(t).trim().toUpperCase();
-  return /^[A-Z0-9.]{1,10}$/.test(x) ? x : null;
+  try {
+    const x = decodeURIComponent(t).trim().toUpperCase();
+    return /^[A-Z0-9.]{1,10}$/.test(x) ? x : null;
+  } catch {
+    return null; // Un "%" suelto en la dirección no se puede leer: es un ticker que no existe, no un error.
+  }
 }
 
 /** ¿Es un activo que conocemos? (para no pedirle a data912 cualquier cosa que alguien escriba en la URL). */

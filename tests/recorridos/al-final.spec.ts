@@ -24,7 +24,7 @@ test("con Mercado Pago caído no borra la cuenta de alguien con Pro", async ({ p
   await page.goto("/cartera");
   await ingresar(page, email);
   const id = await idDe(email);
-  await sql(`insert into public.suscripciones (user_id, origen, estado, vence, mp_preapproval_id) values ('${id}', 'mercadopago', 'activa', now() + interval '20 days', 'abc123')`);
+  await sql(`insert into public.suscripciones (user_id, origen, estado, vence, mp_preapproval_id) values ('${id}', 'mercadopago', 'activa', now() + interval '20 days', 'mp-${id}')`);
   await mercadoPago({ falla: true });
   await page.getByTestId("abrir-borrar-cuenta").click();
   await page.getByTestId("confirmar-borrar-cuenta").click();

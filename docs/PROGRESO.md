@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: lunes 28/12/2026, rediseño La pizarra con todo lo de `main` (rama `rediseno-pizarra`).
+> Escrito para los fundadores. Última actualización: lunes 28/12/2026, con más seguridad en el sitio y en la base (rama `seguridad`).
 
 ## Cómo verlo
 
@@ -11,6 +11,21 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Más seguridad en el sitio y en la base (rama `seguridad`, 28/12/2026)
+
+- **Encabezados de seguridad en todas las páginas:** nadie puede mostrar Rinde adentro de otra página, y los formularios solo mandan a Rinde.
+- **Topes por cuenta en la base** (migración `0011_topes.sql`): 2.000 activos, 20.000 movimientos y 100 alertas por persona, y un máximo de tamaño por fila. Hay que aplicarla con `pnpm db:migrar`; no necesita que se publique el código.
+- **Formulario de contacto:** el límite de 5 por hora ahora cuenta la conexión de la casa, y hay un máximo de 50 por día entre todos.
+- **Una dirección mal escrita de una ficha** muestra "Página no encontrada" en vez de un error.
+- **Noticias:** solo se aceptan links web.
+- **Tests:** `tests/recorridos/seguridad.spec.ts` (dos cuentas que prueban entrar a lo ajeno), `tests/seguridad.test.ts` y los topes en `tests/base-permisos.test.ts`.
+
+### Decisiones para revisar
+- **Los topes de la base** son una estimación holgada: una cartera de 60 movimientos usa el 0,3 %.
+- **50 consultas por día en el formulario.** Al pasarlo, le muestra el mail de contacto para que escriba directo.
 
 ---
 

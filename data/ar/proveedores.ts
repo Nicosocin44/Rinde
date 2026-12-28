@@ -19,6 +19,8 @@ export type Proveedor = {
   garantiaDepositos?: boolean;
   opera247?: boolean;
   sitio?: string;
+  /** Dónde se opera, cuando el nombre solo no alcanza para saber a qué app ir. Se ve al lado del nombre en el dólar. */
+  aclaracion?: string;
   alias?: string[];
 };
 
@@ -37,6 +39,8 @@ export const PROVEEDORES: Proveedor[] = [
   P({ id: "patagonia", nombre: "Patagonia", sigla: "PA", tipo: "banco", regulador: "BCRA", garantiaDepositos: true, sitio: "https://www.bancopatagonia.com.ar", alias: ["banco patagonia s.a."] }),
   P({ id: "credicoop", nombre: "Credicoop", sigla: "CR", tipo: "banco", regulador: "BCRA", garantiaDepositos: true, sitio: "https://www.bancocredicoop.coop", alias: ["banco credicoop cooperativo limitado"] }),
   P({ id: "bica", nombre: "Banco Bica", sigla: "BI", tipo: "banco", regulador: "BCRA", garantiaDepositos: true, alias: ["banco bica s.a.", "bica cuenta positiva"] }),
+  // El ex Banco Voii, comprado por Cocos en 2026. Su web (voii.com.ar) manda a la app de Cocos para abrir la cuenta. 24/7 según la ayuda de Cocos y ComparaDolar (28/12/2026).
+  P({ id: "cocosbank", nombre: "Cocos Bank", sigla: "CB", tipo: "banco", regulador: "BCRA", garantiaDepositos: true, opera247: true, sitio: "https://cocos.capital", aclaracion: "Se compra en la app de Cocos", alias: ["cocos-bank"] }),
   P({ id: "cmf", nombre: "Banco CMF", sigla: "CM", tipo: "banco", regulador: "BCRA", garantiaDepositos: true, alias: ["banco cmf s.a."] }),
   P({ id: "comafi", nombre: "Comafi", sigla: "CO", tipo: "banco", regulador: "BCRA", garantiaDepositos: true, alias: ["banco comafi sociedad anonima"] }),
   P({ id: "comercio", nombre: "Banco de Comercio", sigla: "BC", tipo: "banco", regulador: "BCRA", garantiaDepositos: true, alias: ["banco de comercio s.a."] }),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { normalizarCuentas, normalizarFondos, normalizarLecaps } from "@/lib/data/servicios/pesos";
+import { PROVEEDORES, resolverProveedor } from "@data/ar/proveedores";
+import { normalizarCuentas, normalizarFondos, normalizarLecaps, normalizarPlazosFijos } from "@/lib/data/servicios/pesos";
 import { combinarCotizaciones, normalizarRanking, oficialDeComparaDolar } from "@/lib/data/servicios/dolar";
 import { ajusteNelsonSiegel } from "@/lib/data/validacion";
 import { mejorDeCadaTipo, mejoresDelDia } from "@/lib/rankings/pesos";
@@ -108,6 +109,28 @@ describe("11. validación de sanidad", () => {
       "MEGAQM Pesos": "megaqm",
       "Pellegrini Liquidez Pesos": "bna",
     });
+  });
+
+  it("plazo fijo: el banco que la fuente manda con dos nombres sale una sola vez, con su marca", () => {
+    const fila = (entidad: string, tna: number) => ({ entidad, tnaClientes: tna, tnaNoClientes: tna, enlace: null });
+    const { bancos, opciones, excluidas } = normalizarPlazosFijos([
+      fila("BANCO MARIVA S.A.", 0.24),
+      fila("BANCO COMAFI SOCIEDAD ANONIMA", 0.2),
+      fila("BANCO PATAGONIA S.A.", 0.16),
+      fila("Banco Mariva", 0.24),
+      fila("Banco Comafi", 0.2),
+      fila("Banco Patagonia", 0.16),
+    ]);
+    expect(bancos.map((b) => b.proveedorId)).toEqual(["mariva", "comafi", "patagonia"]);
+    expect(opciones).toHaveLength(3);
+    expect(excluidas.map((e) => e.reason)).toEqual(["Duplicado", "Duplicado", "Duplicado"]);
+  });
+
+  it("cada banco de la tabla se reconoce con y sin la palabra «Banco» adelante", () => {
+    for (const p of PROVEEDORES.filter((x) => x.tipo === "banco")) {
+      expect(resolverProveedor(p.nombre, "banco").id).toBe(p.id);
+      if (!/banco/i.test(p.nombre)) expect(resolverProveedor(`BANCO ${p.nombre} S.A.`, "banco").id).toBe(p.id);
+    }
   });
 
   it("cuentas: excluye tasas viejas y en cero, separa las que tienen condiciones y deja un tramo por producto", () => {

@@ -159,6 +159,11 @@ for (const p of PROVEEDORES) {
   porAlias.set(normalizar(p.nombre), p);
   for (const a of p.alias ?? []) porAlias.set(normalizar(a), p);
 }
+// "Banco Mariva" es Mariva: la misma fuente nombra a un banco con y sin la palabra adelante, y sin esto salía dos veces.
+for (const p of PROVEEDORES) {
+  const conBanco = `banco ${normalizar(p.nombre)}`;
+  if (p.tipo === "banco" && !normalizar(p.nombre).includes("banco") && !porAlias.has(conBanco)) porAlias.set(conBanco, p);
+}
 
 function normalizar(texto: string): string {
   return texto

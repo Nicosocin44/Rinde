@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: domingo 27/12/2026, prueba con mucha gente a la vez (rama `aguantar-gente`).
+> Escrito para los fundadores. Última actualización: domingo 27/12/2026, bancos repetidos en Plazo fijo y el ícono de Mariva (rama `logo-mariva`).
 
 ## Cómo verlo
 
@@ -11,6 +11,19 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Mariva, Comafi y Patagonia salían dos veces en Plazo fijo (rama `logo-mariva`, 27/12/2026)
+
+> Benja: "Actualizá el ícono del banco", por Mariva. En Plazo fijo había un "Banco Mariva" sin ícono, con las letras "BA".
+
+- **Qué pasaba:** ArgentinaDatos empezó a sumar filas de otro sitio (tuplazofijo.com.ar) con los mismos bancos y otro nombre: "BANCO MARIVA S.A." y "Banco Mariva". Verificado el 27/12/2026 en `/v1/finanzas/tasas/plazoFijo`: 44 filas, 12 repetidas. Nueve ya se reconocían; estas tres, no, y se mostraban como bancos distintos.
+- **Cómo queda:** cualquier banco de nuestra tabla se reconoce con y sin la palabra "Banco" adelante (`data/ar/proveedores.ts`). Queda la primera fila, que es la del BCRA.
+- **"Cómo cambiaron las tasas":** junta los dos nombres en una sola serie. Sin esto, desde la foto del lunes 28/12 los bancos repetidos iban a salir dos veces también ahí.
+- **Ícono de Mariva:** era el anterior y estaba cortado a la derecha. Ahora es el que usa hoy el sitio del banco: tres columnas blancas sobre azul.
+- **Tests:** `tests/validacion.test.ts` (los tres casos, y todos los bancos con y sin "Banco") y `tests/historial.test.ts`.
+- **Para mirar:** los dos orígenes no coinciden en Tierra del Fuego (21 % y 19 %). Mostramos el 21 %, que es el del BCRA.
 
 ---
 

@@ -10,6 +10,7 @@ test("Cartera: cargar una posición", async ({ page }) => {
   await expect(page.getByTestId("total-cartera")).toBeVisible();
 
   await page.getByTestId("abrir-cargar").click();
+  await page.getByTestId("cargar-mano").click();
   const form = page.getByTestId("form-movimiento");
   await expect(form).toBeVisible();
   await form.getByRole("button", { name: "CEDEAR", exact: true }).click();
@@ -50,6 +51,7 @@ test("Cartera: el ojo oculta los saldos y quedan ocultos al volver", async ({ pa
 
 test("Cartera: el gráfico pasa a barras con el rendimiento de cada mes y vuelve a la línea", async ({ page }) => {
   await page.goto("/cartera");
+  await page.getByRole("radiogroup", { name: "Qué ver" }).getByRole("radio", { name: "Cómo te fue" }).click();
   const tipo = page.getByRole("radiogroup", { name: "Tipo de gráfico" });
   await tipo.getByRole("radio", { name: "Barras" }).click();
   const barras = page.locator("svg[aria-label^='Rendimiento de cada mes']");
@@ -62,4 +64,24 @@ test("Cartera: el gráfico pasa a barras con el rendimiento de cada mes y vuelve
   await tipo.getByRole("radio", { name: "Línea" }).click();
   await expect(barras).toHaveCount(0);
   await expect(page.getByText("Valor en dólares MEP")).toBeVisible();
+});
+
+test("Cartera: lo que tenés, te costó y ganás cierran, y cada activo muestra sus compras", async ({ page }) => {
+  await page.goto("/cartera");
+  const numero = (texto: string) => Number(texto.replace(/[^\d,−-]/g, "").replace("−", "-").replace(",", "."));
+  const resumen = page.getByRole("region", { name: "Resumen de tu cartera" });
+  await expect(page.getByTestId("ganancia-cartera")).toContainText(/\d/);
+  const [costo, ganancia] = await Promise.all([
+    resumen.getByText("Te costó").locator("xpath=following-sibling::dd/span[1]").innerText().then(numero),
+    page.getByTestId("ganancia-cartera").locator("dd > span").first().innerText().then(numero),
+  ]);
+  const total = numero((await page.getByTestId("total-cartera").innerText()).replace(/\s/g, ""));
+  expect(Math.abs(total - costo - ganancia)).toBeLessThanOrEqual(2); // el redondeo de cada cifra
+
+  await page.getByTestId("posiciones").getByRole("button", { name: /Apple/ }).click();
+  const detalle = page.getByTestId("detalle-activo");
+  await expect(detalle.getByTestId("movimiento").first()).toContainText(/Pagaste \$/);
+  await expect(detalle.getByTestId("movimiento").first()).toContainText(/desde entonces/);
+  // La cartera de ejemplo no se borra.
+  await expect(detalle.getByRole("button", { name: /^Borrar/ })).toHaveCount(0);
 });

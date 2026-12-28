@@ -246,12 +246,22 @@ export async function levantarFalso({ puerto = PUERTO_FALSO } = {}) {
     return { estado: 200, cuerpo: s };
   }
 
-  /** Claude de prueba: contesta lo que el test haya puesto en la cola (texto o una herramienta), en el formato de streaming. */
+  /**
+   * Claude de prueba: contesta lo que el test haya puesto en la cola (texto, una herramienta o lo leído en una foto). El
+   * chat va en streaming; las fotos, de una. Cada pedido toma lo suyo: así un test de fotos y uno del chat no se cruzan.
+   */
   function claude(res, cuerpo) {
     estado.pedidosIA.push(cuerpo);
     // Una pregunta con esta palabra encuentra a Claude saturado, como en una hora pico.
     if (JSON.stringify(cuerpo.messages).includes("SATURADO")) return res.writeHead(429, { "content-type": "application/json", "retry-after": "0" }).end(JSON.stringify({ type: "error", error: { type: "rate_limit_error", message: "prueba" } }));
-    const r = estado.ia.shift() ?? { texto: "Respuesta de prueba." };
+    const esFoto = (cuerpo.messages ?? []).some((m) => Array.isArray(m.content) && m.content.some((b) => b.type === "image"));
+    const i = estado.ia.findIndex((x) => "foto" in x === esFoto);
+    const r = i >= 0 ? estado.ia.splice(i, 1)[0] : { texto: "Respuesta de prueba." };
+    if (!cuerpo.stream) {
+      const texto = esFoto && r.foto ? JSON.stringify(r.foto) : (r.texto ?? "");
+      const mensaje = { id: `msg_${randomUUID()}`, type: "message", role: "assistant", model: cuerpo.model, content: [{ type: "text", text: texto }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 20 } };
+      return res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(mensaje));
+    }
     const mandar = (type, datos) => res.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...datos })}\n\n`);
     res.writeHead(200, { "content-type": "text/event-stream" });
     mandar("message_start", { message: { id: `msg_${randomUUID()}`, type: "message", role: "assistant", model: cuerpo.model, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 10, output_tokens: 1 } } });

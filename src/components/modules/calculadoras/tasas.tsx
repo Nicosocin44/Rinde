@@ -34,7 +34,6 @@ export function ConversorTasas() {
 
   return (
     <MarcoCalculadora
-      tema="celeste"
       ancla="tasas"
       titulo={<TituloCalculadora corto="Conversor de tasas">TNA, TEA y TEM: la misma tasa, tres formas de contarla</TituloCalculadora>}
       frase={
@@ -45,9 +44,8 @@ export function ConversorTasas() {
       }
       respuesta={
         <Respuesta
-          tema="celeste"
           etiqueta={`Es una ${principal.toUpperCase()} de`}
-          cifra={<CifraPorcentaje fraccion={r[principal]} decimales={2} className="font-display text-[56px] leading-[0.92] font-extrabold tracking-[-0.035em] sm:text-[72px]" />}
+          cifra={<CifraPorcentaje fraccion={r[principal]} decimales={2} className="font-display text-[56px] leading-[0.92] font-bold tracking-[-0.035em] sm:text-[72px]" />}
           nota={principal === "tea" ? "Es lo que ganás en un año si volvés a poner los intereses." : "Es la que publican los bancos."}
           datos={[
             { k: `${otra.toUpperCase()}, ${EXPLICACION[otra].corta}`, v: porcentaje(r[otra], 2) },

@@ -82,7 +82,7 @@ export function PanelContacto({ abierto, onCambio }: { abierto: boolean; onCambi
               {OPCIONES.map((m) => (
                 <label key={m.id} className="relative">
                   <input type="radio" name="motivo" value={m.id} checked={motivo === m.id} onChange={() => setMotivo(m.id)} className="peer sr-only" />
-                  <span className="inline-flex h-10 cursor-pointer items-center rounded-full border border-border-strong px-4 text-[14px] text-text-2 transition-colors select-none peer-checked:border-inverse peer-checked:bg-inverse peer-checked:text-on-inverse peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent hover:text-text peer-checked:hover:text-on-inverse">
+                  <span className="inline-flex h-10 cursor-pointer items-center rounded-(--radius-control) border border-border-strong px-4 text-[14px] text-text-2 transition-colors select-none peer-checked:border-inverse peer-checked:bg-inverse peer-checked:text-on-inverse peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent hover:text-text peer-checked:hover:text-on-inverse">
                     {m.nombre}
                   </span>
                 </label>

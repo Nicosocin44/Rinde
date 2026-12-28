@@ -83,7 +83,7 @@ export function Acceso({ sesion, carga }: { sesion: Sesion; carga: Carga<unknown
     <section className={CAJA} aria-busy>
       <Skeleton className="h-7 w-64" />
       <Skeleton className="mt-3 h-5 w-full max-w-md" />
-      <Skeleton className="mt-6 h-12 w-48 rounded-full" />
+      <Skeleton className="mt-6 h-12 w-48 rounded-(--radius-control)" />
     </section>
   );
 }

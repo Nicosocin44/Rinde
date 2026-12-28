@@ -23,7 +23,6 @@ export function CalculadoraPlazoFijo({ tnaSugerida, bancoSugerido, inflacionMens
 
   return (
     <MarcoCalculadora
-      tema="celeste"
       ancla="plazo-fijo"
       titulo={<TituloCalculadora corto="Plazo fijo">¿Cuánto cobro y le gano a la inflación?</TituloCalculadora>}
       frase={
@@ -34,7 +33,6 @@ export function CalculadoraPlazoFijo({ tnaSugerida, bancoSugerido, inflacionMens
       }
       respuesta={
         <Respuesta
-          tema="celeste"
           etiqueta={`En ${dias} días cobrás`}
           cifra={r.cobra}
           datos={[
@@ -112,7 +110,7 @@ function Carrera({ titulo, filas }: { titulo: string; filas: { nombre: string; v
               <span className="tabular font-display text-[19px] font-bold tracking-[-0.02em]">{delta(f.valor, 2).replace("+", "")}</span>
             </p>
             <div aria-hidden className="mt-1.5 h-3 overflow-hidden rounded-full bg-surface-2">
-              <div className={cn("h-full origin-left rounded-full transition-transform duration-(--duration-long) ease-(--ease-standard)", f.destacada ? "bg-(--tema)" : "bg-text-3/50")} style={{ transform: `scaleX(${Math.max(0, f.valor) / maximo})` }} />
+              <div className={cn("h-full origin-left rounded-full transition-transform duration-(--duration-long) ease-(--ease-standard)", f.destacada ? "bg-(--serie)" : "bg-text-3/50")} style={{ transform: `scaleX(${Math.max(0, f.valor) / maximo})` }} />
             </div>
           </li>
         ))}

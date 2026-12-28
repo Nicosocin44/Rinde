@@ -170,7 +170,7 @@ export function CalendarioMes({ hoy, inicial }: { hoy: string; inicial: MesISO }
             type="button"
             onClick={() => setTipo(f.valor)}
             aria-pressed={tipo === f.valor}
-            className={cn("flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-semibold whitespace-nowrap transition-colors", tipo === f.valor ? "bg-inverse text-on-inverse" : "bg-surface-2 text-text hover:bg-border")}
+            className={cn("flex h-10 shrink-0 items-center gap-2 rounded-(--radius-control) px-4 text-[14px] font-semibold whitespace-nowrap transition-colors", tipo === f.valor ? "bg-inverse text-on-inverse" : "bg-surface-2 text-text hover:bg-border")}
           >
             {f.tipo && <Punto tipo={f.tipo} />}
             {f.etiqueta}
@@ -185,7 +185,7 @@ export function CalendarioMes({ hoy, inicial }: { hoy: string; inicial: MesISO }
   const error = !datos && fallo === mes && (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 py-10 text-center">
       <p className="text-chico text-text-2">No pudimos traer el calendario de {nombreMes(mes).toLowerCase()}. Probá de nuevo en un rato.</p>
-      <button type="button" onClick={() => void cargar(mes)} className="h-10 rounded-full bg-surface-2 px-4 text-[14px] font-semibold hover:bg-border">
+      <button type="button" onClick={() => void cargar(mes)} className="h-10 rounded-(--radius-control) bg-surface-2 px-4 text-[14px] font-semibold hover:bg-border">
         Reintentar
       </button>
     </div>
@@ -241,7 +241,7 @@ export function CalendarioMes({ hoy, inicial }: { hoy: string; inicial: MesISO }
                           type="button"
                           onClick={() => setTipo(f.valor)}
                           aria-pressed={tipo === f.valor}
-                          className={cn("flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold whitespace-nowrap transition-colors", tipo === f.valor ? "bg-inverse text-on-inverse" : "bg-surface-2 text-text hover:bg-border")}
+                          className={cn("flex h-9 items-center gap-1.5 rounded-(--radius-control) px-3 text-[13px] font-semibold whitespace-nowrap transition-colors", tipo === f.valor ? "bg-inverse text-on-inverse" : "bg-surface-2 text-text hover:bg-border")}
                         >
                           {f.tipo && <Punto tipo={f.tipo} />}
                           {f.etiqueta}
@@ -301,7 +301,7 @@ export function CalendarioMes({ hoy, inicial }: { hoy: string; inicial: MesISO }
                                     {/* Arriba, el número y los logos de las empresas en la misma fila; abajo, los eventos que entren. */}
                                     <span className="flex min-w-0 items-center justify-between gap-1">
                                       <span className="flex min-w-0 items-center gap-1">
-                                        <span className={cn("shrink-0 rounded-full px-1.5 text-[13px] leading-5 font-semibold tabular", d.fecha === hoy ? "bg-accent text-surface" : "text-text-2")}>{Number(d.fecha.slice(8, 10))}</span>
+                                        <span className={cn("shrink-0 rounded-(--radius-chip) px-1.5 text-[13px] leading-5 font-semibold tabular", d.fecha === hoy ? "bg-accent text-surface" : "text-text-2")}>{Number(d.fecha.slice(8, 10))}</span>
                                         {/* Muy poco alto: los eventos, como puntos de colores al lado del número. */}
                                         {espacio === "minimo" && d.eventos.map((e) => <Punto key={e.id} tipo={e.tipo} />)}
                                       </span>

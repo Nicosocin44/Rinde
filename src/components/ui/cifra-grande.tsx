@@ -2,8 +2,8 @@ import { cn } from "@/lib/cn";
 import { dinero, simboloMoneda } from "@/lib/format";
 import { NumberTicker } from "./number-ticker";
 
-/** Cuánto ocupa cada carácter de la cifra, en `em` (Bricolage 800 con el espaciado de abajo). */
-const ANCHO = { digito: 0.585, punto: 0.27, signo: 0.38, separacion: 0.12 } as const;
+/** Cuánto ocupa cada carácter de la cifra, en `em` (Archivo 700 con el espaciado de abajo, medido en el navegador). */
+const ANCHO = { digito: 0.57, punto: 0.28, signo: 0.36, separacion: 0.1 } as const;
 
 /**
  * La cifra protagonista. El signo va al 60 % y arriba, del mismo color. El tamaño sale del ancho que hay y de cuántos
@@ -16,7 +16,7 @@ export function CifraGrande({ valor, moneda, maximo = 56, mejorSiBaja = false, c
   const em = digitos * ANCHO.digito + (texto.length - digitos) * ANCHO.punto + signo.length * ANCHO.signo + ANCHO.separacion;
   return (
     <span className={cn("@container block", className)}>
-      <span className="tabular flex items-start font-display leading-[0.92] font-extrabold tracking-[-0.03em]" style={{ fontSize: `min(${maximo}px, ${(100 / em).toFixed(2)}cqi)` }}>
+      <span className="tabular flex items-start font-display leading-[0.92] font-bold tracking-[-0.03em]" style={{ fontSize: `min(${maximo}px, ${(100 / em).toFixed(2)}cqi)` }}>
         <span className="mt-[0.08em] mr-[0.12em] text-[0.56em] leading-none">{signo}</span>
         <NumberTicker texto={texto} valor={mejorSiBaja ? -valor : valor} />
       </span>

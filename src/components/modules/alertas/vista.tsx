@@ -140,7 +140,7 @@ export function AlertasVista() {
           <p className="text-label">Alertas activas</p>
           <p className="tabular text-hero">
             {activas}
-            <span className="text-[0.4em] font-medium text-text-3"> de {plan.limite}</span>
+            <span className="text-[0.4em] font-medium tracking-normal text-text-3"> de {plan.limite}</span>
           </p>
         </div>
         <Button variante="primario" tamano="lg" onClick={() => (lleno ? toast(mensajeLimite(plan)) : setCrear(true))} disabled={errorLista} data-testid="nueva-alerta">

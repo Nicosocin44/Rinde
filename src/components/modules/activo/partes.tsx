@@ -169,7 +169,7 @@ function ListaNoticias({ noticias }: { noticias: Noticia[] }) {
             <span className="tabular">
               {fechaCorta(n.fecha)}, {hora(n.fecha)}
             </span>
-            {n.idioma === "en" && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-text-2">En inglés</span>}
+            {n.idioma === "en" && <span className="rounded-(--radius-chip) bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-text-2">En inglés</span>}
             {n.tambienEn.length > 0 && <span>· también en {n.tambienEn.length === 1 ? "otro medio" : `${n.tambienEn.length} medios`}</span>}
           </p>
           <a

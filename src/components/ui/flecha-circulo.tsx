@@ -9,7 +9,7 @@ export function FlechaCirculo({ className }: { className?: string }) {
     <span
       aria-hidden
       className={cn(
-        "inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-inverse text-on-inverse transition-transform duration-(--duration-base) ease-(--ease-rebote) group-hover:rotate-45",
+        "inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-inverse text-on-inverse transition-transform duration-(--duration-base) ease-(--ease-standard) group-hover:rotate-45",
         className,
       )}
     >

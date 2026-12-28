@@ -50,7 +50,7 @@ export function Cifra({
           {animado ? <NumberTicker texto={`,${p.decimal}`} valor={valor ?? 0} /> : `,${p.decimal}`}
         </span>
       )}
-      {sufijo && <span className="ml-[0.2em] text-[0.5em] font-medium text-text-2">{sufijo}</span>}
+      {sufijo && <span className="ml-[0.2em] text-[0.5em] font-medium tracking-normal text-text-2">{sufijo}</span>}
     </span>
   );
 }

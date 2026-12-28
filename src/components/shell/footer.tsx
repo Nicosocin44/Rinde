@@ -36,7 +36,7 @@ const REDES = [
 /** Footer con el disclaimer siempre visible y las fuentes de los datos. */
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-border bg-bg-raised pb-[calc(84px+env(safe-area-inset-bottom))] lg:mt-32 lg:pb-0">
+    <footer className="pizarra mt-16 bg-bg pb-[calc(68px+env(safe-area-inset-bottom))] lg:mt-24 lg:pb-0">
       <div className="contenedor grid gap-10 py-12 lg:grid-cols-12 lg:py-16">
         <div className="flex flex-col gap-4 lg:col-span-5">
           <Wordmark />

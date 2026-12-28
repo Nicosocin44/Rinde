@@ -156,7 +156,7 @@ export function FichaCriptoVista({ f, asOf, estado }: { f: FichaCripto; asOf: st
               </thead>
               <tbody>
                 {baratos.map((e, i) => (
-                  <tr key={e.id} className={i === 0 ? "border-t border-border bg-accent-soft" : "border-t border-border"}>
+                  <tr key={e.id} className={i === 0 ? "border-t border-border bg-mejor" : "border-t border-border"}>
                     <td className="py-3 pr-3">
                       <span className="flex items-center gap-2.5">
                         <ProviderMark proveedorId={e.id} sigla={e.nombre.slice(0, 2)} tamano={24} />

@@ -219,6 +219,8 @@ export type Pulso = {
   /** `ultimoDato`: la hora del precio, solo cuando no es de ahora (ver `CotizacionDolar.respaldo`). */
   mep: { valor: number; variacion: number | null; ultimoDato?: string } | null;
   oficial: { valor: number; variacion: number | null } | null;
+  ccl?: { valor: number; variacion: number | null } | null;
+  blue?: { valor: number; variacion: number | null } | null;
   riesgoPais: { valor: number; variacion: number | null } | null;
   mejorTasa: { tna: number; tea: number; nombre: string; tipo: TipoOpcionPesos } | null;
   mercadoAbierto: boolean;

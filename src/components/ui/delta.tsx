@@ -33,7 +33,7 @@ export function Delta({
         direccion > 0 && "text-gain",
         direccion < 0 && "text-loss",
         direccion === 0 && "text-text-2",
-        en === "tabla" && "rounded-(--radius-chip) px-1.5 py-0.5",
+        en === "tabla" && "rounded-(--radius-chip) px-2 py-0.5 font-medium",
         en === "tabla" && direccion > 0 && "bg-gain/10",
         en === "tabla" && direccion < 0 && "bg-loss/10",
         className,

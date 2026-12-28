@@ -6,12 +6,14 @@ import { Delta } from "@/components/ui/delta";
 import { textoUltimoDato } from "@/components/ui/estado-dato";
 import { PuntoVivo } from "@/components/ui/frescura";
 import type { Pulso } from "@/lib/data/types";
+import { cn } from "@/lib/cn";
 import { porcentaje } from "@/lib/format";
 import { segundosHastaRefrescar } from "./refresco-en-vivo";
 
 /**
- * Barra de pulso (desktop): MEP, oficial, riesgo país y la mejor tasa, con number ticker.
- * No es un marquee: son cuatro valores quietos que se actualizan cada 30 segundos (cada 5 minutos con el mercado cerrado).
+ * Barra de pulso (desktop): la primera línea de la pizarra, pegada al menú. Los dólares, el riesgo país y la mejor tasa,
+ * con number ticker. No es un marquee: son valores quietos que se actualizan cada 30 segundos (cada 5 minutos con el
+ * mercado cerrado).
  */
 export function PulseBar({ inicial }: { inicial: Pulso }) {
   const [pulso, setPulso] = useState(inicial);
@@ -35,9 +37,10 @@ export function PulseBar({ inicial }: { inicial: Pulso }) {
   }, []);
 
   return (
-    <div className="hidden border-b border-border lg:block">
-      <div className="contenedor flex h-9 items-center justify-between gap-8 text-[13px]">
-        <dl className="flex items-center gap-8">
+    <div className="pizarra hidden bg-bg-raised lg:block">
+      <div className="contenedor flex h-9 items-center justify-between gap-6 text-[13px] whitespace-nowrap">
+        {/* Un solo renglón siempre: abajo de 1280 px se guardan el CCL y el riesgo país. */}
+        <dl className="flex items-center gap-6 min-[1400px]:gap-8">
           <Item etiqueta="MEP">
             {pulso.mep ? (
               <>
@@ -51,7 +54,19 @@ export function PulseBar({ inicial }: { inicial: Pulso }) {
           <Item etiqueta="Oficial">
             {pulso.oficial ? <Cifra valor={pulso.oficial.valor} animado compuesta={false} className="font-medium text-text" claseDecimales="text-text" /> : <span className="text-text-3">—</span>}
           </Item>
-          <Item etiqueta="Riesgo país">
+          {pulso.ccl && (
+            <Item etiqueta="CCL" className="hidden xl:flex">
+              <Cifra valor={pulso.ccl.valor} animado compuesta={false} className="font-medium text-text" claseDecimales="text-text" />
+              <Delta valor={pulso.ccl.variacion} />
+            </Item>
+          )}
+          {pulso.blue && (
+            <Item etiqueta="Blue">
+              <Cifra valor={pulso.blue.valor} animado compuesta={false} className="font-medium text-text" claseDecimales="text-text" />
+              <Delta valor={pulso.blue.variacion} />
+            </Item>
+          )}
+          <Item etiqueta="Riesgo país" className="hidden xl:flex">
             {pulso.riesgoPais ? (
               <>
                 <span className="tabular font-medium text-text">{pulso.riesgoPais.valor}</span>
@@ -80,9 +95,9 @@ export function PulseBar({ inicial }: { inicial: Pulso }) {
   );
 }
 
-function Item({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
+function Item({ etiqueta, className, children }: { etiqueta: string; className?: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className={cn("flex items-center gap-2", className)}>
       <dt className="text-text-3">{etiqueta}</dt>
       <dd className="flex items-center gap-2">{children}</dd>
     </div>

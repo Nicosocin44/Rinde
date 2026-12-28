@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist_Mono, Instrument_Sans } from "next/font/google";
+import { Archivo, Geist_Mono } from "next/font/google";
 import { MotionProvider } from "@/components/motion-provider";
 import { RegistroSW } from "@/components/shell/registro-sw";
 import { Visitas } from "@/components/shell/visitas";
@@ -7,10 +7,9 @@ import { site } from "@/config/site";
 import { SCRIPT_PREFERENCIAS } from "@/lib/preferencias";
 import "./globals.css";
 
-// Bricolage Grotesque: titulares y cifras (pesada, con carácter, cifras tabulares).
-// Instrument Sans: texto e interfaz. "optional" en el texto evita un segundo pintado que retrase el LCP.
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
-const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "optional" });
+// Archivo (Omnibus-Type, Buenos Aires): una sola familia variable para títulos, texto y cifras. El eje de ancho separa
+// los títulos (un poco más anchos) del texto, y sus cifras tabulares alinean las tablas.
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap", preload: false });
 
 export const metadata: Metadata = {
@@ -33,8 +32,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b0c0e" },
-    { media: "(prefers-color-scheme: light)", color: "#f7f7f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c2d22" },
+    { media: "(prefers-color-scheme: light)", color: "#0c2d22" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -43,7 +42,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-AR" data-theme="dark" data-modo="simple" className={`${bricolage.variable} ${instrument.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="es-AR" data-theme="dark" data-modo="simple" className={`${archivo.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
         {/* Aplica tema y modo antes del primer pintado: sin parpadeo. */}
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_PREFERENCIAS }} />

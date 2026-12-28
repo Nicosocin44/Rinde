@@ -62,7 +62,7 @@ export function PanelCuenta({ abierto, onCambio }: { abierto: boolean; onCambio:
       {sesion.estado === "cargando" && (
         <div className="flex flex-col gap-5" aria-busy="true">
           <div className="h-12 animate-pulse rounded-(--radius-control) bg-surface-2" />
-          <div className="h-12 animate-pulse rounded-full bg-surface-2" />
+          <div className="h-12 animate-pulse rounded-(--radius-control) bg-surface-2" />
         </div>
       )}
 

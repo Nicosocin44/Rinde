@@ -72,7 +72,7 @@ export default async function Calculadoras() {
           pregunta="¿Cuánto junto si ahorro todos los meses?"
           ejemplo={compuesto ? `Con ${pesos(COMPUESTO_ARS.capital)} y ${pesos(COMPUESTO_ARS.aporte)} por mes, al ${porcentaje(tea!, 1)}, en ${COMPUESTO_ARS.anios} años tenés` : `${pesos(COMPUESTO_ARS.aporte)} por mes durante ${COMPUESTO_ARS.anios} años`}
           cifra={compuesto?.final ?? null}
-          tema="lila"
+          pizarra
           grande
           className="lg:col-span-7 lg:row-span-2"
         >
@@ -107,7 +107,6 @@ export default async function Calculadoras() {
           pregunta="Si hace un año ponía mi plata en algo, ¿cuánto tendría hoy?"
           ejemplo={hubiera[0] ? `${pesos(QUE_HUBIERA.monto)} de hace un año, en ${enFrase(hubiera[0])}, hoy son` : `${pesos(QUE_HUBIERA.monto)} en dólares, plazo fijo, una acción o bitcoin`}
           cifra={hubiera[0]?.valor ?? null}
-          tema="sol"
           grande
           className="lg:order-2 lg:col-span-7 lg:row-span-2"
         >
@@ -140,7 +139,6 @@ export default async function Calculadoras() {
           pregunta="¿Cuánto valen hoy mis pesos de antes?"
           ejemplo={desde && inflacion ? `${pesos(INFLACION.monto)} de ${mesLargo(`${desde.anio}-${String(desde.mes).padStart(2, "0")}-01`)} hoy son` : `${pesos(INFLACION.monto)} de hace ${INFLACION.aniosAtras} años`}
           cifra={inflacion?.hoy ?? null}
-          tema="coral"
           className="lg:col-span-4"
         />
         <Pieza
@@ -150,7 +148,6 @@ export default async function Calculadoras() {
           ejemplo={oficial ? `${pesos(1_000_000)} al dólar oficial son` : `${pesos(1_000_000)} en cada tipo de cambio`}
           cifra={oficial ? 1_000_000 / oficial : null}
           moneda="USD"
-          tema="verde"
           indice={1}
           className="lg:col-span-4"
         />
@@ -159,8 +156,7 @@ export default async function Calculadoras() {
           titulo="Conversor de tasas"
           pregunta="¿Cuánto es esta TNA en TEA y TEM?"
           ejemplo={`${porcentaje(TASA.valor / 100, 0)} de TNA, cada ${TASA.dias} días, es una TEA de`}
-          cifra={<CifraPorcentaje fraccion={cuentaTasas(TASA.valor, TASA.tipo, TASA.dias).tea} decimales={2} className="font-display text-[40px] leading-[0.92] font-extrabold tracking-[-0.03em]" />}
-          tema="celeste"
+          cifra={<CifraPorcentaje fraccion={cuentaTasas(TASA.valor, TASA.tipo, TASA.dias).tea} decimales={2} className="font-display text-[40px] leading-[0.92] font-bold tracking-[-0.03em]" />}
           indice={2}
           className="lg:col-span-4"
         />

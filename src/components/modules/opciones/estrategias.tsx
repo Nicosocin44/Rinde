@@ -207,7 +207,7 @@ export function VistaEstrategias({ cadena }: { cadena: CadenaOpciones }) {
                     onClick={() => elegirEstrategia(e.id)}
                     aria-pressed={estrategia === e.id}
                     className={cn(
-                      "rounded-full border px-3.5 py-2 text-chico font-medium transition-colors",
+                      "rounded-(--radius-control) border px-3.5 py-2 text-chico font-medium transition-colors",
                       estrategia === e.id ? "border-inverse bg-inverse text-on-inverse" : "border-border-strong text-text-2 hover:text-text",
                     )}
                   >

@@ -20,7 +20,7 @@ export function BotonCuenta() {
         type="button"
         onClick={abrirCuenta}
         aria-haspopup="dialog"
-        className="inline-flex h-10 items-center rounded-full px-3.5 text-[15px] font-medium text-text-2 transition-colors hover:bg-surface-2 hover:text-text con-sesion:hidden"
+        className="inline-flex h-9 items-center rounded-(--radius-control) px-3 text-[15px] font-medium text-text-2 transition-colors hover:bg-surface-2 hover:text-text con-sesion:hidden"
         data-testid="menu-entrar"
       >
         Ingresar

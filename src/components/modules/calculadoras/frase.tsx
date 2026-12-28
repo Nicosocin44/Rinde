@@ -23,7 +23,7 @@ export function Frase({ etiqueta, children }: { etiqueta: string; children: Reac
 }
 
 /**
- * El hueco: teñido con el color de la calculadora y, al tocarlo, del color pleno. `cola` es el signo que sigue (coma o
+ * El hueco: en azul, como todo lo que se elige, y con borde mientras se escribe. `cola` es el signo que sigue (coma o
  * punto): va pegado, para que nunca empiece un renglón.
  */
 function Hueco({ cola, children, lista = false }: { cola?: string; children: ReactNode; lista?: boolean }) {

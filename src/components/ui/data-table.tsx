@@ -22,8 +22,8 @@ export type Columna<T> = {
 };
 
 /**
- * DataTable: encabezado pegajoso, labels en mayúsculas text-3, filas de 52 px, sin cebra, hover surface-2,
- * números a la derecha y tabulares, columnas ordenables (flecha que rota), la fila "mejor" con accent-soft.
+ * DataTable: encabezado pegajoso, labels en minúscula text-3 sobre una banda clara, filas de 50 px, sin cebra, hover surface-2,
+ * números a la derecha y tabulares, columnas ordenables (flecha que rota), la fila "mejor" en sol (bg-mejor).
  * En mobile se convierte en lista (`filaMovil`). Las filas se mueven a su nueva posición al reordenar (FLIP).
  */
 export function DataTable<T>({
@@ -101,10 +101,10 @@ export function DataTable<T>({
   return (
     <div className={className}>
       {/* Desktop / tablet: tabla */}
-      <table className={cn("w-full border-collapse text-[15px]", filaMovil && "hidden md:table")} aria-label={etiqueta}>
+      <table className={cn("w-full border-collapse border-t border-border text-[15px]", filaMovil && "hidden md:table")} aria-label={etiqueta}>
         {/* El encabezado no queda fijo al bajar: con las barras de arriba escondidas flotaba solo y se encimaba con las
             filas (pedido de Benja, 25/11/2026). */}
-        <thead className="bg-bg">
+        <thead className="bg-bg-raised">
           <tr className="shadow-[inset_0_-1px_0_var(--c-border)]">
             {columnas.map((c) => {
               const activa = orden?.columna === c.id;
@@ -113,7 +113,7 @@ export function DataTable<T>({
                   key={c.id}
                   scope="col"
                   aria-sort={activa ? (orden!.direccion === "asc" ? "ascending" : "descending") : undefined}
-                  className={cn("h-10 px-3 text-label font-medium first:pl-0 last:pr-0", c.alineacion === "derecha" ? "text-right" : "text-left", claseSolo(c))}
+                  className={cn("h-10 px-3 text-label font-medium first:pl-3 last:pr-3", c.alineacion === "derecha" ? "text-right" : "text-left", claseSolo(c))}
                   style={c.ancho ? { width: c.ancho } : undefined}
                 >
                   {c.valorOrden ? (
@@ -165,8 +165,8 @@ export function DataTable<T>({
                   onPointerEnter={onResaltar ? () => onResaltar(k) : undefined}
                   onPointerLeave={onResaltar ? () => onResaltar(null) : undefined}
                   className={cn(
-                    "h-[52px] shadow-[inset_0_-1px_0_var(--c-border)] transition-colors duration-(--duration-micro)",
-                    mejor ? "bg-accent-soft" : "hover:bg-surface-2/60",
+                    "h-[50px] shadow-[inset_0_-1px_0_var(--c-border)] transition-colors duration-(--duration-micro)",
+                    mejor ? "bg-mejor" : "hover:bg-surface-2/60",
                     resaltada === k && !mejor && "bg-surface-2/60",
                     (onClickFila || enlace) && "cursor-pointer",
                   )}
@@ -198,7 +198,7 @@ export function DataTable<T>({
                 key={clave(f)}
                 layout="position"
                 transition={{ type: "spring", stiffness: 420, damping: 36, mass: 1 }}
-                className={cn("border-b border-border", esMejor?.(f, i) && "bg-accent-soft")}
+                className={cn("border-b border-border", esMejor?.(f, i) && "bg-mejor")}
               >
                 {enlace ? (
                   <Link href={enlace(f)} className="presionable block w-full px-3 py-3 text-left">
@@ -222,5 +222,5 @@ export function DataTable<T>({
 
 /** Etiqueta "Mejor" para la fila destacada. */
 export function EtiquetaMejor() {
-  return <span className="shrink-0 rounded-(--radius-chip) bg-accent px-1.5 py-px text-[11px] font-semibold text-on-inverse dark:text-bg">Mejor</span>;
+  return <span className="shrink-0 rounded-(--radius-chip) bg-sol px-1.5 py-px text-[11px] font-semibold text-tinta">Mejor</span>;
 }

@@ -18,7 +18,7 @@ export default function PesosLayout({ children }: { children: React.ReactNode })
           { href: "/pesos/simulador", label: "Simulador" },
         ]}
       />
-      <div className="pt-8 lg:pt-12">{children}</div>
+      <div className="pt-6 lg:pt-8">{children}</div>
     </>
   );
 }

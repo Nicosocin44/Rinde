@@ -42,7 +42,7 @@ export function CrearMeta({
           {PRO_ACTIVO ? (
             <ContaleARindecito datos={datos} onCuenta={setConCuenta} onGuardar={onGuardar} onAMano={onAMano} />
           ) : (
-            <section aria-labelledby="crear-titulo" className="sobre-color rounded-(--radius-panel) bg-lila p-5 sm:p-7">
+            <section aria-labelledby="crear-titulo" className="pizarra rounded-(--radius-panel) bg-bg p-5 sm:p-7">
               <h2 id="crear-titulo" className="text-h3">
                 ¿Qué querés lograr?
               </h2>

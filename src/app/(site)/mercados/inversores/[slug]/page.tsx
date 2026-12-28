@@ -153,7 +153,7 @@ function ListaPosiciones({ posiciones, href }: { posiciones: Posicion[]; href: (
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-2">
                 {p.ticker && <span className="font-mono text-[13px] font-semibold">{p.ticker}</span>}
-                {p.argentino && <span className="rounded-full bg-accent/10 px-1.5 py-px text-[11px] font-medium text-accent">Argentina</span>}
+                {p.argentino && <span className="rounded-(--radius-chip) bg-accent/10 px-1.5 py-px text-[11px] font-medium text-accent">Argentina</span>}
                 {!destino && <span className="text-[11px] text-text-3">No cotiza en Argentina</span>}
               </span>
               <span className="block truncate text-chico text-text-2">{p.nombre}</span>

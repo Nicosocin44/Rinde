@@ -273,8 +273,8 @@ function DondeComprarCripto({ c, visible }: { c: Cripto; visible: boolean }) {
       </div>
       <ul className="border-t border-border">
         {c.exchanges.slice(0, 12).map((e, i) => (
-          <li key={e.id} className={cn("grid grid-cols-[20px_28px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-3 py-3 md:grid-cols-[20px_28px_minmax(0,1fr)_140px_140px_80px]", i === 0 && "bg-accent-soft")}>
-            <span className={cn("tabular text-chico", i === 0 ? "font-semibold text-accent" : "text-text-3")}>{i + 1}</span>
+          <li key={e.id} className={cn("grid grid-cols-[20px_28px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-3 py-3 md:grid-cols-[20px_28px_minmax(0,1fr)_140px_140px_80px]", i === 0 && "bg-mejor")}>
+            <span className={cn("tabular text-chico", i === 0 ? "font-semibold text-text" : "text-text-3")}>{i + 1}</span>
             <ProviderMark proveedorId={e.id} />
             <span className="truncate text-[15px] font-medium">{e.nombre}</span>
             <span className="tabular text-right text-[15px] font-medium"><Destello valor={e.compras}>{pesos(e.compras, 2)}</Destello></span>

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: lunes 28/12/2026, menos espacio entre las secciones del Inicio (rama `inicio-espacios`).
+> Escrito para los fundadores. Última actualización: lunes 28/12/2026, con Rinde Pro, el modo Pro aparece solo al ingresar (rama `pro-al-ingresar`).
 
 ## Cómo verlo
 
@@ -11,6 +11,23 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Con Rinde Pro, el modo Pro aparece solo al ingresar (rama `pro-al-ingresar`, 28/12/2026)
+
+> Benja, con una captura del cartel "Tenés Rinde Pro": "Quiero poder poner la cuenta y que esté de una el modo Pro. No tener que pasar a modo Pro".
+
+- **Qué pasaba:** al salir de la cuenta, el sitio guardaba "Simple" como si la persona lo hubiera elegido, y al volver a ingresar nada lo pasaba a Pro.
+- **Ahora, quien tiene Rinde Pro ve el modo Pro sin tocar nada:** al ingresar, al volver a entrar al sitio, al volver de pagar en Mercado Pago y al canjear un código.
+- **Si lo pagó desde otro dispositivo,** donde ya estaba en su cuenta también pasa solo a Pro. Se le pregunta a la base una vez por día.
+- **Puede elegir Simple.** Se respeta mientras siga en su cuenta; la próxima vez que ingresa, vuelve a Pro.
+- **El cartel "Tenés Rinde Pro"** ya no pide "Pasar a modo Pro" a quien ya está en Pro: el botón dice "Listo". Y si alguien con Pro toca "Pro" antes de que el sitio lo sepa, el cartel se cierra solo y queda en Pro.
+- **Sin Rinde Pro no cambia nada:** queda en Simple y tocar "Pro" muestra cómo pagarlo.
+- **Tests:** `tests/recorridos/pro.spec.ts` (ingresar, salir, elegir Simple, otro dispositivo, sin Pro y volver de pagar) y `tests/pro.test.ts`.
+
+### Decisiones para revisar
+- **A quien tiene Pro y había elegido Simple antes de este cambio, la primera vez lo va a ver en Pro.** Lo guardado antes no distingue si lo eligió o si quedó así al salir de la cuenta. Si vuelve a elegir Simple, se respeta.
 
 ---
 

@@ -5,6 +5,7 @@ import { PRO_ACTIVO } from "@/config/pro";
 import { site } from "@/config/site";
 import { cuentasDisponibles, marcarSesion } from "./config";
 import { supabase } from "./cliente";
+import { olvidarModo } from "@/lib/preferencias";
 import { olvidarPro } from "@/lib/pro/cliente";
 
 /**
@@ -57,7 +58,13 @@ export async function verificarCodigo(email: string, codigo: string): Promise<st
   const sb = supabase();
   if (!sb) return "Las cuentas no están disponibles en este momento.";
   const { error } = await sb.auth.verifyOtp({ email, token: codigo, type: "email" });
-  return error ? mensajeError(error) : null;
+  if (error) return mensajeError(error);
+  // Con Rinde Pro, ingresar ya lo deja en modo Pro. No se espera la respuesta: si la base tarda, igual ingresó.
+  if (PRO_ACTIVO) {
+    olvidarModo();
+    void import("@/lib/pro/renovar").then((m) => m.renovarCopiaPro()).catch(() => {});
+  }
+  return null;
 }
 
 export async function cerrarSesion(): Promise<void> {

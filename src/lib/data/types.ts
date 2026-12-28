@@ -76,6 +76,8 @@ export type ActivoDolar = "USD" | "USDT" | "USDC";
 export type ProveedorDolar = {
   id: string;
   nombre: string;
+  /** A qué app hay que ir, cuando el nombre no lo dice ("Se compra en la app de Cocos"). */
+  aclaracion?: string;
   tipo: "banco" | "casa_de_cambio" | "billetera" | "exchange" | "p2p";
   /** Precio final al que comprás, con comisiones. */
   compras: number;

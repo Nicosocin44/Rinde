@@ -39,7 +39,7 @@ PROVEEDORES = {
     "eldoradop2p": "eldorado.io", "binancep2p": "binance.com", "okexp2p": "okx.com", "bybitp2p": "bybit.com", "kucoinp2p": "kucoin.com",
     "bitgetp2p": "bitget.com", "bingxp2p": "bingx.com", "huobip2p": "htx.com", "mexcp2p": "mexc.com", "weexp2p": "weex.com",
     "lemoncashp2p": "lemon.me", "paydecep2p": "paydece.io",
-    "cocos": "cocos.capital", "balanz": "balanz.com", "iol": "invertironline.com", "ppi": "portfoliopersonal.com",
+    "cocos": "cocos.capital", "cocosbank": "cocos.capital", "balanz": "balanz.com", "iol": "invertironline.com", "ppi": "portfoliopersonal.com",
     "allaria": "allaria.com.ar", "adcap": "adcap.com.ar", "byma": "byma.com.ar",
     "vincicompass": "vincicompass.com", "torontotrust": "torontotrust.com.ar", "deltaam": "deltaam.com.ar", "megaqm": "megaqm.com.ar",
     "consultatio": "consultatio.com.ar",

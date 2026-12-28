@@ -29,6 +29,21 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 ---
 
+## Cocos Bank, con su nombre en el dólar (rama `cocos-bank`, 28/12/2026)
+
+> Nico: "¿Tiene Cocos Bank? Porque estuve viendo en otras webs que figura".
+
+- **Ya estaba, pero como "Cocos".** Es el dólar oficial del ex Banco Voii, que Cocos compró en 2026. Ahora se llama **Cocos Bank** en Dónde comprar, con "Se compra en la app de Cocos" al lado. No cambian el precio ni el puesto.
+- **En el detalle** ahora figura como banco regulado por el BCRA y 24/7 (lo dicen la ayuda de Cocos y ComparaDolar). Antes decía "Exchange", CNV y "No", los datos del broker.
+- **ComparaDolar también trae "Cocos" a secas:** es el MEP de su broker, no el oficial. Sigue afuera, porque del MEP mostramos un solo precio.
+
+### Decisiones para revisar
+
+- **En plazo fijo quedan las dos filas, "Cocos" y "Banco Voii".** Son del mismo dueño, pero la fuente publica tasas distintas (24 % y 23 % hoy).
+- **Reba y Plus Cambio:** ComparaDolar dice que operan 24/7 y nosotros mostramos que no. Falta confirmarlo en sus webs; hoy no aparecen al filtrar por "Solo 24/7".
+
+---
+
 ## Con Rinde Pro, el modo Pro aparece solo al ingresar (rama `pro-al-ingresar`, 28/12/2026)
 
 > Benja, con una captura del cartel "Tenés Rinde Pro": "Quiero poder poner la cuenta y que esté de una el modo Pro. No tener que pasar a modo Pro".
@@ -1742,7 +1757,7 @@ Revisamos el sitio como lo recorre Google: las 197 páginas del mapa abren bien 
 
 **Para revisar**
 - ComparaDolar no publica términos de uso para su API; la usamos con caché de 15 a 60 s (un pedido por minuto como mucho). Si un día piden que no, se saca y el ranking vuelve a 11.
-- "Cocos Bank" de ComparaDolar (es el ex Banco Voii) lo mostramos como **Cocos**, que es la app donde se compra.
+- "Cocos Bank" de ComparaDolar (es el ex Banco Voii) lo mostramos como **Cocos**, que es la app donde se compra. (Desde el 28/12/2026, como **Cocos Bank**.)
 
 ## Bytelime fuera del ranking del dólar (rama `sin-bytelime`, 24/11/2026)
 

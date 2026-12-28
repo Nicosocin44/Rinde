@@ -331,7 +331,7 @@ Consecuencias concretas:
 - **Distribución de cartera:** una barra horizontal por tipo de activo (o por moneda), de 8 px y todas en `inverse`: el largo es el dato, y no hay que buscar colores en una leyenda. El importe y el porcentaje van en el renglón. Con una sola categoría no se muestra. (Hasta el 28/12/2026 era un donut de seis colores.)
 - **Interés compuesto:** área apilada (aportes en gris, intereses en celeste) con la cifra final grande arriba.
 - **Camino de una meta:** una barra por mes (o cada varios, si son muchos), partida en lo puesto (gris) y lo que rindió (`accent`), y la meta como línea con su nombre encima. Dos carteles en píldora: "Tu fecha" (borde, línea punteada) y "Llegás" (`inverse`, línea llena); si caen el mismo mes, es uno solo. Siempre hay barra para el mes que muestra el encabezado. La plata que no rinde se dibuja rayada, además de decirlo.
-- **Rendimiento por mes (cartera):** barras verticales desde el cero, en el mismo lugar que el gráfico de valor (selector Línea / Barras en la fila de botones, sin sumar otro bloque). Para arriba en `gain` si el mes ganó, para abajo en `loss` si perdió, con la punta redondeada; el mes en curso, más tenue. El cero es la línea más marcada. Al tocar o pasar el mouse, el mes y su porcentaje van al encabezado y arriba de la barra; sin tocar nada, el encabezado dice cuántos meses dieron positivo. Crecen desde el cero al aparecer y quedan quietas.
+- **Rendimiento por mes (cartera):** barras verticales desde el cero, en "Cómo te fue" (el gráfico de valor va arriba, en el panel del total, con la línea en `accent`: también sube cuando se suma plata, así que ni verde ni rojo). Para arriba en `gain` si el mes ganó, para abajo en `loss` si perdió, con la punta redondeada; el mes en curso, más tenue. El cero es la línea más marcada. Al tocar o pasar el mouse, el mes y su porcentaje van al encabezado y arriba de la barra; sin tocar nada, el encabezado dice cuántos meses dieron positivo. Crecen desde el cero al aparecer y quedan quietas.
 - **Escalas defendidas:** si un dato es atípico, se excluye y se avisa; nunca se deja que rompa la escala.
 - Lightweight Charts se usa con los colores, fuentes y crosshair de este sistema, no con su tema por defecto.
 
@@ -412,6 +412,7 @@ Consecuencias concretas:
   ┌──────────────────────────────────────┐
   │ Tenés 👁              [Pesos|Dólares] │
   │ $ 12.450.988                         │
+  │ ╱‾╲__╱‾‾╲╱‾‾‾        [1M | 3M | Máx] │
   │ ──────────────────────────────────── │
   │ Te costó          Ganás              │
   │ $ 11.661.275      +$ 789.712  +6,8 % │
@@ -422,7 +423,7 @@ Consecuencias concretas:
 
   Lo que tenés   lista: logo, nombre, cantidad · valor y % (en la compu, tabla: te costó, vale hoy, ganás)
   Movimientos    por mes: "Compra · Apple", día y precio · lo que pagaste y el % desde entonces
-  Cómo te fue    "¿Le ganaste a la inflación?", barras y el gráfico
+  Cómo te fue    "¿Le ganaste a la inflación?", las comparaciones y el rendimiento de cada mes
 ```
 Sin color de sección: tinta y `surface`, con verde y rojo solo para lo que se gana o se pierde (pedido de Benja, 28/12/2026).
 Los renglones no son tarjetas. **Cargar** abre un solo panel con tres caminos (foto, archivo, a mano) y la revisión antes de guardar.

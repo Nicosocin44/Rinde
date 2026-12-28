@@ -49,7 +49,7 @@ export const tono = (x: number) => (Math.abs(x) < 0.005 ? "text-text-2" : x > 0 
 // ───────────────────────── El resumen ─────────────────────────
 
 /** Lo primero que se ve: cuánto vale todo, cuánto te costó, cuánto ganás y cuánto cambió hoy. */
-export function Resumen({ a, resultado, unidad, onUnidad }: { a: AnalisisCartera; resultado: ResultadoCartera; unidad: Unidad; onUnidad: (u: Unidad) => void }) {
+export function Resumen({ a, resultado, unidad, onUnidad, grafico }: { a: AnalisisCartera; resultado: ResultadoCartera; unidad: Unidad; onUnidad: (u: Unidad) => void; grafico?: ReactNode }) {
   const { oculto, m } = useSaldos();
   const { total, sinCosto } = resultado;
   const ganancia = total.ganancia.toNumber();
@@ -74,8 +74,10 @@ export function Resumen({ a, resultado, unidad, onUnidad }: { a: AnalisisCartera
           ]}
         />
       </div>
+      {/* En la compu, las cuentas a la izquierda y el gráfico a la derecha; en el celular, el gráfico entre el total y las cuentas. */}
+      <div className={cn("flex flex-col gap-5", grafico ? "lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-6" : "lg:gap-7")}>
       {/* Alto fijo: al ocultar los saldos nada se corre. La máscara son puntos dibujados (con la letra salen manchas). */}
-      <div className="flex h-13 items-center sm:h-20 lg:h-24" data-testid="total-cartera">
+      <div className={cn("flex h-13 items-center sm:h-20", !grafico && "lg:h-24")} data-testid="total-cartera">
         {oculto ? (
           <span className="flex items-center gap-2 font-display text-[36px] leading-none font-bold sm:text-[52px]">
             <span className="mr-1 text-[0.7em]">{simboloMoneda(unidad)}</span>
@@ -85,10 +87,11 @@ export function Resumen({ a, resultado, unidad, onUnidad }: { a: AnalisisCartera
             <span className="sr-only">Saldo oculto</span>
           </span>
         ) : (
-          <CifraGrande valor={unidad === "USD" ? a.totalUsd : a.totalArs} moneda={unidad} maximo="clamp(52px, 8vw, 100px)" className="w-full" />
+          <CifraGrande valor={unidad === "USD" ? a.totalUsd : a.totalArs} moneda={unidad} maximo={grafico ? "clamp(52px, 8vw, 80px)" : "clamp(52px, 8vw, 100px)"} className="w-full" />
         )}
       </div>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border pt-5 sm:grid-cols-3 lg:pt-6">
+      {grafico && <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">{grafico}</div>}
+      <dl className={cn("grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border pt-5 sm:grid-cols-3", grafico ? "lg:grid-cols-1 lg:content-end lg:gap-y-0 lg:border-t-0 lg:pt-0 lg:*:flex-row lg:*:items-baseline lg:*:justify-between lg:*:gap-4 lg:*:border-t lg:*:border-border lg:*:py-3 lg:*:last:pb-0" : "lg:pt-6")}>
         <Dato titulo="Te costó" valor={m(importe(total.costo.toNumber(), unidad))} />
         <Dato
           titulo={ganancia < 0 ? "Perdés" : "Ganás"}
@@ -101,6 +104,7 @@ export function Resumen({ a, resultado, unidad, onUnidad }: { a: AnalisisCartera
           <Dato titulo="Cambió hoy" valor={m(importeConSigno(hoy, unidad))} detalle={delta(a.variacionDia.fraccion, 2)} clase={tono(hoy)} className="col-span-2 sm:col-span-1" />
         )}
       </dl>
+      </div>
       {sinCosto.length > 0 && (
         <p className="text-chico text-text-2">
           Lo que te costó y lo que ganás no cuentan {sinCosto.join(", ")}: no tenemos el dólar MEP del día en que {sinCosto.length === 1 ? "lo compraste" : "los compraste"}. Miralo en {unidad === "ARS" ? "dólares" : "pesos"}.

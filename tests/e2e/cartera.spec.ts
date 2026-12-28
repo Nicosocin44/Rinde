@@ -49,21 +49,36 @@ test("Cartera: el ojo oculta los saldos y quedan ocultos al volver", async ({ pa
   await expect(page.getByTestId("total-cartera")).not.toContainText("Saldo oculto");
 });
 
-test("Cartera: el gráfico pasa a barras con el rendimiento de cada mes y vuelve a la línea", async ({ page }) => {
+test("Cartera: el gráfico está arriba, con el total, y cambia de moneda y de rango", async ({ page }) => {
+  await page.goto("/cartera");
+  const resumen = page.getByRole("region", { name: "Resumen de tu cartera" });
+  const grafico = resumen.getByRole("region", { name: "Gráfico de tu cartera" });
+  await expect(grafico.locator("canvas").first()).toBeVisible();
+  await expect(grafico.getByText("Cuánto valió, con lo que fuiste sumando")).toBeVisible();
+  const rango = grafico.getByRole("radiogroup", { name: "Rango" });
+  await expect(rango.getByRole("radio", { name: "Máx" })).toHaveAttribute("aria-checked", "true");
+  await rango.getByRole("radio", { name: "3M" }).click();
+  await expect(rango.getByRole("radio", { name: "3M" })).toHaveAttribute("aria-checked", "true");
+
+  // Al recorrerlo dice la fecha y cuánto valía ese día, en la moneda elegida.
+  await resumen.getByRole("radiogroup", { name: "Unidad" }).getByRole("radio", { name: "Dólares" }).click();
+  const caja = (await grafico.locator("canvas").first().boundingBox())!;
+  await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2);
+  await expect(grafico.getByText(/US\$\s?\d/)).toBeVisible();
+});
+
+test("Cartera: Cómo te fue compara con la inflación y muestra cuánto rindió cada mes", async ({ page }) => {
   await page.goto("/cartera");
   await page.getByRole("radiogroup", { name: "Qué ver" }).getByRole("radio", { name: "Cómo te fue" }).click();
-  const tipo = page.getByRole("radiogroup", { name: "Tipo de gráfico" });
-  await tipo.getByRole("radio", { name: "Barras" }).click();
-  const barras = page.locator("svg[aria-label^='Rendimiento de cada mes']");
-  await expect(barras).toBeVisible();
+  await expect(page.getByRole("heading", { name: "¿Le ganaste a la inflación?" })).toBeVisible();
+  await expect(page.locator("svg[aria-label^='Rendimiento de cada mes']")).toBeVisible();
   await expect(page.getByText("Rendimiento de cada mes, en pesos")).toBeVisible();
   await expect(page.getByText(/\d+ de \d+ meses? en positivo/)).toBeVisible();
+  await page.getByLabel("Descontar la inflación").check();
+  await expect(page.getByText("Rendimiento de cada mes, descontada la inflación")).toBeVisible();
   // Cambia con la unidad.
   await page.getByRole("radiogroup", { name: "Unidad" }).getByRole("radio", { name: "Dólares" }).click();
   await expect(page.getByText("Rendimiento de cada mes, en dólares MEP")).toBeVisible();
-  await tipo.getByRole("radio", { name: "Línea" }).click();
-  await expect(barras).toHaveCount(0);
-  await expect(page.getByText("Valor en dólares MEP")).toBeVisible();
 });
 
 test("Cartera: lo que tenés, te costó y ganás cierran, y cada activo muestra sus compras", async ({ page }) => {

@@ -18,11 +18,11 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 > Benja: "Que rediseñes mi cartera, que sea más fácil entender todo. No lo hagas tan colorido como calculadoras. Quiero sacar una foto a las tenencias y cargarlas, y por otro lado subir el Excel del broker para ver los movimientos y el detalle de cuándo se pagó cada acción".
 
-- **Arriba, tres cuentas que cierran:** Tenés = Te costó + Ganás, y cuánto cambió hoy. En pesos o en dólares, y esa moneda vale para toda la pantalla.
+- **Arriba, tres cuentas que cierran:** Tenés = Te costó + Ganás, y cuánto cambió hoy. Al lado (en el celular, debajo del total), el gráfico de cuánto valió. En pesos o en dólares, y esa moneda vale para toda la pantalla.
 - **Tres solapas** en vez de una página de seis pantallas:
   - **Lo que tenés:** cada activo en un renglón, con lo que te costó, lo que vale y lo que ganás. Abajo, cómo está repartido, las ideas y las noticias.
   - **Movimientos:** cada compra, venta y cobro por mes, con el día, el precio, lo que pagaste con la comisión y cuánto cambió desde entonces. De una venta, cuánto dejó. Se filtra por activo. Abajo, comisiones y cobros.
-  - **Cómo te fue:** contra la inflación, el dólar y el plazo fijo, y el gráfico.
+  - **Cómo te fue:** contra la inflación, el dólar y el plazo fijo, y cuánto rindió cada mes.
 - **Al tocar un activo:** cuánto tenés, a cuánto lo pagaste en promedio, cuánto vale y cada movimiento con su fecha y su precio. Borrar ahora pide confirmar.
 - **Un solo botón "Cargar", con tres caminos:**
   1. **Foto de lo que tenés** (Rinde Pro): sacar la foto con el celular, elegirla, arrastrarla o pegarla con Ctrl + V.
@@ -38,7 +38,8 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **Cambió una cuenta: el rendimiento del primer día.** Se medía contra el precio de mercado de ese día y ahora contra lo que pagaste, como ya se hacía con las compras siguientes. Con una cartera cargada con foto (fecha aproximada), arriba decía "Ganás 34 %" y abajo "rindió 6 %, menos que la inflación". En la cartera de ejemplo no cambia el número que se ve. Las fórmulas y sus pruebas no se tocaron.
 - **"¿Le ganaste a la inflación?"** ahora contesta en poder de compra ("No: perdiste 14,7 % de poder de compra"). Antes decía "14,7 pp", que no es la resta de los dos porcentajes de al lado. Con menos de un mes de historia, espera.
 - **"Te costó" en dólares** usa el MEP del día de cada compra. Tenemos dos años de MEP: si una compra es anterior, ese activo no entra en la cuenta y se avisa.
-- **La unidad "Real" pasó a "Descontar la inflación"**, en el gráfico.
+- **La unidad "Real" pasó a "Descontar la inflación"**, en las barras de cada mes. La línea del valor en pesos constantes ya no está: el gráfico pasó arriba, junto al total (pedido de Benja), y ahí muestra pesos o dólares.
+- **La línea del gráfico es celeste, no verde o roja:** también sube cuando sumás plata, y en verde al lado de un "Perdés" se contradecía.
 - **Los botones "JSON" y "CSV"** están en el menú de tres puntos: "Bajar los movimientos" y "Bajar una copia completa".
 
 ---

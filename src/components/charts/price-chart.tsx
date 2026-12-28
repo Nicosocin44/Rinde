@@ -97,10 +97,16 @@ export function PriceChart({
   variacionEn = "porcentaje",
   tono = "direccion",
   compacto = false,
+  integrado = false,
+  rangosVisibles,
   pedirHistoria,
 }: {
   /** Sin cifra ni variación en el encabezado (cuando la serie no es un precio, como el valor de una cartera con aportes). */
   compacto?: boolean;
+  /** Dentro de un panel que ya dice la cifra: arriba una sola línea (el título o, al tocar, la fecha y su valor) y los rangos abajo. */
+  integrado?: boolean;
+  /** Los rangos que se ofrecen (todos, si no se dice). Con uno solo, no hay nada que elegir y no se muestran. */
+  rangosVisibles?: Rango[];
   /** "puntos": la variación es una diferencia en pp (para series que ya son porcentajes, como la brecha). */
   variacionEn?: "porcentaje" | "puntos";
   /** "direccion": verde o rojo según el período. "neutro": color de marca (cuando subir no es bueno ni malo). */
@@ -362,7 +368,7 @@ export function PriceChart({
 
   const mostrado = tramo?.hasta[1] ?? scrub?.valor ?? actual?.[1] ?? null;
   const variacionMostrada = scrub && inicial ? cambio(scrub.valor, inicial[1]) : variacion;
-  const rangos = hayIntradia ? RANGOS : RANGOS.filter((r) => r.valor !== "1D");
+  const rangos = RANGOS.filter((r) => (r.valor !== "1D" || hayIntradia) && (!rangosVisibles || rangosVisibles.includes(r.valor)));
   const tipos: { valor: TipoGrafico; etiqueta: string }[] = [
     { valor: "area", etiqueta: "Área" },
     { valor: "linea", etiqueta: "Línea" },
@@ -371,27 +377,34 @@ export function PriceChart({
   const fechaScrub = (iso: string) => (esDia ? `a las ${hora(iso)}` : `al ${fechaCorta(iso.slice(0, 10), true)}`);
   const mostrarDia = variacionDia !== undefined && variacionDia !== null && !esDia;
 
+  const selectorRango = rangos.length > 1 && <SegmentedControl etiqueta="Rango" tamano="sm" valor={pendiente ?? rango} onChange={elegirRango} opciones={rangos} />;
+  /** Con la cifra en otro lado: qué se está mirando, en una línea. */
+  const lectura = tramo ? (
+    <span className="inline-flex items-center gap-1.5">
+      {fechaTramo(tramo.desde[0])} → {fechaTramo(tramo.hasta[0])}: <Delta valor={tramo.variacion} tipo={variacionEn === "puntos" ? "puntos" : "porcentaje"} className="font-medium" />
+    </span>
+  ) : scrub ? (
+    <>
+      {esDia ? hora(scrub.fecha) : fechaCorta(scrub.fecha.slice(0, 10), true)}: <span className="font-medium text-text">{formato ? formato(scrub.valor) : `${moneda ?? ""} ${numero(scrub.valor, decimales)}`}</span>
+    </>
+  ) : null;
+
   return (
-    <div className={cn("@container flex flex-col gap-5", className)}>
+    <div className={cn("@container flex flex-col", integrado ? "gap-2" : "gap-5", className)}>
       {/*
         Los botones (tipo y rango) van al lado del precio solo si el gráfico es ancho (46rem) y, si no, en su propia fila:
         lo decide el ancho del gráfico, no el largo del texto, así no pasan de una a dos filas al tocar un rango (el texto
         de la variación cambia). Siempre en una sola fila: en el celular, donde no entran, se desliza de costado.
       */}
+      {integrado ? (
+        <p className="tabular min-h-5 text-chico text-text-2">{lectura ?? titulo}</p>
+      ) : (
       <div className="flex flex-col gap-4 @min-[46rem]:flex-row @min-[46rem]:items-end @min-[46rem]:justify-between">
         {compacto ? (
           <div className="flex min-w-0 flex-col gap-1">
             <div className="text-label">{titulo}</div>
             <p className="tabular h-5 text-chico text-text-2">
-              {tramo ? (
-                <span className="inline-flex items-center gap-1.5">
-                  {fechaTramo(tramo.desde[0])} → {fechaTramo(tramo.hasta[0])}: <Delta valor={tramo.variacion} tipo={variacionEn === "puntos" ? "puntos" : "porcentaje"} className="font-medium" />
-                </span>
-              ) : scrub ? (
-                <>
-                  {esDia ? hora(scrub.fecha) : fechaCorta(scrub.fecha.slice(0, 10), true)}: <span className="font-medium text-text">{formato ? formato(scrub.valor) : `${moneda ?? ""} ${numero(scrub.valor, decimales)}`}</span>
-                </>
-              ) : (
+              {lectura ?? (
                 <>
                   <span className="[@media(pointer:coarse)]:hidden">Pasá el cursor para ver cada fecha</span>
                   <span className="hidden [@media(pointer:coarse)]:inline">Tocá el gráfico para ver cada fecha</span>
@@ -435,9 +448,10 @@ export function PriceChart({
         <div className="carril flex max-w-full items-center gap-2 overflow-x-auto *:shrink-0 @min-[46rem]:shrink-0 @min-[46rem]:overflow-visible @min-[46rem]:mask-none">
           {acciones}
           {!compacto && <SegmentedControl etiqueta="Tipo de gráfico" tamano="sm" valor={tipo} onChange={elegirTipo} opciones={tipos} />}
-          <SegmentedControl etiqueta="Rango" tamano="sm" valor={pendiente ?? rango} onChange={elegirRango} opciones={rangos} />
+          {selectorRango}
         </div>
       </div>
+      )}
       <div className="flex flex-col gap-2">
         <div
           style={{ height: alto }}
@@ -469,6 +483,9 @@ export function PriceChart({
             </div>
           )}
         </div>
+        {integrado ? (
+          selectorRango && <div className="flex">{selectorRango}</div>
+        ) : (
         <p aria-live="polite" className="text-micro text-text-3">
           {pendiente ? (
             "Trayendo los años anteriores…"
@@ -481,6 +498,7 @@ export function PriceChart({
             </>
           )}
         </p>
+        )}
       </div>
     </div>
   );

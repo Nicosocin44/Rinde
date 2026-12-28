@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { TARIFARIOS_BROKERS } from "@data/ar/comisiones-brokers";
 import { PRO_ACTIVO } from "@/config/pro";
 import { BarrasRendimiento } from "@/components/charts/barras-rendimiento";
-import { PriceChart } from "@/components/charts/price-chart";
+import { PriceChart, type Rango } from "@/components/charts/price-chart";
 import { Button } from "@/components/ui/button";
 import { ErrorState, Skeleton } from "@/components/ui/estados";
 import { EstadoDiscreto } from "@/components/ui/estado-dato";
@@ -23,7 +23,7 @@ import { rendimientoMensualCartera, type AnalisisCartera } from "@/lib/cartera/v
 import type { PreciosCartera } from "@/lib/data/servicios/cartera";
 import { ideasDeCartera } from "@/lib/insights/cartera";
 import { abrirPro, tieneProGuardado } from "@/lib/pro/cliente";
-import { MASCARA, mesAnio } from "@/lib/format";
+import { MASCARA } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { CargarCartera, type PasoCarga } from "./cargar";
 import { CuentaCartera } from "./cuenta";
@@ -270,7 +270,7 @@ function Contenido({
 
   return (
     <>
-      <Resumen a={analisis} resultado={resultado} unidad={unidad} onUnidad={onUnidad} />
+      <Resumen a={analisis} resultado={resultado} unidad={unidad} onUnidad={onUnidad} grafico={analisis.serie.length > 2 ? <GraficoCartera analisis={analisis} unidad={unidad} /> : undefined} />
 
       <div className="flex flex-col gap-4 sm:flex-row-reverse sm:items-center lg:mt-3">
         {propia && (
@@ -348,78 +348,72 @@ function Contenido({
   );
 }
 
-/** Contra la inflación, el dólar y el plazo fijo; y el gráfico: cuánto valió la cartera, o cuánto rindió cada mes. */
-function ComoTeFue({ datos, precios, analisis, unidad }: { datos: DatosCartera; precios: PreciosCartera; analisis: AnalisisCartera; unidad: Unidad }) {
+/** Los rangos más cortos que la historia de la cartera, y toda la historia. La serie es semanal: menos de un mes no dibuja nada. */
+function rangosDe(serie: AnalisisCartera["serie"]): Rango[] {
+  const dias = (Date.parse(serie.at(-1)!.fecha) - Date.parse(serie[0]!.fecha)) / 86_400_000;
+  const cortos = [["1M", 31], ["3M", 92], ["1A", 366], ["5A", 1827]] as const;
+  return [...cortos.filter(([, d]) => d < dias).map(([r]) => r), "Max"];
+}
+
+/** Cuánto valió la cartera, en la moneda elegida. Va en el panel de arriba, al lado del total. */
+function GraficoCartera({ analisis, unidad }: { analisis: AnalisisCartera; unidad: Unidad }) {
   const { oculto } = useSaldos();
-  const [grafico, setGrafico] = useState<"linea" | "barras">("linea");
+  const dolares = unidad === "USD";
+  return (
+    <section aria-label="Gráfico de tu cartera">
+      <PriceChart
+        // Con los saldos ocultos, el eje y el cursor dicen "$ ••••": se ve la forma, no las cifras.
+        key={`${unidad}-${oculto}`}
+        integrado
+        titulo="Cuánto valió, con lo que fuiste sumando"
+        serie={analisis.serie.map((p) => [p.fecha, dolares ? p.usd : p.ars] as [string, number])}
+        rangoInicial="Max"
+        rangosVisibles={rangosDe(analisis.serie)}
+        moneda={dolares ? "US$" : "$"}
+        decimales={dolares ? 2 : 0}
+        formato={oculto ? () => `${dolares ? "US$" : "$"}\u00a0${MASCARA}` : undefined}
+        // Sube también cuando sumás plata: ni verde ni rojo. Lo que ganás lo dicen las cuentas de al lado.
+        tono="neutro"
+        alto={200}
+      />
+    </section>
+  );
+}
+
+/** Contra la inflación, el dólar y el plazo fijo; y cuánto rindió cada mes, sin contar aportes. */
+function ComoTeFue({ datos, precios, analisis, unidad }: { datos: DatosCartera; precios: PreciosCartera; analisis: AnalisisCartera; unidad: Unidad }) {
   const [todosLosMeses, setTodosLosMeses] = useState(false);
   const [sinInflacion, setSinInflacion] = useState(false);
   const real = sinInflacion && unidad === "ARS";
   const clave = real ? "REAL" : unidad;
-
-  // El rendimiento de cada mes valúa la cartera en cada fin de mes: se calcula recién al abrir las barras.
-  const mensual = useMemo(() => (grafico === "barras" ? rendimientoMensualCartera(datos.activos, datos.movimientos, precios, analisis.hoy) : null), [grafico, analisis, datos, precios]);
-  const serie = analisis.serie.map((p) => [p.fecha, unidad === "USD" ? p.usd : real ? (p.real ?? p.ars) : p.ars] as [string, number]);
-
-  // Línea: el valor de la cartera. Barras: cuánto rindió cada mes (sin contar aportes), verde para arriba y rojo para abajo.
-  const selectorGrafico = (
-    <SegmentedControl
-      etiqueta="Tipo de gráfico"
-      tamano="sm"
-      valor={grafico}
-      onChange={setGrafico}
-      opciones={[
-        { valor: "linea", etiqueta: "Línea" },
-        { valor: "barras", etiqueta: "Barras" },
-      ]}
-    />
-  );
+  const mensual = useMemo(() => rendimientoMensualCartera(datos.activos, datos.movimientos, precios, analisis.hoy), [analisis, datos, precios]);
 
   return (
     <div className="flex flex-col gap-14 lg:gap-16">
       <Comparacion a={analisis} />
-      {serie.length > 2 && (
-        <section aria-label="Gráfico de tu cartera" className="flex flex-col gap-4">
-          {grafico === "barras" && mensual ? (
-            <BarrasRendimiento
-              key={`${clave}-${todosLosMeses}`}
-              meses={todosLosMeses ? mensual[clave] : mensual[clave].slice(-12)}
-              hoy={analisis.hoy}
-              titulo={unidad === "USD" ? "Rendimiento de cada mes, en dólares MEP" : real ? "Rendimiento de cada mes, descontada la inflación" : "Rendimiento de cada mes, en pesos"}
-              alto={260}
-              acciones={
-                <>
-                  {selectorGrafico}
-                  {mensual[clave].length > 12 && (
-                    <SegmentedControl
-                      etiqueta="Meses"
-                      tamano="sm"
-                      valor={todosLosMeses ? "todos" : "12"}
-                      onChange={(v) => setTodosLosMeses(v === "todos")}
-                      opciones={[
-                        { valor: "12", etiqueta: "1A" },
-                        { valor: "todos", etiqueta: "Máx" },
-                      ]}
-                    />
-                  )}
-                </>
-              }
-            />
-          ) : (
-            <PriceChart
-              // Con los saldos ocultos, el eje, el valor y el cursor dicen "$ ••••": se ve la forma, no las cifras.
-              key={`${clave}-${oculto}`}
-              formato={oculto ? () => `${unidad === "USD" ? "US$" : "$"}\u00a0${MASCARA}` : undefined}
-              serie={serie}
-              titulo={unidad === "USD" ? "Valor en dólares MEP" : real ? `Valor en pesos de ${analisis.inicio ? mesAnio(analisis.inicio) : "cuando empezaste"}` : "Valor en pesos"}
-              rangoInicial="Max"
-              moneda={unidad === "USD" ? "US$" : "$"}
-              decimales={unidad === "USD" ? 2 : 0}
-              alto={260}
-              compacto
-              acciones={selectorGrafico}
-            />
-          )}
+      {analisis.serie.length > 2 && (
+        <section aria-label="Rendimiento de cada mes" className="flex flex-col gap-4">
+          <BarrasRendimiento
+            key={`${clave}-${todosLosMeses}`}
+            meses={todosLosMeses ? mensual[clave] : mensual[clave].slice(-12)}
+            hoy={analisis.hoy}
+            titulo={unidad === "USD" ? "Rendimiento de cada mes, en dólares MEP" : real ? "Rendimiento de cada mes, descontada la inflación" : "Rendimiento de cada mes, en pesos"}
+            alto={260}
+            acciones={
+              mensual[clave].length > 12 ? (
+                <SegmentedControl
+                  etiqueta="Meses"
+                  tamano="sm"
+                  valor={todosLosMeses ? "todos" : "12"}
+                  onChange={(v) => setTodosLosMeses(v === "todos")}
+                  opciones={[
+                    { valor: "12", etiqueta: "1A" },
+                    { valor: "todos", etiqueta: "Máx" },
+                  ]}
+                />
+              ) : undefined
+            }
+          />
           {unidad === "ARS" && (
             <label className="flex min-h-11 cursor-pointer items-center gap-3 self-start text-[15px]">
               <input type="checkbox" checked={sinInflacion} onChange={(e) => setSinInflacion(e.target.checked)} className="size-5 accent-(--c-inverse)" />
@@ -435,7 +429,7 @@ function ComoTeFue({ datos, precios, analisis, unidad }: { datos: DatosCartera; 
 function EsqueletoCartera() {
   return (
     <div className="flex flex-col gap-5" aria-busy="true" aria-label="Cargando tu cartera">
-      <Skeleton className="h-64 w-full rounded-(--radius-panel) lg:h-80" />
+      <Skeleton className="h-[540px] w-full rounded-(--radius-panel) sm:h-[560px] lg:h-[400px]" />
       <Skeleton className="h-11 w-full sm:w-80" />
       <div className="flex flex-col gap-3">
         {[0, 1, 2, 3, 4].map((i) => (

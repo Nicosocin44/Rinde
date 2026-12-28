@@ -11,11 +11,11 @@ export function EscenaCierre() {
     <Escena
       etiqueta="Empezá"
       alto={100}
-      className="sobre-color a-lo-ancho lamina-cerrada mt-10 h-auto! bg-sol md:mt-16"
+      className="sobre-color a-lo-ancho lamina-cerrada mt-8 h-auto! bg-sol md:mt-12"
       claseInterior="static! h-auto! overflow-visible!"
       director={<Director coreografia="cierre" comienzo="top bottom" />}
     >
-      <div className="flex flex-col gap-8 py-16 md:gap-12 md:py-24 lg:py-28">
+      <div className="flex flex-col gap-8 py-14 md:gap-12 md:py-20 lg:py-24">
         <h2 data-gigante className="font-display text-[68px] leading-[0.88] font-extrabold tracking-[-0.06em] md:text-[132px] xl:text-[176px]">
           Empezá
           <br />

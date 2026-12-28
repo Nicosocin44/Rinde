@@ -22,11 +22,11 @@ export function EscenaRespuesta({ opciones, asOf, estado }: { opciones: OpcionTa
       etiqueta="La respuesta"
       alto={230}
       fluidoMobile
-      className="sobre-color a-lo-ancho lamina-cerrada mt-16 bg-celeste lg:mt-24"
+      className="sobre-color a-lo-ancho lamina-cerrada mt-10 bg-celeste md:mt-12 lg:mt-16"
       director={<Director coreografia="respuesta" comienzo="top 60%" />}
       claseInterior="flex flex-col"
     >
-      <div className="flex h-full flex-col justify-start gap-5 pt-[92px] pb-28 md:justify-center md:gap-10 md:pt-24 md:pb-14">
+      <div className="flex h-full flex-col justify-start gap-5 py-16 md:justify-center md:gap-10 md:pt-24 md:pb-14">
         <div data-titulo className="grid gap-2 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:items-end md:gap-12">
           <h2 className="text-h1 text-balance max-md:text-[36px]">Todas las tasas, en la misma cuenta.</h2>
           <p className="max-w-[44ch] max-md:hidden text-bajada">

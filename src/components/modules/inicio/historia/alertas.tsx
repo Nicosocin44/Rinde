@@ -13,11 +13,13 @@ export function EscenaAlertas({ alertas }: { alertas: AlertaDemo[] }) {
     <Escena
       etiqueta="Alertas"
       alto={200}
+      fijo={80}
+      topeFijo={680}
       fluidoMobile
       director={<Director coreografia="alertas" comienzo="top 55%" />}
       claseInterior="flex flex-col"
     >
-      <div className="flex h-full flex-col justify-start gap-6 pt-[92px] pb-28 md:grid md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] md:items-center md:gap-16 md:pt-24 md:pb-14">
+      <div className="flex h-full flex-col justify-start gap-6 py-16 md:grid md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] md:items-center md:gap-16 md:pt-24 md:pb-14">
         <div data-titulo className="flex flex-col gap-3 md:gap-5">
           <h2 className="text-h1 text-balance max-md:text-[36px]">Te avisamos antes.</h2>
           <p className="max-w-[40ch] text-bajada">

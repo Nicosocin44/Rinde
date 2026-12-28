@@ -36,11 +36,11 @@ export function EscenaCartera({ serie, inicio, vsInflacion, vsDolar }: { serie: 
       etiqueta="Tu cartera"
       alto={220}
       fluidoMobile
-      className="sobre-color a-lo-ancho lamina-cerrada mt-16 bg-lila lg:mt-24"
+      className="sobre-color a-lo-ancho lamina-cerrada mt-10 bg-lila md:mt-12 lg:mt-16"
       director={<Director coreografia="cartera" comienzo="top 60%" />}
       claseInterior="flex flex-col"
     >
-      <div className="flex h-full flex-col justify-start gap-5 pt-[92px] pb-28 md:justify-center md:gap-8 md:pt-24 md:pb-14">
+      <div className="flex h-full flex-col justify-start gap-5 py-16 md:justify-center md:gap-8 md:pt-24 md:pb-14">
         <div data-titulo className="grid gap-2 md:grid-cols-[minmax(0,1.5fr)_minmax(0,0.7fr)] md:items-end md:gap-12">
           <h2 className="text-h1 text-balance max-md:text-[36px]">¿Le ganaste a la inflación y al dólar?</h2>
           <p className="max-w-[44ch] max-md:hidden text-bajada">

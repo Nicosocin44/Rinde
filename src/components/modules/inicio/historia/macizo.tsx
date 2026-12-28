@@ -20,11 +20,11 @@ export function EscenaMacizo({ monto, tea, nombre, inflacion, informeRem, meses 
       etiqueta="Macizo o hueco"
       alto={260}
       fluidoMobile
-      className="inversa a-lo-ancho lamina-cerrada mt-16 bg-bg text-text lg:mt-24"
+      className="inversa a-lo-ancho lamina-cerrada mt-10 bg-bg text-text md:mt-12 lg:mt-16"
       director={<Director coreografia="macizo" comienzo="top 40%" datos={{ monto, tope, meses }} />}
       claseInterior="flex flex-col"
     >
-      <div className="flex h-full flex-col justify-start gap-5 pt-[92px] pb-28 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-16 md:pt-24 md:pb-14">
+      <div className="flex h-full flex-col justify-start gap-5 py-16 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-16 md:pt-24 md:pb-14">
         <div data-titulo className="flex flex-col gap-3 md:gap-6">
           <h2 className="text-h1 text-balance max-md:text-[36px]">La misma plata, dos destinos.</h2>
           <p className="max-w-[44ch] text-bajada">

@@ -280,4 +280,21 @@ describe("11. validación de sanidad", () => {
     expect(ranking.especiales).toHaveLength(1);
     expect(ranking.especiales[0]).toMatchObject({ id: "brubank", condicion: "Solo para clientes Ultra" });
   });
+
+  it("dólar oficial: Cocos Bank sale con su nombre y como banco, y el MEP del broker Cocos no se mezcla", () => {
+    const ahora = new Date("2026-12-28T18:40:00Z");
+    const comun = { conditions: null, lastSeenAt: "2026-12-28T18:38:14.006Z", stale: false };
+    const { cotizaciones } = oficialDeComparaDolar([
+      { ...comun, slug: "cocos", ask: 1664.52, bid: 1645.16, usdType: "MEP" },
+      { ...comun, slug: "cocos-bank", ask: 1645, bid: 1628, usdType: "Oficial" },
+      { ...comun, slug: "banco-nacion", ask: 1655, bid: 1605, usdType: "Oficial" },
+    ]);
+    const { ranking } = normalizarRanking("USD", cotizaciones, ahora);
+    expect(ranking.proveedores.map((p) => p.id).sort()).toEqual(["bna", "cocosbank"]);
+    expect(ranking.proveedores.find((p) => p.id === "cocosbank")).toMatchObject({ nombre: "Cocos Bank", tipo: "banco", compras: 1645, vendes: 1628, opera247: true, aclaracion: "Se compra en la app de Cocos" });
+    expect(ranking.proveedores.find((p) => p.id === "bna")).not.toHaveProperty("aclaracion");
+    // El broker sigue siendo otro proveedor: cartera, fondos y comisiones usan ese.
+    expect(resolverProveedor("Cocos").id).toBe("cocos");
+    expect(resolverProveedor("Cocos Ahorro").id).toBe("cocos");
+  });
 });

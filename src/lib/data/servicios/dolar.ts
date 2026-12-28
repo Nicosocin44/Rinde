@@ -198,8 +198,8 @@ const IDS_COMPARADOLAR: Record<string, string> = {
   "banco-supervielle": "supervielle",
   bancor: "bancor",
   "brubank-ultra": "brubank",
-  // Cocos Bank (ex Banco Voii): el dólar se compra en la app de Cocos.
-  "cocos-bank": "cocos",
+  // El dólar oficial de Cocos (ex Banco Voii). La fila "cocos" de ComparaDolar es otra cosa: el MEP del broker.
+  "cocos-bank": "cocosbank",
   icbc: "icbc",
   plus: "pluscambio",
   reba: "reba",
@@ -296,6 +296,7 @@ export function normalizarRanking(
       costoMil: c.totalAsk * 1000,
       recibisMil: c.totalBid * 1000,
       opera247: proveedor.opera247 ?? false,
+      ...(proveedor.aclaracion ? { aclaracion: proveedor.aclaracion } : {}),
       asOf: new Date(c.time * 1000).toISOString(),
     });
   }

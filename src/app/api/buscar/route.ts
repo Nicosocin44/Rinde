@@ -26,7 +26,8 @@ export function GET() {
       titulo: p.nombre,
       detalle: { banco: "Banco", casa_de_cambio: "Casa de cambio", billetera: "Billetera", exchange: "Exchange cripto", p2p: "P2P", broker: "Broker", fondo: "" }[p.tipo],
       grupo: "Proveedores" as const,
-      href: p.tipo === "exchange" ? "/dolar/comprar?activo=USDT" : p.tipo === "broker" ? "/pesos/fci" : p.tipo === "banco" ? "/pesos/plazo-fijo" : "/pesos/billeteras",
+      // Con aclaración (Cocos Bank), lo que mostramos suyo con ese nombre es el dólar.
+      href: p.aclaracion ? "/dolar/comprar" : p.tipo === "exchange" ? "/dolar/comprar?activo=USDT" : p.tipo === "broker" ? "/pesos/fci" : p.tipo === "banco" ? "/pesos/plazo-fijo" : "/pesos/billeteras",
       claves: (p.alias ?? []).join(" "),
     })),
   ];

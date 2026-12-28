@@ -14,7 +14,7 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { pedirJson } from "./pedir.mjs";
-import { cargarFeriados, fechaDeLaRueda, fechaEnArgentina, ruedaAbierta } from "./rueda.mjs";
+import { cargarDiasSinRueda, fechaDeLaRueda, fechaEnArgentina, ruedaAbierta } from "./rueda.mjs";
 
 const BASE = "https://api.argentinadatos.com/v1";
 const CARPETA = join(process.cwd(), "data", "historico", "tasas");
@@ -113,8 +113,8 @@ export function combinarFoto(guardada, nueva, { ahora, rueda, abierta }) {
 
 async function main() {
   const ahora = new Date();
-  const feriados = await cargarFeriados();
-  const rueda = fechaDeLaRueda(ahora, feriados);
+  const sinRueda = await cargarDiasSinRueda();
+  const rueda = fechaDeLaRueda(ahora, sinRueda);
   const pedidos = { plazoFijo: plazoFijo(), cuentas: cuentas(), fondos: fondos(), letras: letras() };
   const resultados = await Promise.allSettled(Object.values(pedidos));
   const nueva = {};
@@ -137,7 +137,7 @@ async function main() {
   } catch {
     // Primer día del mes.
   }
-  const foto = combinarFoto(mes[rueda], nueva, { ahora, rueda, abierta: ruedaAbierta(ahora, feriados) });
+  const foto = combinarFoto(mes[rueda], nueva, { ahora, rueda, abierta: ruedaAbierta(ahora, sinRueda) });
   if (JSON.stringify(foto) === JSON.stringify(mes[rueda])) {
     console.log(`La foto de la rueda del ${rueda} ya está completa: no cambia nada.`);
     return;

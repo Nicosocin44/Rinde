@@ -64,6 +64,11 @@ export type CotizacionDolar = {
   /** Últimos cierres (venta), del más viejo al más nuevo, para la sparkline. */
   serie: number[];
   asOf: string;
+  /**
+   * Solo MEP y CCL, cuando el precio de DolarAPI no pasó la validación: `otra_fuente` es el de CriptoYa, de ahora;
+   * `ultimo_valido` es el último que pasó, de la hora que dice `asOf` (se muestra con su fecha y no dispara alertas).
+   */
+  respaldo?: "otra_fuente" | "ultimo_valido";
 };
 
 export type ActivoDolar = "USD" | "USDT" | "USDC";
@@ -71,6 +76,8 @@ export type ActivoDolar = "USD" | "USDT" | "USDC";
 export type ProveedorDolar = {
   id: string;
   nombre: string;
+  /** A qué app hay que ir, cuando el nombre no lo dice ("Se compra en la app de Cocos"). */
+  aclaracion?: string;
   tipo: "banco" | "casa_de_cambio" | "billetera" | "exchange" | "p2p";
   /** Precio final al que comprás, con comisiones. */
   compras: number;
@@ -209,7 +216,8 @@ export type Macro = {
 };
 
 export type Pulso = {
-  mep: { valor: number; variacion: number | null } | null;
+  /** `ultimoDato`: la hora del precio, solo cuando no es de ahora (ver `CotizacionDolar.respaldo`). */
+  mep: { valor: number; variacion: number | null; ultimoDato?: string } | null;
   oficial: { valor: number; variacion: number | null } | null;
   ccl?: { valor: number; variacion: number | null } | null;
   blue?: { valor: number; variacion: number | null } | null;

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { conRespaldo, vaciarRespaldo } from "@/lib/data/cache";
 import { recordar, vaciarMemoria } from "@/lib/data/http";
 
 /**
@@ -49,6 +50,63 @@ describe("memoria de las fuentes", () => {
   it("claves distintas no se pisan", async () => {
     expect(await recordar("a", 60, async () => "A", 0)).toBe("A");
     expect(await recordar("b", 60, async () => "B", 0)).toBe("B");
+  });
+});
+
+/** Lo ya armado (`conRespaldo`): con mucha gente a la vez, la cuenta se hace una vez cada 10 segundos y no una por visita. */
+describe("lo ya armado se comparte unos segundos", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-12-28T13:00:00Z") });
+    vi.stubEnv("NODE_ENV", "production");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vaciarRespaldo();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+    vaciarRespaldo();
+  });
+  const dato = (n: number) => ({ data: n, asOf: "2026-12-28T13:00:00Z", status: "live" as const });
+
+  it("mil visitas a la vez arman una sola vez, aunque la fuente tarde", async () => {
+    const cargar = vi.fn(() => new Promise<ReturnType<typeof dato>>((ok) => setTimeout(() => ok(dato(7)), 20_000)));
+    const visitas = Promise.all(Array.from({ length: 1000 }, () => conRespaldo("bonos", [], cargar)));
+    await vi.advanceTimersByTimeAsync(15_000);
+    const tarde = conRespaldo("bonos", [], cargar);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect((await visitas).every((r) => r.ok && r.data === 7)).toBe(true);
+    expect(await tarde).toMatchObject({ ok: true, data: 7 });
+    expect(cargar).toHaveBeenCalledTimes(1);
+  });
+
+  it("a los 10 segundos se arma de nuevo", async () => {
+    const cargar = vi.fn(async () => dato(1));
+    await conRespaldo("pesos", [], cargar);
+    vi.advanceTimersByTime(9_000);
+    await conRespaldo("pesos", [], cargar);
+    expect(cargar).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1_001);
+    await conRespaldo("pesos", [], cargar);
+    expect(cargar).toHaveBeenCalledTimes(2);
+  });
+
+  it("con la fuente caída no la llama cada visita, y cuando vuelve se nota a los 10 segundos", async () => {
+    const cargar = vi.fn().mockResolvedValueOnce(dato(1)).mockRejectedValueOnce(new Error("respondió 503")).mockResolvedValue(dato(2));
+    await conRespaldo("cripto", [], cargar);
+    vi.advanceTimersByTime(10_001);
+    for (let i = 0; i < 50; i++) expect(await conRespaldo("cripto", [], cargar)).toMatchObject({ ok: true, data: 1, status: "stale" });
+    expect(cargar).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(10_001);
+    expect(await conRespaldo("cripto", [], cargar)).toMatchObject({ ok: true, data: 2, status: "live" });
+  });
+
+  it("al compilar no recuerda: Next tiene que ver cada fuente", async () => {
+    vi.stubEnv("NEXT_PHASE", "phase-production-build");
+    const cargar = vi.fn(async () => dato(1));
+    await conRespaldo("macro", [], cargar);
+    await conRespaldo("macro", [], cargar);
+    expect(cargar).toHaveBeenCalledTimes(2);
   });
 });
 

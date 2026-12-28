@@ -3,6 +3,7 @@ import { ViewTransition } from "react";
 import { Sparkline } from "@/components/charts/sparkline";
 import { ButtonLink } from "@/components/ui/button";
 import { Delta } from "@/components/ui/delta";
+import { textoUltimoDato } from "@/components/ui/estado-dato";
 import { PuntoVivo } from "@/components/ui/frescura";
 import type { CotizacionDolar, OpcionPesos } from "@/lib/data/types";
 import { fechaLarga, hora, pesos, porcentaje } from "@/lib/format";
@@ -98,8 +99,15 @@ export function Hero({
             <p className="font-display text-[19px] font-bold tracking-[-0.02em]">El dólar MEP</p>
             {mep ? (
               <p className="mt-1.5 text-bajada-chica">
-                <Delta valor={mep.variacion} className="mr-1.5 font-semibold" />
-                en el día. Oficial a {oficial ? pesos(oficial.venta, 0) : "—"}
+                {mep.respaldo === "ultimo_valido" ? (
+                  `${textoUltimoDato(mep.asOf)}.`
+                ) : (
+                  <>
+                    <Delta valor={mep.variacion} className="mr-1.5 font-semibold" />
+                    en el día.
+                  </>
+                )}{" "}
+                Oficial a {oficial ? pesos(oficial.venta, 0) : "—"}
                 {mep.brecha !== null && <>, una brecha de {porcentaje(mep.brecha, 1)}</>}.
               </p>
             ) : (

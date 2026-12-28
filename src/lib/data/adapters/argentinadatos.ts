@@ -1,7 +1,9 @@
 import { z } from "zod";
+import { pais } from "@/config/countries/ar";
 import { traerJson } from "../http";
 import { comparaTasasSchema } from "../schemas/comparatasas";
 import { revalidar } from "../freshness";
+import { puntasPlausibles } from "../validacion";
 import {
   adBonosCerSchema,
   adCaucionesSchema,
@@ -20,9 +22,21 @@ import {
 const BASE = "https://api.argentinadatos.com/v1";
 const FUENTE = "ArgentinaDatos";
 
-/** Casas disponibles: oficial, blue, bolsa, contadoconliqui, mayorista, cripto, tarjeta. */
-export function historicoDolar(casa: string) {
-  return traerJson(`${BASE}/cotizaciones/dolares/${casa}`, adHistoricoDolarSchema, { fuente: FUENTE, revalidate: 3600, timeoutMs: 12000 });
+type CierreDolar = z.infer<typeof adHistoricoDolarSchema>[number];
+
+/** Saca los días con las puntas rotas. No se corrigen ni se rellenan: ese día no tiene cierre. */
+export function sinPuntasRotas(serie: CierreDolar[]): CierreDolar[] {
+  return serie.filter((p) => puntasPlausibles(p.compra, p.venta, pais.bandas.dolarFinanciero.spreadMax));
+}
+
+/**
+ * Casas disponibles: oficial, blue, bolsa, contadoconliqui, mayorista, cripto, tarjeta.
+ * ArgentinaDatos también guarda los días que vinieron rotos (el CCL del 24/12/2024 quedó en 1.028,60 / 1.198,80). El MEP y
+ * el CCL se limpian acá, así no llegan a los gráficos, la cartera, el informe ni las calculadoras.
+ */
+export async function historicoDolar(casa: string) {
+  const serie = await traerJson(`${BASE}/cotizaciones/dolares/${casa}`, adHistoricoDolarSchema, { fuente: FUENTE, revalidate: 3600, timeoutMs: 12000 });
+  return casa === "bolsa" || casa === "contadoconliqui" ? sinPuntasRotas(serie) : serie;
 }
 
 /**

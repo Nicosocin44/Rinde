@@ -129,7 +129,7 @@ export const adRemSchema = z.array(
   }),
 );
 
-export const adFeriadosSchema = z.array(z.object({ fecha: z.string(), nombre: z.string().optional() }));
+export const adFeriadosSchema = z.array(z.object({ fecha: z.string(), nombre: z.string().optional(), tipo: z.string().optional() }));
 
 // ───────── data912 ─────────
 export const d912PanelSchema = z.array(

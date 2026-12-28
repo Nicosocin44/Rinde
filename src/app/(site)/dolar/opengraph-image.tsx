@@ -1,5 +1,5 @@
 import { obtenerCotizaciones, obtenerRanking } from "@/lib/data";
-import { pesos } from "@/lib/format";
+import { fechaCorta, pesos } from "@/lib/format";
 import { imagenRinde } from "@/lib/og";
 import { ordenarProveedores } from "@/lib/rankings/dolar";
 
@@ -11,11 +11,12 @@ export const revalidate = 300;
 export default async function Imagen() {
   const [c, r] = await Promise.all([obtenerCotizaciones(), obtenerRanking("USD")]);
   const d = (id: string) => (c.ok ? c.data.find((x) => x.id === id) : null);
+  const mep = d("mep");
   const mejor = r.ok ? ordenarProveedores(r.data.proveedores, "comprar")[0] : null;
   return imagenRinde({
-    etiqueta: "El dólar MEP hoy",
+    etiqueta: mep?.respaldo === "ultimo_valido" ? `El dólar MEP · ${fechaCorta(mep.asOf)}` : "El dólar MEP hoy",
     color: "verde",
-    cifra: d("mep") ? pesos(d("mep")!.venta, 2) : "Dólar hoy",
+    cifra: mep ? pesos(mep.venta, 2) : "Dólar hoy",
     detalle: mejor ? `Más barato para comprar: ${mejor.nombre}, ${pesos(mejor.compras, 2)}` : undefined,
     filas: (["oficial", "blue", "cripto"] as const).map((id) => d(id)).filter(Boolean).map((x) => ({ k: x!.nombre, v: pesos(x!.venta, 0) })),
   });

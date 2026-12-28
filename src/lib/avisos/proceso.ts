@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { pais } from "@/config/countries/ar";
 import { hoyAR } from "@/lib/calculos";
+import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
 import { leerCartera } from "@/lib/cartera/servidor";
 import { analizarCartera } from "@/lib/cartera/valuacion";
 import { cargarPreciosCartera } from "@/lib/data/servicios/cartera";
@@ -32,7 +32,7 @@ async function ideasDe(userId: string, hoy: string): Promise<Idea[] | null> {
   if (!activos.length || !movimientos.length) return null;
   const precios = await cargarPreciosCartera(activos.map((a) => a.id));
   const analisis = analizarCartera(activos, movimientos, precios, hoy);
-  return ideasDeCartera({ activos, movimientos, analisis, precios, feriados: new Set(pais.feriadosRespaldo) });
+  return ideasDeCartera({ activos, movimientos, analisis, precios, feriados: NO_HABILES_RESPALDO.sinLiquidacion });
 }
 
 /** Anota el aviso antes de mandarlo. false si otra corrida lo anotó primero. */

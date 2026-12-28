@@ -49,14 +49,17 @@ export function fechaDelNombre(nombre: string): string | null {
   return m ? fechaDe(`${m[1]}-${m[2]}-${m[3]}`) : null;
 }
 
-/** Nota de las compras que salen de "Mis Instrumentos": de acá se sabe hasta qué fecha ya está contada la tenencia. */
-export const notaTenencia = (fecha: string) => `Tenencia de Balanz al ${fecha.slice(8, 10)}/${fecha.slice(5, 7)}/${fecha.slice(0, 4)}`;
+/** De dónde salió una tenencia: el Excel "Mis Instrumentos" de Balanz o una captura de cualquier broker. */
+export type OrigenTenencia = "Balanz" | "tu captura";
+
+/** Nota de las compras que salen de una tenencia: de acá se sabe hasta qué fecha ya está contada. */
+export const notaTenencia = (fecha: string, origen: OrigenTenencia = "Balanz") => `Tenencia de ${origen} al ${fecha.slice(8, 10)}/${fecha.slice(5, 7)}/${fecha.slice(0, 4)}`;
 
 /** La fecha más reciente de una tenencia de Balanz ya importada (por la nota), o null. */
 export function tenenciaImportadaHasta(notas: (string | undefined)[]): string | null {
   const fechas = notas.flatMap((n) => {
-    const f = fechaDeTenencia(n);
-    return f ? [f] : [];
+    const t = leerNotaTenencia(n);
+    return t?.origen === "Balanz" ? [t.fecha] : [];
   });
   return fechas.sort().at(-1) ?? null;
 }
@@ -162,13 +165,14 @@ export function balanzMovimientos(filas: string[][], tenenciaHasta: string | nul
   return salida;
 }
 
-/** Lo que dice una tenencia de Balanz de un activo: cuántos nominales había el día `fecha`, y en qué moneda. */
+/** Lo que dice una tenencia de un activo: cuántos nominales había el día `fecha`, y en qué moneda. */
 export type TenenciaActivo = { ticker: string; moneda: string; cantidad: string; fecha: string };
 
-/** La fecha de una compra que salió de "Mis Instrumentos" (por su nota), o null si es otra cosa. */
-export function fechaDeTenencia(nota: string | undefined): string | null {
-  const m = /^Tenencia de Balanz al (\d{2}\/\d{2}\/\d{4})/.exec(nota ?? "");
-  return m ? fechaDe(m[1]!) : null;
+/** De qué tenencia salió una compra (por su nota) y de qué día es, o null si es otra cosa. */
+export function leerNotaTenencia(nota: string | undefined): { origen: OrigenTenencia; fecha: string } | null {
+  const m = /^Tenencia de (Balanz|tu captura) al (\d{2}\/\d{2}\/\d{4})/.exec(nota ?? "");
+  const fecha = m ? fechaDe(m[2]!) : null;
+  return m && fecha ? { origen: m[1] as OrigenTenencia, fecha } : null;
 }
 
 /**

@@ -19,6 +19,8 @@ export type Proveedor = {
   garantiaDepositos?: boolean;
   opera247?: boolean;
   sitio?: string;
+  /** Dónde se opera, cuando el nombre solo no alcanza para saber a qué app ir. Se ve al lado del nombre en el dólar. */
+  aclaracion?: string;
   alias?: string[];
 };
 
@@ -37,6 +39,8 @@ export const PROVEEDORES: Proveedor[] = [
   P({ id: "patagonia", nombre: "Patagonia", sigla: "PA", tipo: "banco", regulador: "BCRA", garantiaDepositos: true, sitio: "https://www.bancopatagonia.com.ar", alias: ["banco patagonia s.a."] }),
   P({ id: "credicoop", nombre: "Credicoop", sigla: "CR", tipo: "banco", regulador: "BCRA", garantiaDepositos: true, sitio: "https://www.bancocredicoop.coop", alias: ["banco credicoop cooperativo limitado"] }),
   P({ id: "bica", nombre: "Banco Bica", sigla: "BI", tipo: "banco", regulador: "BCRA", garantiaDepositos: true, alias: ["banco bica s.a.", "bica cuenta positiva"] }),
+  // El ex Banco Voii, comprado por Cocos en 2026. Su web (voii.com.ar) manda a la app de Cocos para abrir la cuenta. 24/7 según la ayuda de Cocos y ComparaDolar (28/12/2026).
+  P({ id: "cocosbank", nombre: "Cocos Bank", sigla: "CB", tipo: "banco", regulador: "BCRA", garantiaDepositos: true, opera247: true, sitio: "https://cocos.capital", aclaracion: "Se compra en la app de Cocos", alias: ["cocos-bank"] }),
   P({ id: "cmf", nombre: "Banco CMF", sigla: "CM", tipo: "banco", regulador: "BCRA", garantiaDepositos: true, alias: ["banco cmf s.a."] }),
   P({ id: "comafi", nombre: "Comafi", sigla: "CO", tipo: "banco", regulador: "BCRA", garantiaDepositos: true, alias: ["banco comafi sociedad anonima"] }),
   P({ id: "comercio", nombre: "Banco de Comercio", sigla: "BC", tipo: "banco", regulador: "BCRA", garantiaDepositos: true, alias: ["banco de comercio s.a."] }),
@@ -136,8 +140,8 @@ export const PROVEEDORES: Proveedor[] = [
   // ───── Brokers y administradoras de fondos ─────
   P({ id: "cocos", nombre: "Cocos", sigla: "CC", tipo: "broker", regulador: "CNV", sitio: "https://cocos.capital" }),
   P({ id: "balanz", nombre: "Balanz", sigla: "BZ", tipo: "broker", regulador: "CNV", sitio: "https://balanz.com" }),
-  P({ id: "iol", nombre: "IOL", sigla: "IO", tipo: "broker", regulador: "CNV", sitio: "https://www.invertironline.com" }),
-  P({ id: "ppi", nombre: "PPI", sigla: "PP", tipo: "broker", regulador: "CNV", sitio: "https://portfoliopersonal.com" }),
+  P({ id: "iol", nombre: "IOL", sigla: "IO", tipo: "broker", regulador: "CNV", sitio: "https://www.invertironline.com", alias: ["invertironline", "invertir online"] }),
+  P({ id: "ppi", nombre: "PPI", sigla: "PP", tipo: "broker", regulador: "CNV", sitio: "https://portfoliopersonal.com", alias: ["portfolio personal"] }),
   P({ id: "bullmarket", nombre: "Bull Market", sigla: "BM", tipo: "broker", regulador: "CNV", sitio: "https://bullmarket.com.ar" }),
   P({ id: "allaria", nombre: "Allaria", sigla: "AL", tipo: "broker", regulador: "CNV", sitio: "https://allaria.com.ar" }),
   P({ id: "adcap", nombre: "Adcap", sigla: "AD", tipo: "broker", regulador: "CNV", sitio: "https://www.ad-cap.com.ar" }),
@@ -158,6 +162,11 @@ for (const p of PROVEEDORES) {
   porAlias.set(normalizar(p.id), p);
   porAlias.set(normalizar(p.nombre), p);
   for (const a of p.alias ?? []) porAlias.set(normalizar(a), p);
+}
+// "Banco Mariva" es Mariva: la misma fuente nombra a un banco con y sin la palabra adelante, y sin esto salía dos veces.
+for (const p of PROVEEDORES) {
+  const conBanco = `banco ${normalizar(p.nombre)}`;
+  if (p.tipo === "banco" && !normalizar(p.nombre).includes("banco") && !porAlias.has(conBanco)) porAlias.set(conBanco, p);
 }
 
 function normalizar(texto: string): string {

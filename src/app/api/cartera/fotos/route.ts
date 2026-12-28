@@ -7,9 +7,9 @@ import { esPro } from "@/lib/pro/estado";
 import { leerSuscripcion, usuarioDelPedido } from "@/lib/pro/servidor";
 
 /**
- * Cargar la cartera con fotos de las operaciones, solo para Rinde Pro.
+ * Cargar la cartera con fotos de la tenencia o de las operaciones, solo para Rinde Pro.
  * GET: si la persona puede usarlo y cuántas fotos le quedan hoy.
- * POST: una foto (ya achicada en el navegador, en base64) → los movimientos que se leyeron, para la vista previa.
+ * POST: una foto (ya achicada en el navegador, en base64) → las posiciones y los movimientos que se leyeron, para la vista previa.
  * La foto no se guarda: va a Anthropic y se descarta.
  */
 
@@ -67,7 +67,7 @@ export async function POST(req: Request) {
     const r = await leerFoto(pedido.data.imagen, pedido.data.tipo, req.signal);
     if (r.estado === "ok") return json({ lectura: r.lectura, quedan: restantes });
     await devolverFoto(userId);
-    return json({ error: r.estado === "rechazo" ? "Esa imagen no se puede leer. Probá con una captura de tus operaciones." : SIN_LECTURA, quedan: restantes + 1 }, 422);
+    return json({ error: r.estado === "rechazo" ? "Esa imagen no se puede leer. Probá con una captura de tu tenencia o de tus operaciones." : SIN_LECTURA, quedan: restantes + 1 }, 422);
   } catch (e) {
     // Si la persona cerró la pantalla a mitad de la lectura, la foto cuenta (los tokens ya se gastaron).
     if (e instanceof Anthropic.APIUserAbortError) return json({ error: "Cancelado." }, 499);

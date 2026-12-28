@@ -52,6 +52,19 @@ export const ar = {
     /** Una cotización de dólar no puede alejarse más de esto de la mediana de su grupo. */
     desvioDolar: 0.25,
     spreadDolarMax: 0.2,
+    /**
+     * MEP y CCL. Medido en la historia de ArgentinaDatos (MEP desde 2018, al 24/12/2026): entre puntas el MEP nunca pasó de
+     * 4,03 %, y el 24/12/2026 llegó con 20,8 % (rueda corta, casi sin operaciones). En cambio hubo saltos reales de 15 %
+     * (14/08/2023) y 20 % (12/08/2019) en un día: por eso el salto solo descarta si ninguna otra fuente lo confirma.
+     */
+    dolarFinanciero: {
+      /** Diferencia máxima entre las puntas. */
+      spreadMax: 0.05,
+      /** Diferencia máxima entre DolarAPI y CriptoYa. */
+      desvioFuentes: 0.05,
+      /** Salto máximo contra el cierre anterior cuando no hay otra fuente para comparar. */
+      saltoMax: 0.1,
+    },
   },
 
   /** Letras: días hábiles mínimos al vencimiento para entrar en la curva. */
@@ -74,7 +87,10 @@ export const ar = {
     ],
   },
 
-  /** Feriados de respaldo si la API de feriados no responde. Copiados de ArgentinaDatos el 16/11/2026. */
+  /**
+   * Feriados de respaldo si la API de feriados no responde. Copiados de ArgentinaDatos el 16/11/2026, con los puentes. No es
+   * la lista de días sin mercado: para eso, `diasNoHabiles` (src/lib/calendario/no-habiles.ts).
+   */
   feriadosRespaldo: [
     "2026-01-01", "2026-02-16", "2026-02-17", "2026-03-23", "2026-03-24", "2026-04-02", "2026-04-03", "2026-05-01",
     "2026-05-25", "2026-06-15", "2026-06-20", "2026-07-09", "2026-07-10", "2026-08-17", "2026-10-12", "2026-11-09",

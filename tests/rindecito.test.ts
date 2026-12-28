@@ -3,11 +3,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { DatosPesos } from "@/lib/data/servicios/pesos";
 import type { BonoUsd, CotizacionDolar, Envelope, OpcionPesos } from "@/lib/data/types";
-import { dolares, mesAnio, pesos } from "@/lib/format";
+import { dolares, mesAnio, pesos, porcentaje } from "@/lib/format";
 import { aplicarEvento } from "@/lib/rindecito/cliente";
 import { firmaValida, firmar } from "@/lib/rindecito/firma";
 import { bloques, pedazos, rutaValida } from "@/lib/rindecito/formato";
 import { armarFoto, type EntradaFoto } from "@/lib/rindecito/foto";
+import type { LugarConTasa } from "@/lib/metas/donde";
 import { ESQUEMAS, HERRAMIENTAS, calcularGanancia, calcularMeta, convertirMoneda, interesCompuesto } from "@/lib/rindecito/herramientas";
 import { FUERA_DE_TEMA, PAGINAS, RINDECITO, instrucciones } from "@/lib/rindecito/reglas";
 
@@ -213,34 +214,80 @@ describe("Rindecito · espacios duros", () => {
 });
 
 describe("Rindecito · calcular_meta (golden, a mano)", () => {
-  const supuestos = { referencia: { nombre: "Fondo X", tea: 0.3 }, inflacionMensual: 0.02, inflacionAnual: null };
+  const lugar = { tipo: "fci", plazoDias: null, condicion: null } as const;
+  const supuestos = {
+    inflacionMensual: 0.02,
+    lugares: [
+      { ...lugar, id: "fci:mercado-fondo", nombre: "Mercado Pago · Mercado Fondo", tea: 0.3, grupo: "billetera", proveedorId: "mercadopago", tope: null },
+      { ...lugar, id: "fci:cocos-ahorro", nombre: "Cocos · Cocos Ahorro", tea: 0.25, grupo: "broker", proveedorId: "cocos", tope: 1_000_000 },
+      { ...lugar, id: "caucion:7@cocos", nombre: "Cocos · Caución a 7 días", tea: 0.24, tipo: "caucion", grupo: "broker", proveedorId: "cocos", tope: null },
+    ] satisfies LugarConTasa[],
+  };
   const hoy = "2026-12-20";
 
   it("en pesos: $ 1.200.000 en 2 meses, con $ 300.000 juntados, inflación 2 % mensual y TEA 30 %", () => {
-    const r = calcularMeta({ objetivo: 1_200_000, moneda: "ARS", meses: 2, ahorrado: 300_000 }, supuestos, hoy);
+    const r = calcularMeta({ objetivo: 1_200_000, moneda: "ARS", meses: 2, ahorrado: 300_000, lugar: "mercadopago" }, supuestos, hoy);
     if ("error" in r) throw new Error(r.error);
     // Cuesta en 2 meses: 1.200.000 × 1,02² = 1.248.480. Sin invertir: (1.248.480 − 300.000) / 2 = 474.240.
     expect(r.cuesta_en_esa_fecha).toBe(pesos(1_248_480, 0));
     expect(r.por_mes_sin_invertir).toBe(pesos(474_240, 0));
     // i = 1,30^(1/12) − 1 = 0,0221044. (1.248.480 − 300.000 × 1,30^(1/6)) / ((1,30^(1/6) − 1) / i) = 935.070,74 / 2,0221044 = 462.424,55.
-    expect(r.invirtiendo?.por_mes).toBe(pesos(462_425, 0));
-    expect(r.invirtiendo?.total_que_pone).toBe(pesos(1_224_849, 0));
-    expect(r.invirtiendo?.lo_que_rinde).toBe(pesos(23_631, 0));
-    expect(r.invirtiendo?.opcion).toBe("Fondo X");
+    expect(r.en_su_lugar).toHaveLength(1);
+    expect(r.en_su_lugar?.[0]).toMatchObject({ lugar: "Mercado Pago (Mercado Fondo)", por_mes: pesos(462_425, 0), total_que_pone: pesos(1_224_849, 0), lo_que_rinde: pesos(23_631, 0) });
+    expect(r.falta).toBeUndefined();
     expect(r.para).toBe(mesAnio("2027-02-20"));
+  });
+
+  it("si no dijo dónde pone la plata, no supone nada: cuenta sin invertir y pide el lugar", () => {
+    const r = calcularMeta({ objetivo: 1_200_000, moneda: "ARS", meses: 2, ahorrado: 300_000 }, supuestos, hoy);
+    if ("error" in r) throw new Error(r.error);
+    expect(r.por_mes_sin_invertir).toBe(pesos(474_240, 0));
+    expect(r.en_su_lugar).toBeUndefined();
+    expect(r.falta).toContain("No dijo dónde");
+  });
+
+  it("si no tenemos la tasa de su lugar, la pide y no usa la de otro; con la que da la persona, calcula", () => {
+    const sin = calcularMeta({ objetivo: 1_200_000, moneda: "ARS", meses: 2, lugar: "Personal Pay" }, supuestos, hoy);
+    if ("error" in sin) throw new Error(sin.error);
+    expect(sin.en_su_lugar).toBeUndefined();
+    expect(sin.falta).toContain("Personal Pay");
+
+    const con = calcularMeta({ objetivo: 1_200_000, moneda: "ARS", meses: 2, ahorrado: 300_000, lugar: "Personal Pay", tasa: 30, tipo_tasa: "tea" }, supuestos, hoy);
+    if ("error" in con) throw new Error(con.error);
+    expect(con.en_su_lugar?.[0]).toMatchObject({ lugar: "Personal Pay", por_mes: pesos(462_425, 0) });
+    // Sin aclarar es TNA: 30 % TNA capitalizada por día = 34,97 % TEA.
+    const tna = calcularMeta({ objetivo: 1_200_000, moneda: "ARS", meses: 2, lugar: "Personal Pay", tasa: 30 }, supuestos, hoy);
+    if ("error" in tna) throw new Error(tna.error);
+    expect(tna.en_su_lugar?.[0]?.tea).toBe(porcentaje(0.34969, 1));
+  });
+
+  it("un broker con varias opciones las devuelve todas, con su comisión y su tope avisados", () => {
+    const r = calcularMeta({ objetivo: 1_200_000, moneda: "ARS", meses: 2, lugar: "Cocos" }, supuestos, hoy);
+    if ("error" in r) throw new Error(r.error);
+    expect(r.en_su_lugar?.map((l) => l.lugar)).toEqual(["Cocos (Cocos Ahorro)", "Cocos (caución a 7 días)"]);
+    expect(r.en_su_lugar?.[0]?.tope).toContain(pesos(1_000_000, 0));
+    expect(r.en_su_lugar?.[1]?.comision).toBeDefined();
+  });
+
+  it("si dice que no la invierte, no le vuelve a preguntar", () => {
+    const r = calcularMeta({ objetivo: 1_200_000, moneda: "ARS", meses: 2, lugar: "Sin invertir" }, supuestos, hoy);
+    if ("error" in r) throw new Error(r.error);
+    expect(r.en_su_lugar).toBeUndefined();
+    expect(r.falta).toBeUndefined();
   });
 
   it("en dólares: no se ajusta por inflación ni rinde", () => {
     const r = calcularMeta({ objetivo: 2000, moneda: "USD", meses: 10, ahorrado: 500 }, supuestos, hoy);
     if ("error" in r) throw new Error(r.error);
     expect(r.por_mes_sin_invertir).toBe(dolares(150, 0));
-    expect(r.invirtiendo).toBeUndefined();
+    expect(r.en_su_lugar).toBeUndefined();
+    expect(r.falta).toBeUndefined();
     expect(r.cuesta_en_esa_fecha).toBeUndefined();
   });
 
   it("con una fecha: cuenta los meses completos hasta el principio de ese mes", () => {
     // Del 20/12/2026 al 01/03/2027 hay 2 meses completos.
-    const r = calcularMeta({ objetivo: 900_000, moneda: "ARS", fecha: "2027-03" }, { ...supuestos, referencia: null, inflacionMensual: null }, hoy);
+    const r = calcularMeta({ objetivo: 900_000, moneda: "ARS", fecha: "2027-03" }, { lugares: [], inflacionMensual: null }, hoy);
     if ("error" in r) throw new Error(r.error);
     expect(r.meses).toBe(2);
     expect(r.para).toBe(mesAnio("2027-03-01"));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barrasDelCamino, etiquetasDelEje, margenDerecho, posicionDeMes } from "@/components/modules/metas/camino";
+import { barrasDelCamino, etiquetasDelEje, posicionDeMes, ubicarCarteles } from "@/components/modules/metas/camino";
 import type { PuntoCamino } from "@/lib/calculos";
 
 const camino = (meses: number): PuntoCamino[] => Array.from({ length: meses + 1 }, (_, mes) => ({ mes, puesto: mes, ganancia: 0, total: mes, objetivo: meses }));
@@ -14,6 +14,17 @@ describe("Metas · barras del camino", () => {
     expect(b.length).toBeLessThanOrEqual(14);
     expect(b[0]).toBe(0);
     expect(b[b.length - 1]).toBe(121);
+  });
+
+  it("con muchos meses, el mes que se destaca siempre tiene su barra", () => {
+    for (const clave of [1, 7, 60, 84, 120, 121])
+      for (const maximo of [14, 24]) {
+        const b = barrasDelCamino(camino(121), maximo, clave).map((p) => p.mes);
+        expect(b).toContain(clave);
+        expect(b[0]).toBe(0);
+        expect(b[b.length - 1]).toBe(121);
+        expect(b.length).toBeLessThanOrEqual(maximo + 1);
+      }
   });
 });
 
@@ -43,10 +54,14 @@ describe("Metas · tu fecha y el eje", () => {
     expect(posicionDeMes([0, 10, 20], [0, 100, 200], 15)).toBe(150);
   });
 
-  it("el margen derecho crece con el número más largo del eje", () => {
-    // "$ 1 M": 5 letras × 6,6 = 33, más 14 de aire.
-    expect(margenDerecho(["$ 1 M", "$ 2 M"])).toBe(47);
-    expect(margenDerecho(["US$ 200", "US$ 800"])).toBeGreaterThan(margenDerecho(["$ 1 M"]));
-    expect(margenDerecho([])).toBe(40);
+  it("los carteles se centran en su mes, no se salen y no se enciman", () => {
+    // Solos: centrado, contra la izquierda y contra la derecha.
+    expect(ubicarCarteles([{ x: 150, ancho: 60 }], 320)).toEqual([120]);
+    expect(ubicarCarteles([{ x: 5, ancho: 60 }], 320)).toEqual([0]);
+    expect(ubicarCarteles([{ x: 318, ancho: 60 }], 320)).toEqual([260]);
+    // Cerca uno del otro: el segundo se corre a la derecha (100 + 60 + 6 de aire).
+    expect(ubicarCarteles([{ x: 130, ancho: 60 }, { x: 150, ancho: 60 }], 320)).toEqual([100, 166]);
+    // Sin lugar a la derecha, el primero se corre a la izquierda. El orden de entrada no importa.
+    expect(ubicarCarteles([{ x: 315, ancho: 60 }, { x: 300, ancho: 60 }], 320)).toEqual([260, 194]);
   });
 });

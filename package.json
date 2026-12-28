@@ -14,7 +14,14 @@
     "typecheck": "tsc --noEmit",
     "shots": "node scripts/shots.mjs",
     "db:migrar": "node --env-file=.env.local scripts/migrar.mjs",
-    "pro:codigo": "node --env-file=.env.local scripts/codigo-pro.mjs"
+    "pro:codigo": "node --env-file=.env.local scripts/codigo-pro.mjs",
+    "entorno:grabar": "node tests/entorno/levantar.mjs grabar",
+    "entorno:compilar": "node tests/entorno/levantar.mjs compilar",
+    "entorno": "node tests/entorno/levantar.mjs",
+    "entorno:fuentes": "node tests/entorno/fuentes.mjs",
+    "test:recorridos": "playwright test -c playwright.recorridos.config.ts",
+    "carga": "node tests/carga/visitas.mjs",
+    "carga:base": "node tests/carga/base.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
@@ -43,12 +50,14 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/d3-shape": "^3.1.7",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@vitest/coverage-v8": "5.1.0",
     "eslint": "^10.15.0",
     "eslint-config-next": "16.4.6",
     "postgres": "^4.1.1",

@@ -15,6 +15,8 @@ export function Escena({
   etiqueta,
   alto = 220,
   altoMobile,
+  fijo = 100,
+  topeFijo = 900,
   fluidoMobile = false,
   director,
   className,
@@ -26,6 +28,12 @@ export function Escena({
   /** Alto total del contenedor, en % de la pantalla (100 = sin recorrido extra). */
   alto?: number;
   altoMobile?: number;
+  /**
+   * Cuánto ocupa la escena mientras queda fija, en % de la pantalla, y su tope en px. Con poco contenido conviene menos
+   * de 100: lo que sobra es aire entre una sección y la otra. El recorrido de la animación no cambia.
+   */
+  fijo?: number;
+  topeFijo?: number;
   /** En mobile, sin interior pegajoso: el contenido fluye y la coreografía se reparte en su recorrido. */
   fluidoMobile?: boolean;
   director: ReactNode;
@@ -39,8 +47,10 @@ export function Escena({
       aria-label={etiqueta}
       data-escena
       data-fluido={fluidoMobile ? "true" : undefined}
+      data-fijo={fijo}
+      data-tope={topeFijo}
       className={cn("escena h-(--alto-m) md:h-(--alto)", className)}
-      style={{ "--alto": `${alto}svh`, "--alto-m": `${altoMobile ?? alto}svh` } as React.CSSProperties}
+      style={{ "--fija": `min(${fijo}svh, ${topeFijo}px)`, "--alto": `calc(${alto - 100}svh + var(--fija))`, "--alto-m": `calc(${(altoMobile ?? alto) - 100}svh + var(--fija))` } as React.CSSProperties}
     >
       {/* Con fluidoMobile, lo que cambia en el celular está en globals.css (.escena[data-fluido]). */}
       <div className={cn("escena-interior", claseInterior)}>{children}</div>

@@ -24,11 +24,11 @@ export type Preapproval = {
 };
 
 /**
- * Si al cargar hay que preguntarle a la base por Pro: la persona eligió Pro la última vez y entró con su mail, pero se
- * ve Simple porque al navegador le falta la copia de Pro (o venció). Si la base dice que tiene Pro, vuelve sola a Pro.
+ * Si al cargar hay que preguntarle a la base por Pro: está en su cuenta, no eligió Simple y al navegador le falta la copia
+ * de Pro (o venció), por ejemplo porque lo pagó desde el celular. Si no tiene Pro, se vuelve a preguntar recién al otro día.
  */
-export function hayQueRecuperarPro(x: { modoElegido: string | null; modoActual: string | undefined; haySesion: boolean; copiaVigente: boolean }): boolean {
-  return x.modoElegido === "pro" && x.modoActual !== "pro" && x.haySesion && !x.copiaVigente;
+export function hayQuePreguntarPro(x: { modoElegido: string | null; haySesion: boolean; copiaVigente: boolean; sinProHacePoco: boolean }): boolean {
+  return x.haySesion && x.modoElegido !== "simple" && !x.copiaVigente && !x.sinProHacePoco;
 }
 
 export function esPro(s: Suscripcion | null | undefined, ahora: Date = new Date()): boolean {

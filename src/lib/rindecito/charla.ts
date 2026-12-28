@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
+import type { MetaContada } from "@/lib/metas/contada";
 import { ESQUEMAS, HERRAMIENTAS, esHerramienta } from "./herramientas";
-import { RINDECITO, instrucciones } from "./reglas";
+import { EN_METAS, RINDECITO, instrucciones } from "./reglas";
 import { ejecutar, fotoDelDia } from "./servidor";
 
 /**
@@ -19,6 +20,8 @@ export type Eventos = {
 
 export type Respuesta =
   | { estado: "ok"; texto: string }
+  /** Solo desde Metas: entendió la meta. La cuenta y el guardado siguen en la página, así que no hace falta que escriba. */
+  | { estado: "meta"; meta: MetaContada }
   /** El modelo declinó por sus reglas de seguridad: se muestra un texto fijo. */
   | { estado: "rechazo" }
   /** No llegó a una respuesta (se cortó, o no escribió nada): se devuelve la pregunta. */
@@ -26,11 +29,12 @@ export type Respuesta =
 
 const REINTENTOS_JSON = 2;
 
-export async function responder(turnos: Turno[], eventos: Eventos, signal?: AbortSignal): Promise<Respuesta> {
+export async function responder(turnos: Turno[], eventos: Eventos, { signal, enMetas = false }: { signal?: AbortSignal; /** La pregunta llega de "Contale tu meta". */ enMetas?: boolean } = {}): Promise<Respuesta> {
   const cliente = new Anthropic({ timeout: 45_000, maxRetries: 1 });
   const system: Anthropic.TextBlockParam[] = [
     { type: "text", text: instrucciones(), cache_control: { type: "ephemeral" } },
     { type: "text", text: await fotoDelDia(), cache_control: { type: "ephemeral" } },
+    ...(enMetas ? [{ type: "text" as const, text: EN_METAS }] : []),
   ];
   const messages: Anthropic.MessageParam[] = turnos.map((t) => ({ role: t.rol === "usuario" ? "user" : "assistant", content: t.texto }));
 
@@ -86,6 +90,7 @@ export async function responder(turnos: Turno[], eventos: Eventos, signal?: Abor
         continue;
       }
       const r = await ejecutar(h.name as keyof typeof ESQUEMAS, valido.data);
+      if (enMetas && r.meta) return { estado: "meta", meta: r.meta };
       resultados.push({ type: "tool_result", tool_use_id: h.id, content: r.texto, ...(r.error ? { is_error: true } : {}) });
     }
     messages.push({ role: "user", content: resultados });

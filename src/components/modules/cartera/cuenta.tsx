@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
+import { PRO_ACTIVO } from "@/config/pro";
 import { borrarCuenta, cerrarSesion, pedirCodigo, verificarCodigo, type Sesion } from "@/lib/cuenta/sesion";
 
 /** Segundos entre un código y el siguiente: Supabase no manda otro antes, y así el botón no termina en un error. */
@@ -47,7 +48,7 @@ export function CuentaCartera({ sesion }: { sesion: Sesion }) {
             alCancelar={() => setAbierto(false)}
             alBorrar={() => {
               setAbierto(false);
-              toast("Borramos tu cuenta y la cartera que tenías guardada.");
+              toast("Borramos tu cuenta y todo lo que tenías guardado en ella.");
             }}
           />
         </Sheet>
@@ -99,10 +100,11 @@ function BorrarCuenta({ email, alCancelar, alBorrar }: { email: string; alCancel
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 text-[15px] text-text-2">
         <p>
-          Vamos a borrar tu cuenta (<span className="font-medium text-text">{email}</span>) y la cartera que tenés guardada en ella: activos, movimientos y ajustes. <span className="font-medium text-text">No se puede deshacer.</span>
+          Vamos a borrar tu cuenta (<span className="font-medium text-text">{email}</span>) y lo que tenés guardado en ella: tu cartera, con sus activos y movimientos, y tus alertas. <span className="font-medium text-text">No se puede deshacer.</span>
         </p>
         <p>Si querés quedarte con una copia, cerrá esta ventana y tocá Exportar en Mi cartera antes de borrar.</p>
-        <p className="text-chico text-text-3">Tus metas, alertas y activos seguidos no se tocan: viven en este navegador, no en tu cuenta.</p>
+        {PRO_ACTIVO && <p>Si tenés Rinde Pro, se corta el cobro mensual y perdés los días que te quedaban.</p>}
+        <p className="text-chico text-text-3">Tus metas y los activos que seguís no se tocan: viven en este navegador, no en tu cuenta.</p>
       </div>
       {error && (
         <p role="alert" className="text-chico text-loss">

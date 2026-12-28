@@ -10,6 +10,8 @@
 @custom-variant pro (&:where([data-modo="pro"], [data-modo="pro"] *));
 /* Con una sesión guardada (lo marca el script de preferencias): el menú muestra "Tu cuenta" en vez de "Ingresar". */
 @custom-variant con-sesion (&:where([data-sesion], [data-sesion] *));
+/* Con metas guardadas en este navegador (lo marca el mismo script): Metas abre directo con la lista. */
+@custom-variant con-metas (&:where([data-metas], [data-metas] *));
 
 /* ─────────── Claro ───────────
  * Blanco de verdad y grises apenas verdosos (el mismo tono de la pizarra). El color queda para lo que dice algo:
@@ -89,7 +91,8 @@
 }
 
 /* La pizarra: el tablero de cotizaciones de las casas de cambio y de la Bolsa. Verde oscuro, igual en los dos temas.
-   Es el menú, el tablero del Inicio y el pie: lo que enmarca. Nunca una tarjeta suelta. */
+   Es el menú, el tablero del Inicio y el pie (lo que enmarca) y la tarjeta donde sale una cuenta: la respuesta de una
+   calculadora o cuánto poner por mes para una meta. Una sola por pantalla. */
 .pizarra,
 .inversa,
 [data-theme="dark"] .inversa {
@@ -181,6 +184,7 @@
   --duration-short: 200ms;
   --duration-base: 260ms;
   --duration-long: 420ms;
+  --duration-anillo: 900ms;
 
   --breakpoint-xs: 23.4375rem; /* 375 */
 
@@ -484,6 +488,46 @@
   }
 }
 
+/* Metas: el anillo se dibuja al abrir y, al sumar plata, el punto sol viaja hasta el lugar nuevo (arco y punto van juntos). */
+.anillo-arco {
+  transition: stroke-dashoffset var(--duration-anillo) var(--ease-standard);
+  animation: anillo-arco var(--duration-anillo) var(--ease-standard) backwards;
+}
+.anillo-punto {
+  transform-box: view-box;
+  transform-origin: center;
+  transition: transform var(--duration-anillo) var(--ease-standard);
+  animation: anillo-punto var(--duration-anillo) var(--ease-standard) backwards;
+}
+@keyframes anillo-arco {
+  from { stroke-dashoffset: var(--largo); }
+}
+@keyframes anillo-punto {
+  from { transform: rotate(0deg); }
+}
+/* Llegaste: un disco sol crece desde el punto hasta cubrir la tarjeta. Una sola vez, cuando el aporte completa la meta. */
+.inunda-sol {
+  animation: inunda-sol 900ms var(--ease-standard) 500ms backwards;
+}
+@keyframes inunda-sol {
+  from { transform: scale(0); }
+}
+/* Plata quieta: rayada, para que se distinga de la que rinde sin depender del color. */
+@utility rayado {
+  background: repeating-linear-gradient(135deg, var(--c-text-3) 0 2px, transparent 2px 7px);
+}
+.menu-aparece {
+  transform-origin: var(--radix-popover-content-transform-origin);
+  animation: menu-aparece var(--duration-short) var(--ease-standard);
+}
+@keyframes menu-aparece {
+  from { opacity: 0; transform: scale(0.98) translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anillo-arco, .anillo-punto { transition: none; animation: none; }
+  .inunda-sol, .menu-aparece { animation: barra-fundido var(--duration-micro) linear backwards; }
+}
+
 /* Number ticker: la cifra se tiñe al cambiar y vuelve a su color en 600 ms. */
 .tinte-sube {
   animation: tinte-sube 600ms var(--ease-standard);
@@ -566,10 +610,12 @@
 }
 
 /* Slider nativo con el estilo del sistema (riel lo dibuja el componente). */
+/* Se ve de 24 px, pero la zona que se toca mide 44. */
 .rinde-slider {
   appearance: none;
   background: transparent;
-  height: 24px;
+  height: 44px;
+  margin-block: -10px;
   cursor: pointer;
 }
 .rinde-slider::-webkit-slider-thumb {
@@ -652,6 +698,8 @@
 
 /* Texto sobre tarjetas de color pleno: todo pasa a tinta. */
 .sobre-color {
+  /* Siempre es una superficie clara: las listas y los controles del navegador también, en los dos temas. */
+  color-scheme: light;
   --c-text: #0e1a15;
   --c-text-2: rgba(17, 17, 16, 0.8);
   --c-text-3: rgba(17, 17, 16, 0.72);
@@ -667,6 +715,22 @@
   --c-on-inverse: #f4f3ef;
   color: var(--c-text);
 }
+
+/* Hueco de una frase (calculadoras): en azul, como todo lo que se toca o se elige; mientras se escribe, con borde. */
+.hueco {
+  isolation: isolate;
+  background: color-mix(in oklab, var(--c-accent) 11%, transparent);
+  color: var(--c-accent);
+}
+@media (hover: hover) {
+  .hueco:hover { background: color-mix(in oklab, var(--c-accent) 18%, transparent); }
+}
+.hueco:focus-within {
+  background: var(--c-surface);
+  outline: 2px solid var(--c-accent);
+  outline-offset: 0;
+}
+.hueco :focus-visible { outline: none; }
 
 /* Cinta de cotizaciones: gira sola y continua, como una rueda (pedido de los fundadores, 17/11/2026).
    Hay tres copias del contenido: al llegar a un tercio, vuelve al inicio sin que se note. */
@@ -710,6 +774,8 @@
   [data-rindecito]:hover .rindecito-onda,
   [data-rindecito]:hover .rindecito-sol { animation: none; }
 }
+/* Donde Rindecito ya está en la página (la caja de Metas), el botón redondo sobra: la tapaba y abría otra cosa, el chat. */
+body:has([data-rindecito-aca]) [data-rindecito] { display: none; }
 [data-rindecito]:focus-visible .rindecito-onda,
 [data-rindecito]:focus-visible .rindecito-sol { animation: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -750,10 +816,11 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 100svh;
 }
+/* Mientras queda fija ocupa --fija (Escena) y va centrada en la pantalla: lo que no ocupa no es un hueco entre secciones. */
 .escena-interior {
   position: sticky;
-  top: 0;
-  height: 100svh;
+  top: calc((100svh - var(--fija)) / 2);
+  height: var(--fija);
   overflow: hidden;
 }
 /* Si el contenido no entra en la pantalla (data-bajo, lo marca SiNoEntra), la escena fluye: nada se corta.
@@ -786,6 +853,12 @@
   height: auto;
   overflow: visible;
 }
+/* Si fluye, no queda debajo del menú: no necesita tanto aire arriba. (Al medir valen los márgenes de la escena fija.) */
+@media (width >= 48rem) {
+  .escena[data-fluido="true"][data-bajo="true"]:not([data-midiendo]) .escena-interior > :first-child {
+    padding-block: 64px 48px;
+  }
+}
 /* Con movimiento reducido no hay coreografía: cada escena ocupa solo su alto natural. */
 @media (prefers-reduced-motion: reduce) {
   .escena {
@@ -795,6 +868,11 @@
     position: static;
     height: auto;
     overflow: visible;
+  }
+  @media (width >= 48rem) {
+    .escena[data-fluido="true"] .escena-interior > :first-child {
+      padding-block: 64px 48px;
+    }
   }
 }
 
@@ -903,7 +981,8 @@
 ::view-transition {
   pointer-events: none;
 }
-::view-transition-group(.morph) {
+::view-transition-group(.morph),
+::view-transition-group(meta-abierta) {
   animation-duration: var(--duration-base);
   animation-timing-function: var(--ease-standard);
 }
@@ -945,6 +1024,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 120ms !important;
     scroll-behavior: auto !important;
+  }
+  /* La posición de los menús flotantes no es una animación: sin esto, la regla de arriba los hacía entrar deslizándose. */
+  [data-radix-popper-content-wrapper] {
+    transition: none !important;
   }
   ::view-transition-old(*),
   ::view-transition-new(*),

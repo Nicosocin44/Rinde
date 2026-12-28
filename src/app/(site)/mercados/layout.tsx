@@ -21,7 +21,7 @@ export default function MercadosLayout({ children }: { children: React.ReactNode
         titulo="Mercados"
         bajada="CEDEARs, acciones argentinas, bonos en dólares, cripto, opciones de GGAL y las carteras de los grandes inversores."
         acciones={
-          // En el celular, tres mosaicos iguales en una fila; desde la tablet, píldoras en fila.
+          // En el celular, tres mosaicos iguales en una fila; desde la tablet, botones en fila.
           <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap">
             <CalendarioMercados />
             <SiguiendoMercados />

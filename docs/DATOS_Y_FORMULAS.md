@@ -58,6 +58,7 @@ Fuente externa ──► Adapter (fetch + timeout + reintento) ──► Schema 
 | Comisiones de brokers, cobros y remesas | **ArgentinaDatos** | Doc: *finanzas → otros → comisiones de brokers / comisiones de cobro / remesas* | Tabla manual |
 | Créditos hipotecarios UVA y préstamos | **ArgentinaDatos** | Doc: *finanzas → créditos* | — |
 | Feriados (para días hábiles) | **ArgentinaDatos** | Doc: *eventos → feriados* y *feriados bancarios* | Tabla estática de respaldo |
+| Días sin rueda y días sin liquidación | **Calendario bursátil de BYMA** | byma.com.ar/mercado/calendario-bursatil. Se copia a mano una vez por año en `data/ar/calendario-byma.json` | Los feriados de ArgentinaDatos |
 | Mercados globales (índices, commodities) | **Fase 2** | Requiere un proveedor con API key (ej. Twelve Data, Finnhub, Alpha Vantage). Revisar términos | data912 `usa_stocks` para acciones |
 
 ### Datos estáticos que tenés que construir y versionar
@@ -105,6 +106,7 @@ Se aplica **en el servidor, antes de cachear**. Todo lo excluido se informa en `
 6. **Unidades:** confirmar si cada precio viene por 1 o por 100 de valor nominal, y si los bonos que amortizan cotizan sobre el VN original. Testear con un caso conocido.
 7. **Nunca notación científica ni `NaN`/`Infinity` en la UI:** si un cálculo da algo así, el dato se excluye.
 8. **Errores aislados:** un widget que falla no tumba la página (error boundary por módulo y estado de error diseñado).
+9. **MEP y CCL:** el precio de DolarAPI se descarta si las puntas están a más de 5 % una de la otra, si CriptoYa da otro precio (más de 5 % de diferencia) más cercano al cierre anterior, o si saltó más de 10 % contra ese cierre y ninguna otra fuente lo confirma. En su lugar va el de CriptoYa (AL30, contado inmediato); si tampoco sirve, el último dato válido con su hora; si no hay, no se muestra. Un salto grande que confirman las dos fuentes **sí** se muestra: es una devaluación. El último dato válido no dispara alertas ni se publica en Instagram. Del histórico de ArgentinaDatos se sacan los días con las puntas rotas. Límites en `pais.bandas.dolarFinanciero`; regla en `elegirDolarFinanciero` (`src/lib/data/validacion.ts`).
 
 ---
 
@@ -130,7 +132,7 @@ Todas en `src/lib/calculos/`, con decimal.js, documentadas con JSDoc y con un ej
 
 ### 5.3 LECAPs y BONCAPs
 
-Con `VF` = valor final por 100 VN, `P` = precio por 100 VN y `d` = días corridos desde la **liquidación** (CI = T+0; 24 hs = T+1 hábil, con feriados) hasta el vencimiento:
+Con `VF` = valor final por 100 VN, `P` = precio por 100 VN y `d` = días corridos desde la **liquidación** (CI = T+0; 24 hs = T+1 hábil, sin contar los días en que BYMA no liquida: feriados, puentes, 24/12 y 31/12) hasta el vencimiento:
 
 - Rendimiento directo: `VF / P − 1`
 - TNA: `(VF / P − 1) × 365 / d`

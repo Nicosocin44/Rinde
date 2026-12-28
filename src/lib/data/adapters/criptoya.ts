@@ -20,7 +20,10 @@ export function exchanges(cripto: "usdt" | "usdc" | "btc" | "eth", fiat: "ars" |
   return traerJson(`${BASE}/${cripto}/${fiat}/${volumen}`, criptoyaExchangesSchema, { fuente: FUENTE, revalidate: revalidar("dolar") });
 }
 
-/** Resumen de dólares (lo usamos como alternativa y para la variación diaria). */
+/**
+ * Resumen de dólares: con esto se controlan el MEP y el CCL de DolarAPI y, si no pasan, se reemplazan. Sin reintento: si no
+ * contesta, el control sigue con el cierre anterior.
+ */
 export function dolar() {
-  return traerJson(`${BASE}/dolar`, criptoyaDolarSchema, { fuente: FUENTE, revalidate: revalidar("dolar") });
+  return traerJson(`${BASE}/dolar`, criptoyaDolarSchema, { fuente: FUENTE, revalidate: revalidar("dolar"), reintentos: 0 });
 }

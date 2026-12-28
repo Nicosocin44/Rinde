@@ -14,7 +14,7 @@ import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { site } from "@/config/site";
 import { hoyAR } from "@/lib/calculos";
-import { obtenerCotizaciones, obtenerFeriados, obtenerMacro, obtenerMercados, obtenerMerval, obtenerNoticias, obtenerPesos } from "@/lib/data";
+import { obtenerCotizaciones, obtenerDiasNoHabiles, obtenerMacro, obtenerMercados, obtenerMerval, obtenerNoticias, obtenerPesos } from "@/lib/data";
 import { MEDIOS } from "@/lib/data/adapters/medios";
 import { mercadoAbierto } from "@/lib/data/freshness";
 import { proximosEventos } from "@/lib/data/servicios/inicio";
@@ -36,14 +36,14 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
  * boundary y, si le falta su dato, no se muestra.
  */
 export default async function Inicio() {
-  const [cotizaciones, pesosR, macro, mercados, merval, noticias, feriados, historia] = await Promise.all([
+  const [cotizaciones, pesosR, macro, mercados, merval, noticias, noHabiles, historia] = await Promise.all([
     obtenerCotizaciones(),
     obtenerPesos(),
     obtenerMacro(),
     obtenerMercados(),
     obtenerMerval().catch(() => null),
     obtenerNoticias(),
-    obtenerFeriados(),
+    obtenerDiasNoHabiles(),
     armarHistoria(),
   ]);
   const hoy = hoyAR();
@@ -57,7 +57,7 @@ export default async function Inicio() {
   const cinta = [...acciones.filter((a) => a.panel === "líder"), ...[...cedears].sort((a, b) => b.volumen - a.volumen).slice(0, 14)].flatMap((a) => (a.variacion === null || a.volumen <= 0 ? [] : [{ ...a, variacion: a.variacion }]));
 
   const titulares = noticias.ok ? [...noticias.data.noticias].slice(0, 24).sort((a, b) => b.relevancia - a.relevancia).slice(0, 5) : [];
-  const eventos = proximosEventos(feriados, hoy, 6);
+  const eventos = proximosEventos(noHabiles.sinRueda, hoy, 6);
 
   return (
     <div className="flex flex-col">

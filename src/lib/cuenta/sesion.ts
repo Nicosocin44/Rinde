@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PRO_ACTIVO } from "@/config/pro";
 import { site } from "@/config/site";
 import { cuentasDisponibles, marcarSesion } from "./config";
 import { supabase } from "./cliente";
+import { olvidarModo } from "@/lib/preferencias";
 import { olvidarPro } from "@/lib/pro/cliente";
 
 /**
@@ -35,7 +37,11 @@ export function useSesion(): Sesion {
 
 /** Mensaje para humanos a partir de un error de Supabase Auth. */
 export function mensajeError(error: { status?: number; code?: string; message?: string }): string {
-  if (error.status === 429 || error.code?.includes("rate_limit")) return "Pediste varios códigos seguidos. Esperá unos minutos y probá de nuevo.";
+  if (error.status === 429 || error.code?.includes("rate_limit")) {
+    // "You can only request this after 40 seconds" es de esa persona; los demás topes son del sitio entero.
+    if (/after \d+ second/i.test(error.message ?? "")) return "Recién te mandamos un código. Esperá un minuto y probá de nuevo.";
+    return "Hay mucha gente ingresando y no podemos mandar más códigos por ahora. Probá de nuevo en un rato.";
+  }
   if (error.code === "email_address_invalid" || /validate email|invalid format/i.test(error.message ?? "")) return "Revisá el mail: parece que tiene un error.";
   if (error.code === "otp_expired" || /expired|invalid|token/i.test(error.message ?? "")) return "El código no es correcto o ya venció. Revisalo o pedí uno nuevo.";
   return "No pudimos conectarnos. Probá de nuevo en un rato.";
@@ -52,7 +58,13 @@ export async function verificarCodigo(email: string, codigo: string): Promise<st
   const sb = supabase();
   if (!sb) return "Las cuentas no están disponibles en este momento.";
   const { error } = await sb.auth.verifyOtp({ email, token: codigo, type: "email" });
-  return error ? mensajeError(error) : null;
+  if (error) return mensajeError(error);
+  // Con Rinde Pro, ingresar ya lo deja en modo Pro. No se espera la respuesta: si la base tarda, igual ingresó.
+  if (PRO_ACTIVO) {
+    olvidarModo();
+    void import("@/lib/pro/renovar").then((m) => m.renovarCopiaPro()).catch(() => {});
+  }
+  return null;
 }
 
 export async function cerrarSesion(): Promise<void> {
@@ -61,14 +73,20 @@ export async function cerrarSesion(): Promise<void> {
 }
 
 /**
- * Borra la cuenta y la cartera guardada en ella (función `borrar_mi_cuenta` de la base, que borra solo al usuario de
- * la sesión). Después cierra la sesión en este navegador. Devuelve un mensaje si no se pudo.
+ * Borra la cuenta y lo guardado en ella (función `borrar_mi_cuenta` de la base, que borra solo al usuario de la
+ * sesión). Antes corta el cobro de Rinde Pro: sin la cuenta, la persona ya no podría darse de baja desde acá. Si eso no
+ * se puede confirmar, no borra nada. Después cierra la sesión en este navegador. Devuelve un mensaje si no se pudo.
  */
 export async function borrarCuenta(): Promise<string | null> {
   const sb = supabase();
   if (!sb) return "Las cuentas no están disponibles en este momento.";
+  const noSePudo = `No pudimos borrar tu cuenta. Probá de nuevo en un rato o escribinos a ${site.contacto}.`;
+  if (PRO_ACTIVO) {
+    const { llamarPro } = await import("@/lib/pro/api");
+    if (!(await llamarPro("/api/pro/cancelar")).ok) return noSePudo;
+  }
   const { error } = await sb.rpc("borrar_mi_cuenta");
-  if (error) return `No pudimos borrar tu cuenta. Probá de nuevo en un rato o escribinos a ${site.contacto}.`;
+  if (error) return noSePudo;
   // El usuario ya no existe: alcanza con olvidar la sesión en este navegador.
   await sb.auth.signOut({ scope: "local" });
   olvidarPro();

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: martes 22/12/2026, rediseño La pizarra (rama `rediseno-pizarra`).
+> Escrito para los fundadores. Última actualización: lunes 28/12/2026, rediseño La pizarra con todo lo de `main` (rama `rediseno-pizarra`).
 
 ## Cómo verlo
 
@@ -14,21 +14,378 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 ---
 
-## Rediseño: La pizarra (rama `rediseno-pizarra`, 22/12/2026)
+## Rediseño: La pizarra (rama `rediseno-pizarra`, 22/12/2026; lista para juntar el 28/12/2026)
 
-**Es una propuesta.** Nico pidió una interfaz mucho más clara, profesional y de finanzas, en una rama aparte para poder descartarla. Si no convence, se cierra el Pull Request y no cambia nada. Responde también al punto 2 de la lista de cambios (más rojos y verdes, más de finanzas).
+> Nico, el 28/12/2026: "Juntá todo, está bien el diseño".
+
+Nico había pedido una interfaz mucho más clara, profesional y de finanzas, en una rama aparte para poder descartarla. Responde también al punto 2 de la lista de cambios (más rojos y verdes, más de finanzas).
 
 - **El problema que vimos en las capturas:** en la compu, la primera pantalla de Dólar mostraba un precio y ninguna fila de la tabla; la píldora negra se usaba para menú, solapas, filtros y botones; el verde y el rojo casi no se veían; en el celular, la barra de abajo se transparentaba sobre los números y Rindecito tapaba precios.
 - **La idea:** la pizarra de una casa de cambio. Verde oscuro para el marco (menú, tablero del Inicio, pie) y blanco para los datos. Los detalles están en `docs/DISENO.md`, en los cuadros "La pizarra".
 - **Cómo está hecho:** casi todo son variables de `globals.css` y unas 15 piezas comunes, así que llega a todas las pantallas. No cambia ningún cálculo, fuente ni orden de ranking.
 - **Inicio nuevo** (`src/components/modules/inicio/`): `pizarra.tsx`, `cinta.tsx`, `movidos.tsx`, `agenda.tsx`, `contra-que.tsx`. La regla de "lo que más se movió" está en `src/lib/rankings/movidos.ts`, con tests: mira solo lo más operado, para que un papel sin volumen no aparezca arriba.
+- **Trae todo lo de `main` hasta el 28/12/2026.** Lo que Benja cambió después del 22 (calculadoras como frase, Metas en tres pantallas, solapas subrayadas, modo Pro al ingresar, importador, estados de dato viejo) queda con su estructura y sus textos, y toma los colores y la letra nuevos.
+- **Calculadoras y Metas, a la pizarra.** Las tarjetas lila, celeste, coral y sol pasan a verde pizarra, y los huecos de la frase, a azul. En los gráficos, lo que ganás va en verde y la inflación en rojo. La meta cumplida sigue en sol, con su festejo.
+- **La cinta de cotizaciones de arriba** se partía en dos renglones a 1280 px. Ahora siempre es un renglón: por debajo de ese ancho no muestra el CCL ni el riesgo país.
 
 ### Decisiones para revisar
 
-- **Se va la historia por escenas del Inicio.** El tablero contesta más rápido, pero la historia presentaba el producto a quien llega por primera vez. El código (`hero.tsx`, `inicio/historia/` y `components/escenas/`) sigue en el repo sin usarse, salvo los datos de la cartera de ejemplo. Si se aprueba, se borra en otro cambio.
+- **Calculadoras y Metas pierden el color por tema** (ahorro lila, tasas celeste, inflación coral), que venía del diseño de Benja. Al lado de la pizarra parecían de otra web.
+- **Se va la historia por escenas del Inicio.** El tablero contesta más rápido, pero la historia presentaba el producto a quien llega por primera vez. El código (`hero.tsx`, `inicio/historia/` y `components/escenas/`) sigue en el repo sin usarse, salvo los datos de la cartera de ejemplo. Se borra en otro cambio. Con esto deja de verse también el ajuste de espacios del Inicio del 28/12/2026.
 - **La cinta sigue sol y girando** (pedido de los fundadores), pero derecha, y pasa acciones y CEDEARs en vez de dólares.
 - **La cartera de ejemplo del Inicio hoy pierde contra la inflación** y se muestra así, en rojo. Es honesto, pero es el argumento de venta de la cartera: decidir si queda.
-- **Fuera de la rama:** los mails, el PDF del informe, las imágenes para compartir, las de Instagram y el ícono de la app siguen con el diseño anterior. Si se aprueba, hay que pasarlos.
+- **Fuera de la rama:** los mails, el PDF del informe, las imágenes para compartir, las de Instagram y el ícono de la app siguen con el diseño anterior. Hay que pasarlos en otra rama.
+
+---
+
+## Cocos Bank, con su nombre en el dólar (rama `cocos-bank`, 28/12/2026)
+
+> Nico: "¿Tiene Cocos Bank? Porque estuve viendo en otras webs que figura".
+
+- **Ya estaba, pero como "Cocos".** Es el dólar oficial del ex Banco Voii, que Cocos compró en 2026. Ahora se llama **Cocos Bank** en Dónde comprar, con "Se compra en la app de Cocos" al lado. No cambian el precio ni el puesto.
+- **En el detalle** ahora figura como banco regulado por el BCRA y 24/7 (lo dicen la ayuda de Cocos y ComparaDolar). Antes decía "Exchange", CNV y "No", los datos del broker.
+- **ComparaDolar también trae "Cocos" a secas:** es el MEP de su broker, no el oficial. Sigue afuera, porque del MEP mostramos un solo precio.
+
+### Decisiones para revisar
+
+- **En plazo fijo quedan las dos filas, "Cocos" y "Banco Voii".** Son del mismo dueño, pero la fuente publica tasas distintas (24 % y 23 % hoy).
+- **Reba y Plus Cambio:** ComparaDolar dice que operan 24/7 y nosotros mostramos que no. Falta confirmarlo en sus webs; hoy no aparecen al filtrar por "Solo 24/7".
+
+---
+
+## Con Rinde Pro, el modo Pro aparece solo al ingresar (rama `pro-al-ingresar`, 28/12/2026)
+
+> Benja, con una captura del cartel "Tenés Rinde Pro": "Quiero poder poner la cuenta y que esté de una el modo Pro. No tener que pasar a modo Pro".
+
+- **Qué pasaba:** al salir de la cuenta, el sitio guardaba "Simple" como si la persona lo hubiera elegido, y al volver a ingresar nada lo pasaba a Pro.
+- **Ahora, quien tiene Rinde Pro ve el modo Pro sin tocar nada:** al ingresar, al volver a entrar al sitio, al volver de pagar en Mercado Pago y al canjear un código.
+- **Si lo pagó desde otro dispositivo,** donde ya estaba en su cuenta también pasa solo a Pro. Se le pregunta a la base una vez por día.
+- **Puede elegir Simple.** Se respeta mientras siga en su cuenta; la próxima vez que ingresa, vuelve a Pro.
+- **El cartel "Tenés Rinde Pro"** ya no pide "Pasar a modo Pro" a quien ya está en Pro: el botón dice "Listo". Y si alguien con Pro toca "Pro" antes de que el sitio lo sepa, el cartel se cierra solo y queda en Pro.
+- **Sin Rinde Pro no cambia nada:** queda en Simple y tocar "Pro" muestra cómo pagarlo.
+- **Tests:** `tests/recorridos/pro.spec.ts` (ingresar, salir, elegir Simple, otro dispositivo, sin Pro y volver de pagar) y `tests/pro.test.ts`.
+
+### Decisiones para revisar
+- **A quien tiene Pro y había elegido Simple antes de este cambio, la primera vez lo va a ver en Pro.** Lo guardado antes no distingue si lo eligió o si quedó así al salir de la cuenta. Si vuelve a elegir Simple, se respeta.
+
+---
+
+## Menos espacio entre las secciones del Inicio (rama `inicio-espacios`, 28/12/2026)
+
+> Benja, con una captura del hueco antes de "Te avisamos antes": "Achicá los espacios un poco, y por ende los del celular también".
+
+Del último texto de una sección al primero de la siguiente, en píxeles:
+
+| Antes de… | Notebook (1536 × 730) | Celular (375 × 812) |
+|---|---|---|
+| Tu plata está repartida | 222 → 159 | 148 → 108 |
+| Todas las tasas | 308 → 204 | 265 → 165 |
+| El dólar más barato | 142 → 102 | 200 → 124 |
+| ¿Le ganaste a la inflación? | 239 → 167 | 264 → 164 |
+| Te avisamos antes | 271 → 190 | 215 → 139 |
+| La misma plata | 358 → 221 | 285 → 185 |
+| Empezá gratis | 203 → 163 | 205 → 141 |
+
+- **De dónde salía el hueco:** además de los márgenes, cada escena ocupaba una pantalla entera mientras queda fija, aunque tuviera poco contenido. Ahora "Tu plata está repartida" y "Te avisamos antes" ocupan menos y van centradas, y en pantallas muy altas ninguna pasa de 900 px (`fijo` y `topeFijo`, en `src/components/escenas/escena.tsx`). El recorrido de las animaciones es el mismo.
+- **También** se achicó el espacio entre la última sección y el pie, solo en el Inicio.
+- **Revisado** en 1536, 1440, 1366, 768, 375 y 360 px, en claro y oscuro.
+
+---
+
+## Mariva, Comafi y Patagonia salían dos veces en Plazo fijo (rama `logo-mariva`, 27/12/2026)
+
+> Benja: "Actualizá el ícono del banco", por Mariva. En Plazo fijo había un "Banco Mariva" sin ícono, con las letras "BA".
+
+- **Qué pasaba:** ArgentinaDatos empezó a sumar filas de otro sitio (tuplazofijo.com.ar) con los mismos bancos y otro nombre: "BANCO MARIVA S.A." y "Banco Mariva". Verificado el 27/12/2026 en `/v1/finanzas/tasas/plazoFijo`: 44 filas, 12 repetidas. Nueve ya se reconocían; estas tres, no, y se mostraban como bancos distintos.
+- **Cómo queda:** cualquier banco de nuestra tabla se reconoce con y sin la palabra "Banco" adelante (`data/ar/proveedores.ts`). Queda la primera fila, que es la del BCRA.
+- **"Cómo cambiaron las tasas":** junta los dos nombres en una sola serie. Sin esto, desde la foto del lunes 28/12 los bancos repetidos iban a salir dos veces también ahí.
+- **Ícono de Mariva:** era el anterior y estaba cortado a la derecha. Ahora es el que usa hoy el sitio del banco: tres columnas blancas sobre azul.
+- **Tests:** `tests/validacion.test.ts` (los tres casos, y todos los bancos con y sin "Banco") y `tests/historial.test.ts`.
+- **Para mirar:** los dos orígenes no coinciden en Tierra del Fuego (21 % y 19 %). Mostramos el 21 %, que es el del BCRA.
+
+---
+
+## Los puentes turísticos tienen rueda, pero no se liquidan (rama `puentes-con-rueda`, 27/12/2026)
+
+El sitio tenía una sola lista, la de feriados, para dos preguntas distintas: si hay rueda y si se liquida. El lunes 07/12, puente turístico, GGAL, YPF y Pampa operaron, pero el sitio daba el mercado por cerrado y las tasas y opciones de ese día no se guardaron.
+
+**Verificado el 27/12/2026** en el [calendario bursátil de BYMA](https://www.byma.com.ar/mercado/calendario-bursatil) y contra el volumen de cinco años (data912):
+
+| Día | Rueda | Liquidación |
+|---|---|---|
+| Feriados, y el 10/11/2026 por la visita del Papa | No | No |
+| Puentes (23/03, 10/07 y 07/12/2026), Día del Bancario (06/11) y 24/12 | **Sí** | No |
+| 31/12/2026 | No | No |
+
+Hasta octubre de 2025 los puentes no tenían rueda. Desde el del 21/11/2025, la tuvieron los cuatro.
+
+**Cómo queda:** dos listas (`diasNoHabiles`, en `src/lib/calendario/no-habiles.ts`).
+
+- **Días sin rueda:** si el mercado está abierto, de qué día es un precio, el último cierre del dólar, las variaciones del informe y la fecha de cada foto del historial.
+- **Días sin liquidación:** cuándo se paga una compra a 24 hs (bonos, LECAPs, opciones), los días hábiles hasta un vencimiento y la caución. Un día sin liquidación BYMA no informa cauciones: por eso el 24/12 la lista vino vacía con el mercado abierto, y está bien que se vea la del 23.
+- **Calendario de Mercados:** los puentes y el 24/12 dicen "No se liquida", y el 31/12, "Sin rueda". Antes los puentes decían "no hay rueda", y el 24 y el 31 no aparecían.
+
+**Hay que hacerlo a mano una vez por año:** cuando BYMA publique su calendario 2027, copiar a `data/ar/calendario-byma.json` los días que marca "con negociación, sin liquidación" y los que no tienen rueda sin ser feriado (el 24/12 y el 31/12 de 2027 todavía no están). Un puente nuevo se reconoce solo, porque ArgentinaDatos lo informa como puente. La web y los scripts leen ese mismo archivo.
+
+- **Lo que no se recupera:** las tasas y las opciones del 07/12. Las fuentes solo dan el dato del momento.
+- **Corrige lo que dice abajo** la sección de la caución del 06/12: el lunes 07 sí hubo rueda; lo que no hubo fue caución.
+- **Sin confirmar:** si un tercer viernes cae en un puente, contamos que las opciones vencen el hábil anterior, como hasta ahora. En 2026 y 2027 no pasa.
+- **Tests:** `tests/no-habiles.test.ts` (cada tipo de día, lo que cambia en el sitio, que la web y los scripts den lo mismo y el calendario).
+
+---
+
+## Revisión de pre-lanzamiento: mucha gente a la vez (rama `aguantar-gente`, 27/12/2026)
+
+Se simularon 50, 200 y 1.000 personas navegando a la vez, en esta compu, con un solo servidor y las fuentes grabadas. Nada tocó producción ni servicios de terceros. En producción, Vercel guarda las páginas en su red y suma servidores: esto es un piso.
+
+| 200 personas a la vez | Antes | Ahora |
+|---|---|---|
+| La mitad espera menos de | 4,2 s | 0,005 s |
+| 95 de cada 100 esperan menos de | 19,2 s | 0,2 s |
+| Una ficha, la mitad espera menos de | 18,1 s | 0,1 s |
+
+**Lo que se arregló:**
+
+| Dónde | Qué pasaba | Cómo queda |
+|---|---|---|
+| Fichas de los activos | Cada visita volvía a agrupar todas las noticias y a calcular el rendimiento de cada bono | Lo ya armado se comparte 10 segundos entre todas las visitas (`conRespaldo`, en `src/lib/data/cache.ts`). Con una fuente caída, tampoco la llama cada visita |
+| Mi cartera, Legal, Aprender, Alertas, Metodología, Brokers, dos calculadoras y el mapa del sitio | Podían quedar fijas hasta la siguiente publicación | Vencen como mucho en una hora (`revalidate` en el marco del sitio) |
+| Noticias de una ficha | Al juntar la misma nota de dos medios se modificaba la original | Se trabaja sobre una copia |
+
+**Pruebas nuevas:**
+
+- `tests/recorridos/a-la-vez.spec.ts`: 7 pruebas de lo mismo hecho dos veces a la vez (preguntas a Rindecito, códigos de un solo uso, alertas, movimientos).
+- `pnpm carga 200 40`: 200 personas durante 40 segundos, con `MEDIR=1 pnpm entorno` en otra terminal. Se niega a correr contra otra dirección que no sea esta compu.
+- `pnpm carga:base`: las consultas con 2.000 personas y 120.000 movimientos.
+
+**Decisiones para revisar:**
+
+- **Guardar cada ficha 30 segundos**, como Dólar y Mercados. Con 1.000 personas, 95 de cada 100 esperan hasta unos 2 segundos en lugar de 18. Lo que se cede: si hace rato que nadie la abre, la primera persona ve por un instante el precio anterior, con su hora. No está en esta rama.
+- Los datos pueden tardar hasta 10 segundos más en aparecer que antes. Con precios demorados 20 minutos no se nota; en cripto, sí hay hasta 10 segundos de diferencia.
+
+---
+
+## Revisión de pre-lanzamiento: que todo funcione (rama `pre-lanzamiento`, 27/12/2026)
+
+Se probó el sitio compilado con un navegador, usuarios de prueba, una base igual a la nuestra (las 10 migraciones) y las fuentes grabadas. Nada tocó producción ni servicios de terceros.
+
+**Lo que se arregló:**
+
+| Dónde | Qué pasaba | Cómo queda |
+|---|---|---|
+| Borrar la cuenta con Rinde Pro | Se borraba la cuenta y Mercado Pago seguía cobrando todos los meses | Primero se cancela el cobro. Si Mercado Pago no contesta, no se borra nada y se avisa |
+| Mi cartera, sin la fuente del MEP | Lo que está en dólares se sumaba a un peso por dólar, y esa respuesta quedaba guardada para todos | Se usa el último MEP que sirvió. Si no hay, la pantalla dice que no pudo valuar |
+| Mi cartera, sin el precio de un activo | Se valuaba al precio de compra sin avisar | Sigue al costo, con el aviso "sin precio: valuado al costo" |
+| Cripto con precios viejos o vacíos | La página se rompía, y la ficha de BTC decía "En vivo" con un precio de hace días | Se descartan los precios viejos. Queda el último válido, con su hora |
+| Comparación del Inicio, sin la inflación | Decía "Inflación 0 %" | No se muestra |
+| Metas: doble clic en guardar | Se creaba dos veces | Una sola |
+| Metas en dos pestañas | La plata cargada en una se perdía al guardar en la otra | Se suman las dos |
+| Tope de mails de ingreso alcanzado | "Pediste varios códigos seguidos" a quien pedía el primero | Explica que hay mucha gente ingresando |
+
+**Cómo repetir las pruebas** (antes de publicar algo importante):
+
+1. `pnpm test`: los cálculos, los permisos de la base y las fuentes rotas (861 tests).
+2. `pnpm entorno:grabar`: compila y graba las fuentes del día. Una vez por día alcanza.
+3. `pnpm test:recorridos`: 30 recorridos con navegador, dos minutos. Usa el Chrome instalado.
+4. `pnpm entorno:fuentes`: rompe las fuentes de seis maneras y revisa 47 direcciones.
+
+**Decisiones para revisar:**
+
+- Al borrar la cuenta se pierden los días de Pro que quedaban pagos. El diálogo lo dice antes de confirmar.
+- Las metas y los seguidos no se borran con la cuenta: están en el navegador, no en la base. El diálogo también lo dice.
+
+---
+
+## Opciones y fichas: la fecha del cierre (rama `opciones-fecha-cierre`, 27/12/2026)
+
+El domingo 27/12 la página de opciones y las fichas de acciones y CEDEARs decían "Cierre del 27 dic", con los precios del jueves 24.
+
+- **Por qué:** ponían la hora del pedido. Un día sin rueda, data912 repite el último cierre con volumen 0.
+- **Cómo queda:** usan la misma regla que las listas de CEDEARs, acciones y bonos (`momentoData912`, en `src/lib/data/servicios/mercados.ts`). Sin rueda, o antes de que abra, es el cierre de la última. Con la rueda abierta, "Demorado", como antes.
+- **Tests:** `tests/fecha-de-cierre.test.ts`: un domingo, con la rueda abierta, después del cierre y antes de que abra, para opciones, una acción y un CEDEAR.
+
+---
+
+## El MEP y el CCL se controlan antes de mostrarse (rama `validar-mep-ccl`, 24/12/2026)
+
+El 24/12 a las 16:42, en una rueda corta por Nochebuena, el sitio mostró **"MEP $ 1.928,80, +15,24 %"**. DolarAPI había contestado compra 1.597 y venta 1.928,80 (20,8 % entre puntas). CriptoYa lo tenía a 1.664,79, el cierre del 23 fue 1.663,10 y el oficial estaba a 1.655. El ranking de proveedores controlaba esa diferencia; las cotizaciones por tipo de dólar, no.
+
+**Fuentes verificadas el 24/12/2026 a las 16:49:** DolarAPI (`/v1/dolares`) seguía con 1.597 / 1.928,80; el CCL venía bien (1.748,80 / 1.751,30). CriptoYa (`/api/dolar`) daba MEP 1.664,79 y CCL 1.749,76 con AL30. ArgentinaDatos llegaba hasta el 23/12.
+
+**Verificado de nuevo el 26/12 a las 18:55:** DolarAPI sigue con 1.597 / 1.928,80 y le renueva la hora cada 5 minutos, así que por antigüedad no se descarta nunca. ArgentinaDatos ya guardó 1.928,80 como cierre del 24 y del 25. Con esos datos, el informe del domingo 27 diría "Dólar MEP: $ 1.928,80 (+16,1 %)"; con este cambio dice "$ 1.663,10 (+0,1 %)".
+
+**La regla** (`elegirDolarFinanciero`, función pura en `src/lib/data/validacion.ts`):
+
+1. Va el precio de DolarAPI si las puntas están a menos de 5 % y CriptoYa no lo desmiente.
+2. Si no, el de CriptoYa, mientras esté al día y no se aleje más de 10 % del cierre anterior.
+3. Si tampoco, el último dato válido con su hora: lo último que mostramos o el último cierre. Se ve "Último dato: 23 dic, 17:00" en lugar de la variación.
+4. Si no hay nada, no se muestra. Nunca se promedia ni se inventa.
+
+**De dónde salen los límites:** de la historia de ArgentinaDatos. Desde 2018, el MEP nunca tuvo más de 4,03 % entre puntas. En cambio sí tuvo saltos reales de 15 % (14/08/2023) y 20 % (12/08/2019) en un día, por eso un salto grande se muestra si las dos fuentes coinciden.
+
+**Qué más usaba ese dato:**
+
+| Dónde | Qué pasaba | Cómo queda |
+|---|---|---|
+| Barra de arriba, Inicio, /dolar, conversor, metas, fichas, Siguiendo, Rindecito, imágenes para compartir | Leen las mismas cotizaciones | Reciben el precio ya controlado |
+| Ranking: "Dólar MEP en un broker" | Le pedía el MEP a DolarAPI por su cuenta | Usa el controlado. Sin las dos puntas de ahora, no aparece |
+| Alertas, en el sitio y por mail | Se podían disparar con 1.928,80 | Usan el controlado. Con el último dato válido quedan "Sin dato": no avisan ni cambian de estado |
+| Instagram | Podía publicarlo | Con el último dato válido no arma la pieza |
+| Cartera en dólares, informe del domingo, gráficos, "¿Qué hubiera pasado si…?", comparador | Leen el histórico de ArgentinaDatos, que también guarda los días rotos (el CCL del 24/12/2024 quedó así) | Esos días se sacan al leer la fuente |
+
+Tests en `tests/dolar-financiero.test.ts`, con las respuestas reales de ese día. Mirado en el sitio compilado, en celular y escritorio, con CriptoYa andando y con CriptoYa caída (simulada).
+
+### Decisiones para revisar
+
+- **Con el precio de CriptoYa no hay "Vendés a".** Publica un solo precio, sin puntas: en /dolar va un guion y el conversor usa ese precio en los dos sentidos.
+- **Un día sin cierre válido queda vacío en el histórico.** No se rellena con CriptoYa. En el informe, la semana del MEP termina en el último día válido.
+- **Una alerta puede demorarse** mientras las dos fuentes fallan. Es preferible a un mail con un precio falso.
+- **El oficial, el blue, el cripto y el tarjeta no tienen este control:** el pedido era por el MEP y el CCL.
+
+### Para mirar aparte
+
+- **Mails del 24/12:** las alertas de MEP "por encima de" pudieron avisar con 1.928,80 antes de este arreglo. No se revisó la base.
+
+---
+
+## Metas: Rindecito contesta ahí mismo (rama `metas-tu-lugar`, 22/12/2026)
+
+Pedido de Benja, con una captura del chat: *"Cuando se lo pregunto me lleva a los mensajes con Rindecito. Que lo haga todo en Metas."* Antes, contarle la meta abría el chat, y la meta había que cargarla a mano después.
+
+- **La respuesta sale en la misma caja lila.** Mientras piensa dice "Haciendo la cuenta…" y después la caja se transforma en la cuenta: cuánto poner por mes, cuándo llegás, cuánto cuesta (con la inflación, si es en pesos) y lo que ya juntaste.
+- **"Guardar meta"** la guarda y abre su pantalla. "Cambiar algo" abre el formulario con todo cargado. "Contale otra" empieza de nuevo.
+- **Si le falta un dato, lo pregunta ahí** y se le contesta en el mismo campo.
+- **No supone dónde ponés la plata:** si no lo dijiste, o si en ese lugar hay varias opciones, lo elegís en la tarjeta y la cifra se actualiza. Si no tenemos la tasa de tu lugar, te la pide.
+- **Los números los hace el sitio, no la IA.** Rindecito solo entiende la frase; la cifra sale de las mismas fórmulas que el formulario, así que lo que ves es lo que se guarda.
+- **Sin Pro o sin cupo,** el aviso sale en la caja y lo que escribiste no se pierde.
+- **El chat de siempre** (el botón de abajo a la derecha) sigue igual.
+
+- **La caja siempre a la vista.** Benja: *"No puedo usarlo bien"*. En una ventana angosta, la barra de abajo y el botón redondo tapaban el campo, la lista y la flecha. Ahora la caja se compacta por debajo de 340 px, sube sola al tocar el campo, y el botón redondo no aparece donde ya está la caja. Medido en 278, 320, 360, 375, 390, 768, 853 × 449, 1024, 1280 y 1440 px.
+
+Se hizo en dos partes (`metas-tu-lugar` y `metas-rindecito-ahi-mismo`) y quedó todo junto en `metas-tu-lugar`: es una sola revisión.
+
+Probado con el navegador en 360, 375, 768, 1280 y 1440 px, en claro y oscuro, **con respuestas de Rindecito simuladas**: en esta compu no está la clave de la IA. Falta probarlo con la IA real antes de publicarlo.
+
+### Decisiones para revisar
+
+- **Cada mensaje en Metas gasta una pregunta del día,** igual que en el chat. Si Rindecito pregunta algo y le contestás, son dos.
+- **La charla de Metas y la del chat no se mezclan:** lo que le contás en una no aparece en la otra.
+- **La meta no se guarda sola:** siempre hace falta tocar "Guardar meta".
+
+---
+
+## Calculadoras: rediseño de la sección (rama `calculadoras-rediseno`, 24/12/2026)
+
+Pedido de Benja: *"Quiero que rediseñes la sección de calculadoras"*. Antes, las seis eran el mismo formulario gris, con dos títulos arriba; en el celular había que bajar para ver el resultado, y la portada era una lista sin ningún número.
+
+- **Cada calculadora es una frase con huecos que se tocan:** "Pongo `$ 1.000.000` en un plazo fijo a `30 días`, al `24,25 %` de TNA". Se cambia ahí mismo y la respuesta está al lado (abajo en el celular), en la primera pantalla, en una tarjeta del color de su tema.
+- **La portada ya contesta:** cada calculadora muestra el resultado de hoy para un ejemplo. Es la misma cuenta con la que abre, así que los números coinciden.
+- **Las cuentas no cambiaron.** Se sacaron de las pantallas a `src/lib/calculadoras/cuentas.ts` y hay tests con los valores que mostraba el sitio antes del cambio. Del Simulador se separó "la mejor de cada tipo" (`mejoresPorTipo`), que usa también la portada.
+- **Nuevo en Inflación:** el gráfico mes a mes de cuánto hacía falta para comprar lo mismo. En Plazo fijo, dos barras: lo que rinde contra la inflación esperada.
+- **Arreglado de paso:** los resultados muy largos ya no se salen de su lugar (pendiente desde el 29/11); en los gráficos, los importes en dólares se cortaban a la derecha y las últimas fechas se pisaban; escribir "24.5" con punto ahora se entiende como 24,5 (antes daba 245).
+- **Estilos viejos en `localhost`:** a Benja la portada le abrió rota (tarjetas de 80 px). El service worker de la app instalable había quedado instalado en su Chrome y devolvía estilos guardados con la página nueva. Ahora en `localhost` no guarda nada y, si estaba, se borra solo. El sitio publicado no tenía el problema: ahí cada versión cambia el nombre de los archivos.
+- **Metas no se tocó.** Solo pasó su cifra grande a `src/components/ui/cifra-grande.tsx`, para usarla también acá.
+
+Probado con el navegador en 360, 375, 390, 768, 1024, 1280 y 1440 px, en claro y oscuro: montos de 15 cifras, campos vacíos, teclado, fechas sin dato y la portada sin ninguna fuente.
+
+### Decisiones para revisar
+
+- **El título "Calculadoras" va solo en la portada.** Adentro, el título es la pregunta de cada una, con "← Todas las calculadoras" arriba.
+- **Dos datos quedaron en renglones que se abren,** porque casi nadie los cambia: la inflación en Interés compuesto, y cuánto rinde y cuánto se saca por año en Jubilación. Cerrados, muestran con qué valor se hizo la cuenta.
+- **En la portada, Metas va con un ejemplo sin rendimiento** (US$ 800 en 8 meses: US$ 100 por mes) y Pesos a dólares, con el oficial.
+- **"Lo máximo que ganás" del Simulador** es la mejor de cada tipo sin condiciones especiales, a 90 días, la misma que sale primera al abrirlo.
+
+---
+
+## Metas: la cuenta sale de tu billetera o tu broker (rama `metas-tu-lugar`, 22/12/2026)
+
+Pedido de Benja, con una captura de "Suponemos que ponés $ 30.000 por mes y que rinde 24,7 %…": *"No supongas nada. Que en Rindecito puedas poner qué broker tenés o qué billetera tenés que usás y que calcule en base a eso."* Antes, si no escribías una tasa a mano, el plan usaba la mejor opción sin plazo del día, la tuvieras o no.
+
+- **"Dónde ponés la plata"**, en la caja de Rindecito, al armar una meta y en "Ajustar el plan". Se elige de una lista con la tasa de hoy: billeteras, brokers, otros fondos y bancos, todos (antes el selector mostraba solo los 12 que más pagan de cada tipo). Van por nombre, no por tasa: no es un ranking, es para encontrar el tuyo.
+- **Si tu lugar no está,** "Otro lugar" pide el nombre y cuánto rinde.
+- **Si no lo dijiste, no se supone nada:** la cuenta no suma rendimiento, lo dice y te pide que lo elijas. En las metas que ya tienen plata cargada, usa el último lugar donde pusiste, y también lo dice.
+- **La tarjeta de la meta** muestra con qué se hizo la cuenta, al lado del número ("En IOL, al 23,2 %. Cambiar"), y "Mes a mes" lo explica entero. Ya no dice "Suponemos".
+- **Rindecito** (`calcular_meta`) recibe el lugar como lo escriba la persona ("mercadopago", "caución en IOL"). Si ese lugar tiene varias opciones, las da todas; si no tenemos su tasa, lo dice y se la pregunta; si no dijo dónde, da la cuenta sin invertir y pregunta. Nunca elige uno.
+- **Se recuerda en el navegador** (`rinde:lugar`): se dice una vez y queda para la próxima meta y para Rindecito.
+- **Las fórmulas (`src/lib/calculos/metas.ts`) no cambiaron:** cambia qué tasa se les da. La lógica está en `src/lib/metas/donde.ts` y `lugares-de-hoy.ts`, con tests.
+
+### Decisiones para revisar
+
+- **Los brokers van con su caución,** a 7 y a 30 días, y con su fondo si tiene uno en nuestros datos. La tasa de la caución ya descuenta la comisión de cada broker (de `comisiones-brokers.ts`) y los derechos de BYMA. En Adcap, Allaria y Balanz se descuenta el máximo que publican.
+- **De los bancos va el plazo fijo a 30 días,** además de su cuenta y su fondo si los tenemos. Los otros plazos se cargan con "Otro lugar".
+- **El tope no se descuenta, se avisa.** Naranja X paga su tasa hasta $ 1 M: si la meta lo pasa, se dice, pero la cuenta sigue con esa tasa.
+- **La inflación esperada sigue en la cuenta** (REM del Banco Central), ahora dicha como lo que es: un dato del Banco Central y no algo que suponemos nosotros. Sin eso, una meta en pesos pediría menos de lo que hace falta.
+- **"Si todo rindiera lo mejor de hoy" y "Dónde rinde más" siguen,** solo como comparación. No entran en la cuenta.
+
+---
+
+## Metas: rediseño (rama `metas-rediseno`, 22/12/2026)
+
+Pedido de Benja: que Metas se vea profesional, clara y con personalidad. Se hicieron tres propuestas dibujadas con datos y él eligió mezclar dos: arriba la tarjeta de color, abajo renglones que se abren. **Es solo diseño: las cuentas (`src/lib/calculos/metas.ts`) no se tocaron.**
+
+**Qué estaba mal:** en el celular la respuesta no entraba en la primera pantalla; no había una lista de metas; una misma meta decía "A tiempo" y "Vas atrasado"; mostraba tres precios distintos; "Dónde está tu plata" y "Movimientos" repetían; la plata sin invertir casi no se notaba; el gráfico se cortaba antes de "Llegás"; y llegar a la meta no se festejaba.
+
+- **Tres pantallas en vez de una larga:** la lista ("Mis metas"), cada meta (`?meta=…`) y crear una (`?meta=crear`). Atrás y adelante del navegador funcionan, y la tarjeta de la lista se transforma en la de la meta.
+- **Cada meta, arriba:** "Poné por mes $ X", el anillo con el porcentaje, cuánto llevás y cuánto falta. Entra en la primera pantalla de un celular, con el botón "Sumar plata".
+- **Cómo venís, en una frase** (`src/lib/metas/estado.ts`): mira una sola cosa, si con lo que ponés por mes llegás a tu fecha. Si no, dice con cuánto más llegás y ofrece "Mover fecha". Son textos fijos, sin IA, para todos.
+- **Tres renglones que contestan cerrados:** "Dónde está tu plata" (con los movimientos plegados adentro), "Mes a mes" (hitos y gráfico) y "Dónde rinde más".
+- **La plata que no rinde se nota:** rayada en la barra y con "Esta plata no está rindiendo".
+- **El gráfico:** barras que crecen, la línea de la meta con su nombre, y los carteles "Tu fecha" y "Llegás". Si llegás muchísimo después, un cartel en el borde lo dice con la fecha.
+- **Meta cumplida:** la tarjeta se pinta de amarillo una sola vez, dice "Llegaste." y ofrece compartir. La imagen lleva el porcentaje, no los montos.
+- **La lista:** ícono, monto por mes, avance y si llegás. Se ordena por más cercana, más avanzada o más por mes, y recuerda la elección.
+- **Crear:** la caja de Rindecito primero, con tres frases para tocar. El formulario a mano queda como alternativa, con lo opcional aparte y la respuesta a la vista mientras se escribe.
+- **De paso, en todo el sitio:** la cruz de los paneles, los controles segmentados, las barras deslizantes y el botón de los avisos ahora se tocan en 44 px. Y con "reducir movimiento" activado, los menús flotantes ya no entran deslizándose desde la esquina.
+
+Probado con metas de $ 95.515 a $ 257 millones, en pesos y en dólares, con nombres largos, 0, 1, 2, 5 y 20 movimientos, nueva, a tiempo, atrasada, vencida y cumplida, en 360, 390, 768 y 1440 px, en claro y oscuro. También el recorrido completo: crear, sumar, llegar, borrar y deshacer, ordenar, teclado, y atrás y adelante.
+
+### Decisiones para revisar
+
+- **Metas ya no muestra el título "Calculadoras" arriba.** Sigue adentro de Calculadoras, con el link de vuelta.
+- **"Mover fecha" es nuevo:** abre "Ajustar el plan", con la fecha y lo que podés poner por mes.
+- **El ícono sale del nombre de la meta** (`src/lib/metas/iconos.ts`): "viaje" lleva avión; si no reconoce nada, uno general. No se elige a mano.
+- **Se fue la columna "Con $ X llegás en"** de la comparación de tasas. Quedan la tasa y lo que habría que poner por mes.
+- **Rindecito hace la cuenta pero no guarda la meta.** Resuelto el mismo día en la rama `metas-tu-lugar`.
+
+### De las cuentas, para mirar aparte (no se tocó)
+
+1. **Sin un monto por mes declarado, lo esperado a hoy da 0** y la pantalla vieja decía siempre "Vas adelantado". La nueva no usa ese dato.
+2. **Los meses se cuentan enteros.** Del 22/12 al 17/10 cuenta 9 y no 9,8: pide US$ 44 por mes en vez de US$ 40, y una meta puede quedar "unos días después" de su fecha por eso.
+
+---
+
+## Las solapas, subrayadas (rama `solapas-linea`, 26/12/2026)
+
+Pedido de Benja, con una captura de cómo las quería.
+
+- **Dónde:** las solapas de Dólar, Pesos y Mercados, las internas de Opciones y el filtro por sector de los CEDEARs. Son texto sobre una línea, con la elegida en negrita y subrayada.
+- **Qué sigue igual:** son las mismas rutas, se pegan arriba, se esconden al bajar y en el celular la elegida queda a la vista. Al elegir otra, las demás no se corren.
+- **Código:** `components/shell/solapa.tsx` (la comparten las dos barras) y `estilo="linea"` en `SegmentedControl`.
+
+### Decisiones para revisar
+
+- **El menú de arriba y los controles cortos siguen en óvalo** (Simple/Pro, los rangos de los gráficos, Panel líder/general): cambian lo que se ve, no son secciones.
+
+## Una cuenta que no puede tener cualquiera ya no gana el ranking (rama `cuentas-condicion-tramo`, 22/12/2026)
+
+**Cambia rankings: lo revisa el otro socio.**
+
+**Qué pasaba:** la mejor tasa sin plazo del sitio era la Cuenta Max "seleccionada" de Brubank (22 % TNA, 24,6 % TEA). Su condición dice "Cuenta Max, solo cartera seleccionada hasta $2.000.000": la tienen solo los clientes que elige el banco. Como el texto también nombra un tramo de saldo ("hasta $"), `normalizarCuentas` la tomaba por un tramo común y borraba la condición.
+
+**Qué cambió** (`src/lib/data/servicios/pesos.ts`): si un texto es un tramo y además tiene una condición real, manda la condición. La cuenta queda como especial, con su condición a la vista, y no compite. Los tramos comunes ("Cuenta Max hasta $1.000.000", "de $1 hasta $750.000") siguen igual.
+
+**Comparado contra ArgentinaDatos (22/12/2026, 22 filas), con la versión vieja y la nueva sobre la misma descarga:**
+
+- **Cambia una sola cuenta:** `cuenta:brubank-cuenta-max-seleccionada`. Las otras 14 quedan idénticas.
+- **Mejor tasa sin plazo:** pasa de Brubank (22,00 % TNA, 24,60 % TEA) al fondo Vinci Compass Liquidez (21,95 % TNA, 24,49 % TEA). **La cinta sigue diciendo "22,0 % TNA"** porque redondea a un decimal: lo que cambia es de quién es la tasa.
+- **"¿Dónde rinde más?" con $ 1 M o $ 2 M:** sale Brubank y sube el resto.
+- La Cuenta Max común de Brubank (19 % TNA, hasta $ 1.000.000) sigue en el ranking.
+
+En el simulador de Pesos se puede elegir igual, con el aviso "con condiciones: …" (`simulador.tsx` muestra ese texto una sola vez).
+
+### Decisiones para revisar
+
+- **"Cartera seleccionada" cuenta como condición aunque el texto no diga "solo".** ArgentinaDatos reescribe estos textos seguido: el 22/12 cambió los de Ualá, Banco Nación y Fiwind en menos de tres horas.
+- **Las cuentas con condiciones no se ven en Pesos → Billeteras.** Ya era así; ahora también vale para esta. /metodologia dice que "se muestran aparte", pero hoy solo están en el simulador y en lo que lee Rindecito. Falta decidir si se agrega un bloque aparte o se corrige el texto.
 
 ---
 
@@ -64,6 +421,36 @@ Probado con una base simulada en memoria (a quién llega, que no se repita, que 
 - **Para el abogado:** es la primera vez que le escribimos nosotros a la persona sobre su cartera. PRODUCTO.md §12 pide consultar antes de ofrecer algo que se parezca a una recomendación personalizada. Son comparaciones, con reglas iguales para todos, pero conviene preguntarlo.
 - **El saldo de las billeteras puede estar viejo** (punto 25 de la lista): el aviso usa lo que la persona cargó, y el mail lo dice.
 - **El informe manda el total de la cartera en el cuerpo del mail.** Antes estaba solo en el PDF adjunto.
+
+---
+
+## Las capturas también leen la tenencia (rama `capturas-tenencia`, 23/12/2026)
+
+> Benja, con la captura de un error: "Quiero que tome todas las posiciones y otra captura con los movimientos (si son muchos, no alcanzan las capturas)".
+
+- **Qué pasaba:** al subir la pantalla de tenencia, la rechazaba ("no hay movimientos para cargar"), aunque muestra lo más importante: qué tenés, cuánto y cuánto pagaste.
+- **Ahora carga todas las posiciones.** De cada una sale una compra por lo que se pagó ("valor inicial" ÷ nominales). Si la pantalla no muestra ese total, sale del precio promedio o de la ganancia.
+- **Desde cuándo: se pregunta.** La captura dice cuánto se pagó, pero no cuándo. Sin la fecha, la cartera diría que toda la ganancia fue en un día. La persona elige: "más o menos desde el…" o "no me acuerdo: contalas desde hoy", que arranca con el precio de hoy. No se puede sumar sin contestar.
+- **Con los movimientos, sin contar nada dos veces:**
+  - si están todas las compras y ventas de un activo (dan justo los nominales), van esas, con su fecha, en vez de la posición;
+  - si falta alguna, queda la posición, y los movimientos aparecen sin tildar, con el motivo;
+  - es la misma regla que ya usaban los Excel de Balanz. Vale también para el archivo de cualquier broker que se suba después.
+- **Si son muchos movimientos:** con la tenencia alcanza. Además, ahora entran 10 capturas por vez y 20 por día (antes, 5 y 10), se leen de a tres a la vez, y "Otra captura" suma a lo ya leído sin perderlo.
+- **Subir la tenencia de nuevo no duplica:** compara con lo guardado y dice si coincide o cuánto falta.
+- **Capturas que se pisan** (se baja un poco y se saca otra): lo repetido va una sola vez.
+- **Controla lo que leyó la IA:** si el precio, la cantidad, lo que pagaste y la ganancia no cierran entre sí, la fila queda para revisar. De cada posición se ve también el total, para compararlo con la pantalla del broker.
+- **Si la pantalla no dice el tipo** (Balanz muestra solo el ticker), se confirma contra nuestras listas: NVDA es un CEDEAR aunque la IA lo tome por una acción. De paso, la cartera ahora reconoce 200 CEDEARs más por su nombre (ASTS, TQQQ…), que antes salían con un aviso de más.
+- **Bonos, ON y cripto en pesos:** se pasan a dólares, que es como los lleva la cartera, al MEP de la fecha elegida, y la fila lo dice.
+- **Lo que no se suma, con su motivo:** los fondos comunes (la cartera todavía no los valúa) y los CEDEARs o acciones que la pantalla muestra en dólares.
+- **Archivos:** `src/lib/cartera/fotos/tenencia.ts` (posiciones → filas, puro), `brokers/index.ts` (junta tenencia y movimientos), `desde-cuando.tsx` (la pregunta). No hay migración nueva.
+
+**Probado:** 15 tests nuevos con las cuentas hechas a mano, y el recorrido completo en Chrome a 360, 390 y 1440 px, en claro y oscuro, **con lecturas simuladas**: en esta compu no está la clave de la IA. **Falta** probarlo con capturas reales de cada broker.
+
+### Decisiones para revisar
+
+- **Una sola fecha para todas las posiciones.** Es aproximada. Para la exacta de cada compra están los movimientos. Se podría dejar una fecha por posición.
+- **20 capturas por día.** Si alguien Pro las gasta todas, todos los días, cuesta alrededor de US$ 1,20 por mes (antes, US$ 0,60). Se cambia en `fotos/reglas.ts`.
+- **Los pesos sin invertir en el broker no se cargan;** los dólares, sí. Es lo que ya hace la cartera con los archivos.
 
 ---
 
@@ -1185,7 +1572,7 @@ Revisamos el sitio como lo recorre Google: las 197 páginas del mapa abren bien 
 
 ### Para revisar
 
-- **Un resultado muy largo se sale de su columna** en pantallas medianas (una notebook de 1024 px): pasa con $ 115.559.965, en pesos, desde antes de este cambio, y en dólares solo con montos muy grandes. Afecta a todas las calculadoras (el resultado tiene un tamaño fijo). Falta achicar la cifra cuando es larga.
+- **Un resultado muy largo se sale de su columna** en pantallas medianas (una notebook de 1024 px): pasa con $ 115.559.965, en pesos, desde antes de este cambio, y en dólares solo con montos muy grandes. Afecta a todas las calculadoras (el resultado tiene un tamaño fijo). Falta achicar la cifra cuando es larga. **Resuelto el 24/12/2026** con el rediseño de Calculadoras.
 
 ## Importar: títulos con errores, montos con "USD" y aviso de acciones de EE.UU. (rama `importar-detalles`, 27/11/2026)
 
@@ -1379,7 +1766,7 @@ Revisamos el sitio como lo recorre Google: las 197 páginas del mapa abren bien 
 
 **Para revisar**
 - ComparaDolar no publica términos de uso para su API; la usamos con caché de 15 a 60 s (un pedido por minuto como mucho). Si un día piden que no, se saca y el ranking vuelve a 11.
-- "Cocos Bank" de ComparaDolar (es el ex Banco Voii) lo mostramos como **Cocos**, que es la app donde se compra.
+- "Cocos Bank" de ComparaDolar (es el ex Banco Voii) lo mostramos como **Cocos**, que es la app donde se compra. (Desde el 28/12/2026, como **Cocos Bank**.)
 
 ## Bytelime fuera del ranking del dólar (rama `sin-bytelime`, 24/11/2026)
 

@@ -1,5 +1,5 @@
 import { obtenerCotizaciones, obtenerPesos } from "@/lib/data";
-import { pesos, porcentaje } from "@/lib/format";
+import { fechaCorta, pesos, porcentaje } from "@/lib/format";
 import { imagenRinde } from "@/lib/og";
 import { mejoresDelDia } from "@/lib/rankings/pesos";
 
@@ -14,7 +14,7 @@ export default async function Imagen() {
   const oficial = c.ok ? c.data.find((x) => x.id === "oficial") : null;
   const mejor = p.ok ? mejoresDelDia(p.data.opciones).liquida : null;
   return imagenRinde({
-    etiqueta: "La foto de hoy: el dólar MEP",
+    etiqueta: mep?.respaldo === "ultimo_valido" ? `El dólar MEP · ${fechaCorta(mep.asOf)}` : "La foto de hoy: el dólar MEP",
     color: "verde",
     cifra: mep ? pesos(mep.venta, 2) : "El dólar hoy",
     detalle: mejor ? `Dónde rinde más tu plata: ${porcentaje(mejor.tna, 1)} TNA en ${mejor.nombre}` : undefined,

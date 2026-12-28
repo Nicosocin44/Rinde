@@ -3659,77 +3659,77 @@
    "BELO": {
     "tna": 0.19,
     "tope": null,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "BICA CUENTA POSITIVA 2": {
     "tna": 0.16,
     "tope": 20000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "BICA CUENTA POSITIVA 3": {
     "tna": 0.19,
     "tope": 2250000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "BICA CUENTA POSITIVA 4": {
     "tna": 0.22,
     "tope": 750000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "BNA": {
     "tna": 0.14,
     "tope": 2000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "BRUBANK CUENTA MAX": {
     "tna": 0.19,
     "tope": 1000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "BRUBANK CUENTA MAX SELECCIONADA": {
     "tna": 0.22,
     "tope": 2000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "CARREFOUR BANCO": {
     "tna": 0.2,
     "tope": null,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "CRESIUM": {
-    "tna": 0.206,
+    "tna": 0.2095,
     "tope": null,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "FIWIND": {
     "tna": 0.25,
     "tope": 750000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "MONTEMAR PAY": {
     "tna": 0.19,
     "tope": null,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "NARANJA X": {
     "tna": 0.2,
     "tope": 1000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "NARANJA X FRASCOS 14-27": {
     "tna": 0.2,
     "tope": 30000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "NARANJA X FRASCOS 28": {
     "tna": 0.2,
     "tope": 30000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "NARANJA X FRASCOS 7-13": {
     "tna": 0.2,
     "tope": 30000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "REBA": {
     "tna": 0.21,
@@ -3739,180 +3739,1435 @@
    "SUPERVIELLE": {
     "tna": 0.14,
     "tope": 1000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "SUPERVIELLE HIT IOL": {
     "tna": 0.14,
     "tope": null,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "UALA": {
     "tna": 0.19,
     "tope": 1000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "UALA PLUS 1": {
     "tna": 0.2,
     "tope": 1000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    },
    "UALA PLUS 2": {
     "tna": 0.24,
     "tope": 1000000,
-    "fecha": "2026-12-22"
+    "fecha": "2026-12-23"
    }
   },
   "fondos": {
    "Adcap Ahorro Pesos Fondo de Dinero": {
-    "tna": 0.200541,
-    "vcp": 20008.45,
-    "fecha": "2026-12-18"
+    "tna": 0.203983,
+    "vcp": 20041.64,
+    "fecha": "2026-12-21"
    },
    "Allaria Ahorro": {
-    "tna": 0.203566,
-    "vcp": 113214.63,
-    "fecha": "2026-12-18"
+    "tna": 0.202731,
+    "vcp": 113402.559,
+    "fecha": "2026-12-21"
    },
    "Alpha Pesos": {
-    "tna": 0.198977,
-    "vcp": 108887.508,
-    "fecha": "2026-12-18"
+    "tna": 0.195588,
+    "vcp": 109061.14,
+    "fecha": "2026-12-21"
    },
    "Balanz Capital Money Market": {
-    "tna": 0.191886,
-    "vcp": 13088.493,
-    "fecha": "2026-12-18"
+    "tna": 0.194389,
+    "vcp": 13109.282,
+    "fecha": "2026-12-21"
    },
    "Ciclo Nova Ahorro": {
-    "tna": 0.190686,
-    "vcp": 12799.401,
-    "fecha": "2026-12-18"
+    "tna": 0.20002,
+    "vcp": 12820.695,
+    "fecha": "2026-12-21"
    },
    "Cocos Ahorro": {
-    "tna": 0.190582,
-    "vcp": 2501.413,
-    "fecha": "2026-12-18"
+    "tna": 0.198873,
+    "vcp": 2505.557,
+    "fecha": "2026-12-21"
    },
    "Consultatio Zero": {
-    "tna": 0.173375,
-    "vcp": 4977.779,
-    "fecha": "2026-12-18"
+    "tna": 0.170664,
+    "vcp": 4984.694,
+    "fecha": "2026-12-21"
    },
    "Delta Pesos": {
-    "tna": 0.176347,
-    "vcp": 50975.342,
-    "fecha": "2026-12-18"
+    "tna": 0.178537,
+    "vcp": 51050.176,
+    "fecha": "2026-12-21"
    },
    "Fima Premium": {
-    "tna": 0.182396,
-    "vcp": 88674.276,
-    "fecha": "2026-12-18"
+    "tna": 0.180936,
+    "vcp": 88804.629,
+    "fecha": "2026-12-21"
    },
    "MEGAQM Pesos": {
-    "tna": 0.194493,
-    "vcp": 1753.129,
-    "fecha": "2026-12-18"
+    "tna": 0.194441,
+    "vcp": 1755.955,
+    "fecha": "2026-12-21"
    },
    "Mercado Fondo": {
-    "tna": 0.197413,
-    "vcp": 26905.501,
-    "fecha": "2026-12-18"
+    "tna": 0.195953,
+    "vcp": 26948.497,
+    "fecha": "2026-12-21"
    },
    "Pellegrini Liquidez Pesos": {
-    "tna": 0.214881,
-    "vcp": 1167.008,
-    "fecha": "2026-12-18"
+    "tna": 0.211179,
+    "vcp": 1168.999,
+    "fecha": "2026-12-21"
    },
    "Pionero Pesos": {
-    "tna": 0.183439,
-    "vcp": 104112.249,
-    "fecha": "2026-12-18"
+    "tna": 0.181196,
+    "vcp": 104266.811,
+    "fecha": "2026-12-21"
    },
    "Premier Renta CP en Pesos": {
-    "tna": 0.203722,
-    "vcp": 197448.795,
-    "fecha": "2026-12-18"
+    "tna": 0.208415,
+    "vcp": 197796.83,
+    "fecha": "2026-12-21"
    },
    "SBS Ahorro Pesos": {
-    "tna": 0.198664,
-    "vcp": 164888.286,
-    "fecha": "2026-12-18"
+    "tna": 0.20075,
+    "vcp": 165159.166,
+    "fecha": "2026-12-21"
    },
    "Super Ahorro $": {
-    "tna": 0.184377,
-    "vcp": 20900.659,
-    "fecha": "2026-12-18"
+    "tna": 0.183439,
+    "vcp": 20931.816,
+    "fecha": "2026-12-21"
    },
    "Toronto Trust Ahorro": {
-    "tna": 0.201115,
-    "vcp": 57671.166,
-    "fecha": "2026-12-18"
+    "tna": 0.200698,
+    "vcp": 57766.098,
+    "fecha": "2026-12-21"
    },
    "Ualintec Ahorro Pesos": {
-    "tna": 0.210866,
-    "vcp": 9000.198,
-    "fecha": "2026-12-18"
+    "tna": 0.203149,
+    "vcp": 9014.868,
+    "fecha": "2026-12-21"
    },
    "Vinci Compass Liquidez": {
-    "tna": 0.221294,
-    "vcp": 1110.413,
-    "fecha": "2026-12-18"
+    "tna": 0.219521,
+    "vcp": 1112.385,
+    "fecha": "2026-12-21"
    }
   },
   "letras": {
    "T15E7": {
-    "precio": 158.57,
-    "tea": 0.2726,
+    "precio": 158.63,
+    "tea": 0.2783,
     "vencimiento": "2027-01-15",
-    "dias": 24
+    "dias": 23
    },
    "S29E7": {
-    "precio": 108.85,
-    "tea": 0.2797,
+    "precio": 108.96,
+    "tea": 0.2762,
     "vencimiento": "2027-01-29",
-    "dias": 38
+    "dias": 37
    },
    "S16F7": {
-    "precio": 101.78,
-    "tea": 0.2768,
+    "precio": 101.79,
+    "tea": 0.282,
     "vencimiento": "2027-02-16",
-    "dias": 56
+    "dias": 55
    },
    "S26F7": {
-    "precio": 103.66,
-    "tea": 0.2784,
+    "precio": 103.67,
+    "tea": 0.2826,
     "vencimiento": "2027-02-26",
-    "dias": 66
+    "dias": 65
    },
    "T30A7": {
-    "precio": 143.66,
-    "tea": 0.2934,
+    "precio": 143.5,
+    "tea": 0.3003,
     "vencimiento": "2027-04-30",
-    "dias": 129
+    "dias": 128
    },
    "T31Y7": {
-    "precio": 135.35,
-    "tea": 0.2945,
+    "precio": 135.37,
+    "tea": 0.2961,
     "vencimiento": "2027-05-31",
-    "dias": 160
+    "dias": 159
    },
    "T30J7": {
-    "precio": 135.75,
+    "precio": 135.85,
     "tea": 0.3068,
     "vencimiento": "2027-06-30",
-    "dias": 190
+    "dias": 189
    },
    "S16L7": {
-    "precio": 103.15,
-    "tea": 0.3161,
+    "precio": 103.2,
+    "tea": 0.3168,
     "vencimiento": "2027-07-16",
-    "dias": 206
+    "dias": 205
    },
    "TY30P": {
-    "precio": 102.15,
-    "tea": 0.3142,
+    "precio": 102.1,
+    "tea": 0.3149,
     "vencimiento": "2030-05-30",
-    "dias": 1255
+    "dias": 1254
+   }
+  }
+ },
+ "2026-12-23": {
+  "plazoFijo": {
+   "BANCO DE LA NACION ARGENTINA": {
+    "tna": 0.2025,
+    "tnaNoClientes": null
+   },
+   "BANCO DE GALICIA Y BUENOS AIRES S.A.": {
+    "tna": 0.1825,
+    "tnaNoClientes": null
+   },
+   "BANCO BBVA ARGENTINA S.A.": {
+    "tna": 0.17,
+    "tnaNoClientes": null
+   },
+   "BANCO SANTANDER ARGENTINA S.A.": {
+    "tna": 0.185,
+    "tnaNoClientes": null
+   },
+   "BANCO DE LA PROVINCIA DE BUENOS AIRES": {
+    "tna": 0.21,
+    "tnaNoClientes": 0.21
+   },
+   "BANCO MACRO S.A.": {
+    "tna": 0.23,
+    "tnaNoClientes": null
+   },
+   "INDUSTRIAL AND COMMERCIAL BANK OF CHINA (ARGENTINA) S.A.U.": {
+    "tna": 0.191,
+    "tnaNoClientes": null
+   },
+   "BANCO DE LA CIUDAD DE BUENOS AIRES": {
+    "tna": 0.17,
+    "tnaNoClientes": null
+   },
+   "BANCO PATAGONIA S.A.": {
+    "tna": 0.16,
+    "tnaNoClientes": null
+   },
+   "BANCO CREDICOOP COOPERATIVO LIMITADO": {
+    "tna": 0.2,
+    "tnaNoClientes": 0.2
+   },
+   "BANCO BICA S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "BANCO CMF S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "BANCO COMAFI SOCIEDAD ANONIMA": {
+    "tna": 0.2,
+    "tnaNoClientes": 0.2
+   },
+   "BANCO DE COMERCIO S.A.": {
+    "tna": 0.2415,
+    "tnaNoClientes": 0.2415
+   },
+   "BANCO DE FORMOSA S.A.": {
+    "tna": 0.195,
+    "tnaNoClientes": 0.195
+   },
+   "BANCO DE LA PROVINCIA DE CORDOBA S.A.": {
+    "tna": 0.215,
+    "tnaNoClientes": 0.215
+   },
+   "BANCO DEL CHUBUT S.A.": {
+    "tna": 0.215,
+    "tnaNoClientes": 0.215
+   },
+   "BANCO DEL SOL S.A.": {
+    "tna": 0.23,
+    "tnaNoClientes": 0.23
+   },
+   "BANCO DINO S.A.": {
+    "tna": 0.2,
+    "tnaNoClientes": 0.22
+   },
+   "BANCO HIPOTECARIO S.A.": {
+    "tna": 0.195,
+    "tnaNoClientes": 0.22
+   },
+   "BANCO JULIO SOCIEDAD ANONIMA": {
+    "tna": 0.19,
+    "tnaNoClientes": 0.19
+   },
+   "BANCO MARIVA S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "BANCO MERIDIAN S.A.": {
+    "tna": 0.2425,
+    "tnaNoClientes": 0.2425
+   },
+   "BANCO PROVINCIA DE TIERRA DEL FUEGO": {
+    "tna": 0.21,
+    "tnaNoClientes": 0.21
+   },
+   "BANCO VOII S.A.": {
+    "tna": 0.23,
+    "tnaNoClientes": 0.23
+   },
+   "BIBANK S.A.": {
+    "tna": 0.225,
+    "tnaNoClientes": 0.225
+   },
+   "CRÉDITO REGIONAL COMPAÑÍA FINANCIERA S.A.U.": {
+    "tna": 0.2375,
+    "tnaNoClientes": 0.24
+   },
+   "REBA COMPAÑIA FINANCIERA S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "Banco Piano": {
+    "tna": 0.175,
+    "tnaNoClientes": 0.175
+   },
+   "UALA": {
+    "tna": 0.22,
+    "tnaNoClientes": 0.22
+   },
+   "Cocos": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "Brubank": {
+    "tna": 0.21,
+    "tnaNoClientes": 0.19
+   }
+  },
+  "cuentas": {
+   "BELO": {
+    "tna": 0.19,
+    "tope": null,
+    "fecha": "2026-12-24"
+   },
+   "BICA CUENTA POSITIVA 2": {
+    "tna": 0.16,
+    "tope": 20000000,
+    "fecha": "2026-12-24"
+   },
+   "BICA CUENTA POSITIVA 3": {
+    "tna": 0.19,
+    "tope": 2250000,
+    "fecha": "2026-12-24"
+   },
+   "BICA CUENTA POSITIVA 4": {
+    "tna": 0.22,
+    "tope": 750000,
+    "fecha": "2026-12-24"
+   },
+   "BNA": {
+    "tna": 0.14,
+    "tope": 2000000,
+    "fecha": "2026-12-24"
+   },
+   "BRUBANK CUENTA MAX": {
+    "tna": 0.19,
+    "tope": 1000000,
+    "fecha": "2026-12-24"
+   },
+   "BRUBANK CUENTA MAX SELECCIONADA": {
+    "tna": 0.22,
+    "tope": 2000000,
+    "fecha": "2026-12-24"
+   },
+   "CARREFOUR BANCO": {
+    "tna": 0.2,
+    "tope": null,
+    "fecha": "2026-12-24"
+   },
+   "CRESIUM": {
+    "tna": 0.2135,
+    "tope": null,
+    "fecha": "2026-12-24"
+   },
+   "FIWIND": {
+    "tna": 0.25,
+    "tope": 750000,
+    "fecha": "2026-12-24"
+   },
+   "MONTEMAR PAY": {
+    "tna": 0.19,
+    "tope": null,
+    "fecha": "2026-12-24"
+   },
+   "NARANJA X": {
+    "tna": 0.2,
+    "tope": 1000000,
+    "fecha": "2026-12-24"
+   },
+   "NARANJA X FRASCOS 14-27": {
+    "tna": 0.2,
+    "tope": 30000000,
+    "fecha": "2026-12-24"
+   },
+   "NARANJA X FRASCOS 28": {
+    "tna": 0.2,
+    "tope": 30000000,
+    "fecha": "2026-12-24"
+   },
+   "NARANJA X FRASCOS 7-13": {
+    "tna": 0.2,
+    "tope": 30000000,
+    "fecha": "2026-12-24"
+   },
+   "REBA": {
+    "tna": 0.21,
+    "tope": 1000000,
+    "fecha": "2026-11-27"
+   },
+   "SUPERVIELLE": {
+    "tna": 0.14,
+    "tope": 1000000,
+    "fecha": "2026-12-24"
+   },
+   "SUPERVIELLE HIT IOL": {
+    "tna": 0.14,
+    "tope": null,
+    "fecha": "2026-12-24"
+   },
+   "UALA": {
+    "tna": 0.19,
+    "tope": 1000000,
+    "fecha": "2026-12-24"
+   },
+   "UALA PLUS 1": {
+    "tna": 0.2,
+    "tope": 1000000,
+    "fecha": "2026-12-24"
+   },
+   "UALA PLUS 2": {
+    "tna": 0.24,
+    "tope": 1000000,
+    "fecha": "2026-12-24"
+   }
+  },
+  "fondos": {
+   "Adcap Ahorro Pesos Fondo de Dinero": {
+    "tna": 0.203305,
+    "vcp": 20052.803,
+    "fecha": "2026-12-22"
+   },
+   "Allaria Ahorro": {
+    "tna": 0.201428,
+    "vcp": 113463.284,
+    "fecha": "2026-12-22"
+   },
+   "Alpha Pesos": {
+    "tna": 0.195379,
+    "vcp": 109120.031,
+    "fecha": "2026-12-22"
+   },
+   "Balanz Capital Money Market": {
+    "tna": 0.194389,
+    "vcp": 13116.298,
+    "fecha": "2026-12-22"
+   },
+   "Ciclo Nova Ahorro": {
+    "tna": 0.200072,
+    "vcp": 12827.797,
+    "fecha": "2026-12-22"
+   },
+   "Cocos Ahorro": {
+    "tna": 0.200698,
+    "vcp": 2506.947,
+    "fecha": "2026-12-22"
+   },
+   "Consultatio Zero": {
+    "tna": 0.168213,
+    "vcp": 4986.893,
+    "fecha": "2026-12-22"
+   },
+   "Delta Pesos": {
+    "tna": 0.178329,
+    "vcp": 51074.987,
+    "fecha": "2026-12-22"
+   },
+   "Fima Premium": {
+    "tna": 0.180936,
+    "vcp": 88804.629,
+    "fecha": "2026-12-21"
+   },
+   "MEGAQM Pesos": {
+    "tna": 0.195588,
+    "vcp": 1756.914,
+    "fecha": "2026-12-22"
+   },
+   "Mercado Fondo": {
+    "tna": 0.195796,
+    "vcp": 26962.955,
+    "fecha": "2026-12-22"
+   },
+   "Pellegrini Liquidez Pesos": {
+    "tna": 0.211179,
+    "vcp": 1168.999,
+    "fecha": "2026-12-21"
+   },
+   "Pionero Pesos": {
+    "tna": 0.180571,
+    "vcp": 104317.585,
+    "fecha": "2026-12-22"
+   },
+   "Premier Renta CP en Pesos": {
+    "tna": 0.210657,
+    "vcp": 197909.389,
+    "fecha": "2026-12-22"
+   },
+   "SBS Ahorro Pesos": {
+    "tna": 0.200646,
+    "vcp": 165250.323,
+    "fecha": "2026-12-22"
+   },
+   "Super Ahorro $": {
+    "tna": 0.183126,
+    "vcp": 20942.277,
+    "fecha": "2026-12-22"
+   },
+   "Toronto Trust Ahorro": {
+    "tna": 0.200802,
+    "vcp": 57797.809,
+    "fecha": "2026-12-22"
+   },
+   "Ualintec Ahorro Pesos": {
+    "tna": 0.203461,
+    "vcp": 9020.278,
+    "fecha": "2026-12-22"
+   },
+   "Vinci Compass Liquidez": {
+    "tna": 0.219521,
+    "vcp": 1113.057,
+    "fecha": "2026-12-22"
+   }
+  },
+  "letras": {
+   "T15E7": {
+    "precio": 159.18,
+    "tea": 0.2766,
+    "vencimiento": "2027-01-15",
+    "dias": 18
+   },
+   "S29E7": {
+    "precio": 109.34,
+    "tea": 0.2744,
+    "vencimiento": "2027-01-29",
+    "dias": 32
+   },
+   "S16F7": {
+    "precio": 102.1,
+    "tea": 0.285,
+    "vencimiento": "2027-02-16",
+    "dias": 50
+   },
+   "S26F7": {
+    "precio": 104.02,
+    "tea": 0.2829,
+    "vencimiento": "2027-02-26",
+    "dias": 60
+   },
+   "S16A7": {
+    "precio": 101.69,
+    "tea": 0.2955,
+    "vencimiento": "2027-04-16",
+    "dias": 109
+   },
+   "T30A7": {
+    "precio": 144.12,
+    "tea": 0.2975,
+    "vencimiento": "2027-04-30",
+    "dias": 123
+   },
+   "T31Y7": {
+    "precio": 135.85,
+    "tea": 0.2962,
+    "vencimiento": "2027-05-31",
+    "dias": 154
+   },
+   "T30J7": {
+    "precio": 136.45,
+    "tea": 0.3048,
+    "vencimiento": "2027-06-30",
+    "dias": 184
+   },
+   "S16L7": {
+    "precio": 103.5,
+    "tea": 0.3188,
+    "vencimiento": "2027-07-16",
+    "dias": 200
+   },
+   "S31G7": {
+    "precio": 102.79,
+    "tea": 0.3286,
+    "vencimiento": "2027-08-31",
+    "dias": 246
+   },
+   "TY30P": {
+    "precio": 102.4,
+    "tea": 0.3154,
+    "vencimiento": "2030-05-30",
+    "dias": 1249
+   }
+  }
+ },
+ "2026-12-24": {
+  "plazoFijo": {
+   "BANCO DE LA NACION ARGENTINA": {
+    "tna": 0.2025,
+    "tnaNoClientes": null
+   },
+   "BANCO DE GALICIA Y BUENOS AIRES S.A.": {
+    "tna": 0.1825,
+    "tnaNoClientes": null
+   },
+   "BANCO BBVA ARGENTINA S.A.": {
+    "tna": 0.17,
+    "tnaNoClientes": null
+   },
+   "BANCO SANTANDER ARGENTINA S.A.": {
+    "tna": 0.185,
+    "tnaNoClientes": null
+   },
+   "BANCO DE LA PROVINCIA DE BUENOS AIRES": {
+    "tna": 0.21,
+    "tnaNoClientes": 0.21
+   },
+   "BANCO MACRO S.A.": {
+    "tna": 0.23,
+    "tnaNoClientes": null
+   },
+   "INDUSTRIAL AND COMMERCIAL BANK OF CHINA (ARGENTINA) S.A.U.": {
+    "tna": 0.191,
+    "tnaNoClientes": null
+   },
+   "BANCO DE LA CIUDAD DE BUENOS AIRES": {
+    "tna": 0.17,
+    "tnaNoClientes": null
+   },
+   "BANCO PATAGONIA S.A.": {
+    "tna": 0.16,
+    "tnaNoClientes": null
+   },
+   "BANCO CREDICOOP COOPERATIVO LIMITADO": {
+    "tna": 0.2,
+    "tnaNoClientes": 0.2
+   },
+   "BANCO BICA S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "BANCO CMF S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "BANCO COMAFI SOCIEDAD ANONIMA": {
+    "tna": 0.2,
+    "tnaNoClientes": 0.2
+   },
+   "BANCO DE COMERCIO S.A.": {
+    "tna": 0.2415,
+    "tnaNoClientes": 0.2415
+   },
+   "BANCO DE FORMOSA S.A.": {
+    "tna": 0.195,
+    "tnaNoClientes": 0.195
+   },
+   "BANCO DE LA PROVINCIA DE CORDOBA S.A.": {
+    "tna": 0.215,
+    "tnaNoClientes": 0.215
+   },
+   "BANCO DEL CHUBUT S.A.": {
+    "tna": 0.215,
+    "tnaNoClientes": 0.215
+   },
+   "BANCO DEL SOL S.A.": {
+    "tna": 0.23,
+    "tnaNoClientes": 0.23
+   },
+   "BANCO DINO S.A.": {
+    "tna": 0.2,
+    "tnaNoClientes": 0.22
+   },
+   "BANCO HIPOTECARIO S.A.": {
+    "tna": 0.195,
+    "tnaNoClientes": 0.22
+   },
+   "BANCO JULIO SOCIEDAD ANONIMA": {
+    "tna": 0.19,
+    "tnaNoClientes": 0.19
+   },
+   "BANCO MARIVA S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "BANCO MERIDIAN S.A.": {
+    "tna": 0.2425,
+    "tnaNoClientes": 0.2425
+   },
+   "BANCO PROVINCIA DE TIERRA DEL FUEGO": {
+    "tna": 0.21,
+    "tnaNoClientes": 0.21
+   },
+   "BANCO VOII S.A.": {
+    "tna": 0.23,
+    "tnaNoClientes": 0.23
+   },
+   "BIBANK S.A.": {
+    "tna": 0.225,
+    "tnaNoClientes": 0.225
+   },
+   "CRÉDITO REGIONAL COMPAÑÍA FINANCIERA S.A.U.": {
+    "tna": 0.2375,
+    "tnaNoClientes": 0.24
+   },
+   "REBA COMPAÑIA FINANCIERA S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "Banco Piano": {
+    "tna": 0.175,
+    "tnaNoClientes": 0.175
+   },
+   "UALA": {
+    "tna": 0.22,
+    "tnaNoClientes": 0.22
+   },
+   "Cocos": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "Brubank": {
+    "tna": 0.21,
+    "tnaNoClientes": 0.19
+   }
+  },
+  "cuentas": {
+   "BELO": {
+    "tna": 0.19,
+    "tope": null,
+    "fecha": "2026-12-24"
+   },
+   "BICA CUENTA POSITIVA 2": {
+    "tna": 0.16,
+    "tope": 20000000,
+    "fecha": "2026-12-24"
+   },
+   "BICA CUENTA POSITIVA 3": {
+    "tna": 0.19,
+    "tope": 2250000,
+    "fecha": "2026-12-24"
+   },
+   "BICA CUENTA POSITIVA 4": {
+    "tna": 0.22,
+    "tope": 750000,
+    "fecha": "2026-12-24"
+   },
+   "BNA": {
+    "tna": 0.14,
+    "tope": 2000000,
+    "fecha": "2026-12-24"
+   },
+   "BRUBANK CUENTA MAX": {
+    "tna": 0.19,
+    "tope": 1000000,
+    "fecha": "2026-12-24"
+   },
+   "BRUBANK CUENTA MAX SELECCIONADA": {
+    "tna": 0.22,
+    "tope": 2000000,
+    "fecha": "2026-12-24"
+   },
+   "CARREFOUR BANCO": {
+    "tna": 0.2,
+    "tope": null,
+    "fecha": "2026-12-24"
+   },
+   "CRESIUM": {
+    "tna": 0.213,
+    "tope": null,
+    "fecha": "2026-12-24"
+   },
+   "FIWIND": {
+    "tna": 0.25,
+    "tope": 750000,
+    "fecha": "2026-12-24"
+   },
+   "MONTEMAR PAY": {
+    "tna": 0.19,
+    "tope": null,
+    "fecha": "2026-12-24"
+   },
+   "NARANJA X": {
+    "tna": 0.2,
+    "tope": 1000000,
+    "fecha": "2026-12-24"
+   },
+   "NARANJA X FRASCOS 14-27": {
+    "tna": 0.2,
+    "tope": 30000000,
+    "fecha": "2026-12-24"
+   },
+   "NARANJA X FRASCOS 28": {
+    "tna": 0.2,
+    "tope": 30000000,
+    "fecha": "2026-12-24"
+   },
+   "NARANJA X FRASCOS 7-13": {
+    "tna": 0.2,
+    "tope": 30000000,
+    "fecha": "2026-12-24"
+   },
+   "REBA": {
+    "tna": 0.21,
+    "tope": 1000000,
+    "fecha": "2026-11-27"
+   },
+   "SUPERVIELLE": {
+    "tna": 0.14,
+    "tope": 1000000,
+    "fecha": "2026-12-24"
+   },
+   "SUPERVIELLE HIT IOL": {
+    "tna": 0.14,
+    "tope": null,
+    "fecha": "2026-12-24"
+   },
+   "UALA": {
+    "tna": 0.19,
+    "tope": 1000000,
+    "fecha": "2026-12-24"
+   },
+   "UALA PLUS 1": {
+    "tna": 0.2,
+    "tope": 1000000,
+    "fecha": "2026-12-24"
+   },
+   "UALA PLUS 2": {
+    "tna": 0.24,
+    "tope": 1000000,
+    "fecha": "2026-12-24"
+   }
+  },
+  "fondos": {
+   "Adcap Ahorro Pesos Fondo de Dinero": {
+    "tna": 0.202731,
+    "vcp": 20063.872,
+    "fecha": "2026-12-23"
+   },
+   "Allaria Ahorro": {
+    "tna": 0.202054,
+    "vcp": 113527.88,
+    "fecha": "2026-12-23"
+   },
+   "Alpha Pesos": {
+    "tna": 0.194649,
+    "vcp": 109177.674,
+    "fecha": "2026-12-23"
+   },
+   "Balanz Capital Money Market": {
+    "tna": 0.193919,
+    "vcp": 13123.183,
+    "fecha": "2026-12-23"
+   },
+   "Ciclo Nova Ahorro": {
+    "tna": 0.199603,
+    "vcp": 12834.537,
+    "fecha": "2026-12-23"
+   },
+   "Cocos Ahorro": {
+    "tna": 0.201741,
+    "vcp": 2508.324,
+    "fecha": "2026-12-23"
+   },
+   "Consultatio Zero": {
+    "tna": 0.168056,
+    "vcp": 4989.296,
+    "fecha": "2026-12-23"
+   },
+   "Delta Pesos": {
+    "tna": 0.178016,
+    "vcp": 51099.645,
+    "fecha": "2026-12-23"
+   },
+   "Fima Premium": {
+    "tna": 0.180519,
+    "vcp": 88848.434,
+    "fecha": "2026-12-22"
+   },
+   "MEGAQM Pesos": {
+    "tna": 0.194024,
+    "vcp": 1757.785,
+    "fecha": "2026-12-23"
+   },
+   "Mercado Fondo": {
+    "tna": 0.195796,
+    "vcp": 26962.955,
+    "fecha": "2026-12-22"
+   },
+   "Pellegrini Liquidez Pesos": {
+    "tna": 0.211074,
+    "vcp": 1170.37,
+    "fecha": "2026-12-23"
+   },
+   "Pionero Pesos": {
+    "tna": 0.180206,
+    "vcp": 104369.073,
+    "fecha": "2026-12-23"
+   },
+   "Premier Renta CP en Pesos": {
+    "tna": 0.210292,
+    "vcp": 198020.247,
+    "fecha": "2026-12-23"
+   },
+   "SBS Ahorro Pesos": {
+    "tna": 0.200281,
+    "vcp": 165340.02,
+    "fecha": "2026-12-23"
+   },
+   "Super Ahorro $": {
+    "tna": 0.183178,
+    "vcp": 20952.857,
+    "fecha": "2026-12-23"
+   },
+   "Toronto Trust Ahorro": {
+    "tna": 0.201167,
+    "vcp": 57830.069,
+    "fecha": "2026-12-23"
+   },
+   "Ualintec Ahorro Pesos": {
+    "tna": 0.202366,
+    "vcp": 9025.087,
+    "fecha": "2026-12-23"
+   },
+   "Vinci Compass Liquidez": {
+    "tna": 0.219209,
+    "vcp": 1113.73,
+    "fecha": "2026-12-23"
+   }
+  },
+  "letras": {
+   "T15E7": {
+    "precio": 159.18,
+    "tea": 0.2766,
+    "vencimiento": "2027-01-15",
+    "dias": 18
+   },
+   "S29E7": {
+    "precio": 109.34,
+    "tea": 0.2744,
+    "vencimiento": "2027-01-29",
+    "dias": 32
+   },
+   "S16F7": {
+    "precio": 102.1,
+    "tea": 0.285,
+    "vencimiento": "2027-02-16",
+    "dias": 50
+   },
+   "S26F7": {
+    "precio": 104.02,
+    "tea": 0.2829,
+    "vencimiento": "2027-02-26",
+    "dias": 60
+   },
+   "S16A7": {
+    "precio": 101.69,
+    "tea": 0.2955,
+    "vencimiento": "2027-04-16",
+    "dias": 109
+   },
+   "T30A7": {
+    "precio": 144.12,
+    "tea": 0.2975,
+    "vencimiento": "2027-04-30",
+    "dias": 123
+   },
+   "T31Y7": {
+    "precio": 135.85,
+    "tea": 0.2962,
+    "vencimiento": "2027-05-31",
+    "dias": 154
+   },
+   "T30J7": {
+    "precio": 136.45,
+    "tea": 0.3048,
+    "vencimiento": "2027-06-30",
+    "dias": 184
+   },
+   "S16L7": {
+    "precio": 103.5,
+    "tea": 0.3188,
+    "vencimiento": "2027-07-16",
+    "dias": 200
+   },
+   "S31G7": {
+    "precio": 102.79,
+    "tea": 0.3286,
+    "vencimiento": "2027-08-31",
+    "dias": 246
+   },
+   "TY30P": {
+    "precio": 102.4,
+    "tea": 0.3154,
+    "vencimiento": "2030-05-30",
+    "dias": 1249
+   }
+  }
+ },
+ "2026-12-28": {
+  "plazoFijo": {
+   "BANCO DE LA NACION ARGENTINA": {
+    "tna": 0.2025,
+    "tnaNoClientes": null
+   },
+   "BANCO DE GALICIA Y BUENOS AIRES S.A.": {
+    "tna": 0.1825,
+    "tnaNoClientes": null
+   },
+   "BANCO BBVA ARGENTINA S.A.": {
+    "tna": 0.17,
+    "tnaNoClientes": null
+   },
+   "BANCO SANTANDER ARGENTINA S.A.": {
+    "tna": 0.185,
+    "tnaNoClientes": null
+   },
+   "BANCO DE LA PROVINCIA DE BUENOS AIRES": {
+    "tna": 0.21,
+    "tnaNoClientes": 0.21
+   },
+   "BANCO MACRO S.A.": {
+    "tna": 0.2125,
+    "tnaNoClientes": null
+   },
+   "INDUSTRIAL AND COMMERCIAL BANK OF CHINA (ARGENTINA) S.A.U.": {
+    "tna": 0.191,
+    "tnaNoClientes": null
+   },
+   "BANCO DE LA CIUDAD DE BUENOS AIRES": {
+    "tna": 0.17,
+    "tnaNoClientes": null
+   },
+   "BANCO PATAGONIA S.A.": {
+    "tna": 0.16,
+    "tnaNoClientes": null
+   },
+   "BANCO CREDICOOP COOPERATIVO LIMITADO": {
+    "tna": 0.2,
+    "tnaNoClientes": 0.2
+   },
+   "BANCO BICA S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "BANCO CMF S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "BANCO COMAFI SOCIEDAD ANONIMA": {
+    "tna": 0.2,
+    "tnaNoClientes": 0.2
+   },
+   "BANCO DE COMERCIO S.A.": {
+    "tna": 0.2425,
+    "tnaNoClientes": 0.2425
+   },
+   "BANCO DE FORMOSA S.A.": {
+    "tna": 0.195,
+    "tnaNoClientes": 0.195
+   },
+   "BANCO DE LA PROVINCIA DE CORDOBA S.A.": {
+    "tna": 0.215,
+    "tnaNoClientes": 0.215
+   },
+   "BANCO DEL CHUBUT S.A.": {
+    "tna": 0.215,
+    "tnaNoClientes": 0.215
+   },
+   "BANCO DEL SOL S.A.": {
+    "tna": 0.23,
+    "tnaNoClientes": 0.23
+   },
+   "BANCO DINO S.A.": {
+    "tna": 0.2,
+    "tnaNoClientes": 0.22
+   },
+   "BANCO HIPOTECARIO S.A.": {
+    "tna": 0.195,
+    "tnaNoClientes": 0.22
+   },
+   "BANCO JULIO SOCIEDAD ANONIMA": {
+    "tna": 0.19,
+    "tnaNoClientes": 0.19
+   },
+   "BANCO MARIVA S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "BANCO MERIDIAN S.A.": {
+    "tna": 0.2425,
+    "tnaNoClientes": 0.2425
+   },
+   "BANCO PROVINCIA DE TIERRA DEL FUEGO": {
+    "tna": 0.21,
+    "tnaNoClientes": 0.21
+   },
+   "BANCO VOII S.A.": {
+    "tna": 0.23,
+    "tnaNoClientes": 0.23
+   },
+   "BIBANK S.A.": {
+    "tna": 0.225,
+    "tnaNoClientes": 0.225
+   },
+   "CRÉDITO REGIONAL COMPAÑÍA FINANCIERA S.A.U.": {
+    "tna": 0.2375,
+    "tnaNoClientes": 0.24
+   },
+   "REBA COMPAÑIA FINANCIERA S.A.": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "Banco de Comercio": {
+    "tna": 0.2425,
+    "tnaNoClientes": 0.2425
+   },
+   "Banco Bica": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "Banco CMF": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "Banco Mariva": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "Crédito Regional": {
+    "tna": 0.2375,
+    "tnaNoClientes": 0.2375
+   },
+   "Bibank": {
+    "tna": 0.225,
+    "tnaNoClientes": 0.225
+   },
+   "Banco del Chubut": {
+    "tna": 0.215,
+    "tnaNoClientes": 0.215
+   },
+   "Banco Comafi": {
+    "tna": 0.2,
+    "tnaNoClientes": 0.2
+   },
+   "Banco Dino": {
+    "tna": 0.2,
+    "tnaNoClientes": 0.2
+   },
+   "Banco Julio": {
+    "tna": 0.19,
+    "tnaNoClientes": 0.19
+   },
+   "Banco Tierra del Fuego": {
+    "tna": 0.19,
+    "tnaNoClientes": 0.19
+   },
+   "Banco Piano": {
+    "tna": 0.175,
+    "tnaNoClientes": 0.175
+   },
+   "Banco Patagonia": {
+    "tna": 0.16,
+    "tnaNoClientes": 0.16
+   },
+   "UALA": {
+    "tna": 0.22,
+    "tnaNoClientes": 0.22
+   },
+   "Cocos": {
+    "tna": 0.24,
+    "tnaNoClientes": 0.24
+   },
+   "Brubank": {
+    "tna": 0.21,
+    "tnaNoClientes": 0.19
+   }
+  },
+  "cuentas": {
+   "BELO": {
+    "tna": 0.19,
+    "tope": null,
+    "fecha": "2026-12-28"
+   },
+   "BICA CUENTA POSITIVA 2": {
+    "tna": 0.16,
+    "tope": 20000000,
+    "fecha": "2026-12-28"
+   },
+   "BICA CUENTA POSITIVA 3": {
+    "tna": 0.19,
+    "tope": 2250000,
+    "fecha": "2026-12-28"
+   },
+   "BICA CUENTA POSITIVA 4": {
+    "tna": 0.22,
+    "tope": 750000,
+    "fecha": "2026-12-28"
+   },
+   "BNA": {
+    "tna": 0.14,
+    "tope": 3000000,
+    "fecha": "2026-12-28"
+   },
+   "BRUBANK CUENTA MAX": {
+    "tna": 0.19,
+    "tope": 1000000,
+    "fecha": "2026-12-28"
+   },
+   "BRUBANK CUENTA MAX SELECCIONADA": {
+    "tna": 0.22,
+    "tope": 2000000,
+    "fecha": "2026-12-28"
+   },
+   "CARREFOUR BANCO": {
+    "tna": 0.2,
+    "tope": null,
+    "fecha": "2026-12-28"
+   },
+   "CRESIUM": {
+    "tna": 0.213,
+    "tope": null,
+    "fecha": "2026-12-28"
+   },
+   "FIWIND": {
+    "tna": 0.25,
+    "tope": 750000,
+    "fecha": "2026-12-28"
+   },
+   "MONTEMAR PAY": {
+    "tna": 0.19,
+    "tope": null,
+    "fecha": "2026-12-28"
+   },
+   "NARANJA X": {
+    "tna": 0.2,
+    "tope": 1000000,
+    "fecha": "2026-12-28"
+   },
+   "NARANJA X FRASCOS 14-27": {
+    "tna": 0.2,
+    "tope": 30000000,
+    "fecha": "2026-12-28"
+   },
+   "NARANJA X FRASCOS 28": {
+    "tna": 0.2,
+    "tope": 30000000,
+    "fecha": "2026-12-28"
+   },
+   "NARANJA X FRASCOS 7-13": {
+    "tna": 0.2,
+    "tope": 30000000,
+    "fecha": "2026-12-28"
+   },
+   "SUPERVIELLE": {
+    "tna": 0.14,
+    "tope": 1000000,
+    "fecha": "2026-12-28"
+   },
+   "SUPERVIELLE HIT IOL": {
+    "tna": 0.14,
+    "tope": null,
+    "fecha": "2026-12-28"
+   },
+   "UALA": {
+    "tna": 0.19,
+    "tope": 1000000,
+    "fecha": "2026-12-28"
+   },
+   "UALA PLUS 1": {
+    "tna": 0.2,
+    "tope": 1000000,
+    "fecha": "2026-12-28"
+   },
+   "UALA PLUS 2": {
+    "tna": 0.24,
+    "tope": 1000000,
+    "fecha": "2026-12-28"
+   }
+  },
+  "fondos": {
+   "Adcap Ahorro Pesos Fondo de Dinero": {
+    "tna": 0.202731,
+    "vcp": 20063.872,
+    "fecha": "2026-12-23"
+   },
+   "Allaria Ahorro": {
+    "tna": 0.202054,
+    "vcp": 113527.88,
+    "fecha": "2026-12-23"
+   },
+   "Alpha Pesos": {
+    "tna": 0.193659,
+    "vcp": 109234.256,
+    "fecha": "2026-12-24"
+   },
+   "Balanz Capital Money Market": {
+    "tna": 0.191312,
+    "vcp": 13129.572,
+    "fecha": "2026-12-24"
+   },
+   "Ciclo Nova Ahorro": {
+    "tna": 0.199603,
+    "vcp": 12834.537,
+    "fecha": "2026-12-23"
+   },
+   "Cocos Ahorro": {
+    "tna": 0.201741,
+    "vcp": 2508.324,
+    "fecha": "2026-12-23"
+   },
+   "Consultatio Zero": {
+    "tna": 0.168056,
+    "vcp": 4989.296,
+    "fecha": "2026-12-23"
+   },
+   "Delta Pesos": {
+    "tna": 0.177911,
+    "vcp": 51124.515,
+    "fecha": "2026-12-24"
+   },
+   "Fima Premium": {
+    "tna": 0.179945,
+    "vcp": 88891.856,
+    "fecha": "2026-12-23"
+   },
+   "MEGAQM Pesos": {
+    "tna": 0.194024,
+    "vcp": 1757.785,
+    "fecha": "2026-12-23"
+   },
+   "Mercado Fondo": {
+    "tna": 0.195796,
+    "vcp": 26962.955,
+    "fecha": "2026-12-22"
+   },
+   "Pellegrini Liquidez Pesos": {
+    "tna": 0.211074,
+    "vcp": 1170.37,
+    "fecha": "2026-12-23"
+   },
+   "Pionero Pesos": {
+    "tna": 0.180258,
+    "vcp": 104420.911,
+    "fecha": "2026-12-24"
+   },
+   "Premier Renta CP en Pesos": {
+    "tna": 0.207581,
+    "vcp": 198122.509,
+    "fecha": "2026-12-24"
+   },
+   "SBS Ahorro Pesos": {
+    "tna": 0.201011,
+    "vcp": 165432.75,
+    "fecha": "2026-12-24"
+   },
+   "Super Ahorro $": {
+    "tna": 0.183074,
+    "vcp": 20963.419,
+    "fecha": "2026-12-24"
+   },
+   "Toronto Trust Ahorro": {
+    "tna": 0.201167,
+    "vcp": 57830.069,
+    "fecha": "2026-12-23"
+   },
+   "Ualintec Ahorro Pesos": {
+    "tna": 0.202366,
+    "vcp": 9025.087,
+    "fecha": "2026-12-23"
+   },
+   "Vinci Compass Liquidez": {
+    "tna": 0.219209,
+    "vcp": 1113.73,
+    "fecha": "2026-12-23"
+   }
+  },
+  "letras": {
+   "T15E7": {
+    "precio": 159.18,
+    "tea": 0.2758,
+    "vencimiento": "2027-01-15",
+    "dias": 18
+   },
+   "S29E7": {
+    "precio": 109.33,
+    "tea": 0.2752,
+    "vencimiento": "2027-01-29",
+    "dias": 32
+   },
+   "S16F7": {
+    "precio": 102.3,
+    "tea": 0.2667,
+    "vencimiento": "2027-02-16",
+    "dias": 50
+   },
+   "S26F7": {
+    "precio": 104.08,
+    "tea": 0.2784,
+    "vencimiento": "2027-02-26",
+    "dias": 60
+   },
+   "S16A7": {
+    "precio": 101.85,
+    "tea": 0.2887,
+    "vencimiento": "2027-04-16",
+    "dias": 109
+   },
+   "T30A7": {
+    "precio": 144.02,
+    "tea": 0.3001,
+    "vencimiento": "2027-04-30",
+    "dias": 123
+   },
+   "T31Y7": {
+    "precio": 135.85,
+    "tea": 0.2962,
+    "vencimiento": "2027-05-31",
+    "dias": 154
+   },
+   "T30J7": {
+    "precio": 137.3,
+    "tea": 0.2889,
+    "vencimiento": "2027-06-30",
+    "dias": 184
+   },
+   "S16L7": {
+    "precio": 104.1,
+    "tea": 0.3049,
+    "vencimiento": "2027-07-16",
+    "dias": 200
+   },
+   "S31G7": {
+    "precio": 102.83,
+    "tea": 0.3279,
+    "vencimiento": "2027-08-31",
+    "dias": 246
+   },
+   "TY30P": {
+    "precio": 102.55,
+    "tea": 0.3145,
+    "vencimiento": "2030-05-30",
+    "dias": 1249
    }
   },
   "letrasSinCierre": true

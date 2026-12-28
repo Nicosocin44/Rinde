@@ -12,7 +12,7 @@ const CODIGO = readFileSync(join(__dirname, "..", "public", "sw.js"), "utf8");
 type Pedido = { method: string; url: string; mode?: string };
 type Manejador = (e: Record<string, unknown>) => void;
 
-function montar({ guardado = {}, red }: { guardado?: Record<string, Record<string, string>>; red: (url: string) => Response | null }) {
+function montar({ guardado = {}, red, origen = ORIGEN }: { guardado?: Record<string, Record<string, string>>; red: (url: string) => Response | null; origen?: string }) {
   const almacen = new Map(Object.entries(guardado).map(([k, v]) => [k, new Map(Object.entries(v).map(([u, t]) => [ORIGEN + u, new Response(t)]))]));
   const abrir = (k: string) => {
     if (!almacen.has(k)) almacen.set(k, new Map());
@@ -41,7 +41,15 @@ function montar({ guardado = {}, red }: { guardado?: Record<string, Record<strin
     return res;
   };
   const manejadores: Record<string, Manejador> = {};
-  const self = { addEventListener: (tipo: string, f: Manejador) => (manejadores[tipo] = f), skipWaiting: () => {}, clients: { claim: async () => {} }, location: { origin: ORIGEN } };
+  const hecho = { desinstalado: false, recargadas: [] as string[] };
+  const ventana = { url: `${origen}/calculadoras`, navigate: async (u: string) => void hecho.recargadas.push(u) };
+  const self = {
+    addEventListener: (tipo: string, f: Manejador) => (manejadores[tipo] = f),
+    skipWaiting: () => {},
+    clients: { claim: async () => {}, matchAll: async () => [ventana] },
+    registration: { unregister: async () => (hecho.desinstalado = true) },
+    location: { origin: origen },
+  };
   new Function("self", "caches", "fetch", CODIGO)(self, caches, fetch);
 
   /** Dispara un evento y espera lo que el service worker deja en `waitUntil` o `respondWith` (y las copias al caché). */
@@ -52,8 +60,8 @@ function montar({ guardado = {}, red }: { guardado?: Record<string, Record<strin
     await new Promise((ok) => setTimeout(ok, 0));
     return r as Response | undefined;
   };
-  const pedir = (ruta: string, mode?: string) => disparar("fetch", { request: { method: "GET", url: ORIGEN + ruta, mode } });
-  return { almacen, disparar, pedir };
+  const pedir = (ruta: string, mode?: string) => disparar("fetch", { request: { method: "GET", url: origen + ruta, mode } });
+  return { almacen, disparar, pedir, hecho };
 }
 
 describe("service worker", () => {
@@ -80,6 +88,23 @@ describe("service worker", () => {
     const sw = montar({ guardado: { "rinde-v2": { "/iconos/192": "la r" } }, red: () => new Response("no está", { status: 404 }) });
     expect((await sw.pedir("/iconos/192"))!.status).toBe(404);
     expect(await sw.almacen.get("rinde-v2")!.get(ORIGEN + "/iconos/192")!.clone().text()).toBe("la r");
+  });
+
+  it("en localhost no guarda nada: borra lo que había, se desinstala y recarga la página", async () => {
+    const origen = "http://localhost:3000";
+    const sw = montar({ origen, guardado: { "rinde-v2": { "/_next/static/chunks/estilos.css": "viejo" } }, red: () => new Response("nuevo") });
+    expect(await sw.pedir("/_next/static/chunks/estilos.css")).toBeUndefined();
+    await sw.disparar("install");
+    await sw.disparar("activate");
+    expect([...sw.almacen.keys()]).toEqual([]);
+    expect(sw.hecho).toEqual({ desinstalado: true, recargadas: [`${origen}/calculadoras`] });
+  });
+
+  it("en el sitio publicado no se desinstala", async () => {
+    const sw = montar({ red: () => null });
+    await sw.disparar("install");
+    await sw.disparar("activate");
+    expect(sw.hecho).toEqual({ desinstalado: false, recargadas: [] });
   });
 
   it("los datos (/api/) nunca pasan por el caché", async () => {

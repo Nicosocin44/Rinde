@@ -1,13 +1,11 @@
 "use client";
 
-import { LayoutGroup, m } from "motion/react";
-import Link from "next/link";
+import { LayoutGroup } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 import { useEsconderAlBajar } from "@/lib/use-esconder-al-bajar";
-
-export type Solapa = { href: string; label: string };
+import { Solapa } from "./solapa";
 
 /**
  * Si las solapas ya quedaron pegadas arriba: la marca (un div vacío justo antes) pasó la altura a la que quedan fijas.
@@ -20,14 +18,15 @@ function estanPegadas(barraEl: HTMLElement | null, marcaEl: HTMLElement | null):
 }
 
 /**
- * Solapas de sección: una fila subrayada, pegajosa debajo de la nav, con la línea que se desliza. No son botones ni
- * filtros (esos son el control segmentado): dicen en qué parte de la sección estás.
+ * Solapas de sección: texto sobre una línea a todo el ancho de la pantalla, con la activa subrayada (la línea se desliza
+ * de una a otra). Pegajosas debajo de la nav. No son botones ni filtros (esos son el control segmentado): dicen en qué
+ * parte de la sección estás.
  * Son rutas reales (/pesos/lecaps): se pueden compartir, indexar y volver atrás.
  *
  * Mientras se baja leyendo, ya pegadas arriba, se esconden junto con la barra superior; vuelven apenas se scrollea
  * para arriba (useEsconderAlBajar).
  */
-export function SectionTabs({ solapas, etiqueta, sinSolapa = [] }: { solapas: Solapa[]; etiqueta: string; /** Páginas de la sección que no son de ninguna solapa (con las que cuelgan de ellas): ahí no se marca ninguna. */ sinSolapa?: string[] }) {
+export function SectionTabs({ solapas, etiqueta, sinSolapa = [] }: { solapas: { href: string; label: string }[]; etiqueta: string; /** Páginas de la sección que no son de ninguna solapa (con las que cuelgan de ellas): ahí no se marca ninguna. */ sinSolapa?: string[] }) {
   const pathname = usePathname();
   const activa = sinSolapa.some((p) => pathname === p || pathname.startsWith(`${p}/`))
     ? undefined
@@ -65,33 +64,13 @@ export function SectionTabs({ solapas, etiqueta, sinSolapa = [] }: { solapas: So
       >
         <LayoutGroup id={`tabs-${etiqueta}`}>
           <nav aria-label={etiqueta}>
-            <div ref={contenedor} className="carril -mx-4 overflow-x-auto px-4 md:-mx-10 md:px-10 lg:mx-0 lg:px-0">
-              <ul className="inline-flex h-11 min-w-max items-stretch gap-6 lg:h-12 lg:gap-8">
-                {solapas.map((s) => {
-                  const activo = s.href === activa;
-                  return (
-                    <li key={s.href} className="flex">
-                      <Link
-                        href={s.href}
-                        scroll={false}
-                        aria-current={activo ? "page" : undefined}
-                        className={cn(
-                          "relative flex items-center text-[15px] whitespace-nowrap transition-colors duration-(--duration-short)",
-                          activo ? "font-semibold text-text" : "font-medium text-text-2 hover:text-text",
-                        )}
-                      >
-                        {activo && (
-                          <m.span
-                            layoutId="thumb-solapa"
-                            className="absolute inset-x-0 bottom-0 h-[3px] bg-inverse"
-                            transition={{ type: "spring", stiffness: 420, damping: 36, mass: 1 }}
-                          />
-                        )}
-                        {s.label}
-                      </Link>
-                    </li>
-                  );
-                })}
+            <div ref={contenedor} className="carril -mx-4 overflow-x-auto px-1 md:-mx-10 md:px-7 lg:-mx-4 lg:px-0">
+              <ul className="flex h-11 w-max items-stretch lg:h-12">
+                {solapas.map((s) => (
+                  <li key={s.href} className="flex">
+                    <Solapa href={s.href} label={s.label} activa={s.href === activa} grupo="linea-solapa" scroll={false} />
+                  </li>
+                ))}
               </ul>
             </div>
           </nav>

@@ -12,10 +12,10 @@ import * as d912 from "../adapters/data912";
 import * as yahoo from "../adapters/yahoo";
 import * as wikidata from "../adapters/wikidata";
 import { conRespaldo } from "../cache";
-import { mercadoAbierto } from "../freshness";
+import { estadoEnVivo, mercadoAbierto } from "../freshness";
 import { FUENTES, type Accion, type BonoUsd, type Cedear, type Cripto, type Excluido, type IndiceEEUU, type ObligacionNegociable } from "../types";
 import { enBanda, mediana } from "../validacion";
-import { cargarFeriados } from "./feriados";
+import { cargarDiasNoHabiles } from "./feriados";
 import type { z } from "zod";
 import type { d912MepSchema, d912PanelSchema } from "../schemas";
 
@@ -26,16 +26,19 @@ const estadoData912 = (): "delayed" | "close" => (mercadoAbierto() ? "delayed" :
 /** ¿Hubo rueda hoy? Un feriado, un fin de semana o antes de que abra, data912 trae todo con volumen 0. */
 const huboRueda = (panel: Panel) => panel.some((p) => (p.v ?? 0) > 0);
 
+/** Hora y estado de los precios de un panel de data912 (los usan las opciones y las fichas): ver `momentoData912`. */
+export const momentoDelPanel = (panel: Panel) => momentoData912(huboRueda(panel));
+
 /**
  * De qué rueda son los precios de data912: null si es la de hoy; si no, el último día hábil anterior. Que haya volumen no
  * alcanza: después de la medianoche y hasta que limpia los datos, data912 sigue trayendo el volumen de la rueda de ayer.
  */
-export function ruedaAnterior(conVolumen: boolean, ahora: Date, feriados: ReadonlySet<string>): string | null {
+export function ruedaAnterior(conVolumen: boolean, ahora: Date, sinRueda: ReadonlySet<string>): string | null {
   const hoy = hoyAR(ahora);
   const hora = (ahora.getUTCHours() + 24 + pais.utcOffset) % 24;
-  if (conVolumen && esHabil(hoy, feriados) && hora >= pais.mercado.abre) return null;
+  if (conVolumen && esHabil(hoy, sinRueda) && hora >= pais.mercado.abre) return null;
   let dia = sumarDias(hoy, -1);
-  while (!esHabil(dia, feriados)) dia = sumarDias(dia, -1);
+  while (!esHabil(dia, sinRueda)) dia = sumarDias(dia, -1);
   return dia;
 }
 
@@ -44,8 +47,8 @@ export function ruedaAnterior(conVolumen: boolean, ahora: Date, feriados: Readon
  * (no el de hoy): un feriado decía "Cierre del 23 nov" con los precios del viernes 20.
  */
 async function momentoData912(rueda: boolean): Promise<{ asOf: string; status: "delayed" | "close" }> {
-  const feriados = await cargarFeriados().catch(() => new Set<string>(pais.feriadosRespaldo));
-  const dia = ruedaAnterior(rueda, new Date(), feriados);
+  const { sinRueda } = await cargarDiasNoHabiles();
+  const dia = ruedaAnterior(rueda, new Date(), sinRueda);
   if (!dia) return { asOf: new Date().toISOString(), status: estadoData912() };
   return { asOf: new Date(`${dia}T17:00:00-03:00`).toISOString(), status: "close" };
 }
@@ -121,8 +124,8 @@ export function normalizarOns(panel: Panel): ObligacionNegociable[] {
 
 export async function cargarBonos() {
   return conRespaldo<{ bonos: BonoUsd[]; ons: ObligacionNegociable[]; liquidacion: string }>("bonos", [FUENTES.data912], async () => {
-    const feriados = await cargarFeriados();
-    const liquidacion = fechaLiquidacion(hoyAR(), "24hs", feriados);
+    const { sinLiquidacion } = await cargarDiasNoHabiles();
+    const liquidacion = fechaLiquidacion(hoyAR(), "24hs", sinLiquidacion);
     const [bonos, corp] = await Promise.all([d912.panel("arg_bonds"), d912.panel("arg_corp").catch(() => [] as Panel)]);
     const { bonos: lista, excluidos } = normalizarBonos(bonos, liquidacion);
     if (lista.length === 0) throw new Error("Sin bonos válidos");
@@ -141,7 +144,7 @@ export async function cargarBonosAnterior(hoy = hoyAR()): Promise<{ fecha: strin
   const series = (await Promise.allSettled(BONOS_USD.map((def) => d912.historico("bonds", `${def.ticker}D`)))).map((s) => (s.status === "fulfilled" ? s.value : null));
   const fecha = fotoDeReferencia(new Set(series.flatMap((s) => s?.map((p) => p.date) ?? [])), hoy);
   if (!fecha) return null;
-  const liquidacion = fechaLiquidacion(fecha, "24hs", await cargarFeriados());
+  const liquidacion = fechaLiquidacion(fecha, "24hs", (await cargarDiasNoHabiles()).sinLiquidacion);
   const bonos = BONOS_USD.flatMap((def, i): BonoAnterior[] => {
     const cierre = series[i]?.find((p) => p.date === fecha)?.c;
     const m = cierre ? metricasBono(def, cierre, liquidacion) : null;
@@ -313,7 +316,7 @@ const CRIPTOS = [
 export async function cargarCripto() {
   return conRespaldo<Cripto[]>("cripto", [FUENTES.criptoya], async () => {
     const ahora = Date.now() / 1000;
-    const resultados = await Promise.all(
+    const todas = await Promise.all(
       CRIPTOS.map(async (c) => {
         // En dólares, BTC y ETH al precio de Binance (como la ficha); los exchanges locales en dólares quedan de respaldo.
         const principal = c.id === "btc" || c.id === "eth";
@@ -337,6 +340,11 @@ export async function cargarCripto() {
         } satisfies Cripto;
       }),
     );
-    return { data: resultados, asOf: new Date().toISOString(), status: "live" };
+    // Sin ningún exchange con un precio reciente no hay precio: la que no tiene no va, y si no queda ninguna es una falla
+    // (se muestra lo último que sirvió, con su hora). La hora es la del precio más nuevo, no la del momento en que se lee.
+    const resultados = todas.filter((c) => c.exchanges.length > 0);
+    const asOf = resultados.flatMap((c) => c.exchanges.map((e) => e.asOf)).sort().at(-1);
+    if (!asOf) throw new Error("ningún exchange tiene un precio reciente");
+    return { data: resultados, asOf, status: estadoEnVivo(asOf, new Date(), true) };
   });
 }

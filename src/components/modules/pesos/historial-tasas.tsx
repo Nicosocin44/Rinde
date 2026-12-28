@@ -16,7 +16,7 @@ const BANCOS = 10;
 export function HistorialPlazoFijo() {
   const rango = rangoHistorial(HISTORIAL_TASAS);
   if (!rango) return null;
-  const bancos = cambiosPlazoFijo(HISTORIAL_TASAS).slice(0, BANCOS);
+  const bancos = cambiosPlazoFijo(HISTORIAL_TASAS, (entidad) => resolverProveedor(entidad, "banco").id).slice(0, BANCOS);
 
   return (
     <section aria-labelledby="historial-tasas" className="mt-12 lg:mt-16">

@@ -1,17 +1,20 @@
 import { pais } from "@/config/countries/ar";
 import { hoyAR } from "@/lib/calculos/fechas";
+import { diasNoHabiles, NO_HABILES_RESPALDO, type DiasNoHabiles } from "@/lib/calendario/no-habiles";
 import * as ad from "../adapters/argentinadatos";
 
-/** Feriados del año actual y el siguiente. Si la API falla, usa la tabla de respaldo de countries/ar.ts. */
-export async function cargarFeriados(): Promise<Set<string>> {
+/**
+ * Los días sin rueda y los días sin liquidación del año actual y el siguiente. Si la API de feriados falla, usa la tabla de
+ * respaldo de countries/ar.ts.
+ */
+export async function cargarDiasNoHabiles(): Promise<DiasNoHabiles> {
   const anio = Number(hoyAR().slice(0, 4));
-  const respaldo = new Set<string>(pais.feriadosRespaldo);
   try {
     const [a, b] = await Promise.all([ad.feriados(anio), ad.feriados(anio + 1).catch(() => [])]);
-    const desdeApi = [...a, ...b].map((f) => f.fecha);
-    if (desdeApi.length < 10) return respaldo;
-    return new Set([...desdeApi, ...respaldo]);
+    const desdeApi = [...a, ...b];
+    if (desdeApi.length < 10) return NO_HABILES_RESPALDO;
+    return diasNoHabiles([...desdeApi, ...pais.feriadosRespaldo.map((fecha) => ({ fecha }))]);
   } catch {
-    return respaldo;
+    return NO_HABILES_RESPALDO;
   }
 }

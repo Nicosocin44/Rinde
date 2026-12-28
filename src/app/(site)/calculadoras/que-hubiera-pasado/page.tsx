@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { QueHubiera } from "@/components/modules/calculadoras/que-hubiera";
+import { TituloCalculadora } from "@/components/modules/calculadoras/titulo";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { obtenerQueHubiera } from "@/lib/data";
@@ -16,11 +17,13 @@ export default async function Page() {
   const r = await obtenerQueHubiera();
   return (
     <>
-      <h1 className="mb-8 text-h2">Si hace un tiempo ponías tu plata en algo, ¿cuánto tendrías hoy?</h1>
       {r.ok ? (
         <QueHubiera datos={r.data} activos={ACTIVOS_QH.map((a) => ({ ticker: a.ticker, nombre: a.nombre }))} />
       ) : (
-        <ErrorState titulo="No pudimos traer la historia de precios." detalle={r.error} />
+        <div className="flex flex-col gap-6">
+          <TituloCalculadora corto="¿Qué hubiera pasado?">Si hace un tiempo ponías tu plata en algo, ¿cuánto tendrías hoy?</TituloCalculadora>
+          <ErrorState titulo="No pudimos traer la historia de precios." detalle={r.error} />
+        </div>
       )}
       <SourceNote className="mt-8" fuentes={[FUENTES.argentinadatos, FUENTES.data912, FUENTES.binance]} actualizado={r.ok ? r.asOf : null} estado={r.ok ? r.status : "stale"} metodologia="/metodologia#que-hubiera">
         <span aria-hidden>·</span>

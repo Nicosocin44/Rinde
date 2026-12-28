@@ -1,31 +1,29 @@
 "use client";
 
-import { ArrowDown, ArrowRight, Check, ImagePlus, ShieldCheck, X } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, ImagePlus, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/estados";
 import { achicar, consultarFotos, leerFotoEnRinde, type EstadoFotos } from "@/lib/cartera/fotos/cliente";
-import { filasDeLectura } from "@/lib/cartera/fotos/lectura";
 import { FOTOS } from "@/lib/cartera/fotos/reglas";
+import type { FotoLeida } from "@/lib/cartera/fotos/tenencia";
 import { useSesion } from "@/lib/cuenta/sesion";
 import { cn } from "@/lib/cn";
-
-/** Una captura leída, como filas de nuestra planilla, con lo que hay que revisar de cada fila. */
-export type FotoLeida = { nombre: string; filas: string[][]; dudas: string[] };
 
 type Estado = EstadoFotos | { tipo: "cargando" };
 
 /**
- * Subir capturas de las operaciones (Rinde Pro): se eligen capturas, se achican en el navegador y cada una va a
- * leerse por separado. Lo leído vuelve a la pantalla de importar, que lo muestra en la misma vista previa.
- * En pantalla se llaman "capturas" (es lo que la gente saca); en el código, "fotos".
+ * Subir capturas de la tenencia o de las operaciones (Rinde Pro): se eligen capturas, se achican en el navegador y cada
+ * una va a leerse por separado, de a varias a la vez. Lo leído vuelve a la pantalla de importar, que lo muestra en la
+ * misma vista previa. En pantalla se llaman "capturas" (es lo que la gente saca); en el código, "fotos".
+ * `leidas`: cuántas hay ya leídas, si se están sumando más.
  */
-export function ImportarFotos({ alLeer, alVerPro }: { alLeer: (fotos: FotoLeida[], avisos: string[]) => void; alVerPro: () => void }) {
+export function ImportarFotos({ leidas = 0, alLeer, alVerPro }: { leidas?: number; alLeer: (fotos: FotoLeida[], avisos: string[]) => void; alVerPro: () => void }) {
   const sesion = useSesion();
   const userId = sesion.estado === "con" ? sesion.id : null;
   const [estado, setEstado] = useState<Estado>({ tipo: "cargando" });
   const [intento, setIntento] = useState(0);
-  const [leyendo, setLeyendo] = useState<{ actual: number; total: number } | null>(null);
+  const [leyendo, setLeyendo] = useState<{ hechas: number; total: number } | null>(null);
   const [avisos, setAvisos] = useState<string[]>([]);
   const [arrastrando, setArrastrando] = useState(false);
   const entrada = useRef<HTMLInputElement>(null);
@@ -63,31 +61,39 @@ export function ImportarFotos({ alLeer, alVerPro }: { alLeer: (fotos: FotoLeida[
     }
 
     setAvisos([]);
-    const leidas: FotoLeida[] = [];
-    for (const [i, archivo] of elegidas.entries()) {
-      const nombre = elegidas.length > 1 ? `Captura ${i + 1}` : "tu captura";
-      setLeyendo({ actual: i + 1, total: elegidas.length });
-      const base64 = await achicar(archivo);
-      if (!base64) {
-        notas.push(`${archivo.name}: no la pudimos abrir. Probá con una captura de pantalla (JPG o PNG).`);
-        continue;
+    setLeyendo({ hechas: 0, total: elegidas.length });
+    const varias = elegidas.length > 1;
+    const nuevas: (FotoLeida | null)[] = elegidas.map(() => null);
+    const problemas: (string | null)[] = elegidas.map(() => null);
+    let siguiente = 0;
+    let sinCupoYa = false;
+    // De a varias a la vez: una tenencia larga son muchas capturas y de a una se hace eterno. El orden se respeta.
+    const turno = async () => {
+      while (siguiente < elegidas.length && !sinCupoYa) {
+        const i = siguiente++;
+        const nombre = `Captura ${leidas + i + 1}`;
+        const base64 = await achicar(elegidas[i]!);
+        if (!base64) problemas[i] = `${elegidas[i]!.name}: no la pudimos abrir. Probá con una captura de pantalla (JPG o PNG).`;
+        else {
+          const r = await leerFotoEnRinde(base64);
+          // Las respuestas pueden llegar desordenadas: vale la que dice que quedan menos.
+          if (r.quedan !== undefined) setEstado((e) => (e.tipo === "listo" ? { ...e, quedan: Math.min(e.quedan ?? r.quedan!, r.quedan!) } : e));
+          if (!r.ok) {
+            problemas[i] = varias ? `${nombre}: ${r.error}` : r.error;
+            if (r.quedan === 0) sinCupoYa = true;
+          } else if (!r.lectura.posiciones.length && !r.lectura.movimientos.length) {
+            problemas[i] = `En ${varias ? nombre : "tu captura"} no encontramos ni posiciones ni operaciones${r.lectura.motivo ? `: ${r.lectura.motivo.replace(/\.$/, "")}` : ""}.`;
+          } else nuevas[i] = { nombre, lectura: r.lectura };
+        }
+        setLeyendo((l) => l && { ...l, hechas: l.hechas + 1 });
       }
-      const r = await leerFotoEnRinde(base64);
-      if (r.quedan !== undefined) setEstado((e) => (e.tipo === "listo" ? { ...e, quedan: r.quedan! } : e));
-      if (!r.ok) {
-        notas.push(elegidas.length > 1 ? `${nombre}: ${r.error}` : r.error);
-        if (r.quedan === 0) break;
-        continue;
-      }
-      if (!r.lectura.movimientos.length) {
-        notas.push(`En ${nombre} no encontramos operaciones${r.lectura.motivo ? `: ${r.lectura.motivo.replace(/\.$/, "")}` : ""}.`);
-        continue;
-      }
-      leidas.push({ nombre, ...filasDeLectura(r.lectura.movimientos) });
-    }
+    };
+    await Promise.all(Array.from({ length: Math.min(FOTOS.aLaVez, elegidas.length) }, turno));
     setLeyendo(null);
     if (entrada.current) entrada.current.value = "";
-    if (leidas.length) alLeer(leidas, notas);
+    notas.push(...problemas.filter((x) => x !== null));
+    const leidasAhora = nuevas.filter((x) => x !== null);
+    if (leidasAhora.length) alLeer(leidasAhora, notas);
     else setAvisos(notas);
   }
 
@@ -137,13 +143,19 @@ export function ImportarFotos({ alLeer, alVerPro }: { alLeer: (fotos: FotoLeida[
         <li className="flex gap-2">
           <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-text" />
           <span>
-            <span className="font-medium text-text">Sirven</span> la pantalla de movimientos u operaciones, o el comprobante de cada compra o venta.
+            <span className="font-medium text-text">Tu tenencia</span> (lo que tenés hoy): cargamos todas las posiciones, con lo que pagaste si se ve en la pantalla.
           </span>
         </li>
         <li className="flex gap-2">
-          <X aria-hidden className="mt-0.5 size-4 shrink-0 text-text-3" />
+          <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-text" />
           <span>
-            <span className="font-medium text-text">No sirve</span> la de tenencia o saldos: no dice cuándo compraste ni a qué precio.
+            <span className="font-medium text-text">Tus movimientos,</span> si querés cada compra y venta con su fecha. Podés subirlos junto con la tenencia: no contamos nada dos veces.
+          </span>
+        </li>
+        <li className="flex gap-2">
+          <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-text" />
+          <span>
+            <span className="font-medium text-text">¿Son muchos movimientos?</span> Con la tenencia alcanza. Y el archivo de tu broker, que se sube desde su opción, no tiene límite.
           </span>
         </li>
       </ul>
@@ -187,15 +199,17 @@ export function ImportarFotos({ alLeer, alVerPro }: { alLeer: (fotos: FotoLeida[
         <span className="text-[15px] font-medium" aria-live="polite">
           {leyendo
             ? leyendo.total > 1
-              ? `Leyendo la captura ${leyendo.actual} de ${leyendo.total}…`
+              ? `Leyendo tus capturas: ${leyendo.hechas} de ${leyendo.total}…`
               : "Leyendo tu captura…"
             : sinCupo
               ? "Ya usaste las capturas de hoy"
-              : "Elegí tus capturas"}
+              : leidas > 0
+                ? "Elegí las que faltan"
+                : "Elegí tus capturas"}
         </span>
         <span className="text-chico text-text-2">
           {leyendo ? (
-            "Tarda unos segundos por captura."
+            "Tarda unos segundos."
           ) : sinCupo ? (
             `Mañana tenés ${estado.porDia} más.`
           ) : (
@@ -222,8 +236,8 @@ export function ImportarFotos({ alLeer, alVerPro }: { alLeer: (fotos: FotoLeida[
 function Explicacion() {
   return (
     <p className="text-chico text-text-2">
-      <span className="font-medium text-text">Abrí la app de tu broker, banco o billetera en la pantalla de movimientos y sacale captura.</span> De cada compra, venta, depósito o cobro leemos la fecha, el
-      activo, la cantidad y el precio. Antes de sumar, revisás todo.
+      <span className="font-medium text-text">Abrí tu broker, banco o billetera en la pantalla de tu tenencia y sacale captura.</span> Si no entra todo, sacá varias: lo que se repite lo contamos una vez. Antes de sumar,
+      revisás todo.
     </p>
   );
 }
@@ -236,21 +250,25 @@ function Ejemplo() {
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto_1fr]">
         <div className="flex flex-col gap-0.5 rounded-[10px] border border-dashed border-border-strong px-3 py-2.5">
           <span className="text-micro text-text-3">En tu captura</span>
-          <span className="flex justify-between gap-3 text-micro text-text-2">
-            <span>15/12</span>
-            <span>Concertada</span>
+          <span className="text-chico font-medium">AAPL · CEDEAR</span>
+          <span className="flex justify-between gap-3 text-micro tabular-nums text-text-2">
+            <span>Nominales</span>
+            <span>10</span>
           </span>
-          <span className="text-chico font-medium">Compra · AAPL CEDEAR</span>
-          <span className="text-micro tabular-nums text-text-2">10 a $ 18.500,00</span>
+          <span className="flex justify-between gap-3 text-micro tabular-nums text-text-2">
+            <span>Valor inicial</span>
+            <span>$ 185.000,00</span>
+          </span>
         </div>
         <ArrowRight aria-hidden className="hidden size-4 self-center justify-self-center text-text-3 sm:block" />
         <ArrowDown aria-hidden className="size-4 justify-self-center text-text-3 sm:hidden" />
         <div className="flex flex-col gap-0.5 rounded-[10px] border border-border bg-surface-2 px-3 py-2.5">
           <span className="text-micro text-text-3">En tu cartera</span>
           <span className="text-chico font-medium">
-            Compra · Apple <span className="text-text-3">AAPL</span>
+            Apple <span className="text-text-3">AAPL</span>
           </span>
-          <span className="text-micro tabular-nums text-text-2">10 a $ 18.500 · 15 dic 2026</span>
+          <span className="text-micro tabular-nums text-text-2">10 a $ 18.500 cada uno</span>
+          <span className="text-micro text-text-2">Con tu ganancia al día</span>
         </div>
       </div>
     </figure>

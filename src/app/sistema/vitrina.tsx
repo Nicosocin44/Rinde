@@ -191,7 +191,7 @@ function Interactivos() {
             seleccionado={sel}
             onSeleccionar={setSel}
           />
-          <AreaApilada puntos={Array.from({ length: 11 }, (_, i) => ({ x: i, base: 1 + i * 1.2, extra: Math.pow(1.22, i) - 1 }))} formatoY={(v) => `${numero(v, 0)} M`} formatoX={(x) => `${x}a`} alto={220} />
+          <AreaApilada puntos={Array.from({ length: 11 }, (_, i) => ({ x: i, base: 1 + i * 1.2, extra: Math.pow(1.22, i) - 1 }))} formatoY={(v) => `${numero(v, 0)} M`} formatoX={(x) => `${x} años`} alto={220} />
           <div className="flex items-center gap-8">
             <Donut datos={[{ clave: "a", valor: 40 }, { clave: "b", valor: 25 }, { clave: "c", valor: 15 }, { clave: "d", valor: 10 }, { clave: "e", valor: 6 }, { clave: "f", valor: 4 }]} tamano={160} />
             <BarrasMensuales datos={Array.from({ length: 12 }, (_, i) => ({ mes: `m${i}`, valor: 0.02 + (i % 4) * 0.004, proyectado: i > 9 }))} className="max-w-xs" />

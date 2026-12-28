@@ -10,7 +10,7 @@ import { pro } from "@/config/pro";
 import { supabase } from "@/lib/cuenta/cliente";
 import { useSesion } from "@/lib/cuenta/sesion";
 import { pesos } from "@/lib/format";
-import { cambiarModo } from "@/lib/preferencias";
+import { cambiarModo, usePreferencias } from "@/lib/preferencias";
 import { confirmarConMercadoPago, llamarPro, suscripcionActual } from "@/lib/pro/api";
 import { BENEFICIOS_PRO } from "@/lib/pro/beneficios";
 import { guardarPro } from "@/lib/pro/cliente";
@@ -34,11 +34,15 @@ type Cargado = { estado: "cargando" } | { estado: "listo"; suscripcion: Suscripc
 export function CartelPro({
   abierto,
   onCambio,
+  quiereModo,
   volviendo,
   preapprovalId = null,
 }: {
   abierto: boolean;
+  /** Estable (useCallback): si cambia, el cartel vuelve a consultar la base. */
   onCambio: (abierto: boolean) => void;
+  /** Tocó "Pro" para verlo: si ya lo tiene, no hace falta mostrarle el cartel. */
+  quiereModo: boolean;
   volviendo: boolean;
   /** El número de suscripción que manda Mercado Pago al volver de pagar. */
   preapprovalId?: string | null;
@@ -54,14 +58,23 @@ export function CartelPro({
     setCargado({ estado: "listo", suscripcion: s });
   }, []);
 
+  const activarModoPro = useCallback(() => {
+    cambiarModo("pro");
+    onCambio(false);
+    toast("Listo: estás en modo Pro");
+  }, [onCambio, toast]);
+
   const consultar = useCallback(
     async (conMercadoPago: boolean) => {
       setCargado({ estado: "cargando" });
       const s = conMercadoPago ? await confirmarConMercadoPago(preapprovalId) : await suscripcionActual();
       if (s === undefined) return setCargado({ estado: "error" });
       aplicar(s);
+      if (!esPro(s)) return;
+      if (conMercadoPago) cambiarModo("pro"); // Recién lo pagó.
+      else if (quiereModo) activarModoPro();
     },
-    [aplicar, preapprovalId],
+    [aplicar, activarModoPro, preapprovalId, quiereModo],
   );
 
   const idSesion = sesion.estado === "con" ? sesion.id : null;
@@ -69,12 +82,6 @@ export function CartelPro({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- al abrir, consulta la base (sistema externo)
     if (abierto && idSesion) void consultar(volviendo);
   }, [abierto, idSesion, volviendo, consultar]);
-
-  const activarModoPro = () => {
-    cambiarModo("pro");
-    onCambio(false);
-    toast("Listo: estás en modo Pro");
-  };
 
   const suscripcion = cargado.estado === "listo" ? cargado.suscripcion : null;
   const tienePro = esPro(suscripcion);
@@ -131,7 +138,7 @@ export function CartelPro({
         )}
 
         {sesion.estado === "con" && cargado.estado === "listo" && tienePro && suscripcion && (
-          <ConPro suscripcion={suscripcion} alActivar={activarModoPro} alCambiar={aplicar} />
+          <ConPro suscripcion={suscripcion} alActivar={activarModoPro} alCerrar={() => onCambio(false)} alCambiar={aplicar} />
         )}
 
         {sesion.estado === "con" && cargado.estado === "listo" && !tienePro && (
@@ -145,7 +152,7 @@ export function CartelPro({
               </div>
             )}
             <Pagar emailCuenta={sesion.email} />
-            <Canje abiertoAlInicio={intencion === "codigo"} alCanjear={(s) => { aplicar(s); toast("Código canjeado: ya tenés Pro"); }} />
+            <Canje abiertoAlInicio={intencion === "codigo"} alCanjear={(s) => { aplicar(s); cambiarModo("pro"); toast("Código canjeado: ya estás en modo Pro"); }} />
           </>
         )}
       </div>
@@ -273,7 +280,8 @@ function Canje({ alCanjear, abiertoAlInicio = false }: { alCanjear: (s: Suscripc
   );
 }
 
-function ConPro({ suscripcion: s, alActivar, alCambiar }: { suscripcion: Suscripcion; alActivar: () => void; alCambiar: (s: Suscripcion | null) => void }) {
+function ConPro({ suscripcion: s, alActivar, alCerrar, alCambiar }: { suscripcion: Suscripcion; alActivar: () => void; alCerrar: () => void; alCambiar: (s: Suscripcion | null) => void }) {
+  const { modo } = usePreferencias();
   const [confirmando, setConfirmando] = useState(false);
   const [cancelando, setCancelando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -302,8 +310,9 @@ function ConPro({ suscripcion: s, alActivar, alCambiar }: { suscripcion: Suscrip
   return (
     <div className="flex flex-col gap-5" data-testid="con-pro">
       <p className="text-[15px] text-text-2">{detalle}</p>
-      <Button variante="primario" onClick={alActivar} autoFocus>
-        Pasar a modo Pro
+      {/* Con Pro ya se ve el modo Pro: pasar hace falta solo si eligió Simple. */}
+      <Button variante="primario" onClick={modo === "pro" ? alCerrar : alActivar} autoFocus>
+        {modo === "pro" ? "Listo" : "Pasar a modo Pro"}
       </Button>
       <div className="flex flex-col gap-4 border-t border-border pt-5">
         <p className="text-label">Qué incluye</p>

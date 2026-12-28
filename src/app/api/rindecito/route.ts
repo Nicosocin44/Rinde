@@ -12,7 +12,8 @@ import { RINDECITO } from "@/lib/rindecito/reglas";
  * Rindecito, solo para Rinde Pro.
  * GET: si la persona puede usarlo y cuántas preguntas le quedan hoy.
  * POST: una pregunta. Responde NDJSON: {"t": "..."} con cada pedazo del texto, {"r": n} si hay que borrar los últimos
- * n caracteres, y al final {"fin": true, "texto", "firma", "quedan"} o {"error", "quedan"}.
+ * n caracteres, y al final {"fin": true, "texto", "firma", "quedan"} o {"error", "quedan"}. Desde Metas
+ * ("pantalla": "metas"), cuando entiende la meta termina con {"meta", "quedan"}.
  */
 
 export const maxDuration = 60;
@@ -32,6 +33,7 @@ const Pedido = z.object({
     )
     .min(1)
     .max(RINDECITO.preguntasPorCharla * 2 - 1),
+  pantalla: z.literal("metas").optional(),
 });
 
 type Acceso = { ok: true; userId: string } | { ok: false; respuesta: Response };
@@ -95,8 +97,9 @@ export async function POST(req: Request) {
       const terminar = (texto: string) => enviar({ fin: true, texto, firma: firmar(clave, userId, texto), quedan: restantes });
       try {
         const historia: Turno[] = turnos.map((t) => ({ rol: t.rol, texto: t.texto }));
-        const r = await responder(historia, { texto: (t) => enviar({ t }), descartar: (r) => enviar({ r }) }, req.signal);
+        const r = await responder(historia, { texto: (t) => enviar({ t }), descartar: (r) => enviar({ r }) }, { signal: req.signal, enMetas: pedido.data.pantalla === "metas" });
         if (r.estado === "ok") terminar(r.texto);
+        else if (r.estado === "meta") enviar({ meta: r.meta, quedan: restantes });
         else if (r.estado === "rechazo") terminar(RECHAZO);
         else {
           await devolverPregunta(userId);

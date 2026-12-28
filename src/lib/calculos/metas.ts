@@ -12,7 +12,7 @@ import { tasaPorPeriodo, valorFuturo } from "./interes-compuesto";
  *
  * Supuestos (los mismos para todo el módulo):
  *  - Lo que ya está invertido sigue rindiendo a su TEA (promedio ponderado por valor); se asume que se renueva.
- *  - Lo que se ponga de acá en adelante rinde la TEA del plan (la mejor opción sin plazo de hoy, o la que elija).
+ *  - Lo que se ponga de acá en adelante rinde la TEA del plan: la del lugar donde la persona dijo que pone la plata.
  *  - Los aportes futuros son al final de cada mes, por un monto fijo.
  *  - Una meta en pesos se piensa en precios de hoy: el objetivo sube con la inflación esperada π (mensual),
  *    así "un auto de $ 20 M" no se abarata solo con el tiempo. Una meta en dólares no se ajusta.
@@ -52,8 +52,10 @@ export type Meta = {
   fechaObjetivo: FechaISO;
   /** Lo que la persona dijo que puede poner por mes. */
   aporteMensual: number;
-  /** TEA del plan elegida por la persona; null = la mejor opción de hoy (pesos) o 0 (dólares). */
+  /** TEA del plan. En las metas viejas, la que la persona escribió a mano; en las nuevas es null y manda `lugar` (ver `lib/metas/donde.ts`). */
   teaManual: number | null;
+  /** Dónde pone la plata la persona, con la TEA del día en que lo eligió. null o ausente = no lo dijo. */
+  lugar?: InstrumentoMeta | null;
   creada: FechaISO;
   aportes: AporteMeta[];
   ajustes: AjusteMeta[];

@@ -65,6 +65,7 @@ export function RankingDolar({ rankings }: { rankings: Record<ActivoDolar, Carga
           <ProviderMark proveedorId={p.id} />
           <span className="font-medium">{p.nombre}</span>
           {i === 0 && <EtiquetaMejor />}
+          {p.aclaracion && <span className="hidden text-micro xl:inline">{p.aclaracion}</span>}
           {p.opera247 && <span className="hidden text-micro xl:inline">24/7</span>}
         </span>
       ),
@@ -175,6 +176,7 @@ export function RankingDolar({ rankings }: { rankings: Record<ActivoDolar, Carga
                   <span className="block text-chico text-text-3">
                     {criterio === "vender" ? `Recibís ${pesos(p.recibisMil)}` : `${unidad} 1.000: ${pesos(p.costoMil)}`}
                   </span>
+                  {p.aclaracion && <span className="block text-micro">{p.aclaracion}</span>}
                 </span>
                 <span className="text-right">
                   <span className="tabular block text-[15px] font-medium">{pesos(criterio === "vender" ? p.vendes : p.compras, 2)}</span>
@@ -240,7 +242,7 @@ export function RankingDolar({ rankings }: { rankings: Record<ActivoDolar, Carga
         </>
       )}
 
-      <Sheet abierto={detalle !== null} onCambio={(v) => !v && setDetalle(null)} titulo={detalle?.nombre ?? ""} descripcion={detalle ? `${TIPO[detalle.tipo] ?? ""} · ${unidad}` : undefined}>
+      <Sheet abierto={detalle !== null} onCambio={(v) => !v && setDetalle(null)} titulo={detalle?.nombre ?? ""} descripcion={detalle ? [TIPO[detalle.tipo], unidad, detalle.aclaracion].filter(Boolean).join(" · ") : undefined}>
         {detalle && <DetalleProveedor p={detalle} unidad={unidad} />}
       </Sheet>
     </div>

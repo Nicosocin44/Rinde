@@ -93,7 +93,7 @@ export function Sheet({
                     {accion}
                     <Dialog.Close
                       aria-label="Cerrar"
-                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-(--radius-control) text-text-2 hover:bg-surface-2 hover:text-text"
+                      className="inline-flex size-11 shrink-0 items-center justify-center rounded-(--radius-control) text-text-2 hover:bg-surface-2 hover:text-text"
                     >
                       <X className="size-[18px]" />
                     </Dialog.Close>

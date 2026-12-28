@@ -1,15 +1,13 @@
 import { pais } from "@/config/countries/ar";
-import { esFinDeSemana, hoyAR } from "@/lib/calculos/fechas";
+import { esHabil, hoyAR } from "@/lib/calculos/fechas";
+import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
 import type { EstadoDato } from "./types";
 
 type ClaseCache = keyof typeof pais.cache;
 
-const feriadosRespaldo: ReadonlySet<string> = new Set(pais.feriadosRespaldo);
-
-/** ¿Está abierto el mercado local? Días hábiles, de 11 a 17 h (configurable en countries/ar.ts). */
-export function mercadoAbierto(ahora: Date = new Date(), feriados: ReadonlySet<string> = feriadosRespaldo): boolean {
-  const hoy = hoyAR(ahora);
-  if (esFinDeSemana(hoy) || feriados.has(hoy)) return false;
+/** ¿Está abierto el mercado local? Días con rueda, de 11 a 17 h (configurable en countries/ar.ts). */
+export function mercadoAbierto(ahora: Date = new Date(), sinRueda: ReadonlySet<string> = NO_HABILES_RESPALDO.sinRueda): boolean {
+  if (!esHabil(hoyAR(ahora), sinRueda)) return false;
   const horaLocal = (ahora.getUTCHours() + 24 + pais.utcOffset) % 24;
   return horaLocal >= pais.mercado.abre && horaLocal < pais.mercado.cierra;
 }

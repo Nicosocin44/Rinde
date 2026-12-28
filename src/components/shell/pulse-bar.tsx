@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Cifra } from "@/components/ui/cifra";
 import { Delta } from "@/components/ui/delta";
+import { textoUltimoDato } from "@/components/ui/estado-dato";
 import { PuntoVivo } from "@/components/ui/frescura";
 import type { Pulso } from "@/lib/data/types";
 import { cn } from "@/lib/cn";
@@ -37,13 +38,14 @@ export function PulseBar({ inicial }: { inicial: Pulso }) {
 
   return (
     <div className="pizarra hidden bg-bg-raised lg:block">
-      <div className="contenedor flex h-9 items-center justify-between gap-8 text-[13px]">
-        <dl className="flex items-center gap-6 xl:gap-8">
+      <div className="contenedor flex h-9 items-center justify-between gap-6 text-[13px] whitespace-nowrap">
+        {/* Un solo renglón siempre: abajo de 1280 px se guardan el CCL y el riesgo país. */}
+        <dl className="flex items-center gap-6 min-[1400px]:gap-8">
           <Item etiqueta="MEP">
             {pulso.mep ? (
               <>
                 <Cifra valor={pulso.mep.valor} animado compuesta={false} className="font-medium text-text" claseDecimales="text-text" />
-                <Delta valor={pulso.mep.variacion} />
+                {pulso.mep.ultimoDato ? <span className="text-text-3">{textoUltimoDato(pulso.mep.ultimoDato)}</span> : <Delta valor={pulso.mep.variacion} />}
               </>
             ) : (
               <span className="text-text-3">—</span>
@@ -64,7 +66,7 @@ export function PulseBar({ inicial }: { inicial: Pulso }) {
               <Delta valor={pulso.blue.variacion} />
             </Item>
           )}
-          <Item etiqueta="Riesgo país">
+          <Item etiqueta="Riesgo país" className="hidden xl:flex">
             {pulso.riesgoPais ? (
               <>
                 <span className="tabular font-medium text-text">{pulso.riesgoPais.valor}</span>

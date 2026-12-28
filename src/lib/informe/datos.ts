@@ -1,10 +1,11 @@
-import { diasEntre, esFinDeSemana, sumarDias } from "@/lib/calculos";
+import { diasEntre, esHabil, sumarDias } from "@/lib/calculos";
+import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
 import * as ad from "@/lib/data/adapters/argentinadatos";
 import * as binance from "@/lib/data/adapters/binance";
 import * as d912 from "@/lib/data/adapters/data912";
 import * as yahoo from "@/lib/data/adapters/yahoo";
 import { cargarSemana } from "@/lib/data/servicios/calendario";
-import { cargarFeriados } from "@/lib/data/servicios/feriados";
+import { cargarDiasNoHabiles } from "@/lib/data/servicios/feriados";
 import { cargarMacro } from "@/lib/data/servicios/macro";
 import { cargarPesos } from "@/lib/data/servicios/pesos";
 import type { OpcionPesos } from "@/lib/data/types";
@@ -49,7 +50,7 @@ export type DatosSemana = Omit<ContenidoInforme, "redaccion" | "origenTexto" | "
 };
 
 export async function datosDeLaSemana(periodo: Periodo): Promise<DatosSemana> {
-  const [mepR, oficialR, blueR, cclR, criptoR, macroR, pesosR, mervalR, al30R, spyR, btcR, agendaR, feriadosR] = await Promise.allSettled([
+  const [mepR, oficialR, blueR, cclR, criptoR, macroR, pesosR, mervalR, al30R, spyR, btcR, agendaR, noHabilesR] = await Promise.allSettled([
     ad.historicoDolar("bolsa"),
     ad.historicoDolar("oficial"),
     ad.historicoDolar("blue"),
@@ -62,13 +63,13 @@ export async function datosDeLaSemana(periodo: Periodo): Promise<DatosSemana> {
     d912.historico("cedears", "SPY"),
     binance.velasDiarias("BTC"),
     cargarSemana(periodo.proximoLunes),
-    cargarFeriados(),
+    cargarDiasNoHabiles(),
   ]);
 
-  // Solo días hábiles: ArgentinaDatos repite el último valor los fines de semana y feriados, y eso movería la base de la
+  // Solo días con rueda: ArgentinaDatos repite el último valor los fines de semana y feriados, y eso movería la base de la
   // comparación (el cierre de la semana anterior tiene que ser el último día con rueda).
-  const feriados = ok(feriadosR) ?? new Set<string>();
-  const habiles = (serie: Punto[]) => serie.filter((p) => !esFinDeSemana(p.fecha) && !feriados.has(p.fecha));
+  const { sinRueda } = ok(noHabilesR) ?? NO_HABILES_RESPALDO;
+  const habiles = (serie: Punto[]) => serie.filter((p) => esHabil(p.fecha, sinRueda));
 
   const series = {
     mep: habiles(dolarSerie(ok(mepR))),
@@ -238,7 +239,7 @@ function agendaDe(r: Awaited<ReturnType<typeof cargarSemana>> | null): FilaAgend
       const [titulo = e.etiqueta, ...resto] = e.detalle.split(" · ");
       // Los pronósticos de EE.UU. vienen con punto decimal ("esperado 4.3%"): al formato argentino.
       const detalle = resto.join(" · ").replace(/(\d+)\.(\d+)\s?%/g, "$1,$2 %");
-      filas.push({ fecha: e.fecha, hora: e.hora, pais: e.tipo === "feriado" ? "feriado" : e.pais, titulo, detalle });
+      filas.push({ fecha: e.fecha, hora: e.hora, pais: e.etiqueta === "Feriado" ? "feriado" : e.pais, titulo, detalle });
     }
   }
   const empresas = r.data.dias.flatMap((dia) => dia.empresas.slice(0, 1).map((e) => ({ fecha: e.fecha, hora: e.hora, pais: e.pais, titulo: e.detalle.split(" · ")[0] ?? e.etiqueta, detalle: e.ticker ? `(${e.ticker})` : "" }) as FilaAgenda));

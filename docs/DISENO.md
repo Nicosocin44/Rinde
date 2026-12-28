@@ -4,12 +4,13 @@
 
 La idea en una línea: **calma con pulso.** Un fondo sereno y ordenado, donde los números están vivos. Como entrar a una tienda de Apple: nada grita, todo está en su lugar y cada detalle responde al tacto.
 
-> **La pizarra, 22/12/2026 (rama `rediseno-pizarra`, propuesta: vale si se aprueba el Pull Request).** Nico pidió una interfaz "mucho más clara, profesional y de finanzas". La idea sale de la pizarra de una casa de cambio y del tablero de la Bolsa: un tablero verde oscuro que enmarca, y adentro blanco con tablas limpias. Lo que cambia:
+> **La pizarra, 22/12/2026 (rama `rediseno-pizarra`; Nico la aprobó el 28/12/2026).** Nico pidió una interfaz "mucho más clara, profesional y de finanzas". La idea sale de la pizarra de una casa de cambio y del tablero de la Bolsa: un tablero verde oscuro que enmarca, y adentro blanco con tablas limpias. Lo que cambia:
 > - **Color:** blanco en vez de crema, verde pizarra en vez de negro, y más verde y rojo donde algo sube o baja (§3).
 > - **Tipografía:** una sola familia, Archivo (Omnibus-Type, Buenos Aires), a la mitad del tamaño anterior (§4).
 > - **Forma:** radios de 6, 10, 12 y 16 px. Sin píldoras, sin láminas de 44 px, sin nada inclinado (§5).
 > - **Cada control tiene su forma:** línea abajo = dónde estoy; segmentado claro = qué filtro; color pleno = qué puedo hacer (§6 y §8).
 > - **Inicio:** el tablero del día reemplaza a la historia por escenas (§10).
+> - **Calculadoras y Metas:** la cuenta sale en una tarjeta pizarra, en vez de una lila, coral o celeste según el tema (§3 y §8).
 > - **Movimiento:** quedan los que dicen que un número cambió. Se van el relleno que sube, el titular palabra por palabra y el scroll con coreografía (§7).
 >
 > Donde lo de más abajo contradiga a este cuadro o a las tablas "La pizarra", ganan estos.
@@ -43,8 +44,8 @@ La idea en una línea: **calma con pulso.** Un fondo sereno y ordenado, donde lo
 
 1. **Una pregunta, una respuesta grande.** Cada pantalla abre respondiendo algo concreto ("¿Dónde rinde más tu plata hoy?") con un número protagonista. El detalle vive abajo o a un click.
 2. **El color es información.** El texto y los datos son monocromáticos, y el color aparece para decir algo:
-   - **Señales chicas:** sube (verde), baja (rojo), atención (ámbar), selección y foco (celeste).
-   - **Tarjetas de color pleno:** cada color tiene un tema fijo en todo el sitio. Verde para el dólar, celeste para las tasas en pesos, sol para lo del día (cinta y cierre), coral para la inflación y lila para la cartera. El color de una tarjeta te dice de qué habla antes de leerla.
+   - **Señales chicas:** sube (verde), baja (rojo), atención (ámbar), selección y foco (azul).
+   - **Superficies con color:** dos y nada más. Verde pizarra para lo que enmarca y para el resultado de una cuenta; sol para lo mejor o lo cumplido (la fila ganadora, la cinta, una meta a la que llegaste).
 3. **Los números son el héroe.** Cifras tabulares, alineadas, grandes y con buena tipografía. Una cifra bien compuesta vale más que cualquier ilustración.
 4. **Aire antes que bordes.** Se separa con espacio y jerarquía, no con cajas dentro de cajas. Los bordes son líneas finas (*hairlines*), casi invisibles.
 5. **Movimiento con propósito.** Toda animación explica algo: de dónde viene un panel, qué cambió, adónde fuiste. Corta, suave y nunca bloquea.
@@ -141,8 +142,8 @@ Los valores ya están verificados con contraste AA (≥ 4,5:1) para texto chico 
 
 - **Verde y rojo:** suba y baja, y también plata que ganás o perdés. En tablas, la variación lleva fondo al 10 %.
 - **Sol:** lo mejor de hoy (la fila ganadora y su etiqueta), la cinta, la sección activa del menú y un solo botón por pantalla.
-- **Azul:** un link o algo elegido. No compite con suba y baja.
-- **Verde pizarra:** el marco (menú, tablero del Inicio, pie) y el botón principal. Nunca una tarjeta suelta.
+- **Azul:** un link, algo elegido o algo que podés cambiar (los huecos de las calculadoras). No compite con suba y baja.
+- **Verde pizarra:** el marco (menú, tablero del Inicio, pie), el botón principal y la tarjeta donde sale una cuenta: la respuesta de una calculadora, la caja de Rindecito en Metas y cuánto poner por mes para una meta. En ningún otro lado.
 - Todos los pares de texto y fondo dan 4,5:1 o más (medidos el 22/12/2026).
 
 ### Tokens del rediseño anterior (17/11/2026)
@@ -157,7 +158,7 @@ Quedan como referencia histórica, igual que las tablas de arriba.
 | `accent` | `#1766C2` | `#7DC1FF` |
 | `gain` / `loss` / `warn` | — | `#3DDC84` / `#FF5A5F` / `#FFC93C` |
 
-**Colores plenos de tarjeta** (iguales en los dos temas, siempre con texto en tinta `#111110` vía `.sobre-color`):
+**Colores plenos de tarjeta** (iguales en los dos temas, siempre con texto en tinta vía `.sobre-color`). Desde La pizarra, en el sitio solo queda sol; los otros siguen en las imágenes para compartir, que todavía usan el diseño anterior:
 
 | Color | Valor | Tema |
 |---|---|---|
@@ -240,7 +241,7 @@ Siguen las reglas de abajo sobre color de la prosa, etiquetas en minúscula y ci
 > **La pizarra (22/12/2026):** radios de 6 (chips), 10 (botones, inputs y segmentados), 12 (cards) y 16 (paneles y sheets). Círculo completo solo para puntos, interruptores, barras finas y Rindecito. Entre bloques, 56–80 px. En toda pantalla, el primer dato de la tabla o del gráfico tiene que verse sin scrollear en 1440×900.
 
 - **Grilla:** 12 columnas, máximo 1280 px de contenido (1440 en tablas anchas), gutter de 24 px (16 en mobile), márgenes laterales de 24 / 40 / 64 px según el ancho.
-- **Escala de espacio:** 4, 8, 12, 16, 24, 32, 48, 64, 96, 128. Entre secciones grandes: 96–128 px en desktop.
+- **Escala de espacio:** 4, 8, 12, 16, 24, 32, 48, 64, 96, 128. Entre secciones grandes: 96–128 px en desktop. En el Inicio, donde cada escena ya trae su propio aire (28/12/2026, pedido de Benja): 64 px entre láminas en desktop y 40 en el celular; adentro de cada escena, 64 arriba y 48 abajo (64 y 64 en el celular). Una escena fija con poco contenido no ocupa la pantalla entera (`fijo` y `topeFijo`, en `escena.tsx`).
 - **Radios (la jerarquía se nota en el radio):** píldora completa (botones, chips, controles segmentados y nav), 16 (inputs), 24 (cards), 32 (tarjetas de color y paneles), 44 (láminas: secciones enteras de la home). Nunca mezclar radios dentro de un mismo componente.
 - **Láminas:** secciones de ancho casi completo (con un hueco de 8–14 px a los costados), con esquinas de 44 px, que alternan papel y tinta (`.inversa` invierte los tokens dentro de la lámina).
 - **Profundidad:** casi no hay sombras. Las cards se separan con `surface` sobre `bg` + hairline. En dark, un brillo interno de 1 px arriba (`inset 0 1px 0 rgba(255,255,255,0.04)`). Sombra real solo en overlays (popover, sheet, palette).
@@ -262,7 +263,7 @@ Siguen las reglas de abajo sobre color de la prosa, etiquetas en minúscula y ci
   - Centro: Inicio · Dólar · Pesos · Bonos · Mercados · Calculadoras. El ítem activo es una píldora invertida que se **desliza** entre ítems (layout animation).
   - Derecha: buscador ⌘K, toggle Simple/Pro, tema, y el botón "Mi cartera" (primario).
 - **Barra de pulso** (debajo de la nav, 36 px, solo en desktop): MEP, oficial, riesgo país y la mejor tasa, con *number ticker*. **No es un marquee que se desplaza**: son cuatro valores quietos que se actualizan.
-- **Solapas de sección** (ej. /pesos): control segmentado tipo Apple, pegajoso (*sticky*) debajo de la nav, con indicador que se desliza.
+- **Solapas de sección** (ej. /pesos): texto sobre una línea de lado a lado de la pantalla; la activa, en negrita y con un subrayado de 3 px que se desliza de una a otra. Pegajosas (*sticky*) debajo de la nav. Pedido de Benja del 26/12/2026: antes iban en óvalo. Las internas de una sección (Opciones) usan el mismo estilo (`Solapa`).
 
 ### Mobile (se diseña primero)
 - **Título grande** estilo iOS que se colapsa al scrollear y pasa a la barra superior.
@@ -322,15 +323,16 @@ Consecuencias concretas:
 ### Interacciones firma (estas nos distinguen; tienen que estar impecables)
 
 1. **Number ticker:** cuando un precio cambia, los dígitos ruedan como un odómetro (solo los que cambian) y la cifra se tiñe de verde o rojo un 20 % durante 600 ms, para luego volver. Sin parpadeos.
-2. **Indicador deslizante:** en controles segmentados, solapas y nav, el fondo o punto activo viaja con `spring-ui` (`layoutId` compartido).
+2. **Indicador deslizante:** en controles segmentados, solapas y nav, el fondo, el subrayado o el punto activo viaja con `spring-ui` (`layoutId` compartido).
 3. **Scrub del gráfico:** al pasar el cursor o el dedo, una línea vertical fina sigue al puntero con un punto en la serie, y **la cifra del encabezado cambia al valor de ese momento**, con su fecha. Al soltar, vuelve al valor actual con una transición suave.
 4. **Card → detalle (elemento compartido):** al tocar la card del MEP en Inicio, la card se transforma en el encabezado de /dolar (View Transitions API, con Motion como fallback).
 5. **Dibujo de gráficos:** la primera vez que un gráfico entra en pantalla, la línea se dibuja en 600 ms (`pathLength`) y el relleno aparece después con un fundido.
 6. **Ranking que se reordena:** al cambiar "mejor para comprar" ↔ "mejor para vender", las filas se mueven a su nueva posición (FLIP / layout animation), no saltan.
 7. **Escenas al scrollear** (la historia de la home): cada sección cuenta una idea, y el movimiento es parte del argumento (barras que crecen hasta su tasa, precios que llegan a su lugar en una regla, montos que se arman mes a mes). La narrativa y la coreografía de cada escena están en `docs/PROGRESO.md`. El fundido genérico de "aparecer" se usa poco: si todo aparece igual, nada se destaca.
 8. **Sheet y paleta ⌘K:** entrada con `spring-ui` desde abajo o con un escalado de 0,98 → 1, y el fondo se oscurece con blur.
-9. **Punto "En vivo":** un punto de 6 px. Cuando llega un dato nuevo, el halo late una vez. Nada más.
-10. **Press:** los botones y cards táctiles bajan a `scale(0.98)` en 120 ms.
+9. **Anillo de una meta:** se dibuja al abrir y, al sumar plata, el punto sol viaja hasta su lugar nuevo en 900 ms (`--duration-anillo`), con el arco. Al llegar, la tarjeta pasa a verde claro y enseguida a sol, con un círculo que crece desde el medio, una sola vez.
+10. **Punto "En vivo":** un punto de 6 px. Cuando llega un dato nuevo, el halo late una vez. Nada más.
+11. **Press:** los botones y cards táctiles bajan a `scale(0.98)` en 120 ms.
 
 ---
 
@@ -339,7 +341,7 @@ Consecuencias concretas:
 | Componente | Especificación |
 |---|---|
 | **Button** | Rectángulo de radio 10, semibold, en alturas 36 / 44 / 48. Primario en verde pizarra, `sol` (uno por pantalla), secundario con borde, fantasma sin fondo. Al pasar el mouse cambia de tono. Con `flecha`, una flecha simple avanza 3 px. Al presionar baja a `scale(0.98)` |
-| **SegmentedControl** | Para filtrar o cambiar la vista sin salir de la pantalla. Riel `surface-2` de radio 10 y un "thumb" claro (`thumb`) que se desliza. Teclado: flechas |
+| **SegmentedControl** | Para filtrar o cambiar la vista sin salir de la pantalla. Riel `surface-2` de radio 10 y un "thumb" claro (`thumb`) que se desliza. Teclado: flechas. Con `estilo="linea"`, se ve como las solapas de sección: es para listas largas de categorías (los sectores de los CEDEARs), no para controles de dos o tres opciones |
 | **Card** | `surface` + hairline + radio 14 + padding 20/24. Sin sombra. Hover (si es clickeable): borde `border-strong` y press |
 | **Stat** | Label (en minúscula, `text-3`) → cifra → delta + contexto en una línea → sparkline opcional |
 | **Delta** | `+0,25 %` con ▲ en `gain`, `−0,10 %` con ▼ en `loss`. Fondo `gain`/`loss` al 10 % solo en tablas |
@@ -356,9 +358,17 @@ Consecuencias concretas:
 | **Input de dinero** | Formatea en vivo (`$ 1.000.000`), acepta "1M" o "500k", sin flechas nativas, con teclado numérico en mobile |
 | **Ocultar saldos (ojo)** | Solo en /cartera (desde el 19/12/2026). `IconButton` de 44 px con el ojo (abierto: se ven; tachado: ocultos), `aria-pressed`, al final del renglón de la variación del día. Oculto, todo importe se cambia por `$ ••••` / `US$ ••••`: siempre cuatro puntos, para no dar pistas de cuántos dígitos tiene. En el total grande, los puntos son círculos dibujados (con la letra, a ese tamaño salen manchas) y el renglón no cambia de alto. Las cantidades y los costos también se ocultan; los porcentajes, la composición y los precios de mercado quedan. Se recuerda en el navegador |
 | **Contacto (formulario)** | Desde el 19/12/2026. "Contacto" del pie (y de Legal) abre un Sheet, sin salir de la página. Motivo en píldoras (radio: borde `border-strong`; elegida en `inverse`), y debajo Tu nombre, Tu mail (con el de la cuenta si entró) y Tu consulta, con una línea de ayuda según el motivo. Errores en `loss`, en una línea, que se van al corregir. Botón primario a lo ancho. Enviada: estado tipográfico "Recibimos tu consulta" + "Cerrar" |
-| **Slider** | Riel de 4 px, thumb de 20 px con sombra mínima, valor flotante al arrastrar |
+| **Slider** | Riel de 4 px, thumb de 20 px con sombra mínima, valor flotante al arrastrar. Se toca en 44 px de alto |
+| **Renglon** | Desde el 22/12/2026. Fila que se abre: título a la izquierda, la respuesta corta a la derecha (`text-2`) y la flecha que gira. Cerrada ya contesta; abierta muestra el detalle. Separadas por hairline, sin caja |
+| **Frase con huecos (calculadoras)** | Desde el 24/12/2026. La cuenta se escribe como una frase en semibold (24 px en mobile, 32 en desktop) y lo que se cambia va en **huecos** que se tocan: en azul (`accent`) sobre el mismo azul al 11 %; mientras se escribe, fondo `surface` y borde azul de 2 px. El hueco mide lo que mide su texto y se toca en 44 px de alto. Tres tipos: monto (acepta "1M", "500k"), número (con flechas del teclado) y lista (la del sistema, transparente encima). El signo que sigue va pegado al hueco: nunca empieza un renglón. Reemplaza al formulario de campos apilados cuando son 5 datos o menos |
+| **Respuesta de una calculadora** | Tarjeta `pizarra` (radio 16) al lado de la frase (abajo en mobile), a la vista sin bajar: rótulo, `CifraGrande`, una línea si hace falta y dos datos en renglones. Igual en todas las calculadoras. Sin verde ni rojo adentro: la cifra es la única protagonista. En los gráficos de abajo, lo que ponés va en gris y lo que ganás en `gain`; en Inflación, lo que subieron los precios va en `loss` suavizado |
+| **CifraGrande** | La cifra protagonista en Archivo negrita (700). El tamaño sale del ancho disponible y de la cantidad de dígitos: entra siempre en un renglón |
+| **Portada de Calculadoras** | Tres grupos de a tres, en cards blancas con borde. En los dos primeros, una pieza grande con su dibujo y dos chicas. La primera de todas (Interés compuesto) va en `pizarra`: una sola por pantalla. Cada pieza muestra la respuesta de hoy a un ejemplo, con la misma cuenta con la que abre la calculadora. Sin dato del día queda solo el ejemplo |
+| **MenuOpciones** | Botón "⋯" de 44 px que abre un menú (popover) de acciones con ícono de trazo 1,5 y filas de 44 px. Lo que borra va último y en `loss` |
+| **Tarjeta de una meta** | Card `pizarra`: nombre e ícono, "Poné por mes", la cifra en `CifraGrande` (se achica sola para que entren montos enormes), el anillo con marcas en 25, 50 y 75 %, y "Llevás" / "Te faltan". Cumplida, es sol (`sobre-color`) y dice "Llegaste.". En la lista es una card común con el anillo chico; solo la cumplida lleva color |
+| **Contale tu meta (Rindecito en Metas)** | Desde el 22/12/2026. Card `pizarra` con el monograma, el campo (`surface` con borde) y, en su misma fila de abajo, la lista "Billetera o broker" y la flecha. El campo, la lista y la flecha tienen que quedar a la vista al abrir, sin que la barra de abajo los tape: por debajo de 340 px la card se compacta, y al tocar el campo sube lo justo. **Todo pasa adentro de la card: nunca abre el panel.** Lo que escribió la persona va a la derecha en burbuja `surface-2`; lo que pregunta Rindecito, a la izquierda sin caja. Mientras piensa, una línea: "Haciendo la cuenta…". Con la cuenta lista, la card muestra nombre e ícono, "Poné por mes" con `CifraGrande`, los datos en una fila, el lugar para elegir y "Guardar meta" / "Cambiar algo" lado a lado. El foco va al nombre de la meta |
 | **Toast** | Abajo al centro en mobile (arriba del botón de Rindecito) y abajo a la derecha en desktop (arriba del botón). Una línea. Sin íconos de colores |
-| **Rindecito (botón)** | Círculo de 52 px en `inverse` con el monograma: la "r" del logotipo en Bricolage extra negrita con su punto sol (tipografía, no un ícono). Siempre visible, abajo a la derecha: en mobile, 12 px arriba de la barra inferior y alineado con su borde derecho; en desktop, a 24 px de las esquinas, y al pasar el mouse se estira en píldora con "Rindecito" y el punto crece (como en el logotipo). Press `scale(0.97)`. Cada 3,6 s el punto late y sale un anillo en `sol` (ver §7, segunda excepción); se frena al pasar el mouse. Abre un Sheet (desde el 18/12/2026) |
+| **Rindecito (botón)** | Círculo de 52 px en `inverse` con el monograma: la "r" del logotipo en Bricolage extra negrita con su punto sol (tipografía, no un ícono). Siempre visible, salvo donde Rindecito ya está en la página (la caja de Metas): ahí tapaba la caja y abría otra cosa, el chat. Abajo a la derecha: en mobile, 12 px arriba de la barra inferior y alineado con su borde derecho; en desktop, a 24 px de las esquinas, y al pasar el mouse se estira en píldora con "Rindecito" y el punto crece (como en el logotipo). Press `scale(0.97)`. Cada 3,6 s el punto late y sale un anillo en `sol` (ver §7, segunda excepción); se frena al pasar el mouse. Abre un Sheet (desde el 18/12/2026) |
 | **Rindecito (panel)** | Sheet con título "Rindecito", "Nueva charla" en el encabezado y el campo fijo abajo (píldora con borde, botón de enviar `inverse` de 40 px). Preguntas a la derecha en burbuja `surface-2`; respuestas a la izquierda sin caja, en 15 px, con **cifras en negrita** y rutas del sitio como links. Pie: "Es una comparación, no una recomendación." y las preguntas que quedan hoy. Sin Pro: estado tipográfico con el monograma y "Ver Rinde Pro" |
 | **Skeleton** | Misma forma que el contenido final, brillo muy sutil (opacidad de 4 % a 8 %). Nunca spinners para contenido |
 | **EmptyState** | Tipográfico: una frase, una línea de ayuda y un botón. Sin ilustraciones |
@@ -376,7 +386,8 @@ Consecuencias concretas:
 - **Curvas de rendimiento (LECAPs, bonos):** puntos de 9 px con el **ticker siempre al lado**, sin encimarse (si no entra, se ve al tocar el punto), y la curva ajustada suave (spline o Nelson-Siegel) en `accent`, de 2 px, con degradé debajo. De fondo, los **tramos corto, mediano y largo** con su nombre arriba (solo el del medio sombreado, sin líneas verticales). Arriba del gráfico, la tasa promedio de cada tramo con su cambio en la semana: ▲ y en verde si subió, ▼ y en rojo si bajó, en puntos. Sin la curva de la semana anterior dibujada: el cambio va solo en las cifras (pedido de Nico, 18/12/2026). Los puntos atípicos van huecos y fuera del ajuste. Con dos curvas (Globales y Bonares), cada una lleva su nombre al final; en el celular, solo en la leyenda. **Hover sincronizado** con la tabla de al lado. El punto seleccionado crece y se pinta de `accent`. (Desde el 18/12/2026: antes el ticker solo se veía con hover y no había tramos.)
 - **Comparaciones de rendimiento:** barras horizontales finas (8 px) con radio completo, ordenadas, con el valor al final de la barra. La "mejor" en `gain` (es plata que ganás) y el resto en gris.
 - **Distribución de cartera:** donut fino (anillo de 14 px) con el total en el centro, o una barra apilada horizontal. Leyenda como lista con porcentajes, no como cuadraditos de color sueltos.
-- **Interés compuesto:** área apilada (aportes en gris, intereses en celeste) con la cifra final grande arriba.
+- **Interés compuesto:** área apilada (aportes en gris, intereses en `gain`) con la cifra final grande arriba.
+- **Camino de una meta:** una barra por mes (o cada varios, si son muchos), partida en lo puesto (gris) y lo que rindió (`accent`), y la meta como línea con su nombre encima. Dos carteles en píldora: "Tu fecha" (borde, línea punteada) y "Llegás" (`inverse`, línea llena); si caen el mismo mes, es uno solo. Siempre hay barra para el mes que muestra el encabezado. La plata que no rinde se dibuja rayada, además de decirlo.
 - **Rendimiento por mes (cartera):** barras verticales desde el cero, en el mismo lugar que el gráfico de valor (selector Línea / Barras en la fila de botones, sin sumar otro bloque). Para arriba en `gain` si el mes ganó, para abajo en `loss` si perdió, con la punta redondeada; el mes en curso, más tenue. El cero es la línea más marcada. Al tocar o pasar el mouse, el mes y su porcentaje van al encabezado y arriba de la barra; sin tocar nada, el encabezado dice cuántos meses dieron positivo. Crecen desde el cero al aparecer y quedan quietas.
 - **Escalas defendidas:** si un dato es atípico, se excluye y se avisa; nunca se deja que rompa la escala.
 - Lightweight Charts se usa con los colores, fuentes y crosshair de este sistema, no con su tema por defecto.
@@ -492,6 +503,7 @@ Consecuencias concretas:
 ## 12. Accesibilidad y responsive
 
 - Contraste AA mínimo. Foco visible con anillo `accent` de 2 px y offset de 2 px.
+- Áreas táctiles de 44 px como mínimo. Si el control se ve más chico, la zona se agranda con un `after:` invisible.
 - Todo usable con teclado (tabs, segmentados, tablas ordenables, palette).
 - `prefers-reduced-motion` respetado (ver §7).
 - Breakpoints: 375 (diseño base), 768, 1024, 1280, 1440.

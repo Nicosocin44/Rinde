@@ -10,6 +10,7 @@ import filasReales from "./fixtures/byma-cauciones.json";
  * guardó el job diario (data/historico/caucion/byma.json). El fixture son filas reales del viernes 27/11/2026.
  */
 
+/** Los días sin liquidación: en el puente del lunes 7/12 hubo rueda, pero no caución. */
 const feriados = new Set(["2026-11-23", "2026-12-07", "2026-12-08"]);
 const filas = bymaCaucionesSchema.parse(filasReales);
 const pesos = filasDePesos(filasReales);
@@ -70,7 +71,7 @@ describe("caución un fin de semana o feriado", () => {
     expect(elegirCauciones([{ fuente: "byma", datos }], "2026-12-03", conFeriado)?.vigente).toBe(true);
   });
 
-  it("el martes 8/12, feriado, con el lunes 7 también feriado, vale la rueda del viernes 4/12", () => {
+  it("el martes 8/12, feriado, con el lunes 7 sin liquidación, vale la rueda del viernes 4/12", () => {
     const delViernes = { ...guardado, filas: pesos.map((f) => ({ ...f, maturityDate: sumarDias(f.maturityDate.slice(0, 10), 7) })) };
     const r = elegir("2026-12-08", delViernes);
     expect(r?.fuente).toBe("byma");

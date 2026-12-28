@@ -25,7 +25,7 @@ import { conRespaldo } from "../cache";
 import { estadoPeriodico, mercadoAbierto, peorEstado } from "../freshness";
 import { FUENTES, type Caucion, type CurvaLecaps, type Excluido, type FondoMM, type Lecap, type OpcionPesos, type PlazoFijoBanco } from "../types";
 import { ajusteCuadratico, ajusteNelsonSiegel, deduplicar, enBanda } from "../validacion";
-import { cargarFeriados } from "./feriados";
+import { cargarDiasNoHabiles } from "./feriados";
 import type { z } from "zod";
 import { bymaCaucionGuardadaSchema } from "../schemas";
 import type { adCaucionesSchema, adCuentasSchema, adLetrasSchema, adPlazoFijoSchema, bymaCaucionesSchema, d912PanelSchema } from "../schemas";
@@ -39,7 +39,10 @@ function tasas(tna: number, dias: number | null) {
 
 // ───────────────────────── Billeteras y cuentas remuneradas ─────────────────────────
 
-const PATRON_CONDICION = /clientes|solo |plan sueldo|acumul|sumá|suma |personas jur|cartera consumo|operaciones/i;
+/** Una condición real: no la cumple cualquiera (ser cliente de sueldo, consumir, que el banco te elija). */
+const PATRON_CONDICION = /clientes|solo |plan sueldo|acumul|sumá|suma |personas jur|cartera (consumo|seleccionada)|operaciones/i;
+/** Un tramo de saldo: "de $1 hasta $750.000". Por sí solo no es una condición. */
+const PATRON_TRAMO = /\bde \$|\bdesde \$|hasta \$/i;
 
 /** "BICA CUENTA POSITIVA 3" → "BICA CUENTA POSITIVA"; "UALA PLUS 2" → "UALA PLUS"; "NARANJA X FRASCOS 7-13" → "NARANJA X FRASCOS". */
 function nombreBase(fondo: string): string {
@@ -78,7 +81,9 @@ export function normalizarCuentas(filas: z.infer<typeof adCuentasSchema>, hoy: s
       continue;
     }
     const condicion = (f.condicionesCorto || f.condiciones || "").trim() || undefined;
-    const esTramo = /\bde \$|\bdesde \$|hasta \$/i.test(condicion ?? "");
+    // Un mismo texto puede ser las dos cosas ("solo cartera seleccionada hasta $2.000.000"): la condición manda.
+    const esTramo = PATRON_TRAMO.test(condicion ?? "");
+    const condicionEspecial = PATRON_CONDICION.test(condicion ?? "");
     candidatas.push({
       id: `cuenta:${nombreBase(f.fondo).toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
       nombre,
@@ -89,8 +94,8 @@ export function normalizarCuentas(filas: z.infer<typeof adCuentasSchema>, hoy: s
       plazoDias: plazoFrasco,
       liquidez: esFrasco ? "al_vencimiento" : "inmediata",
       tope: f.tope && f.tope > 0 ? f.tope : null,
-      condicion: esTramo ? undefined : condicion,
-      condicionEspecial: !esTramo && PATRON_CONDICION.test(condicion ?? ""),
+      condicion: esTramo && !condicionEspecial ? undefined : condicion,
+      condicionEspecial,
       garantia: proveedor.tipo === "banco" ? "SEDESA" : "Sin garantía",
       riesgo: proveedor.tipo === "banco" ? "muy bajo" : "bajo",
       asOf: f.fecha,
@@ -550,8 +555,8 @@ export function curvaDeLaFoto(
 export async function curvaLecapsAnterior(curva: CurvaLecaps, hoy = hoyAR()): Promise<{ fecha: string; puntos: { id: string; dias: number; tea: number }[] } | null> {
   const fecha = fotoDeReferencia(Object.keys(HISTORIAL_TASAS), hoy);
   if (!fecha) return null;
-  const feriados = await cargarFeriados();
-  const puntos = curvaDeLaFoto(curva.letras, HISTORIAL_TASAS[fecha]!, fechaLiquidacion(fecha, "24hs", feriados));
+  const { sinLiquidacion } = await cargarDiasNoHabiles();
+  const puntos = curvaDeLaFoto(curva.letras, HISTORIAL_TASAS[fecha]!, fechaLiquidacion(fecha, "24hs", sinLiquidacion));
   return puntos.length > 0 ? { fecha, puntos } : null;
 }
 
@@ -594,7 +599,8 @@ export type DatosPesos = {
 export async function cargarPesos() {
   return conRespaldo<DatosPesos>("pesos", [FUENTES.argentinadatos, FUENTES.cnv, FUENTES.data912, FUENTES.byma], async () => {
     const hoy = hoyAR();
-    const feriados = await cargarFeriados();
+    // Todo lo de pesos cuenta por liquidación: los días en que no se liquida, BYMA no informa cauciones aunque haya rueda.
+    const { sinLiquidacion: feriados } = await cargarDiasNoHabiles();
     const [cuentasR, fondosR, pfR, caucionesR, caucionesBymaR, notasR, bonosR, letrasR] = await Promise.allSettled([
       ad.cuentasRemuneradas(),
       cargarComparaTasas(),

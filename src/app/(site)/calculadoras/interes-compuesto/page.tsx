@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { InteresCompuesto } from "@/components/modules/calculadoras/interes-compuesto";
 import { SourceNote } from "@/components/ui/frescura";
+import { COMPUESTO_SIN_DATO } from "@/lib/calculadoras/cuentas";
 import { obtenerMacro, obtenerPesos } from "@/lib/data";
 import { FUENTES } from "@/lib/data/types";
 import { mejoresDelDia } from "@/lib/rankings/pesos";
@@ -13,8 +14,7 @@ export default async function Page() {
   const mejor = p.ok ? mejoresDelDia(p.data.opciones).liquida : null;
   return (
     <>
-      <h1 className="mb-8 text-h2">¿Cuánto junto si ahorro todos los meses?</h1>
-      <InteresCompuesto teaSugerida={mejor?.tea ?? 0.25} inflacionSugerida={(m.ok && m.data.rem?.proximos12m) || 0.25} />
+      <InteresCompuesto teaSugerida={mejor?.tea ?? COMPUESTO_SIN_DATO.tea} inflacionSugerida={(m.ok && m.data.rem?.proximos12m) || COMPUESTO_SIN_DATO.inflacion} />
       <SourceNote className="mt-8" fuentes={[FUENTES.argentinadatos, FUENTES.cnv, FUENTES.bcra]} actualizado={p.ok ? p.asOf : null} estado={p.ok ? p.status : "stale"} metodologia="/metodologia#interes-compuesto">
         <span aria-hidden>·</span>
         <span>Valores sugeridos en pesos: {mejor ? `mejor TEA sin plazo (${mejor.nombre})` : "sin datos del día"} e inflación esperada del REM</span>

@@ -1,8 +1,49 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type KeyboardEvent } from "react";
 import { interpretarMonto, numero } from "@/lib/format";
 import { cn } from "@/lib/cn";
+
+/** Lo que se ve y lo que pasa al escribir un monto: separadores en vivo, "1M", "1,5M" o "500k". Al salir, el valor queda prolijo. */
+export function useTextoMonto({ valor, onChange, min = 0, max = 1e12, decimales = 0 }: { valor: number; onChange: (v: number) => void; min?: number; max?: number; decimales?: number }) {
+  const [texto, setTexto] = useState<string | null>(null);
+  const alEscribir = (bruto: string) => {
+    // Formato en vivo: si es una cifra simple, la mostramos con separadores mientras se escribe.
+    const soloCifra = /^[\d.]*$/.test(bruto.replace(/\s/g, ""));
+    if (soloCifra) {
+      const n = Number(bruto.replace(/[.\s]/g, "") || 0);
+      setTexto(n ? numero(n, 0, 0) : "");
+      if (Number.isFinite(n)) onChange(Math.min(max, n));
+      return;
+    }
+    setTexto(bruto);
+    const n = interpretarMonto(bruto);
+    if (n !== null && n >= min) onChange(Math.min(max, n));
+  };
+  return { mostrado: texto ?? (valor ? numero(valor, decimales, 0) : ""), alEscribir, alSalir: () => setTexto(null) };
+}
+
+/** Lo mismo para un número con tope (tasas, años, días). Con las flechas del teclado sube y baja de a `paso`. */
+export function useTextoNumero({ valor, onChange, min = -Infinity, max = Infinity, paso = 1, decimales = 2 }: { valor: number; onChange: (v: number) => void; min?: number; max?: number; paso?: number; decimales?: number }) {
+  const [texto, setTexto] = useState<string | null>(null);
+  const acotar = (n: number) => Math.min(max, Math.max(min, n));
+  return {
+    mostrado: texto ?? numero(valor, decimales, 0),
+    alEscribir: (bruto: string) => {
+      setTexto(bruto);
+      // "24,5" y "24.5" son lo mismo: hay teclados de celular que solo traen el punto.
+      const n = bruto.trim() ? interpretarMonto(bruto) : 0;
+      if (n !== null) onChange(acotar(n));
+    },
+    alSalir: () => setTexto(null),
+    alTeclear: (e: KeyboardEvent) => {
+      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+      e.preventDefault();
+      onChange(acotar(Number((valor + (e.key === "ArrowUp" ? paso : -paso)).toFixed(6))));
+      setTexto(null);
+    },
+  };
+}
 
 /**
  * Input de dinero: formatea en vivo ($ 1.000.000), acepta "1M", "1,5M" o "500k", sin flechas nativas
@@ -35,22 +76,7 @@ export function MoneyInput({
 }) {
   const idInterno = useId();
   const id = idExterno ?? idInterno;
-  const [texto, setTexto] = useState<string | null>(null);
-  const mostrado = texto ?? (valor ? numero(valor, decimales, 0) : "");
-
-  const alEscribir = (bruto: string) => {
-    // Formato en vivo: si es una cifra simple, la mostramos con separadores mientras se escribe.
-    const soloCifra = /^[\d.]*$/.test(bruto.replace(/\s/g, ""));
-    if (soloCifra) {
-      const n = Number(bruto.replace(/[.\s]/g, "") || 0);
-      setTexto(n ? numero(n, 0, 0) : "");
-      if (Number.isFinite(n)) onChange(Math.min(max, n));
-      return;
-    }
-    setTexto(bruto);
-    const n = interpretarMonto(bruto);
-    if (n !== null && n >= min) onChange(Math.min(max, n));
-  };
+  const { mostrado, alEscribir, alSalir } = useTextoMonto({ valor, onChange, min, max, decimales });
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
@@ -72,7 +98,7 @@ export function MoneyInput({
           spellCheck={false}
           value={mostrado}
           onChange={(e) => alEscribir(e.target.value)}
-          onBlur={() => setTexto(null)}
+          onBlur={alSalir}
           onFocus={(e) => e.currentTarget.select()}
           className={cn(
             "tabular h-full w-full min-w-0 bg-transparent font-medium text-text outline-none placeholder:text-text-3",
@@ -108,7 +134,7 @@ export function NumberField({
   className?: string;
 }) {
   const id = useId();
-  const [texto, setTexto] = useState<string | null>(null);
+  const campo = useTextoNumero({ valor, onChange, min, max, paso, decimales });
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <label htmlFor={id} className="text-label">
@@ -119,21 +145,10 @@ export function NumberField({
           id={id}
           inputMode="decimal"
           autoComplete="off"
-          value={texto ?? numero(valor, decimales, 0)}
-          onChange={(e) => {
-            setTexto(e.target.value);
-            const n = Number(e.target.value.replace(/\./g, "").replace(",", "."));
-            if (Number.isFinite(n)) onChange(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n)));
-          }}
-          onBlur={() => setTexto(null)}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-              e.preventDefault();
-              const n = valor + (e.key === "ArrowUp" ? paso : -paso);
-              onChange(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, Number(n.toFixed(6)))));
-              setTexto(null);
-            }
-          }}
+          value={campo.mostrado}
+          onChange={(e) => campo.alEscribir(e.target.value)}
+          onBlur={campo.alSalir}
+          onKeyDown={campo.alTeclear}
           className="tabular h-full w-full min-w-0 bg-transparent text-[16px] font-medium outline-none"
         />
         {sufijo && <span className="shrink-0 text-chico text-text-3">{sufijo}</span>}

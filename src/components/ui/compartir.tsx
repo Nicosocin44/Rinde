@@ -5,20 +5,7 @@ import { useState } from "react";
 import { Button } from "./button";
 import { useToast } from "./toast";
 
-/**
- * "Compartir resultado": genera una imagen (1080×1350, para historias y WhatsApp) con la cifra y el contexto.
- * En el celular abre el menú nativo de compartir; en la compu la descarga.
- */
-export function CompartirResultado({
-  titulo,
-  cifra,
-  detalle,
-  nombreArchivo = "resultado",
-  progreso,
-  color,
-  texto = "Compartir resultado",
-  tamano,
-}: {
+export type Compartible = {
   titulo: string;
   cifra: string;
   detalle: string;
@@ -26,14 +13,14 @@ export function CompartirResultado({
   /** Barra de avance en la imagen (0 a 1). */
   progreso?: number;
   color?: "verde" | "celeste" | "sol" | "lila" | "coral";
-  /** Texto del botón. */
-  texto?: string;
-  tamano?: "sm" | "md";
-}) {
+};
+
+/** Genera la imagen (1080×1350) y abre el menú nativo de compartir; en la compu la descarga. */
+export function useCompartir() {
   const toast = useToast();
   const [generando, setGenerando] = useState(false);
 
-  const compartir = async () => {
+  const compartir = async ({ titulo, cifra, detalle, nombreArchivo = "resultado", progreso, color }: Compartible) => {
     setGenerando(true);
     const params = new URLSearchParams({ t: titulo, c: cifra, d: detalle });
     if (progreso !== undefined) params.set("p", String(Math.round(progreso * 100)));
@@ -62,8 +49,29 @@ export function CompartirResultado({
     }
   };
 
+  return { compartir, generando };
+}
+
+/**
+ * "Compartir resultado": genera una imagen (1080×1350, para historias y WhatsApp) con la cifra y el contexto.
+ * En el celular abre el menú nativo de compartir; en la compu la descarga.
+ */
+export function CompartirResultado({
+  texto = "Compartir resultado",
+  tamano,
+  variante = "secundario",
+  className,
+  ...resultado
+}: Compartible & {
+  /** Texto del botón. */
+  texto?: string;
+  tamano?: "sm" | "md" | "lg";
+  variante?: "primario" | "secundario";
+  className?: string;
+}) {
+  const { compartir, generando } = useCompartir();
   return (
-    <Button onClick={compartir} disabled={generando} variante="secundario" tamano={tamano}>
+    <Button onClick={() => void compartir(resultado)} disabled={generando} variante={variante} tamano={tamano} className={className}>
       <Share />
       {generando ? "Generando…" : texto}
     </Button>

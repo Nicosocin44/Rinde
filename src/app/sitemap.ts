@@ -7,6 +7,9 @@ import { fechaDeCambio, type FechasDelMapa } from "@/lib/fechas-del-mapa";
 import { fichasDelSitio } from "@/lib/fichas-del-sitio";
 import { inversores, ultimo } from "@/lib/inversores/datos";
 
+/** Explícito: si los datos ya están en la memoria del servidor, Next no ve sus vencimientos y dejaría el mapa fijo. */
+export const revalidate = 900;
+
 const RUTAS = [
   "/",
   "/dolar",

@@ -14,7 +14,7 @@ export function armarPulso(cotizaciones: CotizacionDolar[] | null, macro: Macro 
   const blue = cotizaciones?.find((c) => c.id === "blue");
   const mejor = opciones ? mejoresDelDia(opciones).liquida : null;
   return {
-    mep: mep ? { valor: mep.venta, variacion: mep.variacion } : null,
+    mep: mep ? { valor: mep.venta, variacion: mep.variacion, ...(mep.respaldo === "ultimo_valido" ? { ultimoDato: mep.asOf } : {}) } : null,
     oficial: oficial ? { valor: oficial.venta, variacion: oficial.variacion } : null,
     ccl: ccl ? { valor: ccl.venta, variacion: ccl.variacion } : null,
     blue: blue ? { valor: blue.venta, variacion: blue.variacion } : null,
@@ -61,13 +61,13 @@ export function resumenDelDia(cotizaciones: CotizacionDolar[] | null, macro: Mac
 export type Evento = { fecha: string; titulo: string; tipo: "vencimiento" | "pago" | "feriado" | "dato" };
 
 /** Próximos eventos derivados de datos ciertos: vencimientos de letras, pagos de bonos y feriados. */
-export function proximosEventos(feriados: ReadonlySet<string>, hoy = hoyAR(), cantidad = 5): Evento[] {
+export function proximosEventos(sinRueda: ReadonlySet<string>, hoy = hoyAR(), cantidad = 5): Evento[] {
   const eventos: Evento[] = [];
   for (const l of LECAPS) eventos.push({ fecha: l.vencimiento, titulo: `Vence ${l.tipo} ${l.ticker}`, tipo: "vencimiento" });
   const pagosBonos = new Set<string>();
   for (const b of BONOS_USD) for (const f of cronograma(b)) pagosBonos.add(f.fecha);
   for (const f of pagosBonos) eventos.push({ fecha: f, titulo: "Pagan los Bonares y Globales", tipo: "pago" });
-  for (const f of feriados) eventos.push({ fecha: f, titulo: "Feriado: no hay mercado", tipo: "feriado" });
+  for (const f of sinRueda) eventos.push({ fecha: f, titulo: "Sin mercado: la Bolsa no opera", tipo: "feriado" });
   return eventos
     .filter((e) => diasEntre(hoy, e.fecha) >= 0 && diasEntre(hoy, e.fecha) <= 120)
     .sort((a, b) => a.fecha.localeCompare(b.fecha))

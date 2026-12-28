@@ -1,5 +1,5 @@
 /**
- * Los botones de arriba de Mercados (Calendario, Siguiendo, Comparar). En la compu y la tablet, píldoras en fila; en el
+ * Los botones de arriba de Mercados (Calendario, Siguiendo, Comparar). En la compu y la tablet, botones en fila; en el
  * celular, tres iguales de 44 px con el ícono al lado, así entran los tres en una sola fila de 375 px.
  */
 export const BOTON_ENCABEZADO =

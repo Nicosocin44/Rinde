@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { resolverProveedor } from "@data/ar/proveedores";
 import type { FotoTasas } from "@data/historico/tasas/tipos";
 import { cambiosPlazoFijo, rangoHistorial, serieDe } from "@/lib/historial/tasas";
 
@@ -29,6 +30,18 @@ describe("historial de tasas", () => {
     // Sin tasa para clientes, usa la de no clientes.
     expect(c.find((x) => x.entidad === "C")!.actual).toBe(0.21);
     expect(c.find((x) => x.entidad === "B")!.cambio).toBeCloseTo(-0.015, 12);
+  });
+
+  it("un banco que la fuente nombra de dos maneras es una sola serie, con el nombre que se guardó primero", () => {
+    const doble: Record<string, FotoTasas> = {
+      "2026-12-24": foto({ "BANCO MARIVA S.A.": [0.25, 0.25] }),
+      "2026-12-28": foto({ "Banco Mariva": [0.1, 0.1], "BANCO MARIVA S.A.": [0.24, 0.24] }),
+      "2026-12-29": foto({ "Banco Mariva": [0.23, 0.23] }),
+    };
+    const c = cambiosPlazoFijo(doble, (e) => resolverProveedor(e, "banco").id);
+    expect(c).toHaveLength(1);
+    expect(c[0]!.entidad).toBe("BANCO MARIVA S.A.");
+    expect(c[0]!.serie.map((p) => p.tna)).toEqual([0.25, 0.24, 0.23]);
   });
 
   it("rango del historial", () => {

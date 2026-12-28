@@ -17,7 +17,8 @@ test.describe("flujos clave", () => {
     await expect(widget.locator("p[aria-live]")).toContainText("5.000.000");
     await expect(widget.locator("p[aria-live]")).toContainText("a 90 días");
     expect(await filas.count()).toBeGreaterThan(0);
-    expect(await filas.count()).toBeLessThanOrEqual(5);
+    // Las que salen tardan 0,12 s en irse.
+    await expect.poll(() => filas.count()).toBeLessThanOrEqual(5);
 
     // Solo liquidez: todas las opciones tienen que ser "al instante".
     await widget.getByRole("switch").click();
@@ -26,6 +27,27 @@ test.describe("flujos clave", () => {
     // La cuenta a la vista.
     await widget.getByRole("button", { name: /De dónde sale/ }).click();
     await expect(page.getByText("Ganancia = monto × ((1 + TEA)^(días / 365) − 1)")).toBeVisible();
+  });
+
+  test("Calculadoras: de la portada a una, y cambiar los huecos de la frase", async ({ page }) => {
+    await page.goto("/calculadoras");
+    await page.getByRole("link", { name: /Conversor de tasas/ }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("TNA, TEA y TEM");
+    const resultado = page.getByRole("region", { name: "Resultado" });
+    await expect(resultado).toContainText("Es una TEA de");
+
+    // 24 % de TNA cada 30 días es 26,83 % de TEA; todos los días, 27,12 %. "24.5" con punto es 24,5.
+    await page.getByLabel("Cada cuánto paga, en días").fill("1");
+    await expect(resultado).toContainText("24,00");
+    await page.getByLabel("Tasa, en porcentaje").fill("24.5");
+    await expect(resultado).toContainText("24,50");
+    await page.getByLabel("Tipo de tasa").selectOption({ label: "TEA" });
+    await expect(resultado).toContainText("Es una TNA de");
+
+    await page.goto("/calculadoras/plazo-fijo");
+    await page.getByLabel("Monto, en").fill("2M");
+    await page.getByLabel("TNA, en porcentaje").fill("36,5");
+    await expect(resultado).toContainText("60.000");
   });
 
   test("Dólar: cambiar USD/USDT en el ranking y reordenar", async ({ page }) => {
@@ -48,10 +70,10 @@ test.describe("flujos clave", () => {
 
   test("Pro: con una copia vieja de Pro en el navegador, tocar Pro abre el cartel", async ({ page, request }) => {
     // Solo con el plan Pro pago encendido (credenciales de Mercado Pago en el entorno).
-    test.skip(!(await (await request.get("/")).text()).includes("m==='pro'&&true"), "Pro pago apagado en este entorno");
+    test.skip(!(await (await request.get("/")).text()).includes("if(true){var p=null"), "Pro pago apagado en este entorno");
     await page.addInitScript(() => {
       localStorage.setItem("rinde:pro", JSON.stringify({ vence: null, verificado: Date.now() }));
-      localStorage.setItem("rinde:modo", "pro");
+      localStorage.setItem("rinde:modo-elegido", "pro");
     });
     await page.goto("/");
     const pro = page.getByRole("radiogroup", { name: "Nivel de detalle" }).getByRole("radio", { name: "Pro" });
@@ -62,10 +84,10 @@ test.describe("flujos clave", () => {
   });
 
   test("Pro: de Simple a Pro con una copia que ya no vale, vuelve a Simple y abre el cartel", async ({ page, request }) => {
-    test.skip(!(await (await request.get("/")).text()).includes("m==='pro'&&true"), "Pro pago apagado en este entorno");
+    test.skip(!(await (await request.get("/")).text()).includes("if(true){var p=null"), "Pro pago apagado en este entorno");
     await page.addInitScript(() => {
       localStorage.setItem("rinde:pro", JSON.stringify({ vence: null, verificado: Date.now() }));
-      localStorage.setItem("rinde:modo", "simple");
+      localStorage.setItem("rinde:modo-elegido", "simple");
     });
     await page.goto("/");
     const grupo = page.getByRole("radiogroup", { name: "Nivel de detalle" });

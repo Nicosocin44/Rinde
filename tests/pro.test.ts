@@ -1,9 +1,10 @@
 import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { runInNewContext } from "node:vm";
+import { describe, expect, it, vi } from "vitest";
 import { LIMITE_PRO } from "@/lib/alertas/evaluar";
 import { FOTOS } from "@/lib/cartera/fotos/reglas";
 import { BENEFICIOS_PRO } from "@/lib/pro/beneficios";
-import { esPro, hayQueRecuperarPro, mensajeCanje, normalizarCodigo, sincronizar, type Preapproval, type Suscripcion } from "@/lib/pro/estado";
+import { esPro, hayQuePreguntarPro, mensajeCanje, normalizarCodigo, sincronizar, type Preapproval, type Suscripcion } from "@/lib/pro/estado";
 import { firmaValida } from "@/lib/pro/mercadopago";
 import { RINDECITO } from "@/lib/rindecito/reglas";
 
@@ -29,17 +30,41 @@ describe("esPro", () => {
   });
 });
 
-describe("recuperar el modo Pro al volver", () => {
-  const caso = { modoElegido: "pro", modoActual: "simple", haySesion: true, copiaVigente: false };
-  it("eligió Pro, entró con su mail y al navegador le falta la copia: se le pregunta a la base", () => {
-    expect(hayQueRecuperarPro(caso)).toBe(true);
+describe("con Rinde Pro se ve el modo Pro sin elegirlo", () => {
+  const caso = { modoElegido: null, haySesion: true, copiaVigente: false, sinProHacePoco: false };
+  it("está en su cuenta y al navegador le falta la copia: se le pregunta a la base", () => {
+    expect(hayQuePreguntarPro(caso)).toBe(true);
+    expect(hayQuePreguntarPro({ ...caso, modoElegido: "pro" })).toBe(true);
   });
-  it("no pregunta si eligió Simple, si ya se ve Pro, si no entró con su mail o si la copia sirve", () => {
-    expect(hayQueRecuperarPro({ ...caso, modoElegido: "simple" })).toBe(false);
-    expect(hayQueRecuperarPro({ ...caso, modoElegido: null })).toBe(false);
-    expect(hayQueRecuperarPro({ ...caso, modoActual: "pro" })).toBe(false);
-    expect(hayQueRecuperarPro({ ...caso, haySesion: false })).toBe(false);
-    expect(hayQueRecuperarPro({ ...caso, copiaVigente: true })).toBe(false);
+  it("no pregunta si eligió Simple, si no entró, si la copia sirve o si la base ya contestó hoy que no", () => {
+    expect(hayQuePreguntarPro({ ...caso, modoElegido: "simple" })).toBe(false);
+    expect(hayQuePreguntarPro({ ...caso, haySesion: false })).toBe(false);
+    expect(hayQuePreguntarPro({ ...caso, copiaVigente: true })).toBe(false);
+    expect(hayQuePreguntarPro({ ...caso, sinProHacePoco: true })).toBe(false);
+  });
+
+  it("antes de pintar: Pro con una copia vigente, salvo que haya elegido Simple", async () => {
+    vi.stubEnv("NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY", "prueba");
+    vi.resetModules();
+    const { SCRIPT_PREFERENCIAS } = await import("@/lib/preferencias");
+    vi.unstubAllEnvs();
+    vi.resetModules();
+    const modo = (guardado: Record<string, string>, search = "") => {
+      const documentElement = { dataset: {} as Record<string, string> };
+      runInNewContext(SCRIPT_PREFERENCIAS, { document: { documentElement }, location: { search }, URLSearchParams, matchMedia: () => ({ matches: false }), localStorage: { getItem: (k: string) => guardado[k] ?? null } });
+      return documentElement.dataset.modo;
+    };
+    const copia = (vence: string | null) => JSON.stringify({ vence, verificado: 0 });
+    const manana = copia(new Date(Date.now() + DIA).toISOString());
+    const ayer = copia(new Date(Date.now() - DIA).toISOString());
+    expect(modo({ "rinde:pro": manana })).toBe("pro");
+    expect(modo({ "rinde:pro": copia(null) })).toBe("pro");
+    expect(modo({ "rinde:pro": manana, "rinde:modo-elegido": "simple" })).toBe("simple");
+    // El "simple" que quedaba guardado al salir de la cuenta (antes del 28/12/2026) no cuenta como elección.
+    expect(modo({ "rinde:pro": manana, "rinde:modo": "simple" })).toBe("pro");
+    expect(modo({ "rinde:pro": ayer, "rinde:modo-elegido": "pro" })).toBe("simple");
+    expect(modo({ "rinde:modo-elegido": "pro" })).toBe("simple");
+    expect(modo({}, "?modo=pro")).toBe("simple");
   });
 });
 

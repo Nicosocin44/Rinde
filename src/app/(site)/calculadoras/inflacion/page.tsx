@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CalculadoraInflacion } from "@/components/modules/calculadoras/inflacion";
+import { TituloCalculadora } from "@/components/modules/calculadoras/titulo";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
 import { obtenerMacro } from "@/lib/data";
@@ -20,10 +21,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Page() {
   const m = await obtenerMacro();
-  if (!m.ok || m.data.inflacionMensual.length === 0) return <ErrorState titulo="No pudimos traer la inflación." />;
+  if (!m.ok || m.data.inflacionMensual.length === 0) {
+    return (
+      <div className="flex flex-col gap-6">
+        <TituloCalculadora corto="Inflación">¿Cuánto valen hoy mis pesos de antes?</TituloCalculadora>
+        <ErrorState titulo="No pudimos traer la inflación." />
+      </div>
+    );
+  }
   return (
     <>
-      <h1 className="mb-8 text-h2">¿Cuánto valen hoy mis pesos de antes?</h1>
       <CalculadoraInflacion serie={m.data.inflacionMensual} />
       <SourceNote className="mt-6" fuentes={[FUENTES.argentinadatos]} actualizado={m.data.inflacionMensual.at(-1)?.fecha} estado="close" metodologia="/metodologia#inflacion">
         <span aria-hidden>·</span>

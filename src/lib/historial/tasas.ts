@@ -25,12 +25,27 @@ export type CambioTasa = {
   desde: string;
 };
 
-/** La tasa a 30 días de cada banco (para clientes) y cuánto cambió, ordenados por tasa actual. */
-export function cambiosPlazoFijo(historial: Record<string, FotoTasas>): CambioTasa[] {
-  const entidades = new Set(Object.values(historial).flatMap((f) => Object.keys(f.plazoFijo)));
+/**
+ * La tasa a 30 días de cada banco (para clientes) y cuánto cambió, ordenados por tasa actual. `bancoDe` dice de qué
+ * banco es cada nombre: la fuente puede mandar "BANCO MARIVA S.A." y "Banco Mariva", y son una sola serie. Si un día
+ * están los dos, vale el nombre que se guardó primero.
+ */
+export function cambiosPlazoFijo(historial: Record<string, FotoTasas>, bancoDe: (entidad: string) => string = (e) => e): CambioTasa[] {
+  const nombres = new Map<string, Set<string>>();
+  for (const fecha of Object.keys(historial).sort()) {
+    for (const entidad of Object.keys(historial[fecha]!.plazoFijo)) {
+      const banco = bancoDe(entidad);
+      nombres.set(banco, (nombres.get(banco) ?? new Set()).add(entidad));
+    }
+  }
   const salida: CambioTasa[] = [];
-  for (const entidad of entidades) {
-    const serie = serieDe(historial, (f) => f.plazoFijo[entidad]?.tna ?? f.plazoFijo[entidad]?.tnaNoClientes);
+  for (const variantes of nombres.values()) {
+    const [entidad] = variantes;
+    if (entidad === undefined) continue;
+    const serie = serieDe(historial, (f) => {
+      const fila = [...variantes].map((v) => f.plazoFijo[v]).find((x) => x?.tna || x?.tnaNoClientes);
+      return fila?.tna ?? fila?.tnaNoClientes;
+    });
     const primera = serie[0];
     const ultima = serie.at(-1);
     if (!primera || !ultima) continue;

@@ -2,7 +2,7 @@ import type { EstadoDato } from "@/lib/data/types";
 import { fechaCorta, hora } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-/** "En vivo", "Demorado 20 min · 16:29", "Cierre del 18 nov", "Desactualizado: último dato del 15 nov". */
+/** "En vivo", "Demorado 20 min · 16:29", "Cierre del 18 nov", "Desactualizado: último dato del 15 nov, 14:10". */
 export function textoEstado(estado: EstadoDato, asOf?: string | null): string {
   switch (estado) {
     case "live":
@@ -12,11 +12,14 @@ export function textoEstado(estado: EstadoDato, asOf?: string | null): string {
     case "close":
       return asOf ? `Cierre del ${fechaCorta(asOf)}` : "Cierre del día";
     case "stale":
-      return asOf ? `Desactualizado: último dato del ${fechaCorta(asOf)}` : "Desactualizado";
+      return asOf ? `Desactualizado: último dato del ${fechaCorta(asOf)}${asOf.length > 10 ? `, ${hora(asOf)}` : ""}` : "Desactualizado";
     case "sample":
       return "Datos de ejemplo";
   }
 }
+
+/** "Último dato: 23 dic, 17:00". Para un valor que no es de ahora entre otros que sí. */
+export const textoUltimoDato = (asOf: string): string => `Último dato: ${fechaCorta(asOf)}, ${hora(asOf)}`;
 
 const COLOR: Record<EstadoDato, string> = { live: "bg-gain", delayed: "bg-warn", sample: "bg-warn", stale: "bg-warn", close: "bg-current opacity-60" };
 

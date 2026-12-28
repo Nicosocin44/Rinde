@@ -45,17 +45,17 @@ const esCuentaForm = esCuenta;
  * Carga manual de un movimiento. Las posiciones se derivan de los movimientos (no hay "editar posición").
  * Para cuentas se pide el monto; para instrumentos, cantidad y precio (sugerido con el precio de hoy).
  */
-export function FormMovimiento({ precios, onGuardar, activosExistentes, conCuenta = false }: { precios: PreciosCartera | null; onGuardar: (a: Activo, m: Movimiento) => Promise<void>; activosExistentes: Activo[]; conCuenta?: boolean }) {
+export function FormMovimiento({ inicial, precios, onGuardar, activosExistentes, conCuenta = false }: { /** El activo del que se carga otro movimiento. */ inicial?: Activo; precios: PreciosCartera | null; onGuardar: (a: Activo, m: Movimiento) => Promise<void>; activosExistentes: Activo[]; conCuenta?: boolean }) {
   const id = useId();
-  const [tipo, setTipo] = useState<TipoActivo>("cedear");
-  const [ticker, setTicker] = useState("AAPL");
-  const [nombre, setNombre] = useState("");
-  const [movimiento, setMovimiento] = useState<TipoMovimiento>("compra");
+  const [tipo, setTipo] = useState<TipoActivo>(inicial?.tipo ?? "cedear");
+  const [ticker, setTicker] = useState(inicial ? (inicial.ticker ?? "") : "AAPL");
+  const [nombre, setNombre] = useState(inicial && !inicial.ticker ? inicial.nombre : "");
+  const [movimiento, setMovimiento] = useState<TipoMovimiento>(inicial && esCuenta(inicial.tipo) ? "deposito" : "compra");
   const [fecha, setFecha] = useState(hoyAR());
   const [cantidad, setCantidad] = useState(10);
   const [precio, setPrecio] = useState<number | null>(null);
   const [monto, setMonto] = useState(1_000_000);
-  const [tna, setTna] = useState(20);
+  const [tna, setTna] = useState(inicial?.tna ? inicial.tna * 100 : 20);
   const [plazo, setPlazo] = useState(30);
   const [comision, setComision] = useState(0);
   const [guardando, setGuardando] = useState(false);

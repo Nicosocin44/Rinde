@@ -1,66 +1,81 @@
 "use client";
 
+import { format, parseISO, subMonths } from "date-fns";
 import { useState } from "react";
 import { hoyAR } from "@/lib/calculos/fechas";
 import type { Desde } from "@/lib/cartera/fotos/tenencia";
+import { cn } from "@/lib/cn";
+
+/** Respuestas de un toque: nadie se acuerda del día exacto. */
+const HACE = [
+  { meses: 3, texto: "Hace 3 meses" },
+  { meses: 6, texto: "Hace 6 meses" },
+  { meses: 12, texto: "Hace 1 año" },
+  { meses: 24, texto: "Hace 2 años" },
+];
+const haceMeses = (meses: number) => format(subMonths(parseISO(hoyAR()), meses), "yyyy-MM-dd");
 
 /** Una fecha a medio escribir ("0002-03-01") todavía no es una respuesta. */
 const valida = (f: string) => f >= "1990-01-01" && f <= hoyAR();
 
 /**
- * Una captura de tenencia dice cuánto se pagó por cada posición, pero no cuándo. Sin la fecha, la cartera diría que toda
+ * Una foto de la tenencia dice cuánto se pagó por cada posición, pero no cuándo. Sin la fecha, la cartera diría que toda
  * la ganancia fue en un día: por eso se pregunta y no se supone. Si no se acuerda, se cuentan desde hoy al precio de hoy.
  */
 export function DesdeCuando({ valor, onCambio }: { valor: Desde | null; onCambio: (d: Desde | null) => void }) {
-  const [modo, setModo] = useState(valor?.tipo ?? null);
   const [fecha, setFecha] = useState(valor?.tipo === "fecha" ? valor.fecha : "");
-  const elegirFecha = (f: string) => {
-    setModo("fecha");
+  const elegir = (f: string) => {
     setFecha(f);
     onCambio(valida(f) ? { tipo: "fecha", fecha: f } : null);
   };
+  const boton = (elegido: boolean) => cn("presionable inline-flex min-h-11 items-center rounded-full border px-4 text-[15px] font-medium transition-colors", elegido ? "border-inverse bg-inverse text-on-inverse" : "border-border-strong bg-surface hover:border-text-3");
   return (
-    <div role="radiogroup" aria-labelledby="desde-titulo" aria-describedby="desde-detalle" className="flex flex-col gap-3 rounded-(--radius-card) bg-surface-2 p-4" data-testid="desde-cuando">
+    <div role="group" aria-labelledby="desde-titulo" aria-describedby="desde-detalle" className="flex flex-col gap-4 rounded-(--radius-card) bg-surface-2 p-4 sm:p-5" data-testid="desde-cuando">
       <div className="flex flex-col gap-1">
-        <p id="desde-titulo" className="text-[15px] font-medium">
-          ¿Desde cuándo tenés estas posiciones?
+        <p id="desde-titulo" className="font-display text-[18px] leading-6 font-semibold tracking-[-0.01em]">
+          ¿Desde cuándo tenés todo esto?
         </p>
         <p id="desde-detalle" className="text-chico text-text-2">
-          La captura dice cuánto pagaste, pero no cuándo. Con la fecha comparamos tu ganancia con la inflación y el plazo fijo. Si compraste de a poco, poné una del medio.
+          La foto no dice cuándo compraste, y sin eso no podemos comparar con la inflación. Si fue de a poco, elegí una fecha del medio.
         </p>
       </div>
-      <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2">
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px]">
-          <input type="radio" name="desde" checked={modo === "fecha"} onChange={() => elegirFecha(fecha)} className="size-4 shrink-0 accent-(--color-accent)" />
-          Más o menos desde el
-        </label>
+      <div className="flex flex-wrap gap-2">
+        {HACE.map(({ meses, texto }) => {
+          const f = haceMeses(meses);
+          const elegido = valor?.tipo === "fecha" && fecha === f;
+          return (
+            <button key={meses} type="button" aria-pressed={elegido} onClick={() => elegir(f)} className={boton(elegido)}>
+              {texto}
+            </button>
+          );
+        })}
+      </div>
+      <label className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px]">
+        O desde el
         <input
           type="date"
-          aria-label="Desde qué día las tenés"
+          aria-label="Desde qué día lo tenés"
           value={fecha}
           min="1990-01-01"
           max={hoyAR()}
-          onChange={(e) => elegirFecha(e.target.value)}
-          onClick={() => modo !== "fecha" && elegirFecha(fecha)}
+          onChange={(e) => elegir(e.target.value)}
           className="h-11 rounded-(--radius-control) border border-border-strong bg-surface px-3.5 text-[16px] outline-none focus:border-accent"
         />
-      </div>
-      <label className="flex min-h-11 cursor-pointer items-start gap-3 text-[15px]">
-        <input
-          type="radio"
-          name="desde"
-          checked={modo === "hoy"}
-          onChange={() => {
-            setModo("hoy");
+      </label>
+      <div className="flex flex-col items-start gap-2 border-t border-border pt-4">
+        <button
+          type="button"
+          aria-pressed={valor?.tipo === "hoy"}
+          onClick={() => {
+            setFecha("");
             onCambio({ tipo: "hoy" });
           }}
-          className="mt-1 size-4 shrink-0 accent-(--color-accent)"
-        />
-        <span className="flex flex-col">
-          No me acuerdo: contalas desde hoy
-          <span className="text-chico text-text-2">Arrancan con el precio de hoy. Lo que ganaste hasta ahora no se ve.</span>
-        </span>
-      </label>
+          className={boton(valor?.tipo === "hoy")}
+        >
+          No me acuerdo: contalo desde hoy
+        </button>
+        <p className="text-chico text-text-2">Arranca con el precio de hoy. Lo que ganaste hasta ahora no se ve.</p>
+      </div>
     </div>
   );
 }

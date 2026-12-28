@@ -247,7 +247,7 @@ export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<Dato
       }
       return fila;
     });
-    if (a.formato === "balanz-movimientos") avisarVentasDeMas(propias, acumulado.movimientos, "importá primero Mis instrumentos.");
+    if (a.formato === "balanz-movimientos") avisarVentasDeMas(propias, acumulado.movimientos, "subí también el Excel de Mis instrumentos.");
     if (a.formato === "columnas") avisarVentasDeMas(propias, acumulado.movimientos, "cargá primero lo que tenías (con la planilla).");
     if (a.formato === "captura-movimientos") avisarVentasDeMas(propias, acumulado.movimientos, "subí también la captura de tu tenencia.");
     filas.push(...[...propias, ...omitidas.map((o) => ({ ...omitida(o, a.nombre), ...(a.formato === "captura-tenencia" ? { tenencia: true } : {}) }))].sort((x, y) => x.n - y.n));

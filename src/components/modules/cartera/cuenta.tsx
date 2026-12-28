@@ -102,7 +102,7 @@ function BorrarCuenta({ email, alCancelar, alBorrar }: { email: string; alCancel
         <p>
           Vamos a borrar tu cuenta (<span className="font-medium text-text">{email}</span>) y lo que tenés guardado en ella: tu cartera, con sus activos y movimientos, y tus alertas. <span className="font-medium text-text">No se puede deshacer.</span>
         </p>
-        <p>Si querés quedarte con una copia, cerrá esta ventana y tocá Exportar en Mi cartera antes de borrar.</p>
+        <p>Si querés quedarte con una copia, cerrá esta ventana y bajala desde el menú de los tres puntos de Mi cartera antes de borrar.</p>
         {PRO_ACTIVO && <p>Si tenés Rinde Pro, se corta el cobro mensual y perdés los días que te quedaban.</p>}
         <p className="text-chico text-text-3">Tus metas y los activos que seguís no se tocan: viven en este navegador, no en tu cuenta.</p>
       </div>

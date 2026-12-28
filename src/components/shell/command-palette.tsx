@@ -47,7 +47,7 @@ const BASE: ItemBusqueda[] = [
   { id: "c-infl", titulo: "Inflación: ¿cuánto valen hoy?", grupo: "Calculadoras", href: "/calculadoras/inflacion", claves: "ipc" },
   { id: "c-conv", titulo: "Conversor de dólares", grupo: "Calculadoras", href: "/dolar/conversor" },
   { id: "a-alerta", titulo: "Crear una alerta", grupo: "Acciones", href: "/alertas?nueva=1" },
-  { id: "a-posicion", titulo: "Cargar una posición en mi cartera", grupo: "Acciones", href: "/cartera?cargar=1" },
+  { id: "a-posicion", titulo: "Cargar mi cartera", grupo: "Acciones", href: "/cartera?cargar=elegir" },
 ];
 
 function normalizar(t: string) {

@@ -1,234 +1,186 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { CATEGORICOS, Donut } from "@/components/charts/donut";
-import { Cifra } from "@/components/ui/cifra";
+import { CifraGrande } from "@/components/ui/cifra-grande";
 import { Delta } from "@/components/ui/delta";
 import { ProviderMark } from "@/components/ui/provider-mark";
 import { SegmentedControl } from "@/components/ui/segmented";
+import { esCuenta, type Activo, type Moneda, type PosicionValuada } from "@/lib/calculos/cartera";
+import type { ResultadoCartera } from "@/lib/cartera/resultado";
 import type { AnalisisCartera } from "@/lib/cartera/valuacion";
-import type { PosicionValuada } from "@/lib/calculos";
 import { DISCLAIMER_IDEAS, type Idea } from "@/lib/insights/reglas";
-import { delta, dinero, dolares, MASCARA, mesAnio, numero, ocultarMontos, pesos, pesosCompacto, porcentaje, puntos } from "@/lib/format";
+import { delta, dinero, MASCARA, mesAnio, numero, pesosCompacto, porcentaje, simboloMoneda } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { BotonSaldos, ImporteOculto, useSaldos } from "./saldos";
+import { BotonSaldos, useSaldos } from "./saldos";
 
-export type Unidad = "ARS" | "USD" | "REAL";
+/** La moneda en la que se ve toda la cartera: el total, cada fila y las ganancias. */
+export type Unidad = Moneda;
 
-/** La respuesta grande: cuánto vale tu cartera, con la variación del día. */
-export function HeroCartera({ a, unidad }: { a: AnalisisCartera; unidad: Unidad }) {
-  const { oculto } = useSaldos();
-  const valor = unidad === "USD" ? a.totalUsd : unidad === "REAL" ? a.totalReal : a.totalArs;
-  const moneda = unidad === "USD" ? "US$" : "$";
+export const LogoActivo = ({ activo }: { activo: Activo }) => (
+  <ProviderMark proveedorId={activo.proveedorId ?? activo.ticker ?? activo.id} activo={activo.ticker} sigla={activo.ticker?.slice(0, 2)} tamano={32} />
+);
+
+const porCien = (a: Activo) => a.tipo === "lecap" || a.tipo === "bono" || a.tipo === "on";
+
+/** "$ 18.500 c/u" o "US$ 78,40 cada 100": el precio en la moneda en la que se opera. */
+export const precioUnitario = (x: { toNumber(): number } | number, a: Activo) => `${dinero(typeof x === "number" ? x : x.toNumber(), a.moneda)} ${porCien(a) ? "cada 100" : "c/u"}`;
+
+/** "30 unidades", "1.000 nominales", "0,01 BTC". Las cuentas no tienen cantidad: se dice cuánto pagan. */
+export function cantidadLegible(cantidad: { toNumber(): number }, a: Activo, oculto = false): string {
+  if (a.tipo === "efectivo_usd") return "Efectivo";
+  if (esCuenta(a.tipo)) return a.tna ? `${porcentaje(a.tna, 1)} TNA` : "Saldo";
+  const n = cantidad.toNumber();
+  const texto = oculto ? MASCARA : numero(n, a.tipo === "cripto" ? 6 : 2, 0);
+  if (porCien(a)) return `${texto} nominales`;
+  if (a.tipo === "cripto") return `${texto} ${a.ticker ?? ""}`;
+  return `${texto} ${!oculto && n === 1 ? "unidad" : "unidades"}`;
+}
+
+/** Un importe de la cartera: en pesos, sin centavos; en dólares, con centavos si es chico (sin ellos no dice nada). */
+const decimales = (x: number, moneda: Moneda) => (moneda === "USD" && Math.abs(x) < 1000 ? 2 : 0);
+export const importe = (x: number, moneda: Moneda) => dinero(x, moneda, decimales(x, moneda));
+/** "+$ 84.200" o "−US$ 12,30". */
+export const importeConSigno = (x: number, moneda: Moneda) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${importe(Math.abs(x), moneda)}`;
+
+export const tono = (x: number) => (Math.abs(x) < 0.005 ? "text-text-2" : x > 0 ? "text-gain" : "text-loss");
+
+// ───────────────────────── El resumen ─────────────────────────
+
+/** Lo primero que se ve: cuánto vale todo, cuánto te costó, cuánto ganás y cuánto cambió hoy. */
+export function Resumen({ a, resultado, unidad, onUnidad }: { a: AnalisisCartera; resultado: ResultadoCartera; unidad: Unidad; onUnidad: (u: Unidad) => void }) {
+  const { oculto, m } = useSaldos();
+  const { total, sinCosto } = resultado;
+  const ganancia = total.ganancia.toNumber();
+  const hoy = a.variacionDia ? a.variacionDia.monto / (unidad === "USD" ? a.mep : 1) : null;
   return (
-    <div className="flex flex-col gap-2" data-testid="total-cartera">
-      {oculto ? (
-        // Como la cifra: el signo de moneda chico y arriba. La máscara son cuatro puntos dibujados: con la letra, a este
-        // tamaño salen manchas o cuadrados. Ocupan un renglón entero (1lh), así el alto no cambia al ocultar.
-        <span className="tabular inline-flex items-baseline whitespace-nowrap text-hero">
-          <span className="mr-[0.14em] self-start pt-[0.12em] text-[0.6em] leading-none font-medium">{moneda}</span>
-          <span aria-hidden className="flex h-[1lh] items-center gap-[0.14em] pl-[0.04em]">
+    <section aria-label="Resumen de tu cartera" className="card flex flex-col gap-5 rounded-(--radius-panel) p-5 sm:p-7 lg:gap-7 lg:p-9">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center">
+          <p className="text-bajada-chica">
+            Tenés<span className="max-sm:hidden"> en total</span>
+          </p>
+          <BotonSaldos className="-my-3" />
+        </div>
+        <SegmentedControl
+          etiqueta="Unidad"
+          tamano="sm"
+          valor={unidad}
+          onChange={onUnidad}
+          opciones={[
+            { valor: "ARS", etiqueta: "Pesos" },
+            { valor: "USD", etiqueta: "Dólares" },
+          ]}
+        />
+      </div>
+      {/* Alto fijo: al ocultar los saldos nada se corre. La máscara son puntos dibujados (con la letra salen manchas). */}
+      <div className="flex h-13 items-center sm:h-20 lg:h-24" data-testid="total-cartera">
+        {oculto ? (
+          <span className="flex items-center gap-2 font-display text-[36px] leading-none font-bold sm:text-[52px]">
+            <span className="mr-1 text-[0.7em]">{simboloMoneda(unidad)}</span>
             {[0, 1, 2, 3].map((i) => (
-              <span key={i} className="size-[0.17em] rounded-full bg-current" />
+              <span key={i} aria-hidden className="size-[0.24em] rounded-full bg-current" />
             ))}
+            <span className="sr-only">Saldo oculto</span>
           </span>
-          <span className="sr-only">Saldo oculto</span>
-        </span>
-      ) : (
-        <Cifra valor={valor} moneda={moneda} decimales={unidad === "USD" ? 2 : 0} className="text-hero" />
+        ) : (
+          <CifraGrande valor={unidad === "USD" ? a.totalUsd : a.totalArs} moneda={unidad} maximo="clamp(52px, 8vw, 100px)" className="w-full" />
+        )}
+      </div>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border pt-5 sm:grid-cols-3 lg:pt-6">
+        <Dato titulo="Te costó" valor={m(importe(total.costo.toNumber(), unidad))} />
+        <Dato
+          titulo={ganancia < 0 ? "Perdés" : "Ganás"}
+          valor={m(importeConSigno(ganancia, unidad))}
+          detalle={total.variacion ? delta(total.variacion, 1) : undefined}
+          clase={tono(ganancia)}
+          testid="ganancia-cartera"
+        />
+        {hoy !== null && a.variacionDia && (
+          <Dato titulo="Cambió hoy" valor={m(importeConSigno(hoy, unidad))} detalle={delta(a.variacionDia.fraccion, 2)} clase={tono(hoy)} className="col-span-2 sm:col-span-1" />
+        )}
+      </dl>
+      {sinCosto.length > 0 && (
+        <p className="text-chico text-text-2">
+          Lo que te costó y lo que ganás no cuentan {sinCosto.join(", ")}: no tenemos el dólar MEP del día en que {sinCosto.length === 1 ? "lo compraste" : "los compraste"}. Miralo en {unidad === "ARS" ? "dólares" : "pesos"}.
+        </p>
       )}
-      {/* El ojo va en este renglón y no al lado del total: en el celular, un total largo no le deja lugar. */}
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
-        {a.variacionDia && unidad !== "REAL" ? (
-          <>
-            {oculto ? (
-              <ImporteOculto moneda={moneda} className="font-medium" />
-            ) : (
-              <Delta valor={unidad === "USD" ? a.variacionDia.monto / a.mep : a.variacionDia.monto} tipo="pesos" decimales={unidad === "USD" ? 2 : 0} className="font-medium" />
-            )}
-            <span className="text-text-2">hoy ({delta(a.variacionDia.fraccion, 2)})</span>
-          </>
-        ) : unidad === "REAL" && a.inicio ? (
-          <span className="text-text-2">En pesos de {mesAnio(a.inicio)}, descontada la inflación.</span>
-        ) : null}
-        {unidad === "USD" && <span className="text-text-2">· al MEP de {pesos(a.mep, 2)}</span>}
-        <BotonSaldos className="-my-3 -ml-1" />
-      </p>
+      {unidad === "USD" && <p className="-mt-2 text-micro">Con el dólar MEP a {dinero(a.mep, "ARS", 2)}. Lo que te costó, con el MEP del día de cada compra.</p>}
+    </section>
+  );
+}
+
+function Dato({ titulo, valor, detalle, clase, className, testid }: { titulo: string; valor: string; detalle?: string; clase?: string; className?: string; testid?: string }) {
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-1", className)} data-testid={testid}>
+      <dt className="text-chico text-text-2">{titulo}</dt>
+      <dd className={cn("tabular flex flex-wrap items-baseline gap-x-2 font-display text-[20px] leading-6 font-bold tracking-[-0.02em] sm:text-[24px] sm:leading-7", clase)}>
+        <span className="whitespace-nowrap">{valor}</span>
+        {detalle && <span className="text-[15px] font-semibold whitespace-nowrap">{detalle}</span>}
+      </dd>
     </div>
   );
 }
 
-/** "¿Le ganaste a la inflación?" y la comparación contra IPC, MEP y plazo fijo. */
-export function Comparacion({ a }: { a: AnalisisCartera }) {
-  const twr = a.rendimiento.ars?.twr?.toNumber() ?? null;
-  const xirr = a.rendimiento.ars?.xirr?.toNumber() ?? null;
-  const { ipc, mep, plazoFijo } = a.benchmarks;
-  const real = twr !== null && ipc !== null ? (1 + twr) / (1 + ipc) - 1 : null;
-  const meses = a.inicio ? Math.max(1, Math.round((Date.parse(a.hoy) - Date.parse(a.inicio)) / (30.44 * 86_400_000))) : 0;
-  const filas = [
-    { k: "Tu cartera", v: twr, destacado: true },
-    { k: "Inflación (IPC)", v: ipc },
-    { k: "Dólar MEP", v: mep },
-    { k: "Plazo fijo a 30 días", v: plazoFijo },
-  ].filter((f) => f.v !== null) as { k: string; v: number; destacado?: boolean }[];
-  const max = Math.max(...filas.map((f) => Math.abs(f.v)), 0.0001);
+// ───────────────────────── Lo que tenés ─────────────────────────
 
-  return (
-    <section aria-labelledby="titulo-inflacion" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-16">
-      <div className="flex flex-col gap-2">
-        <h2 id="titulo-inflacion" className="text-label">
-          ¿Le ganaste a la inflación?
-        </h2>
-        {real !== null ? (
-          <>
-            <p className="text-h2">{real >= 0 ? `Sí, por ${puntos(real, 1).replace("+", "")}.` : `No, por ${puntos(-real, 1).replace("+", "")}.`}</p>
-            <p className="text-text-2">
-              En {meses} {meses === 1 ? "mes" : "meses"} tu cartera rindió {porcentaje(twr!, 1)} en pesos y los precios subieron {porcentaje(ipc!, 1)}.
-              {xirr !== null && <> Contando cuándo pusiste cada peso, tu plata rindió {porcentaje(xirr, 1)} anual (TIR).</>}
-            </p>
-          </>
-        ) : (
-          <p className="text-text-2">Necesitamos al menos un mes de historia para responder.</p>
-        )}
-      </div>
-      <ul className="flex flex-col gap-4 self-end">
-        {filas.map((f) => (
-          <li key={f.k} className="grid grid-cols-[minmax(0,180px)_minmax(0,1fr)_72px] items-center gap-4">
-            <span className={cn("truncate text-chico", f.destacado ? "font-medium text-text" : "text-text-2")}>{f.k}</span>
-            <span className="h-2 overflow-hidden rounded-full bg-surface-2">
-              <span className={cn("block h-full origin-left rounded-full", f.destacado ? "bg-accent" : "bg-text-3/50")} style={{ transform: `scaleX(${Math.max(0.02, Math.abs(f.v) / max)})` }} />
-            </span>
-            <span className={cn("tabular text-right text-chico", f.destacado ? "font-medium" : "text-text-2")}>{porcentaje(f.v, 1)}</span>
-          </li>
-        ))}
-        <li className="text-micro">Desde {a.inicio ? mesAnio(a.inicio) : "—"}. Tu cartera se mide con TWR (sin el efecto de tus aportes), como un índice.</li>
-      </ul>
-    </section>
-  );
-}
+const COLUMNAS = "md:grid-cols-[32px_minmax(0,1fr)_136px_136px_128px_16px]";
 
-export function Distribucion({ a }: { a: AnalisisCartera }) {
-  const { m } = useSaldos();
-  const [vista, setVista] = useState<"tipo" | "moneda">("tipo");
-  const [activo, setActivo] = useState<string | null>(null);
-  const lista = vista === "tipo" ? a.distribucion.porTipo : a.distribucion.porMoneda;
-  // Más de 6 categorías: el resto se agrupa en "Otros".
-  const datos = lista.length > 6 ? [...lista.slice(0, 5), { clave: "otros", etiqueta: "Otros", valor: lista.slice(5).reduce((s, x) => s + x.valor, 0), fraccion: lista.slice(5).reduce((s, x) => s + x.fraccion, 0) }] : lista;
-  const sel = datos.find((d) => d.clave === activo);
-  return (
-    <section aria-labelledby="titulo-dist" className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <h2 id="titulo-dist" className="text-h3">
-          Distribución
-        </h2>
-        <SegmentedControl
-          etiqueta="Ver distribución por"
-          tamano="sm"
-          valor={vista}
-          onChange={setVista}
-          opciones={[
-            { valor: "tipo", etiqueta: "Tipo" },
-            { valor: "moneda", etiqueta: "Moneda" },
-          ]}
-        />
-      </div>
-      <div className="flex flex-col items-center gap-8 sm:flex-row sm:items-center">
-        <Donut
-          datos={datos}
-          activo={activo}
-          onActivo={setActivo}
-          centro={
-            <>
-              <span className="tabular text-[22px] font-medium tracking-[-0.02em]">{sel ? porcentaje(sel.fraccion, 0) : m(pesosCompacto(a.totalArs))}</span>
-              <span className="max-w-[120px] text-micro">{sel ? sel.etiqueta : "total"}</span>
-            </>
-          }
-        />
-        <ul className="flex w-full flex-col">
-          {datos.map((d, i) => (
-            <li
-              key={d.clave}
-              onPointerEnter={() => setActivo(d.clave)}
-              onPointerLeave={() => setActivo(null)}
-              className={cn("flex items-center gap-3 border-b border-border py-2.5 transition-opacity last:border-0", activo && activo !== d.clave && "opacity-40")}
-            >
-              <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: CATEGORICOS[i % CATEGORICOS.length] }} />
-              <span className="min-w-0 flex-1 truncate text-[15px]">{d.etiqueta}</span>
-              <span className="tabular text-chico text-text-2">{m(pesosCompacto(d.valor))}</span>
-              <span className="tabular w-12 text-right text-[15px] font-medium">{porcentaje(d.fraccion, 0)}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/** `pie`: cómo recibirlas por mail (Rinde Pro). */
-export function Ideas({ ideas, pie }: { ideas: Idea[]; pie?: ReactNode }) {
-  const { m } = useSaldos();
-  if (ideas.length === 0) return null;
-  return (
-    <section aria-labelledby="titulo-ideas" className="flex flex-col gap-4">
-      <h2 id="titulo-ideas" className="text-h3">
-        Ideas <span className="tabular text-text-3">({ideas.length})</span>
-      </h2>
-      <ul className="grid gap-3 md:grid-cols-2">
-        {ideas.map((i) => (
-          <li key={i.id} className="card flex flex-col gap-2 p-5">
-            <p className="text-[16px] leading-[22px] font-semibold tracking-[-0.01em] text-pretty">{m(i.titulo)}</p>
-            <p className="text-chico text-text-2 text-pretty">{m(i.cuenta)}</p>
-            <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
-              {i.enlace ? (
-                <Link href={i.enlace.href} className="text-chico font-medium text-accent hover:underline">
-                  {i.enlace.etiqueta}
-                </Link>
-              ) : (
-                <span />
-              )}
-              <span className="text-micro">{DISCLAIMER_IDEAS}</span>
-            </div>
-          </li>
-        ))}
-      </ul>
-      {pie}
-    </section>
-  );
-}
-
-export function Posiciones({ posiciones, total, onElegir }: { posiciones: PosicionValuada[]; total: number; onElegir: (p: PosicionValuada) => void }) {
+/** Cada activo en un renglón: qué es, cuánto te costó, cuánto vale y cuánto ganás. Se toca para ver sus movimientos. */
+export function LoQueTenes({ posiciones, resultado, unidad, onElegir }: { posiciones: PosicionValuada[]; resultado: ResultadoCartera; unidad: Unidad; onElegir: (activoId: string) => void }) {
   const { oculto, m } = useSaldos();
   return (
-    <section aria-labelledby="titulo-pos" className="flex flex-col gap-4">
-      <h2 id="titulo-pos" className="text-h3">
-        Posiciones
-      </h2>
-      <ul className="border-t border-border" data-testid="posiciones">
+    <section aria-label="Lo que tenés" className="min-w-0">
+      <div aria-hidden className={cn("hidden gap-x-4 border-b border-border pb-2.5 text-label md:grid", COLUMNAS)}>
+        <span className="col-span-2">Activo</span>
+        <span className="text-right">Te costó</span>
+        <span className="text-right">Vale hoy</span>
+        <span className="text-right">Ganás</span>
+        <span />
+      </div>
+      <ul data-testid="posiciones" className="border-t border-border md:border-t-0">
         {posiciones.map((p) => {
-          const usd = p.activo.moneda === "USD";
+          const r = resultado.porActivo.get(p.activoId)!;
+          const cuenta = esCuenta(p.activo.tipo);
           return (
             <li key={p.activoId}>
-              <button type="button" onClick={() => onElegir(p)} className="presionable grid w-full grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-border py-3.5 text-left md:grid-cols-[28px_minmax(0,1fr)_140px_120px_72px] md:gap-x-5">
-                <ProviderMark proveedorId={p.activo.proveedorId ?? p.activo.ticker ?? p.activoId} activo={p.activo.ticker} sigla={p.activo.ticker ? p.activo.ticker.slice(0, 2) : undefined} />
+              <button
+                type="button"
+                onClick={() => onElegir(p.activoId)}
+                className={cn("group presionable grid w-full grid-cols-[32px_minmax(0,1fr)_auto_16px] items-center gap-x-3 border-b border-border py-3.5 text-left md:gap-x-4 md:hover:bg-surface-2/60", COLUMNAS)}
+              >
+                <LogoActivo activo={p.activo} />
                 <span className="min-w-0">
-                  <span className="block truncate text-[15px] font-medium">{p.activo.nombre}</span>
-                  <span className="block truncate text-chico text-text-3">
+                  <span className="block truncate text-[16px] font-semibold">{p.activo.nombre}</span>
+                  <span className="block truncate text-chico text-text-2">
                     {p.activo.ticker ? `${p.activo.ticker} · ` : ""}
-                    {cantidadLegible(p, oculto)}
-                    {p.sinPrecio && <span className="text-warn"> · sin precio: valuado al costo</span>}
+                    {cantidadLegible(p.cantidad, p.activo, oculto)}
                   </span>
                 </span>
-                <span className="text-right">
-                  <span className="tabular block text-[15px] font-medium">{m(usd ? dolares(p.valor.toNumber()) : pesos(p.valorArs.toNumber()))}</span>
-                  <span className="tabular block text-micro md:hidden">{porcentaje(p.valorArs.toNumber() / total, 1)} de la cartera</span>
-                  {usd && <span className="tabular hidden text-micro md:block">{m(pesos(p.valorArs.toNumber()))}</span>}
+                <span className="hidden min-w-0 text-right md:block">
+                  <span className="tabular block truncate text-[15px]">{r.costo ? m(importe(r.costo.toNumber(), unidad)) : "—"}</span>
+                  {!cuenta && <span className="tabular block truncate text-[12px] leading-4 text-text-2">{m(precioUnitario(p.costoPromedio, p.activo))}</span>}
                 </span>
-                <span className="hidden text-right md:block">
-                  <Delta valor={p.variacion?.toNumber() ?? null} className="text-chico" />
-                  <span className="block text-micro">desde la compra</span>
+                <span className="min-w-0 text-right">
+                  <span className="tabular block text-[16px] font-semibold whitespace-nowrap md:text-[15px]">{m(importe(r.valor.toNumber(), unidad))}</span>
+                  {/* En el celular, cuánto ganás va abajo del valor. */}
+                  <span className="block text-chico md:hidden">{p.sinPrecio ? <SinPrecio /> : <Delta valor={r.variacion?.toNumber() ?? null} className="font-medium" />}</span>
+                  {!cuenta && p.precio && <span className="tabular hidden truncate text-[12px] leading-4 text-text-2 md:block">{m(precioUnitario(p.precio, p.activo))}</span>}
                 </span>
-                <span className="tabular hidden text-right text-chico text-text-2 md:block">{porcentaje(p.valorArs.toNumber() / total, 1)}</span>
+                <span className="hidden min-w-0 text-right md:block">
+                  {p.sinPrecio ? (
+                    <SinPrecio />
+                  ) : r.ganancia ? (
+                    <>
+                      <span className={cn("tabular block truncate text-[15px] font-medium", tono(r.ganancia.toNumber()))}>{m(importeConSigno(r.ganancia.toNumber(), unidad))}</span>
+                      <Delta valor={r.variacion?.toNumber() ?? null} className="text-[12px] leading-4" />
+                    </>
+                  ) : (
+                    <span className="text-text-3">—</span>
+                  )}
+                </span>
+                <ChevronRight aria-hidden strokeWidth={1.75} className="size-4 text-text-3" />
               </button>
             </li>
           );
@@ -238,13 +190,139 @@ export function Posiciones({ posiciones, total, onElegir }: { posiciones: Posici
   );
 }
 
-/** Con los saldos ocultos, la cantidad también (con el precio de hoy, delata el monto) y el costo. */
-function cantidadLegible(p: PosicionValuada, oculto = false): string {
-  const t = p.activo.tipo;
-  const cantidad = (texto: string) => (oculto ? MASCARA : texto);
-  if (t === "billetera" || t === "plazo_fijo" || t === "fci") return p.activo.tna ? `${porcentaje(p.activo.tna, 1)} TNA` : "Saldo";
-  if (t === "efectivo_usd") return "Efectivo";
-  if (t === "lecap" || t === "bono" || t === "on") return `${cantidad(numero(p.cantidad.toNumber(), 0))} nominales`;
-  if (t === "cripto") return `${cantidad(numero(p.cantidad.toNumber(), 6, 0))} ${p.activo.ticker ?? ""}`;
-  return `${cantidad(numero(p.cantidad.toNumber(), 0))} ${!oculto && p.cantidad.eq(1) ? "unidad" : "unidades"} · costo ${oculto ? ocultarMontos(dinero(p.costoPromedio.toNumber(), p.activo.moneda)) : dinero(p.costoPromedio.toNumber(), p.activo.moneda)}`;
+const SinPrecio = () => <span className="text-chico text-warn">Sin precio hoy</span>;
+
+// ───────────────────────── Cómo está repartido ─────────────────────────
+
+/** Una barra por tipo de activo (o por moneda), todas del mismo color: el largo es el dato. */
+export function Reparto({ a, unidad }: { a: AnalisisCartera; unidad: Unidad }) {
+  const { m } = useSaldos();
+  const [vista, setVista] = useState<"tipo" | "moneda">("tipo");
+  const lista = vista === "tipo" ? a.distribucion.porTipo : a.distribucion.porMoneda;
+  return (
+    <section aria-labelledby="titulo-reparto" className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <h2 id="titulo-reparto" className="text-h3">
+          Cómo está repartido
+        </h2>
+        <SegmentedControl
+          etiqueta="Ver el reparto por"
+          tamano="sm"
+          valor={vista}
+          onChange={setVista}
+          opciones={[
+            { valor: "tipo", etiqueta: "Tipo" },
+            { valor: "moneda", etiqueta: "Moneda" },
+          ]}
+        />
+      </div>
+      <ul className="flex flex-col gap-4">
+        {lista.map((x) => (
+          <li key={x.clave} className="flex flex-col gap-2">
+            <span className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0 truncate text-[15px] font-medium">{x.etiqueta}</span>
+              <span className="flex shrink-0 items-baseline gap-3">
+                <span className="tabular text-chico text-text-2">{m(pesosCompacto(unidad === "USD" ? x.valor / a.mep : x.valor, simboloMoneda(unidad)))}</span>
+                <span className="tabular w-10 text-right text-[15px] font-semibold">{porcentaje(x.fraccion, 0)}</span>
+              </span>
+            </span>
+            <span aria-hidden className="h-2 overflow-hidden rounded-full bg-surface-2">
+              <span className="block h-full rounded-full bg-inverse" style={{ width: `${Math.max(1, x.fraccion * 100)}%` }} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// ───────────────────────── Ideas ─────────────────────────
+
+/** `pie`: cómo recibirlas por mail (Rinde Pro). */
+export function Ideas({ ideas, pie }: { ideas: Idea[]; pie?: ReactNode }) {
+  const { m } = useSaldos();
+  if (ideas.length === 0) return null;
+  return (
+    <section aria-labelledby="titulo-ideas" className="flex flex-col gap-4">
+      <h2 id="titulo-ideas" className="text-h3">
+        Ideas
+      </h2>
+      <ul className="border-t border-border">
+        {ideas.map((i) => (
+          <li key={i.id} className="flex flex-col gap-1 border-b border-border py-4 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+            <div className="flex max-w-3xl flex-col gap-1">
+              <p className="text-[16px] leading-[22px] font-semibold tracking-[-0.01em] text-pretty">{m(i.titulo)}</p>
+              <p className="text-chico text-text-2 text-pretty">{m(i.cuenta)}</p>
+            </div>
+            {i.enlace && (
+              <Link href={i.enlace.href} className="inline-flex min-h-11 shrink-0 items-center self-start text-chico font-medium text-accent hover:underline lg:self-center">
+                {i.enlace.etiqueta}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-col gap-2">
+        {pie}
+        <p className="text-micro">{DISCLAIMER_IDEAS}</p>
+      </div>
+    </section>
+  );
+}
+
+// ───────────────────────── Cómo te fue ─────────────────────────
+
+/** "¿Le ganaste a la inflación?" y la comparación contra IPC, MEP y plazo fijo. */
+export function Comparacion({ a }: { a: AnalisisCartera }) {
+  const twr = a.rendimiento.ars?.twr?.toNumber() ?? null;
+  const xirr = a.rendimiento.ars?.xirr?.toNumber() ?? null;
+  const { ipc, mep, plazoFijo } = a.benchmarks;
+  const dias = a.inicio ? (Date.parse(a.hoy) - Date.parse(a.inicio)) / 86_400_000 : 0;
+  const meses = Math.max(1, Math.round(dias / 30.44));
+  // Con menos de un mes, la respuesta es ruido (y la inflación de esos días todavía no salió).
+  const real = dias >= 28 && twr !== null && ipc !== null ? (1 + twr) / (1 + ipc) - 1 : null;
+  const filas = [
+    { k: "Tu cartera", v: twr, destacado: true },
+    { k: "Inflación", v: ipc },
+    { k: "Dólar MEP", v: mep },
+    { k: "Plazo fijo", v: plazoFijo },
+  ].filter((f) => f.v !== null) as { k: string; v: number; destacado?: boolean }[];
+  const max = Math.max(...filas.map((f) => Math.abs(f.v)), 0.0001);
+
+  return (
+    <section aria-labelledby="titulo-inflacion" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
+      <div className="flex flex-col gap-3">
+        <h2 id="titulo-inflacion" className="text-bajada-chica">
+          ¿Le ganaste a la inflación?
+        </h2>
+        {real !== null ? (
+          <>
+            <p className="text-h2">{real >= 0 ? "Sí: ganaste" : "No: perdiste"} {porcentaje(Math.abs(real), 1)} de poder de compra.</p>
+            <p className="text-bajada-chica">
+              En {meses} {meses === 1 ? "mes" : "meses"} tu cartera rindió {porcentaje(twr!, 1)} en pesos y los precios subieron {porcentaje(ipc!, 1)}.
+            </p>
+            {xirr !== null && <p className="text-chico text-text-2">Contando el día en que pusiste cada peso, tu plata rindió {porcentaje(xirr, 1)} anual (TIR).</p>}
+          </>
+        ) : (
+          <p className="text-bajada-chica">Cuando tu cartera tenga un mes, te lo decimos acá.</p>
+        )}
+      </div>
+      <div className="flex flex-col gap-4 self-end">
+        <ul className="flex flex-col gap-4">
+          {filas.map((f) => (
+            <li key={f.k} className="grid grid-cols-[88px_minmax(0,1fr)_64px] items-center gap-3 sm:grid-cols-[120px_minmax(0,1fr)_72px] sm:gap-4">
+              <span className={cn("text-[15px]", f.destacado ? "font-semibold text-text" : "text-text-2")}>{f.k}</span>
+              <span className="h-2 overflow-hidden rounded-full bg-surface-2">
+                <span className={cn("block h-full origin-left rounded-full", f.destacado ? "bg-inverse" : "bg-text-3/45")} style={{ width: `${Math.max(2, (Math.abs(f.v) / max) * 100)}%` }} />
+              </span>
+              <span className={cn("tabular text-right text-[15px]", f.destacado ? "font-semibold" : "text-text-2")}>{porcentaje(f.v, 1)}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="text-micro">
+          Desde {a.inicio ? mesAnio(a.inicio) : "—"}. Mide cuánto rindió sin contar la plata que fuiste sumando: por eso no da lo mismo que «Ganás», arriba.
+        </p>
+      </div>
+    </section>
+  );
 }

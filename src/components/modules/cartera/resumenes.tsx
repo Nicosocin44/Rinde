@@ -35,7 +35,7 @@ export function ComisionesCartera({ resumen }: { resumen: ResumenComisiones | nu
       <Titulo id="titulo-comisiones">Comisiones</Titulo>
       {resumen.operaciones === 0 ? (
         <p className="border-t border-border pt-4 text-chico text-text-2">
-          Tus operaciones no tienen la comisión cargada. Si importás los movimientos de tu broker (o cargás la comisión de cada una), te mostramos cuánto pagás y cuánto pagarías en el más barato.
+          Tus operaciones no tienen la comisión cargada. Si subís el archivo de movimientos de tu broker (o cargás la comisión de cada una), te mostramos cuánto pagás y cuánto pagarías en el más barato.
         </p>
       ) : (
         <div className="flex flex-col gap-4 border-t border-border pt-4">
@@ -80,7 +80,7 @@ export function CobrosCartera({ resumen }: { resumen: ResumenCobros | null }) {
     <section aria-labelledby="titulo-cobros" className="flex flex-col gap-5" data-testid="cobros-cartera">
       <Titulo id="titulo-cobros">Dividendos y cupones</Titulo>
       {!resumen ? (
-        <p className="border-t border-border pt-4 text-chico text-text-2">Todavía no cargaste cobros. Cuando cobres un dividendo o un cupón, cargalo (o importalo de tu broker) y lo ves acá.</p>
+        <p className="border-t border-border pt-4 text-chico text-text-2">Todavía no cargaste cobros. Cuando cobres un dividendo o un cupón, cargalo (o subí el archivo de tu broker) y lo ves acá.</p>
       ) : (
         <div className="flex flex-col gap-4 border-t border-border pt-4">
           <p className="text-chico text-text-2">

@@ -299,7 +299,7 @@ Consecuencias concretas:
 | **CommandPalette (⌘K)** | Busca instrumentos (AL30, T15E7, AAPL), bancos, billeteras, calculadoras y acciones ("crear alerta"). Navegable con teclado |
 | **Sheet** | Mobile: desde abajo con *handle*, arrastre para cerrar y radio 20 arriba. Desktop: panel lateral derecho de 480 px |
 | **Input de dinero** | Formatea en vivo (`$ 1.000.000`), acepta "1M" o "500k", sin flechas nativas, con teclado numérico en mobile |
-| **Ocultar saldos (ojo)** | Solo en /cartera (desde el 19/12/2026). `IconButton` de 44 px con el ojo (abierto: se ven; tachado: ocultos), `aria-pressed`, al final del renglón de la variación del día. Oculto, todo importe se cambia por `$ ••••` / `US$ ••••`: siempre cuatro puntos, para no dar pistas de cuántos dígitos tiene. En el total grande, los puntos son círculos dibujados (con la letra, a ese tamaño salen manchas) y el renglón no cambia de alto. Las cantidades y los costos también se ocultan; los porcentajes, la composición y los precios de mercado quedan. Se recuerda en el navegador |
+| **Ocultar saldos (ojo)** | Solo en /cartera (desde el 19/12/2026). `IconButton` de 44 px con el ojo (abierto: se ven; tachado: ocultos), `aria-pressed`, al lado de "Tenés en total". Oculto, todo importe se cambia por `$ ••••` / `US$ ••••`: siempre cuatro puntos, para no dar pistas de cuántos dígitos tiene. En el total grande, los puntos son círculos dibujados (con la letra, a ese tamaño salen manchas) y el renglón no cambia de alto. Las cantidades y los costos también se ocultan; los porcentajes y la composición quedan. Se recuerda en el navegador |
 | **Contacto (formulario)** | Desde el 19/12/2026. "Contacto" del pie (y de Legal) abre un Sheet, sin salir de la página. Motivo en píldoras (radio: borde `border-strong`; elegida en `inverse`), y debajo Tu nombre, Tu mail (con el de la cuenta si entró) y Tu consulta, con una línea de ayuda según el motivo. Errores en `loss`, en una línea, que se van al corregir. Botón primario a lo ancho. Enviada: estado tipográfico "Recibimos tu consulta" + "Cerrar" |
 | **Slider** | Riel de 4 px, thumb de 20 px con sombra mínima, valor flotante al arrastrar. Se toca en 44 px de alto |
 | **Renglon** | Desde el 22/12/2026. Fila que se abre: título a la izquierda, la respuesta corta a la derecha (`text-2`) y la flecha que gira. Cerrada ya contesta; abierta muestra el detalle. Separadas por hairline, sin caja |
@@ -328,7 +328,7 @@ Consecuencias concretas:
 - **Tooltip:** no es una caja flotante gigante. La información va al encabezado (scrub) y, si hace falta, a un chip chico pegado al punto.
 - **Curvas de rendimiento (LECAPs, bonos):** puntos de 9 px con el **ticker siempre al lado**, sin encimarse (si no entra, se ve al tocar el punto), y la curva ajustada suave (spline o Nelson-Siegel) en `accent`, de 2 px, con degradé debajo. De fondo, los **tramos corto, mediano y largo** con su nombre arriba (solo el del medio sombreado, sin líneas verticales). Arriba del gráfico, la tasa promedio de cada tramo con su cambio en la semana: ▲ y en verde si subió, ▼ y en rojo si bajó, en puntos. Sin la curva de la semana anterior dibujada: el cambio va solo en las cifras (pedido de Nico, 18/12/2026). Los puntos atípicos van huecos y fuera del ajuste. Con dos curvas (Globales y Bonares), cada una lleva su nombre al final; en el celular, solo en la leyenda. **Hover sincronizado** con la tabla de al lado. El punto seleccionado crece y se pinta de `accent`. (Desde el 18/12/2026: antes el ticker solo se veía con hover y no había tramos.)
 - **Comparaciones de rendimiento:** barras horizontales finas (8 px) con radio completo, ordenadas, con el valor al final de la barra. La "mejor" en `accent` y el resto en gris.
-- **Distribución de cartera:** donut fino (anillo de 14 px) con el total en el centro, o una barra apilada horizontal. Leyenda como lista con porcentajes, no como cuadraditos de color sueltos.
+- **Distribución de cartera:** una barra horizontal por tipo de activo (o por moneda), de 8 px y todas en `inverse`: el largo es el dato, y no hay que buscar colores en una leyenda. El importe y el porcentaje van en el renglón. Con una sola categoría no se muestra. (Hasta el 28/12/2026 era un donut de seis colores.)
 - **Interés compuesto:** área apilada (aportes en gris, intereses en celeste) con la cifra final grande arriba.
 - **Camino de una meta:** una barra por mes (o cada varios, si son muchos), partida en lo puesto (gris) y lo que rindió (`accent`), y la meta como línea con su nombre encima. Dos carteles en píldora: "Tu fecha" (borde, línea punteada) y "Llegás" (`inverse`, línea llena); si caen el mismo mes, es uno solo. Siempre hay barra para el mes que muestra el encabezado. La plata que no rinde se dibuja rayada, además de decirlo.
 - **Rendimiento por mes (cartera):** barras verticales desde el cero, en el mismo lugar que el gráfico de valor (selector Línea / Barras en la fila de botones, sin sumar otro bloque). Para arriba en `gain` si el mes ganó, para abajo en `loss` si perdió, con la punta redondeada; el mes en curso, más tenue. El cero es la línea más marcada. Al tocar o pasar el mouse, el mes y su porcentaje van al encabezado y arriba de la barra; sin tocar nada, el encabezado dice cuántos meses dieron positivo. Crecen desde el cero al aparecer y quedan quietas.
@@ -408,24 +408,24 @@ Consecuencias concretas:
 
 ### Cartera (mobile)
 ```
-  Mi cartera                                 [ARS | USD | Real]
-  $ 12.480.300
-  ▲ $ 84.200 hoy (+0,68 %)
-  ╱‾╲__╱‾‾╲╱‾‾‾  [1M | 3M | 1A | Todo]
-
-  ¿Le ganaste a la inflación?   Sí, por 3,1 pp en 12 meses   ⓘ
-
-  Ideas (2)
+  Mi cartera
   ┌──────────────────────────────────────┐
-  │ Tus $ 2.000.000 en X rinden 32 % TNA. │
-  │ En Y rendirían 36 %: ≈ $ 6.600/mes.   │
-  │ Ver cuenta · Es una comparación, no   │
-  │ una recomendación.                    │
+  │ Tenés 👁              [Pesos|Dólares] │
+  │ $ 12.450.988                         │
+  │ ──────────────────────────────────── │
+  │ Te costó          Ganás              │
+  │ $ 11.661.275      +$ 789.712  +6,8 % │
+  │ Cambió hoy  −$ 22.396  −0,18 %       │
   └──────────────────────────────────────┘
+  [ + Cargar                        ] [⋯]
+  Lo que tenés │ Movimientos │ Cómo te fue
 
-  Distribución   ◯ donut   Pesos 54 % · Dólares 46 %
-  Posiciones     lista con monto, % y delta
+  Lo que tenés   lista: logo, nombre, cantidad · valor y % (en la compu, tabla: te costó, vale hoy, ganás)
+  Movimientos    por mes: "Compra · Apple", día y precio · lo que pagaste y el % desde entonces
+  Cómo te fue    "¿Le ganaste a la inflación?", barras y el gráfico
 ```
+Sin color de sección: tinta y `surface`, con verde y rojo solo para lo que se gana o se pierde (pedido de Benja, 28/12/2026).
+Los renglones no son tarjetas. **Cargar** abre un solo panel con tres caminos (foto, archivo, a mano) y la revisión antes de guardar.
 
 ---
 

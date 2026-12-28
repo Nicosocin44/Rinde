@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: lunes 28/12/2026, Cocos Bank con su nombre en el dólar (rama `cocos-bank`).
+> Escrito para los fundadores. Última actualización: lunes 28/12/2026, Mi cartera rediseñada (rama `cartera-rediseno`).
 
 ## Cómo verlo
 
@@ -11,6 +11,35 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Mi cartera, rediseñada (rama `cartera-rediseno`, 28/12/2026)
+
+> Benja: "Que rediseñes mi cartera, que sea más fácil entender todo. No lo hagas tan colorido como calculadoras. Quiero sacar una foto a las tenencias y cargarlas, y por otro lado subir el Excel del broker para ver los movimientos y el detalle de cuándo se pagó cada acción".
+
+- **Arriba, tres cuentas que cierran:** Tenés = Te costó + Ganás, y cuánto cambió hoy. En pesos o en dólares, y esa moneda vale para toda la pantalla.
+- **Tres solapas** en vez de una página de seis pantallas:
+  - **Lo que tenés:** cada activo en un renglón, con lo que te costó, lo que vale y lo que ganás. Abajo, cómo está repartido, las ideas y las noticias.
+  - **Movimientos:** cada compra, venta y cobro por mes, con el día, el precio, lo que pagaste con la comisión y cuánto cambió desde entonces. De una venta, cuánto dejó. Se filtra por activo. Abajo, comisiones y cobros.
+  - **Cómo te fue:** contra la inflación, el dólar y el plazo fijo, y el gráfico.
+- **Al tocar un activo:** cuánto tenés, a cuánto lo pagaste en promedio, cuánto vale y cada movimiento con su fecha y su precio. Borrar ahora pide confirmar.
+- **Un solo botón "Cargar", con tres caminos:**
+  1. **Foto de lo que tenés** (Rinde Pro): sacar la foto con el celular, elegirla, arrastrarla o pegarla con Ctrl + V.
+  2. **Archivo de tus movimientos** (Excel o CSV): primero dónde soltarlo; abajo, cómo se baja de cada broker.
+  3. **A mano.**
+- **Se complementan:** lo cargado con una foto queda al precio promedio; al subir el archivo se reemplaza por cada compra, sin contar nada dos veces. Mientras falte, Movimientos lo avisa.
+- **La revisión** antes de guardar separa lo que se suma de lo que no. "Desde cuándo lo tenés" se contesta con un toque (hace 3 meses, 6 meses, 1 año, 2 años) y se sigue preguntando: no se supone.
+- **Cuentas nuevas** en `src/lib/cartera/resultado.ts` (te costó y ganás en cada moneda, cambio desde cada compra, resultado de cada venta), con `tests/cartera-resultado.test.ts`.
+- **Tests:** `tests/recorridos/cargar-cartera.spec.ts` hace el camino completo (foto → revisión → archivo → detalle → borrar) y `tests/e2e/cartera.spec.ts` controla que Tenés, Te costó y Ganás cierren.
+- **Sin probar:** fotos sacadas a una pantalla con la IA real (acá contesta una de prueba). Se le avisó en las instrucciones que pueden venir así.
+
+### Decisiones para revisar
+- **Cambió una cuenta: el rendimiento del primer día.** Se medía contra el precio de mercado de ese día y ahora contra lo que pagaste, como ya se hacía con las compras siguientes. Con una cartera cargada con foto (fecha aproximada), arriba decía "Ganás 34 %" y abajo "rindió 6 %, menos que la inflación". En la cartera de ejemplo no cambia el número que se ve. Las fórmulas y sus pruebas no se tocaron.
+- **"¿Le ganaste a la inflación?"** ahora contesta en poder de compra ("No: perdiste 14,7 % de poder de compra"). Antes decía "14,7 pp", que no es la resta de los dos porcentajes de al lado. Con menos de un mes de historia, espera.
+- **"Te costó" en dólares** usa el MEP del día de cada compra. Tenemos dos años de MEP: si una compra es anterior, ese activo no entra en la cuenta y se avisa.
+- **La unidad "Real" pasó a "Descontar la inflación"**, en el gráfico.
+- **Los botones "JSON" y "CSV"** están en el menú de tres puntos: "Bajar los movimientos" y "Bajar una copia completa".
 
 ---
 

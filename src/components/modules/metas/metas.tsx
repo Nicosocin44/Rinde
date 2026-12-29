@@ -226,7 +226,7 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, lugares, alterna
             <h2 id="titulo-ejemplo" className="text-h3">
               Así se ve una meta
             </h2>
-            <span className="rounded-(--radius-chip) bg-surface-2 px-2.5 py-1 text-chico font-medium text-text-2">Datos de ejemplo</span>
+            <span className="rounded-full bg-surface-2 px-3 py-1 text-chico font-medium text-text-2">Datos de ejemplo</span>
           </div>
           <DetalleMeta {...evaluarConLugar(ejemplo, lugares, contexto, hoy)} datos={datos} />
         </section>

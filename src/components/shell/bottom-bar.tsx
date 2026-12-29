@@ -4,7 +4,6 @@ import { BadgeDollarSign, ChartPie, House, LayoutGrid, Landmark } from "lucide-r
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { PRO_ACTIVO } from "@/config/pro";
 import { navPrincipal, navSecundaria } from "@/config/site";
 import dynamic from "next/dynamic";
 
@@ -24,12 +23,7 @@ const ITEMS = [
   { href: "/cartera", seccion: "/cartera", label: "Cartera", Icono: ChartPie },
 ] as const;
 
-const ACTIVO = "text-text before:absolute before:inset-x-3 before:-top-px before:h-[3px] before:bg-inverse";
-
-/**
- * Barra inferior mobile: opaca y pegada al borde, así nunca se transparenta sobre un número. La sección activa lleva una
- * línea arriba. Con Rinde Pro encendido, deja un lugar a la derecha para el botón de Rindecito, que antes tapaba precios.
- */
+/** Barra inferior mobile: una cápsula flotante. La sección activa se marca con una píldora tinta/papel. */
 export function BottomBar() {
   const pathname = usePathname();
   const { masAbierto, setMasAbierto } = useShell();
@@ -41,10 +35,10 @@ export function BottomBar() {
     <>
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-3 bottom-[calc(10px+env(safe-area-inset-bottom))] z-40 lg:hidden"
         style={{ viewTransitionName: "barra-inferior" }}
       >
-        <ul className={cn("grid h-15 grid-cols-5 pl-1", PRO_ACTIVO ? "pr-16" : "pr-1")}>
+        <ul className="vidrio mx-auto grid h-16 max-w-md grid-cols-5 rounded-full border border-border p-1.5 shadow-(--shadow-overlay)">
           {ITEMS.map(({ href, seccion, label, Icono }) => {
             const activo = rutaActiva(pathname, seccion);
             return (
@@ -53,12 +47,12 @@ export function BottomBar() {
                   href={href}
                   aria-current={activo ? "page" : undefined}
                   className={cn(
-                    "presionable relative flex h-full flex-col items-center justify-center gap-1 transition-colors duration-(--duration-short)",
-                    activo ? ACTIVO : "text-text-3",
+                    "presionable flex h-full flex-col items-center justify-center gap-0.5 rounded-full transition-colors duration-(--duration-short)",
+                    activo ? "bg-inverse text-on-inverse" : "text-text-3",
                   )}
                 >
                   <Icono className="size-5" strokeWidth={1.75} />
-                  <span className="text-[11px] leading-none font-semibold">{label}</span>
+                  <span className="text-[10px] leading-none font-semibold">{label}</span>
                 </Link>
               </li>
             );
@@ -69,12 +63,12 @@ export function BottomBar() {
               onClick={() => setMasAbierto(true)}
               aria-haspopup="dialog"
               className={cn(
-                "presionable relative flex h-full w-full flex-col items-center justify-center gap-1 transition-colors duration-(--duration-short)",
-                enMas ? ACTIVO : "text-text-3",
+                "presionable flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-full transition-colors duration-(--duration-short)",
+                enMas ? "bg-inverse text-on-inverse" : "text-text-3",
               )}
             >
               <LayoutGrid className="size-5" strokeWidth={1.75} />
-              <span className="text-[11px] leading-none font-semibold">Más</span>
+              <span className="text-[10px] leading-none font-semibold">Más</span>
             </button>
           </li>
         </ul>

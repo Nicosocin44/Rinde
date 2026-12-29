@@ -8,6 +8,7 @@ import type { PuntoAnual } from "@/lib/calculadoras/cuentas";
 import type { Escenario } from "@/lib/calculos";
 import { cn } from "@/lib/cn";
 import { pesos } from "@/lib/format";
+import { FONDO, type TemaCalculadora } from "./marco";
 
 /** Un grupo de la portada: tres calculadoras. */
 export function Grupo({ titulo, id, children }: { titulo: string; id: string; children: ReactNode }) {
@@ -32,7 +33,7 @@ export function Pieza({
   ejemplo,
   cifra,
   moneda = "ARS",
-  pizarra = false,
+  tema,
   grande = false,
   indice = 0,
   className,
@@ -45,8 +46,8 @@ export function Pieza({
   /** El monto de la respuesta, o la cifra ya armada (una tasa). null: sin dato. */
   cifra: number | ReactNode | null;
   moneda?: "ARS" | "USD";
-  /** La que abre la página, en verde pizarra. Las demás son blancas con borde. */
-  pizarra?: boolean;
+  /** Con color: tarjeta plena. Sin color: superficie neutra. */
+  tema?: TemaCalculadora;
   grande?: boolean;
   indice?: number;
   className?: string;
@@ -59,7 +60,7 @@ export function Pieza({
         href={href}
         className={cn(
           "group presionable relative flex w-full flex-col overflow-hidden rounded-(--radius-panel) p-5 sm:p-6",
-          pizarra ? "pizarra bg-bg" : "border border-border bg-surface transition-colors hover:border-border-strong",
+          tema ? cn("sobre-color", FONDO[tema]) : "bg-surface",
           grande ? "lg:min-h-[480px] lg:p-8" : "lg:min-h-[232px]",
         )}
       >
@@ -99,7 +100,7 @@ export function MiniArea({ serie }: { serie: PuntoAnual[] }) {
     <span className="mt-auto block pt-8">
       <span className="flex gap-5 text-chico font-medium">
         <span className="inline-flex items-center gap-2">
-          <span aria-hidden className="size-2.5 rounded-[3px] bg-gain" /> Lo que ganás
+          <span aria-hidden className="size-2.5 rounded-[3px] bg-text" /> Lo que ganás
         </span>
         <span className="inline-flex items-center gap-2">
           <span aria-hidden className="size-2.5 rounded-[3px] bg-text/25" /> Lo que ponés
@@ -107,7 +108,7 @@ export function MiniArea({ serie }: { serie: PuntoAnual[] }) {
       </span>
       <svg aria-hidden viewBox={`0 0 ${ANCHO} ${ALTO}`} preserveAspectRatio="none" className="-mx-5 -mb-5 mt-3 block h-28 w-[calc(100%+40px)] max-w-none sm:-mx-6 sm:-mb-6 sm:w-[calc(100%+48px)] lg:-mx-8 lg:-mb-8 lg:h-40 lg:w-[calc(100%+64px)]">
         <path d={base ?? ""} className="fill-text/25" />
-        <path d={extra ?? ""} className="fill-gain" />
+        <path d={extra ?? ""} className="fill-text" />
       </svg>
     </span>
   );
@@ -126,7 +127,7 @@ export function MiniRanking({ escenarios }: { escenarios: Escenario[] }) {
             <span className="tabular">{pesos(e.valor, 0)}</span>
           </span>
           <span aria-hidden className="mt-1 block h-2.5 rounded-full bg-text/10">
-            <span className={cn("block h-full rounded-full", i === 0 ? "bg-gain" : "bg-text-3/50")} style={{ width: `${(e.valor / maximo) * 100}%` }} />
+            <span className={cn("block h-full rounded-full", i === 0 ? "bg-text" : "bg-text/35")} style={{ width: `${(e.valor / maximo) * 100}%` }} />
           </span>
         </span>
       ))}

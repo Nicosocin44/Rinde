@@ -9,7 +9,7 @@ import type { DatosQH } from "@/lib/data/servicios/que-hubiera";
 import { fechaCorta, pesos, pesosCompacto, porcentaje } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Frase, HuecoLista, HuecoMonto } from "./frase";
-import { MarcoCalculadora, Respuesta, TARJETA_RESPUESTA } from "./marco";
+import { MarcoCalculadora, Respuesta } from "./marco";
 import { TituloCalculadora } from "./titulo";
 
 /**
@@ -33,6 +33,7 @@ export function QueHubiera({ datos, activos }: { datos: DatosQH; activos: Activo
 
   return (
     <MarcoCalculadora
+      tema="sol"
       ancla="que-hubiera"
       titulo={<TituloCalculadora corto="¿Qué hubiera pasado?">Si hace un tiempo ponías tu plata en algo, ¿cuánto tendrías hoy?</TituloCalculadora>}
       frase={
@@ -50,6 +51,7 @@ export function QueHubiera({ datos, activos }: { datos: DatosQH; activos: Activo
       respuesta={
         mejor && quieto ? (
           <Respuesta
+            tema="sol"
             etiqueta={mejor.id === "quieto" ? "Nada le ganó a dejarla quieta: hoy tendrías" : `Con ${enFrase(mejor)}, que fue lo que más dejó, hoy tendrías`}
             cifra={mejor.valor}
             datos={[
@@ -68,7 +70,7 @@ export function QueHubiera({ datos, activos }: { datos: DatosQH; activos: Activo
             />
           </Respuesta>
         ) : (
-          <section aria-label="Resultado" className={cn(TARJETA_RESPUESTA, "justify-center")}>
+          <section aria-label="Resultado" className="sobre-color flex flex-col justify-center rounded-(--radius-panel) bg-sol p-5 sm:p-7">
             <p className="text-h3">Poné un monto para ver la cuenta.</p>
           </section>
         )
@@ -90,7 +92,7 @@ export function QueHubiera({ datos, activos }: { datos: DatosQH; activos: Activo
             </div>
             <div className="relative mt-2.5 h-3 rounded-full bg-surface-2" aria-hidden>
               <div className="h-full overflow-hidden rounded-full">
-                <div className={cn("h-full origin-left rounded-full transition-transform duration-(--duration-long) ease-(--ease-standard)", e.id === mejor?.id ? "bg-(--serie)" : "bg-text-3/50")} style={{ transform: `scaleX(${e.valor / maximo})` }} />
+                <div className={cn("h-full origin-left rounded-full transition-transform duration-(--duration-long) ease-(--ease-standard)", e.id === mejor?.id ? "bg-(--tema)" : "bg-text-3/50")} style={{ transform: `scaleX(${e.valor / maximo})` }} />
               </div>
               {r.necesario && <span className="absolute -top-1 -bottom-1 w-0.5 bg-text" style={{ left: `calc(${(r.necesario / maximo) * 100}% - 1px)` }} />}
             </div>

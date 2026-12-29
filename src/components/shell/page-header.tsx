@@ -57,8 +57,8 @@ export function PageHeader({
   const Titulo = seccion && !pagina?.h1 ? "p" : "h1";
 
   return (
-    <div className={cn("flex flex-col gap-4 pt-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10 lg:pt-9", className)}>
-      <div className="flex min-w-0 flex-col gap-1.5">
+    <div className={cn("flex flex-col gap-4 pt-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10 lg:pt-14", className)}>
+      <div className="flex min-w-0 flex-col gap-2 lg:gap-3">
         {seccion && pagina && pathname !== seccion.href && <Migas pasos={[{ nombre: seccion.nombre, href: seccion.href }, { nombre: pagina.nombre, href: pathname }]} />}
         {eyebrow && <div className="text-chico text-text-3">{eyebrow}</div>}
         <Titulo ref={ref} className="text-h1 text-balance">

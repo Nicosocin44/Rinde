@@ -29,6 +29,7 @@ export function Jubilacion() {
 
   return (
     <MarcoCalculadora
+      tema="lila"
       ancla="jubilacion"
       titulo={<TituloCalculadora corto="Jubilación">¿Cuánto tengo que ahorrar por mes para jubilarme?</TituloCalculadora>}
       frase={
@@ -40,6 +41,7 @@ export function Jubilacion() {
       }
       respuesta={
         <Respuesta
+          tema="lila"
           etiqueta="Tenés que ahorrar por mes"
           cifra={r.aporte}
           moneda="USD"
@@ -70,7 +72,7 @@ export function Jubilacion() {
       }
     >
       <Leyenda pone="Lo que ponés" gana="Lo que ganás" lectura={`Año ${mostrado.x}: ${pesosCompacto(mostrado.base + mostrado.extra, "US$")}`} />
-      <AreaApilada color="var(--serie)" puntos={r.serie} onScrub={setScrub} formatoY={(v) => pesosCompacto(v, "US$")} formatoX={(x) => (x === 0 ? "Hoy" : `${x} ${x === 1 ? "año" : "años"}`)} />
+      <AreaApilada color="var(--tema)" puntos={r.serie} onScrub={setScrub} formatoY={(v) => pesosCompacto(v, "US$")} formatoX={(x) => (x === 0 ? "Hoy" : `${x} ${x === 1 ? "año" : "años"}`)} />
       <div className="mt-8 border-t border-border">
         <Renglon titulo="Cuánto rinde" respuesta={`${tasa(e.tasaReal)} por año, sobre la inflación`}>
           <div className="grid gap-5 sm:grid-cols-[260px_minmax(0,1fr)] sm:items-end sm:gap-8">

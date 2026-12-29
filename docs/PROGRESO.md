@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: lunes 28/12/2026, con más seguridad en el sitio y en la base (rama `seguridad`).
+> Escrito para los fundadores. Última actualización: lunes 28/12/2026, vuelve el diseño anterior (rama `volver-diseno-anterior`).
 
 ## Cómo verlo
 
@@ -11,6 +11,16 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Vuelve el diseño anterior (rama `volver-diseno-anterior`, 28/12/2026)
+
+> Nico: "Es el cambio de diseño que no nos había gustado. Hay que revertirlo, pero solo eso, no el resto".
+
+- **Qué pasó:** el rediseño "La pizarra" (menú y tablero en verde oscuro, letra Archivo, Inicio con tablas) se publicó por un malentendido, con el Pull Request 141.
+- **Se saca entero.** El código queda igual que en la rama `seguridad` antes de sumarle el rediseño. Siguen la seguridad, Cocos Bank, el modo Pro al ingresar, las calculadoras como frase, Metas y los datos diarios.
+- **No volver a publicarlo** sin que lo pidan los dos. Si hace falta mirarlo, está en el commit `b2b5230`.
 
 ---
 
@@ -26,30 +36,6 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 ### Decisiones para revisar
 - **Los topes de la base** son una estimación holgada: una cartera de 60 movimientos usa el 0,3 %.
 - **50 consultas por día en el formulario.** Al pasarlo, le muestra el mail de contacto para que escriba directo.
-
----
-
-## Rediseño: La pizarra (rama `rediseno-pizarra`, 22/12/2026; lista para juntar el 28/12/2026)
-
-> Nico, el 28/12/2026: "Juntá todo, está bien el diseño".
-
-Nico había pedido una interfaz mucho más clara, profesional y de finanzas, en una rama aparte para poder descartarla. Responde también al punto 2 de la lista de cambios (más rojos y verdes, más de finanzas).
-
-- **El problema que vimos en las capturas:** en la compu, la primera pantalla de Dólar mostraba un precio y ninguna fila de la tabla; la píldora negra se usaba para menú, solapas, filtros y botones; el verde y el rojo casi no se veían; en el celular, la barra de abajo se transparentaba sobre los números y Rindecito tapaba precios.
-- **La idea:** la pizarra de una casa de cambio. Verde oscuro para el marco (menú, tablero del Inicio, pie) y blanco para los datos. Los detalles están en `docs/DISENO.md`, en los cuadros "La pizarra".
-- **Cómo está hecho:** casi todo son variables de `globals.css` y unas 15 piezas comunes, así que llega a todas las pantallas. No cambia ningún cálculo, fuente ni orden de ranking.
-- **Inicio nuevo** (`src/components/modules/inicio/`): `pizarra.tsx`, `cinta.tsx`, `movidos.tsx`, `agenda.tsx`, `contra-que.tsx`. La regla de "lo que más se movió" está en `src/lib/rankings/movidos.ts`, con tests: mira solo lo más operado, para que un papel sin volumen no aparezca arriba.
-- **Trae todo lo de `main` hasta el 28/12/2026.** Lo que Benja cambió después del 22 (calculadoras como frase, Metas en tres pantallas, solapas subrayadas, modo Pro al ingresar, importador, estados de dato viejo) queda con su estructura y sus textos, y toma los colores y la letra nuevos.
-- **Calculadoras y Metas, a la pizarra.** Las tarjetas lila, celeste, coral y sol pasan a verde pizarra, y los huecos de la frase, a azul. En los gráficos, lo que ganás va en verde y la inflación en rojo. La meta cumplida sigue en sol, con su festejo.
-- **La cinta de cotizaciones de arriba** se partía en dos renglones a 1280 px. Ahora siempre es un renglón: por debajo de ese ancho no muestra el CCL ni el riesgo país.
-
-### Decisiones para revisar
-
-- **Calculadoras y Metas pierden el color por tema** (ahorro lila, tasas celeste, inflación coral), que venía del diseño de Benja. Al lado de la pizarra parecían de otra web.
-- **Se va la historia por escenas del Inicio.** El tablero contesta más rápido, pero la historia presentaba el producto a quien llega por primera vez. El código (`hero.tsx`, `inicio/historia/` y `components/escenas/`) sigue en el repo sin usarse, salvo los datos de la cartera de ejemplo. Se borra en otro cambio. Con esto deja de verse también el ajuste de espacios del Inicio del 28/12/2026.
-- **La cinta sigue sol y girando** (pedido de los fundadores), pero derecha, y pasa acciones y CEDEARs en vez de dólares.
-- **La cartera de ejemplo del Inicio hoy pierde contra la inflación** y se muestra así, en rojo. Es honesto, pero es el argumento de venta de la cartera: decidir si queda.
-- **Fuera de la rama:** los mails, el PDF del informe, las imágenes para compartir, las de Instagram y el ícono de la app siguen con el diseño anterior. Hay que pasarlos en otra rama.
 
 ---
 

@@ -40,6 +40,7 @@ export function InteresCompuesto({ teaSugerida, inflacionSugerida }: { teaSugeri
 
   return (
     <MarcoCalculadora
+      tema="lila"
       ancla="interes-compuesto"
       titulo={<TituloCalculadora corto="Interés compuesto">¿Cuánto junto si ahorro todos los meses?</TituloCalculadora>}
       frase={
@@ -66,6 +67,7 @@ export function InteresCompuesto({ teaSugerida, inflacionSugerida }: { teaSugeri
       }
       respuesta={
         <Respuesta
+          tema="lila"
           etiqueta={`En ${enAnios(anios)} juntás`}
           cifra={r.final}
           moneda={moneda}
@@ -92,7 +94,7 @@ export function InteresCompuesto({ teaSugerida, inflacionSugerida }: { teaSugeri
       }
     >
       <Leyenda pone="Lo que ponés" gana="Lo que ganás" lectura={`Año ${mostrado.x}: ${pesosCompacto(mostrado.base + mostrado.extra, simbolo)}`} />
-      <AreaApilada color="var(--serie)" puntos={r.serie} onScrub={setScrub} formatoY={(v) => pesosCompacto(v, simbolo)} formatoX={(x) => (x === 0 ? "Hoy" : `${x} ${x === 1 ? "año" : "años"}`)} />
+      <AreaApilada color="var(--tema)" puntos={r.serie} onScrub={setScrub} formatoY={(v) => pesosCompacto(v, simbolo)} formatoX={(x) => (x === 0 ? "Hoy" : `${x} ${x === 1 ? "año" : "años"}`)} />
       <div className="mt-8 border-t border-border">
         <Renglon titulo="Inflación" respuesta={`${tasa(inflacion)} por año`}>
           <div className="grid gap-5 sm:grid-cols-[220px_minmax(0,1fr)] sm:items-end sm:gap-8">

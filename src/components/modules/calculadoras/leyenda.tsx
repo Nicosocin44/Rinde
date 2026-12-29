@@ -6,7 +6,7 @@ export function Leyenda({ pone, gana, lectura }: { pone: string; gana: string; l
         <span aria-hidden className="size-2.5 rounded-[3px] bg-text-3/40" /> {pone}
       </span>
       <span className="inline-flex items-center gap-2">
-        <span aria-hidden className="size-2.5 rounded-[3px] bg-(--serie)" /> {gana}
+        <span aria-hidden className="size-2.5 rounded-[3px] bg-(--tema)" /> {gana}
       </span>
       <span className="tabular w-full font-semibold sm:ml-auto sm:w-auto">{lectura}</span>
     </div>

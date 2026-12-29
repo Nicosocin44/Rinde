@@ -177,7 +177,7 @@ export function DetalleMeta({
   );
 }
 
-/** La tarjeta de la meta: pizarra mientras juntás, sol cuando llegás (al festejar, el sol crece desde el medio sobre un verde claro). Es la que se comparte. */
+/** La tarjeta de la meta: lila mientras juntás, sol cuando llegás. Es la que se comparte. */
 function TarjetaMeta({
   meta,
   estado: e,
@@ -209,7 +209,7 @@ function TarjetaMeta({
     <section
       aria-label={meta.nombre}
       style={ejemplo ? undefined : { viewTransitionName: "meta-abierta" }}
-      className={cn("relative isolate flex flex-col overflow-hidden rounded-(--radius-panel) p-5 sm:p-7", !e.cumplida ? "pizarra bg-bg" : celebrar ? "sobre-color bg-verde" : "sobre-color bg-sol")}
+      className={cn("sobre-color relative isolate flex flex-col overflow-hidden rounded-(--radius-panel) p-5 sm:p-7", e.cumplida && !celebrar ? "bg-sol" : "bg-lila")}
     >
       {e.cumplida && celebrar && <span aria-hidden className="inunda-sol absolute top-1/2 left-1/2 -z-10 -mt-[640px] -ml-[640px] size-[1280px] rounded-full bg-sol" />}
       <div className="flex items-start justify-between gap-4">

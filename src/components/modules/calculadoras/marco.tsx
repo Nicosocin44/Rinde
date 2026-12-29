@@ -1,22 +1,20 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { CifraGrande } from "@/components/ui/cifra-grande";
+import { cn } from "@/lib/cn";
 
-/** De qué color es la capa que cuenta la historia en el gráfico: lo que se gana, en verde; lo que suben los precios, en rojo. */
-type Serie = "gana" | "precios";
+/** El color de cada calculadora es el de su tema (DISENO §3), no un adorno: ahorro lila, tasas celeste, inflación coral. */
+export type TemaCalculadora = "lila" | "celeste" | "coral" | "sol" | "verde";
 
-const COLOR_SERIE: Record<Serie, string> = { gana: "var(--c-gain)", precios: "color-mix(in oklab, var(--c-loss) 78%, var(--c-bg))" };
-
-/** La tarjeta de la respuesta: el tablero de la pizarra (DISENO §3), igual en todas las calculadoras y en los dos temas. */
-export const TARJETA_RESPUESTA = "pizarra flex flex-col rounded-(--radius-panel) bg-bg p-5 sm:p-7";
+export const FONDO: Record<TemaCalculadora, string> = { lila: "bg-lila", celeste: "bg-celeste", coral: "bg-coral", sol: "bg-sol", verde: "bg-verde" };
 
 /**
  * El marco de cada calculadora: la pregunta, la cuenta escrita como frase y, al lado (abajo en el celular), la respuesta
  * en una tarjeta. Todo eso entra en la primera pantalla. Después, lo que la explica.
  */
-export function MarcoCalculadora({ titulo, serie = "gana", ancla, frase, respuesta, children }: { titulo: ReactNode; serie?: Serie; ancla: string; frase: ReactNode; respuesta: ReactNode; children?: ReactNode }) {
+export function MarcoCalculadora({ titulo, tema, ancla, frase, respuesta, children }: { titulo: ReactNode; tema: TemaCalculadora; ancla: string; frase: ReactNode; respuesta: ReactNode; children?: ReactNode }) {
   return (
-    <div style={{ "--serie": COLOR_SERIE[serie] } as CSSProperties}>
+    <div style={{ "--tema": `var(--color-${tema})` } as CSSProperties}>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:items-stretch lg:gap-16 xl:grid-cols-[minmax(0,1fr)_minmax(0,500px)] xl:gap-20">
         <div className="flex flex-col gap-4 lg:gap-7">
           {titulo}
@@ -35,11 +33,12 @@ export function MarcoCalculadora({ titulo, serie = "gana", ancla, frase, respues
   );
 }
 
-/** Sin verde ni rojo: el rótulo ya dice si ganás o perdés, y la cifra de arriba queda como única protagonista. */
+/** Siempre en tinta: el verde y el rojo no llegan a 4,5:1 sobre los colores plenos, y el rótulo ya dice si ganás o perdés. */
 export type Dato = { k: string; v: ReactNode };
 
 /** La respuesta: una cifra protagonista y, abajo, dos o tres datos que la completan. */
 export function Respuesta({
+  tema,
   etiqueta,
   cifra,
   moneda = "ARS",
@@ -47,6 +46,7 @@ export function Respuesta({
   datos,
   children,
 }: {
+  tema: TemaCalculadora;
   etiqueta: ReactNode;
   /** Un monto, o la cifra ya armada (un porcentaje). */
   cifra: number | ReactNode;
@@ -57,7 +57,7 @@ export function Respuesta({
   children?: ReactNode;
 }) {
   return (
-    <section aria-label="Resultado" className={TARJETA_RESPUESTA}>
+    <section aria-label="Resultado" className={cn("sobre-color flex flex-col rounded-(--radius-panel) p-5 sm:p-7", FONDO[tema])}>
       <div aria-live="polite" aria-atomic="true">
         <p className="font-display text-[17px] leading-[23px] font-semibold tracking-[-0.01em]">{etiqueta}</p>
         <div className="mt-2.5">{typeof cifra === "number" ? <CifraGrande valor={cifra} moneda={moneda} maximo={80} /> : cifra}</div>

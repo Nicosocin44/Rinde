@@ -7,12 +7,11 @@ import { cn } from "@/lib/cn";
 export type OpcionSegmento<T extends string> = { valor: T; etiqueta: ReactNode; ariaLabel?: string };
 
 /**
- * Control segmentado: para filtrar o cambiar lo que se ve sin salir de la pantalla. Interacción firma 2: el "thumb" viaja
- * con spring-ui (layoutId compartido). El thumb es claro, no negro: el color pleno queda para los botones.
+ * Control segmentado tipo Apple. Interacción firma 2: el "thumb" viaja con spring-ui (layoutId compartido).
  * Teclado: flechas izquierda/derecha, Inicio y Fin.
  *
  * `estilo="linea"`: texto sobre una línea, con la elegida en negrita y subrayada, como las solapas de sección (Solapa).
- * Es para listas largas de categorías (los sectores de los CEDEARs); los controles de dos o tres opciones van en el riel.
+ * Es para listas largas de categorías (los sectores de los CEDEARs); los controles de dos o tres opciones van en óvalo.
  */
 export function SegmentedControl<T extends string>({
   opciones,
@@ -22,7 +21,7 @@ export function SegmentedControl<T extends string>({
   tamano = "md",
   className,
   ancho = "auto",
-  estilo = "riel",
+  estilo = "ovalo",
 }: {
   opciones: OpcionSegmento<T>[];
   valor: T;
@@ -32,7 +31,7 @@ export function SegmentedControl<T extends string>({
   tamano?: "sm" | "md";
   className?: string;
   ancho?: "auto" | "lleno";
-  estilo?: "riel" | "linea";
+  estilo?: "ovalo" | "linea";
 }) {
   const linea = estilo === "linea";
   const id = useId();
@@ -59,9 +58,9 @@ export function SegmentedControl<T extends string>({
         onKeyDown={mover}
         className={cn(
           "relative inline-flex items-stretch",
-          linea ? "isolate h-11 after:absolute after:inset-x-3 after:bottom-0 after:-z-10 after:h-px after:bg-border" : "rounded-(--radius-control) bg-surface-2 p-[3px]",
+          linea ? "isolate h-11 after:absolute after:inset-x-3 after:bottom-0 after:-z-10 after:h-px after:bg-border" : "rounded-full bg-surface-2 p-1",
           ancho === "lleno" && "flex w-full",
-          !linea && (tamano === "sm" ? "h-8.5" : "h-10.5"),
+          !linea && (tamano === "sm" ? "h-9" : "h-11"),
           className,
         )}
       >
@@ -86,19 +85,19 @@ export function SegmentedControl<T extends string>({
                 ancho === "lleno" && "min-w-0 flex-1",
                 linea
                   ? // El duplicado invisible del texto en negrita reserva el ancho: al elegir otra, las demás no se corren.
-                    cn("flex-col px-3 text-[14px] focus-visible:-outline-offset-2 after:invisible after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-label)]", activo ? "font-semibold text-text" : "font-medium text-text-2 hover:text-text")
+                    cn("flex-col px-3 text-[14px] focus-visible:-outline-offset-2 after:invisible after:h-0 after:overflow-hidden after:font-bold after:content-[attr(data-label)]", activo ? "font-bold text-text" : "font-medium text-text-2 hover:text-text")
                   : cn(
                       // La zona que se toca llega hasta el borde del control: 44 px en el tamaño normal.
-                      "rounded-[8px] font-medium after:absolute after:-inset-y-1 after:inset-x-0 focus-visible:outline-offset-0",
+                      "rounded-full font-semibold after:absolute after:-inset-y-1 after:inset-x-0 focus-visible:outline-offset-0",
                       tamano === "sm" ? "px-3 text-[13px]" : ancho === "lleno" ? "px-2 text-[14px] sm:px-4" : "px-4 text-[14px]",
-                      activo ? "font-semibold text-text" : "text-text-2 hover:text-text",
+                      activo ? "text-on-inverse" : "text-text-2 hover:text-text",
                     ),
               )}
             >
               {activo && (
                 <m.span
                   layoutId="thumb"
-                  className={linea ? "absolute inset-x-3 bottom-0 h-[3px] bg-inverse" : "absolute inset-0 -z-10 rounded-[8px] bg-thumb shadow-(--shadow-thumb)"}
+                  className={linea ? "absolute inset-x-3 bottom-0 h-[3px] bg-text" : "absolute inset-0 -z-10 rounded-full bg-inverse"}
                   transition={{ type: "spring", stiffness: 420, damping: 36, mass: 1 }}
                 />
               )}

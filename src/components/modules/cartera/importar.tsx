@@ -375,7 +375,7 @@ export function ImportarCartera({
                 <span className="text-[15px] font-medium">Subir capturas</span>
                 <span className="text-chico text-text-2">¿No tenés el archivo? Sacale captura a lo que tenés en tu broker y lo cargamos por vos.</span>
               </span>
-              <span className="shrink-0 self-start rounded-(--radius-chip) border border-border px-2 text-micro font-medium text-text-2">Rinde Pro</span>
+              <span className="shrink-0 self-start rounded-full border border-border px-2 text-micro font-medium text-text-2">Rinde Pro</span>
             </button>
           </div>
 

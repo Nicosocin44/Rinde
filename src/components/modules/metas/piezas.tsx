@@ -59,12 +59,12 @@ export function Anillo({ estado: e, moneda, className }: { estado: EstadoMeta; m
       {[0.25, 0.5, 0.75, 1].map((p) => {
         const a = p * 2 * Math.PI - Math.PI / 2;
         const pasado = avance >= p;
-        return p === 1 && e.cumplida ? null : <circle key={p} cx={c + r * Math.cos(a)} cy={c + r * Math.sin(a)} r={4} className={pasado ? "fill-on-inverse" : "fill-current"} fillOpacity={pasado ? 1 : 0.55} />;
+        return p === 1 && e.cumplida ? null : <circle key={p} cx={c + r * Math.cos(a)} cy={c + r * Math.sin(a)} r={4} className={pasado ? "fill-papel" : "fill-tinta"} fillOpacity={pasado ? 1 : 0.55} />;
       })}
       <g className="anillo-punto" style={{ transform: `rotate(${avance * 360}deg)` }}>
         <circle cx={c} cy={c - r} r={19} strokeWidth={5} className="fill-sol stroke-tinta" />
       </g>
-      <text x={c} y={c + 9} textAnchor="middle" className={cn("tabular fill-current font-display font-bold tracking-[-0.03em]", texto.length > 4 ? "text-[46px]" : "text-[56px]")}>
+      <text x={c} y={c + 9} textAnchor="middle" className={cn("tabular fill-current font-display font-extrabold tracking-[-0.03em]", texto.length > 4 ? "text-[46px]" : "text-[56px]")}>
         {texto}
       </text>
       <text x={c} y={c + 36} textAnchor="middle" className="tabular fill-current text-[15px] font-medium">

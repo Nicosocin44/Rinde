@@ -120,7 +120,7 @@ export function ContaleARindecito({
   if (contada)
     return (
       // El mismo nombre que la tarjeta de una meta: al guardarla, esta se transforma en esa.
-      <section aria-labelledby="contale-titulo" data-rindecito-aca style={{ viewTransitionName: "meta-abierta" }} className="pizarra rounded-(--radius-panel) bg-bg p-5 sm:p-7">
+      <section aria-labelledby="contale-titulo" data-rindecito-aca style={{ viewTransitionName: "meta-abierta" }} className="sobre-color rounded-(--radius-panel) bg-lila p-5 sm:p-7">
         <CuentaDeRindecito contada={contada} elegido={noEsta ? null : lugar} datos={datos} onGuardar={onGuardar} onCambiar={onAMano} onOtra={deCero} />
         <p className="mt-2 text-chico text-text-2">Es una cuenta, no una recomendación.</p>
       </section>
@@ -128,7 +128,7 @@ export function ContaleARindecito({
 
   const empezada = charla.length > 0;
   return (
-    <section aria-labelledby="contale-titulo" data-rindecito-aca className="pizarra rounded-(--radius-panel) bg-bg p-5 max-[339px]:p-4 sm:p-7">
+    <section aria-labelledby="contale-titulo" data-rindecito-aca className="sobre-color rounded-(--radius-panel) bg-lila p-5 max-[339px]:p-4 sm:p-7">
       <div className="flex items-center gap-3">
         <span aria-hidden className="flex size-11 shrink-0 max-[339px]:hidden items-center justify-center rounded-full bg-inverse text-on-inverse">
           <Monograma className="-mt-0.5 text-[23px]" />
@@ -146,7 +146,7 @@ export function ContaleARindecito({
           {charla.map((t, i) => (
             <li key={i} className={t.rol === "usuario" ? "self-end" : undefined}>
               {t.rol === "usuario" ? (
-                <p className="ml-10 rounded-(--radius-card) rounded-br-[4px] bg-surface-2 px-4 py-2.5 text-[15px] leading-6 break-words whitespace-pre-wrap">{t.texto}</p>
+                <p className="ml-10 rounded-[20px] rounded-br-md bg-surface-2 px-4 py-2.5 text-[15px] leading-6 break-words whitespace-pre-wrap">{t.texto}</p>
               ) : (
                 <Respuesta texto={t.texto} />
               )}
@@ -159,7 +159,7 @@ export function ContaleARindecito({
       </p>
 
       <form
-        className="mt-5 flex scroll-mt-24 scroll-mb-28 flex-col rounded-(--radius-card) border border-border-strong bg-surface p-1.5 max-[339px]:mt-3 outline-2 outline-transparent has-[textarea:focus]:outline-text"
+        className="mt-5 flex scroll-mt-24 scroll-mb-28 flex-col rounded-(--radius-card) bg-papel p-1.5 max-[339px]:mt-3 outline-2 outline-transparent has-[textarea:focus]:outline-tinta"
         onSubmit={(e) => {
           e.preventDefault();
           void enviar();
@@ -192,7 +192,7 @@ export function ContaleARindecito({
               aria-describedby={noEsta ? "contale-otro" : undefined}
               value={noEsta ? OTRO : (lugar?.id ?? "")}
               onChange={(e) => elegirLugar(e.target.value)}
-              className={cn("h-11 w-full appearance-none truncate rounded-(--radius-control) bg-surface-2 pr-10 pl-4 text-[16px] max-[299px]:pr-8 max-[299px]:pl-3 max-[299px]:text-[14px] outline-none focus-visible:outline-2 focus-visible:outline-text", lugar || noEsta ? "font-medium text-text" : "text-text-2")}
+              className={cn("h-11 w-full appearance-none truncate rounded-full bg-surface-2 pr-10 pl-4 text-[16px] max-[299px]:pr-8 max-[299px]:pl-3 max-[299px]:text-[14px] outline-none focus-visible:outline-2 focus-visible:outline-tinta", lugar || noEsta ? "font-medium text-text" : "text-text-2")}
             >
               <option value="">Billetera o broker</option>
               {propio && (
@@ -210,7 +210,7 @@ export function ContaleARindecito({
             type="submit"
             aria-label={empezada ? "Contestarle a Rindecito" : "Contársela a Rindecito"}
             disabled={!texto.trim() || pensando}
-            className="presionable inline-flex size-11 shrink-0 items-center justify-center rounded-(--radius-control) bg-inverse text-on-inverse disabled:opacity-30"
+            className="presionable inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-inverse text-on-inverse disabled:opacity-30"
           >
             <ArrowUp className="size-[18px]" strokeWidth={2} />
           </button>

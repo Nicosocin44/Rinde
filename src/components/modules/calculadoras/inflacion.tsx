@@ -4,12 +4,11 @@ import { useMemo, useState } from "react";
 import { AreaApilada, type PuntoApilado } from "@/components/charts/area-apilada";
 import { CompartirResultado } from "@/components/ui/compartir";
 import { cuentaInflacion, fechaInicialInflacion, INFLACION } from "@/lib/calculadoras/cuentas";
-import { cn } from "@/lib/cn";
 import type { PuntoSerie } from "@/lib/data/types";
 import { mesAnio, mesLargo, pesos, pesosCompacto, porcentaje } from "@/lib/format";
 import { Frase, HuecoLista, HuecoMonto } from "./frase";
 import { Leyenda } from "./leyenda";
-import { MarcoCalculadora, Respuesta, TARJETA_RESPUESTA } from "./marco";
+import { MarcoCalculadora, Respuesta } from "./marco";
 import { TituloCalculadora } from "./titulo";
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"].map((etiqueta, i) => ({ valor: i + 1, etiqueta }));
@@ -31,7 +30,7 @@ export function CalculadoraInflacion({ serie }: { serie: PuntoSerie[] }) {
 
   return (
     <MarcoCalculadora
-      serie="precios"
+      tema="coral"
       ancla="inflacion"
       titulo={<TituloCalculadora corto="Inflación">¿Cuánto valen hoy mis pesos de antes?</TituloCalculadora>}
       frase={
@@ -43,6 +42,7 @@ export function CalculadoraInflacion({ serie }: { serie: PuntoSerie[] }) {
       respuesta={
         r ? (
           <Respuesta
+            tema="coral"
             etiqueta="Para comprar lo mismo, hoy necesitás"
             cifra={r.hoy}
             datos={[
@@ -61,7 +61,7 @@ export function CalculadoraInflacion({ serie }: { serie: PuntoSerie[] }) {
             />
           </Respuesta>
         ) : (
-          <section aria-label="Resultado" aria-live="polite" className={cn(TARJETA_RESPUESTA, "justify-center")}>
+          <section aria-label="Resultado" aria-live="polite" className="sobre-color flex flex-col justify-center rounded-(--radius-panel) bg-coral p-5 sm:p-7">
             <p className="text-h3">Todavía no hay datos de {cuando}.</p>
             <p className="mt-2 text-bajada-chica">El último mes publicado es {mesLargo(ultimo)}. Elegí ese o uno anterior.</p>
           </section>
@@ -71,7 +71,7 @@ export function CalculadoraInflacion({ serie }: { serie: PuntoSerie[] }) {
       {r && puntos.length > 1 && leido && (
         <>
           <Leyenda pone={`Lo que tenías en ${mesDe(0)}`} gana="Lo que subieron los precios" lectura={`${mesDe(leido.x)}: ${pesos(leido.base + leido.extra)}`} />
-          <AreaApilada color="var(--serie)" puntos={puntos} onScrub={setScrub} formatoY={(v) => pesosCompacto(v)} formatoX={mesDe} descripcion={`Cuánto hace falta para comprar lo mismo que con ${pesos(monto)} en ${cuando}, mes a mes`} />
+          <AreaApilada color="var(--tema)" puntos={puntos} onScrub={setScrub} formatoY={(v) => pesosCompacto(v)} formatoX={mesDe} descripcion={`Cuánto hace falta para comprar lo mismo que con ${pesos(monto)} en ${cuando}, mes a mes`} />
         </>
       )}
       <p className="mt-5 text-chico text-text-3">Con el índice de precios del INDEC hasta {mesLargo(ultimo)}, el último publicado. Toma los precios al cierre de cada mes.</p>

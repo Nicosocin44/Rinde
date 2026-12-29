@@ -4907,62 +4907,62 @@
    "BELO": {
     "tna": 0.19,
     "tope": null,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    },
    "BICA CUENTA POSITIVA 2": {
     "tna": 0.16,
     "tope": 20000000,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    },
    "BICA CUENTA POSITIVA 3": {
     "tna": 0.19,
     "tope": 2250000,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    },
    "BICA CUENTA POSITIVA 4": {
     "tna": 0.22,
     "tope": 750000,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    },
    "BNA": {
     "tna": 0.14,
-    "tope": 3000000,
-    "fecha": "2026-12-28"
+    "tope": 1500000,
+    "fecha": "2026-12-29"
    },
    "BRUBANK CUENTA MAX": {
     "tna": 0.19,
     "tope": 1000000,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    },
    "BRUBANK CUENTA MAX SELECCIONADA": {
     "tna": 0.22,
     "tope": 2000000,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    },
    "CARREFOUR BANCO": {
     "tna": 0.2,
     "tope": null,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    },
    "CRESIUM": {
-    "tna": 0.213,
+    "tna": 0.2155,
     "tope": null,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    },
    "FIWIND": {
     "tna": 0.25,
     "tope": 750000,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    },
    "MONTEMAR PAY": {
     "tna": 0.19,
     "tope": null,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    },
    "NARANJA X": {
     "tna": 0.2,
     "tope": 1000000,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    },
    "NARANJA X FRASCOS 14-27": {
     "tna": 0.2,
@@ -4979,30 +4979,35 @@
     "tope": 30000000,
     "fecha": "2026-12-28"
    },
+   "REBA": {
+    "tna": 0.21,
+    "tope": 1000000,
+    "fecha": "2026-12-29"
+   },
    "SUPERVIELLE": {
     "tna": 0.14,
     "tope": 1000000,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    },
    "SUPERVIELLE HIT IOL": {
     "tna": 0.14,
     "tope": null,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    },
    "UALA": {
     "tna": 0.19,
     "tope": 1000000,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    },
    "UALA PLUS 1": {
     "tna": 0.2,
     "tope": 1000000,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    },
    "UALA PLUS 2": {
     "tna": 0.24,
     "tope": 1000000,
-    "fecha": "2026-12-28"
+    "fecha": "2026-12-29"
    }
   },
   "fondos": {
@@ -5047,14 +5052,14 @@
     "fecha": "2026-12-24"
    },
    "Fima Premium": {
-    "tna": 0.179945,
-    "vcp": 88891.856,
-    "fecha": "2026-12-23"
+    "tna": 0.179991,
+    "vcp": 88935.586,
+    "fecha": "2026-12-24"
    },
    "MEGAQM Pesos": {
-    "tna": 0.194024,
-    "vcp": 1757.785,
-    "fecha": "2026-12-23"
+    "tna": 0.195014,
+    "vcp": 1758.722,
+    "fecha": "2026-12-24"
    },
    "Mercado Fondo": {
     "tna": 0.195796,
@@ -5169,7 +5174,6 @@
     "vencimiento": "2030-05-30",
     "dias": 1249
    }
-  },
-  "letrasSinCierre": true
+  }
  }
 }

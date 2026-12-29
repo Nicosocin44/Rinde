@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: lunes 28/12/2026, vuelve el diseño anterior (rama `volver-diseno-anterior`).
+> Escrito para los fundadores. Última actualización: lunes 28/12/2026, el pie sin Noticias (rama `pie-sin-noticias`).
 
 ## Cómo verlo
 
@@ -11,6 +11,15 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## El pie, sin Noticias (rama `pie-sin-noticias`, 28/12/2026)
+
+> Benja, con una captura de la columna «Mercado» del pie: "Sacá noticias de ahí".
+
+- **«Mercado» queda con Dólar, Pesos, Mercados y Calculadoras.**
+- **La página sigue:** se llega desde el Inicio ("Ver todas"), el buscador, las fichas de los activos y Mi cartera, y sigue en el mapa del sitio para Google. El enlace del pie era el único que estaba en todas las páginas.
 
 ---
 

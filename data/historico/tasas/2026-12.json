@@ -5309,7 +5309,7 @@
   },
   "cuentas": {
    "BELO": {
-    "tna": 0.19,
+    "tna": 0.2,
     "tope": null,
     "fecha": "2026-12-29"
    },
@@ -5349,7 +5349,7 @@
     "fecha": "2026-12-29"
    },
    "CRESIUM": {
-    "tna": 0.2155,
+    "tna": 0.2093,
     "tope": null,
     "fecha": "2026-12-29"
    },
@@ -5578,7 +5578,6 @@
     "vencimiento": "2030-05-30",
     "dias": 1248
    }
-  },
-  "letrasSinCierre": true
+  }
  }
 }

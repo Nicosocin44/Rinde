@@ -5607,7 +5607,7 @@
     "tnaNoClientes": null
    },
    "INDUSTRIAL AND COMMERCIAL BANK OF CHINA (ARGENTINA) S.A.U.": {
-    "tna": 0.191,
+    "tna": 0.195,
     "tnaNoClientes": null
    },
    "BANCO DE LA CIUDAD DE BUENOS AIRES": {
@@ -5715,107 +5715,107 @@
    "BELO": {
     "tna": 0.2,
     "tope": null,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "BICA CUENTA POSITIVA 2": {
     "tna": 0.16,
     "tope": 20000000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "BICA CUENTA POSITIVA 3": {
     "tna": 0.19,
     "tope": 2250000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "BICA CUENTA POSITIVA 4": {
     "tna": 0.22,
     "tope": 750000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "BNA": {
-    "tna": 0.1,
+    "tna": 0.14,
     "tope": 2000000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "BRUBANK CUENTA MAX": {
     "tna": 0.19,
     "tope": 1000000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "BRUBANK CUENTA MAX SELECCIONADA": {
     "tna": 0.22,
     "tope": 2000000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "CARREFOUR BANCO": {
     "tna": 0.2,
     "tope": null,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "CRESIUM": {
     "tna": 0.217,
     "tope": null,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "FIWIND": {
     "tna": 0.25,
     "tope": 750000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "MONTEMAR PAY": {
     "tna": 0.19,
     "tope": null,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "NARANJA X": {
     "tna": 0.2,
     "tope": 1000000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "NARANJA X FRASCOS 14-27": {
     "tna": 0.2,
     "tope": 30000000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "NARANJA X FRASCOS 28": {
     "tna": 0.2,
     "tope": 30000000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "NARANJA X FRASCOS 7-13": {
     "tna": 0.2,
     "tope": 30000000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "REBA": {
     "tna": 0.21,
     "tope": 1000000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "SUPERVIELLE": {
     "tna": 0.14,
     "tope": 1000000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "SUPERVIELLE HIT IOL": {
     "tna": 0.14,
     "tope": null,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "UALA": {
     "tna": 0.19,
     "tope": 1000000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "UALA PLUS 1": {
     "tna": 0.2,
     "tope": 1000000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    },
    "UALA PLUS 2": {
     "tna": 0.24,
     "tope": 1000000,
-    "fecha": "2026-12-30"
+    "fecha": "2026-12-31"
    }
   },
   "fondos": {
@@ -5917,70 +5917,70 @@
   },
   "letras": {
    "T15E7": {
-    "precio": 159.31,
-    "tea": 0.291,
+    "precio": 159.86,
+    "tea": 0.293,
     "vencimiento": "2027-01-15",
-    "dias": 16
+    "dias": 11
    },
    "S29E7": {
-    "precio": 109.38,
-    "tea": 0.2887,
+    "precio": 109.8,
+    "tea": 0.2823,
     "vencimiento": "2027-01-29",
-    "dias": 30
+    "dias": 25
    },
    "S16F7": {
-    "precio": 102.18,
-    "tea": 0.2912,
+    "precio": 102.5,
+    "tea": 0.2948,
     "vencimiento": "2027-02-16",
-    "dias": 48
+    "dias": 43
    },
    "S26F7": {
-    "precio": 104.03,
-    "tea": 0.2931,
+    "precio": 104.05,
+    "tea": 0.3231,
     "vencimiento": "2027-02-26",
-    "dias": 58
+    "dias": 53
    },
    "S16A7": {
-    "precio": 101.83,
-    "tea": 0.2957,
+    "precio": 101.9,
+    "tea": 0.3091,
     "vencimiento": "2027-04-16",
-    "dias": 107
+    "dias": 102
    },
    "T30A7": {
-    "precio": 144.32,
-    "tea": 0.2977,
+    "precio": 144.9,
+    "tea": 0.2959,
     "vencimiento": "2027-04-30",
-    "dias": 121
+    "dias": 116
    },
    "T31Y7": {
-    "precio": 136.29,
-    "tea": 0.2905,
+    "precio": 137.22,
+    "tea": 0.28,
     "vencimiento": "2027-05-31",
-    "dias": 152
+    "dias": 147
    },
    "T30J7": {
-    "precio": 137.22,
-    "tea": 0.294,
+    "precio": 137,
+    "tea": 0.3078,
     "vencimiento": "2027-06-30",
-    "dias": 182
+    "dias": 177
    },
    "S16L7": {
-    "precio": 104.1,
-    "tea": 0.3084,
+    "precio": 104.98,
+    "tea": 0.2968,
     "vencimiento": "2027-07-16",
-    "dias": 198
+    "dias": 193
    },
    "S31G7": {
-    "precio": 103.29,
-    "tea": 0.3221,
+    "precio": 104,
+    "tea": 0.316,
     "vencimiento": "2027-08-31",
-    "dias": 244
+    "dias": 239
    },
    "TY30P": {
-    "precio": 102.65,
-    "tea": 0.3148,
+    "precio": 103.2,
+    "tea": 0.3139,
     "vencimiento": "2030-05-30",
-    "dias": 1247
+    "dias": 1242
    }
   }
  }

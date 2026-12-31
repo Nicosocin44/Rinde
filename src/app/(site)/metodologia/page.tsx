@@ -347,9 +347,14 @@ Año = precio de ahora / cierre en o antes de hace 365 días − 1`}</Formula>
   },
   {
     id: "merval",
-    titulo: "Merval y actualización de los precios",
+    titulo: "Wall Street, Merval y actualización de los precios",
     contenido: (
       <>
+        <p>
+          El S&amp;P 500, el Nasdaq 100 y el Dow Jones de la solapa CEDEARs son los índices mismos, de Yahoo Finance: los puntos, el recorrido de la rueda y la variación contra
+          el cierre anterior. No son los CEDEARs SPY, QQQ y DIA, que los siguen pero cotizan en Buenos Aires y en el día se pueden mover distinto: esos están en la tabla. Si la
+          última rueda de Nueva York no es de hoy, el título dice de qué día es.
+        </p>
         <p>
           El Merval de la solapa Acciones es el MSCI Merval: desde el 19 de octubre de 2026 lo calcula MSCI (antes era el S&amp;P Merval), con una base de 100.000 puntos al
           16 de octubre de 2026. Puntos, variación del día en pesos y en dólares y recorrido de la rueda, de Yahoo Finance; la variación es contra el cierre de la rueda anterior.
@@ -450,7 +455,7 @@ Rendimiento del flujo libre = flujo de caja libre de 12 meses / capitalización`
     titulo: "Tu cartera",
     contenido: (
       <>
-        <p>Las posiciones se derivan de tus movimientos, con costo promedio ponderado. Se guardan en tu navegador o, si ingresás con tu mail, en tu cuenta.</p>
+        <p>Las posiciones se derivan de tus movimientos, con costo promedio ponderado. Se guardan en tu navegador o, si ingresás a tu cuenta, en ella.</p>
         <Formula>{`TWR = Π (V_t / (V_{t−1} + aportes_t)) − 1          (rendimiento sin el efecto de tus aportes)
 XIRR: resolver Σ flujo_i / (1 + r)^((d_i − d_0) / 365) = 0   (rendimiento de tu plata)`}</Formula>
         <ul>
@@ -566,8 +571,10 @@ Plazo fijo = Π (1 + TNA del momento × días / 365), renovado cada 30 días   (
 Para no perder = monto × IPC de hoy / IPC de esa fecha   (el mes en curso se proyecta con el REM)
 Contra la inflación = valor de hoy / lo que necesitabas para no perder − 1`}</Formula>
         <p className="mt-3">
-          Los dólares son MEP y blue (ArgentinaDatos); las acciones y CEDEARs, su precio en pesos en BYMA (data912), cortado en el último cambio de ratio; bitcoin, su precio en
-          dólares en Binance por el dólar cripto de cada día. Sin comisiones ni impuestos. Ordena solo por cuánto tendrías hoy: son rendimientos pasados, no una recomendación.
+          Los dólares son MEP y blue (ArgentinaDatos). Se puede elegir cualquier CEDEAR o acción de BYMA, los bonos en dólares y Ether. Las acciones y CEDEARs van a su precio en
+          pesos en BYMA, ajustado por splits y cambios de ratio (data912 y, si no tiene su historia o es corta, Yahoo Finance); si un CEDEAR no tiene historia en ninguna de las dos,
+          se usa la acción en EE.UU. al dólar MEP de cada día, y se avisa. Los bonos suman lo que pagaron, reinvertido, también al MEP. Bitcoin y Ether, su precio en dólares en
+          Binance por el dólar cripto de cada día. Los dividendos de las acciones no se cuentan. Sin comisiones ni impuestos. Ordena solo por cuánto tendrías hoy: son rendimientos pasados, no una recomendación.
         </p>
       </>
     ),

@@ -52,6 +52,119 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 ---
 
+## Continuar con Google (rama `google-ingresar`, 31/12/2026)
+
+> Nico: "Queremos agregar la opción de continuar con Google para crear una cuenta".
+
+- **Dónde está:** en los tres lugares donde se ingresa (el menú, Mi cartera y antes de pagar Rinde Pro), arriba del mail. El código por mail sigue igual.
+- **Es la misma cuenta:** se unen por la dirección de mail. Quien entraba con el código encuentra su cartera. También se suma lo cargado sin cuenta y, con Rinde Pro, pasa a modo Pro, como con el mail.
+- **Vuelve a donde estaba.** Si iba a pagar Pro, se reabre el cartel. Si cancela en Google, vuelve sin ingresar.
+- **Google dice "Ir a Rinde",** con el link a nuestra privacidad. Con la forma estándar de Supabase diría `xxxx.supabase.co`. Por eso Google vuelve a `/ingresar/google` y Supabase revisa el comprobante. Le pedimos solo el mail: ni nombre, ni foto, ni contactos.
+- **Cuidados:** cada vuelta sirve una vez, por 15 minutos y en el navegador que la pidió. Un link armado por otra persona no abre ninguna sesión.
+- **Adentro de Instagram, Facebook, X o TikTok el botón no aparece:** Google no deja ingresar desde el navegador de esas apps. Ahí queda el mail.
+- **Textos:** "Ingresá con tu mail" pasó a "Ingresá o creá tu cuenta". La privacidad explica qué le pedimos a Google (se ve cuando el botón está prendido).
+- **Configurado el 31/12/2026:** el proyecto "Rinde" de Google Cloud (`rinde-519403`, de la cuenta de Google de Rinde), publicado, y Google prendido en Supabase. **Probado con el Google real** en la compu: entró, volvió a donde estaba y abrió "Tu cuenta". Google nos pasó solo el mail.
+- **Falta para que se vea en la web:** `NEXT_PUBLIC_GOOGLE_CLIENT_ID` en Vercel (solo Production) y publicar. Sin eso, el botón no aparece. Los pasos, en `docs/DEPLOY.md`, 5 bis.
+- **Sin probar en vivo:** que alguien que ya entraba con el código use Google con el mismo mail (sí con la base de prueba).
+- **Tests:** `tests/ingreso-google.test.ts` y `tests/recorridos/google.spec.ts` (con un Google de prueba).
+
+### Decisiones para revisar
+- **Google va primero y el mail después,** porque es un toque contra tres pasos. El mail ya no se selecciona solo al abrir: en el celular, el teclado taparía el botón.
+
+---
+
+## "¿Qué hubiera pasado?", con cualquier activo (rama `que-hubiera-cualquiera`, 30/12/2026)
+
+> Benja, con una captura de la lista de seis opciones: "Que se pueda poner cualquier opción".
+
+- **Un buscador en lugar de la lista.** Se busca por nombre o ticker entre todo lo que cotiza en BYMA: 404 CEDEARs, 72 acciones, 11 bonos en dólares y Ether. Los seis de antes quedan a la vista al abrir. En la compu se despliega debajo de la frase; en el celular va arriba, para que no lo tape el teclado.
+- **La lista sale de lo que cotiza hoy** (la misma de Mercados), no de una escrita a mano, y se pide recién al abrir el buscador.
+- **La historia se pide al elegir** (`/api/que-hubiera/historia`, guardada una hora). Solo de tickers que conocemos: uno inventado no llega a ninguna fuente.
+- **De dónde sale:** data912; si no la tiene o tiene menos de dos años, el mismo papel en BYMA según Yahoo, siempre que las dos coincidan; si no, la acción en EE.UU. al MEP, y la fila lo dice. A los que operaron hoy se les suma el precio de hoy.
+- **Si no alcanza la historia,** abajo dice desde cuándo hay precios, en vez de una explicación fija que solo valía para los seis de antes.
+- **El buscador del sitio y el de Comparar, también con todos.** Usaban una lista escrita a mano con 62 CEDEARs; ahora suman los que cotizan en BYMA (`/api/buscar`). Si la fuente no responde, queda la lista de antes. Lo que empieza con lo escrito va primero, por ticker o por nombre ("coca" → KO).
+- **Tests:** `tests/activos-qh.test.ts` y tres en `tests/e2e/flujos.spec.ts`.
+
+### Decisiones para revisar
+- LECAPs, plazos fijos en particular y fondos no están: no tenemos una historia comparable de cada uno.
+- Para la mayoría de los CEDEARs hay unos dos años de historia: con "5 años" casi ninguno aparece.
+
+---
+
+## La ficha de los CEDEARs, pareja (rama `ficha-pareja`, 30/12/2026)
+
+> Benja, con una captura del hueco debajo del gráfico de Nvidia: "Sacaría 3 de la parte de la derecha para que quede parejo, ¿cuáles sacarías?". Y después: "Dale, sacá esas tres y estirá el gráfico".
+
+- **Salieron de "Datos clave", solo en los CEDEARs:** "Operaciones del día" (dice casi lo mismo que el volumen y las puntas), "Dólar implícito (CCL)" (queda el MEP, que es el de la frase de abajo del gráfico) y "Volumen en EE.UU." (el CEDEAR se opera acá).
+- **El gráfico crece hasta emparejar la columna de la derecha.** Sacar tres filas no alcanzaba: sobraban 315 px y esas filas suman 147. En Nvidia pasa de 320 a 488 px. Como se ajusta solo, queda parejo tenga las filas que tenga.
+- **Sin cambios** en las acciones argentinas (ahí la columna de datos es la más corta) ni en el alto del gráfico en celular y tablet, donde va todo en una sola columna.
+- **Cómo:** `estirar` en `PriceChart`: ocupa el alto que sobra y `alto` pasa a ser el mínimo. El sombreado al arrastrar usa el alto real.
+
+---
+
+## Wall Street, con los índices de verdad (rama `wall-street-limpio`, 30/12/2026)
+
+> Benja, con una captura de "Wall Street hoy": "Sacá lo de variación… y los vía. Además, ¿qué harías?". Y después: "Mostrá el índice real en las tres tarjetas".
+
+- **Se fueron** la nota de abajo ("Variación de hoy del CEDEAR del ETF…") y los "vía SPY".
+- **El número ahora es el del índice** (S&P 500, Nasdaq 100 y Dow Jones, de Yahoo), no el de su CEDEAR en BYMA. El 30/12: S&P 500 −0,84 % contra −0,54 % que mostrábamos. Sin la nota, la tarjeta habría dicho algo que no era. La línea del costado ya era de Nueva York: ahora número y dibujo salen del mismo lugar.
+- **Cada tarjeta, como la del Merval:** variación, puntos y recorrido. Salió "en dólares · en pesos", que costaba entender; lo que se movió cada CEDEAR sigue en la tabla. Al tocarla abre la ficha de SPY, QQQ o DIA, como antes.
+- **"Hoy" solo si es de hoy.** A la mañana, los feriados y los fines de semana el título dice "Wall Street, cierre del 30 dic".
+- **Cuidados:** la variación es contra el cierre oficial anterior; una de más de 20 % no se muestra; si un índice no responde, queda su último dato solo si es de la misma rueda que los otros.
+- **Tests:** 5 nuevos en `tests/yahoo.test.ts`.
+
+### Decisiones para revisar
+- **Permiso para mostrar los índices:** los valores del S&P 500 y el Dow Jones son de S&P Dow Jones Indices, y los del Nasdaq 100, de Nasdaq. Yahoo tampoco es una fuente oficial (ya estaba anotado para el Merval). Hay que revisar sus condiciones para uso comercial. Si no se puede, la alternativa es mostrar los ETF con su nombre ("SPY", "QQQ" y "DIA").
+
+---
+
+## El Inicio, sin fecha para Google (rama `inicio-sin-fecha`, 30/12/2026)
+
+> Benja, con una captura del resultado de Google: "¿Por qué se ve con una fecha? Quiero que se vea sin".
+
+- **Qué pasaba:** Google mostraba "16 dic 2026" antes de la descripción. Estima esa fecha con lo que lee en la página, y arriba del título decíamos "La foto de hoy, miércoles 16 de diciembre".
+- **Ahora dice "La foto de hoy. Mercado abierto, 14:10".** En los bloques del Inicio, "Cierre del 16 dic" pasa a "Último cierre". El resto del sitio sigue diciendo el día.
+- **Un dato desactualizado sigue diciendo de cuándo es,** también en el Inicio.
+- **El nombre de arriba** (Benja: "Quiero el nombre arriba de Rinde"): seguía saliendo «donderinde.com.ar». Se sacó la dirección de los nombres posibles, porque la guía de Google dice que la usa si el nombre no lo convence, y el dato va solo, como en su ejemplo. Quedan "Rinde" y, si no, "Dónde Rinde".
+- **Tarda:** el resultado cambia cuando Google vuelve a leer la página, y la decisión final sobre la fecha y el nombre es de Google.
+- **Tests:** `tests/estado-dato.test.ts` y el del Inicio en `tests/e2e/smoke.spec.ts`.
+
+---
+
+## El pie, sin Noticias (rama `pie-sin-noticias`, 28/12/2026)
+
+> Benja, con una captura de la columna «Mercado» del pie: "Sacá noticias de ahí".
+
+- **«Mercado» queda con Dólar, Pesos, Mercados y Calculadoras.**
+- **La página sigue:** se llega desde el Inicio ("Ver todas"), el buscador, las fichas de los activos y Mi cartera, y sigue en el mapa del sitio para Google. El enlace del pie era el único que estaba en todas las páginas.
+
+---
+
+## Vuelve el diseño anterior (rama `volver-diseno-anterior`, 28/12/2026)
+
+> Nico: "Es el cambio de diseño que no nos había gustado. Hay que revertirlo, pero solo eso, no el resto".
+
+- **Qué pasó:** el rediseño "La pizarra" (menú y tablero en verde oscuro, letra Archivo, Inicio con tablas) se publicó por un malentendido, con el Pull Request 141.
+- **Se saca entero.** El código queda igual que en la rama `seguridad` antes de sumarle el rediseño. Siguen la seguridad, Cocos Bank, el modo Pro al ingresar, las calculadoras como frase, Metas y los datos diarios.
+- **No volver a publicarlo** sin que lo pidan los dos. Si hace falta mirarlo, está en el commit `b2b5230`.
+
+---
+
+## Más seguridad en el sitio y en la base (rama `seguridad`, 28/12/2026)
+
+- **Encabezados de seguridad en todas las páginas:** nadie puede mostrar Rinde adentro de otra página, y los formularios solo mandan a Rinde.
+- **Topes por cuenta en la base** (migración `0011_topes.sql`): 2.000 activos, 20.000 movimientos y 100 alertas por persona, y un máximo de tamaño por fila. Hay que aplicarla con `pnpm db:migrar`; no necesita que se publique el código.
+- **Formulario de contacto:** el límite de 5 por hora ahora cuenta la conexión de la casa, y hay un máximo de 50 por día entre todos.
+- **Una dirección mal escrita de una ficha** muestra "Página no encontrada" en vez de un error.
+- **Noticias:** solo se aceptan links web.
+- **Tests:** `tests/recorridos/seguridad.spec.ts` (dos cuentas que prueban entrar a lo ajeno), `tests/seguridad.test.ts` y los topes en `tests/base-permisos.test.ts`.
+
+### Decisiones para revisar
+- **Los topes de la base** son una estimación holgada: una cartera de 60 movimientos usa el 0,3 %.
+- **50 consultas por día en el formulario.** Al pasarlo, le muestra el mail de contacto para que escriba directo.
+
+---
+
 ## Cocos Bank, con su nombre en el dólar (rama `cocos-bank`, 28/12/2026)
 
 > Nico: "¿Tiene Cocos Bank? Porque estuve viendo en otras webs que figura".
@@ -102,6 +215,7 @@ Del último texto de una sección al primero de la siguiente, en píxeles:
 
 - **De dónde salía el hueco:** además de los márgenes, cada escena ocupaba una pantalla entera mientras queda fija, aunque tuviera poco contenido. Ahora "Tu plata está repartida" y "Te avisamos antes" ocupan menos y van centradas, y en pantallas muy altas ninguna pasa de 900 px (`fijo` y `topeFijo`, en `src/components/escenas/escena.tsx`). El recorrido de las animaciones es el mismo.
 - **También** se achicó el espacio entre la última sección y el pie, solo en el Inicio.
+- **30/12, rama `inicio-espacio-arriba`:** el espacio entre la barra de cotizaciones y "La foto de hoy" pasó de 64 a 40 px en la compu y de 32 a 24 px en el celular (pedido de Benja).
 - **Revisado** en 1536, 1440, 1366, 768, 375 y 360 px, en claro y oscuro.
 
 ---

@@ -9,8 +9,8 @@ import { olvidarModo } from "@/lib/preferencias";
 import { olvidarPro } from "@/lib/pro/cliente";
 
 /**
- * Sesión del usuario. Se entra sin contraseña: se pide un código al mail y se escribe en la misma pantalla (con un
- * link, en el celular, se abriría en el navegador de la app de correo y no donde estaba el usuario).
+ * Sesión del usuario. Se entra sin contraseña: con Google, o con un código que llega al mail y se escribe en la misma
+ * pantalla (con un link, en el celular, se abriría en el navegador de la app de correo y no donde estaba el usuario).
  */
 export type Sesion = { estado: "no-disponible" } | { estado: "cargando" } | { estado: "sin" } | { estado: "con"; id: string; email: string };
 
@@ -59,12 +59,25 @@ export async function verificarCodigo(email: string, codigo: string): Promise<st
   if (!sb) return "Las cuentas no están disponibles en este momento.";
   const { error } = await sb.auth.verifyOtp({ email, token: codigo, type: "email" });
   if (error) return mensajeError(error);
-  // Con Rinde Pro, ingresar ya lo deja en modo Pro. No se espera la respuesta: si la base tarda, igual ingresó.
-  if (PRO_ACTIVO) {
-    olvidarModo();
-    void import("@/lib/pro/renovar").then((m) => m.renovarCopiaPro()).catch(() => {});
-  }
+  alIngresar();
   return null;
+}
+
+/** Con el comprobante que trajo Google (ver google.ts). Supabase revisa que sea de Google, para Rinde y de este ingreso. */
+export async function ingresarConGoogle(comprobante: string, nonce: string): Promise<boolean> {
+  const sb = supabase();
+  if (!sb) return false;
+  const { error } = await sb.auth.signInWithIdToken({ provider: "google", token: comprobante, nonce });
+  if (error) return false;
+  alIngresar();
+  return true;
+}
+
+/** Con Rinde Pro, ingresar ya lo deja en modo Pro. No se espera la respuesta: si la base tarda, igual ingresó. */
+function alIngresar() {
+  if (!PRO_ACTIVO) return;
+  olvidarModo();
+  void import("@/lib/pro/renovar").then((m) => m.renovarCopiaPro()).catch(() => {});
 }
 
 export async function cerrarSesion(): Promise<void> {

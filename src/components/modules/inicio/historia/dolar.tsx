@@ -75,7 +75,7 @@ export function EscenaDolar({ proveedores, asOf, estado }: { proveedores: Provee
             <ButtonLink href="/dolar/comprar" variante="secundario" tamano="md" flecha>
               Ver todos los precios
             </ButtonLink>
-            <EstadoDiscreto estado={estado} asOf={asOf} className="md:self-end" />
+            <EstadoDiscreto estado={estado} asOf={asOf} sinFecha className="md:self-end" />
           </div>
         </div>
       </div>

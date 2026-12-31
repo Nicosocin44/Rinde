@@ -81,6 +81,20 @@ export function armarMailContacto(c: Consulta): { asunto: string; texto: string;
 }
 
 /**
+ * De quién es una conexión, para el límite. En IPv6 cada casa recibe un bloque entero (/64) y puede cambiar de dirección
+ * todas las veces que quiera: se cuenta el bloque, no la dirección.
+ */
+export function claveDeConexion(ip: string): string {
+  const v4 = ip.match(/(?:^|:)(\d+\.\d+\.\d+\.\d+)$/)?.[1];
+  if (v4 || !ip.includes(":")) return v4 ?? ip;
+  const [antes = "", despues] = ip.toLowerCase().split("::");
+  const a = antes ? antes.split(":") : [];
+  const b = despues ? despues.split(":") : [];
+  const grupos = despues === undefined ? a : [...a, ...Array<string>(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b];
+  return grupos.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
+}
+
+/**
  * Límite de envíos por clave (la IP) en una ventana de tiempo. Vive en la memoria de cada instancia del servidor: no
  * es exacto, pero frena a quien manda la misma consulta veinte veces o a un robot simple.
  */

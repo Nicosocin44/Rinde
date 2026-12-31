@@ -284,6 +284,7 @@ Consecuencias concretas:
 | Componente | Especificación |
 |---|---|
 | **Button** | Píldora en Bricolage semibold, en alturas 40 / 48 / 56. Al pasar el mouse, un relleno sube desde abajo (primario: tinta → sol; sol: sol → tinta; secundario: borde → relleno invertido). Si lleva `flecha`, la flecha dentro de un círculo sale en diagonal y entra una nueva. Al presionar baja a `scale(0.97)` |
+| **Botón de Google** | Solo al ingresar, arriba del mail. Píldora de 48 px con la "G" en sus colores: el fondo, el borde y el texto (claro y oscuro) son los que pide la guía de marca de Google, no los nuestros. Sin el relleno que sube |
 | **SegmentedControl** | Riel en píldora `surface-2` y un "thumb" en píldora `inverse` que se desliza. Teclado: flechas. Con `estilo="linea"`, se ve como las solapas de sección: es para listas largas de categorías (los sectores de los CEDEARs), no para controles de dos o tres opciones |
 | **Card** | `surface` + hairline + radio 14 + padding 20/24. Sin sombra. Hover (si es clickeable): borde `border-strong` y press |
 | **Stat** | Label (en minúscula, `text-3`) → cifra → delta + contexto en una línea → sparkline opcional |

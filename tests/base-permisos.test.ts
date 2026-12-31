@@ -94,6 +94,29 @@ describe("cupo de Rindecito", () => {
   });
 });
 
+describe("topes por cuenta", () => {
+  const muchas = (tabla: string, n: number, extra = "") => `insert into public.${tabla} (id, datos${extra && ", activo_id"}) select 'lote' || i, '{}'${extra} from generate_series(1, ${n}) i on conflict do nothing`;
+  it("no entra una fila gigante", async () => {
+    for (const t of ["cartera_activos (id, datos) values ('g', ", "cartera_movimientos (id, activo_id, datos) values ('g', 'a', ", "alertas (id, datos) values ('g', ", "cartera_ajustes (datos) values ("])
+      await expect(correr(beto, `insert into public.${t}jsonb_build_object('x', repeat('x', 25000)))`), t).rejects.toThrow(/tope_de_tamano/);
+  });
+  it("ni más filas que el tope, de una vez o de a poco", async () => {
+    await expect(correr(beto, muchas("alertas", 101))).rejects.toThrow(/Llegaste al máximo de 100 filas/);
+    await correr(beto, muchas("alertas", 100));
+    await expect(correr(beto, "insert into public.alertas (id, datos) values ('una-mas', '{}')")).rejects.toThrow(/Llegaste al máximo/);
+    // Cambiar una que ya tiene, sí. Y el tope es de cada uno: a Ana no la frena lo de Beto.
+    await correr(beto, "insert into public.alertas (id, datos) values ('lote1', '{\"v\":2}') on conflict (user_id, id) do update set datos = excluded.datos");
+    await correr(ana, "insert into public.alertas (id, datos) values ('al2', '{}')");
+    await expect(correr(beto, muchas("cartera_activos", 2001))).rejects.toThrow(/2000 filas/);
+    await expect(correr(beto, muchas("cartera_movimientos", 20001, ", 'a'"))).rejects.toThrow(/20000 filas/);
+  });
+  it("y una cartera enorme de verdad entra", async () => {
+    await correr(beto, muchas("cartera_movimientos", 10_000, ", 'a'"));
+    await correr(beto, "delete from public.cartera_movimientos");
+    await correr(beto, "delete from public.alertas");
+  });
+});
+
 describe("borrar la cuenta", () => {
   it("se lleva todo lo de esa persona y nada de las demás", async () => {
     await expect(correr(nadie, "select public.borrar_mi_cuenta()")).rejects.toThrow();

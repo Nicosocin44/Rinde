@@ -53,7 +53,7 @@ export function listaDeTickers(t: string | string[] | undefined): string[] {
 
 const NOMBRES_CRIPTO = { BTC: "Bitcoin", ETH: "Ether" } as const;
 
-async function activoComparable(ticker: string, hoy: string): Promise<ActivoComparable | null> {
+export async function activoComparable(ticker: string, hoy: string): Promise<ActivoComparable | null> {
   const base = { ticker, historiaEeuu: false, sector: null as string | null };
   if (ticker === "BTC" || ticker === "ETH") {
     const v = await binance.historiaDiaria(ticker).catch(() => []);

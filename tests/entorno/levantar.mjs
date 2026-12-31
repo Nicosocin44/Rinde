@@ -9,7 +9,7 @@ import { spawn } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { CLAVE_PUBLICA_FALSA, CLAVE_SECRETA_FALSA, levantarFalso, PUERTO_FALSO } from "./supabase-falso.mjs";
+import { CLAVE_PUBLICA_FALSA, CLAVE_SECRETA_FALSA, ID_GOOGLE_FALSO, levantarFalso, PUERTO_FALSO } from "./supabase-falso.mjs";
 
 const RAIZ = join(import.meta.dirname, "..", "..");
 const GRABADO = join(import.meta.dirname, "grabado");
@@ -29,6 +29,7 @@ const entorno = (fuentes) => ({
   NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${PUERTO_FALSO}`,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: CLAVE_PUBLICA_FALSA,
   SUPABASE_SECRET_KEY: CLAVE_SECRETA_FALSA,
+  NEXT_PUBLIC_GOOGLE_CLIENT_ID: ID_GOOGLE_FALSO,
   NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY: "prueba",
   MERCADOPAGO_ACCESS_TOKEN: "prueba",
   MERCADOPAGO_WEBHOOK_SECRET: "prueba",

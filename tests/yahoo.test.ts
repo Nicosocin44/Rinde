@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { aVelas, ultimaRueda } from "@/lib/data/adapters/yahoo";
+import { tituloWallStreet } from "@/components/modules/mercados/indices";
+import { aVelas, ruedaDeNuevaYork, ultimaRueda } from "@/lib/data/adapters/yahoo";
+import { deLaUltimaRueda } from "@/lib/data/servicios/mercados";
 
 /** Historia diaria de Yahoo → velas (para los CEDEARs sin historia en data912). */
 describe("Yahoo: historia diaria a velas", () => {
@@ -48,5 +50,43 @@ describe("Yahoo: última rueda de un índice argentino", () => {
   });
   it("sin una rueda anterior para comparar, no hay dato", () => {
     expect(ultimaRueda([t(20, 11), t(20, 12)], [1, 2], rueda)).toBeNull();
+  });
+});
+
+/** Los índices de EE.UU. Valores reales del S&P 500 del 30/12/2026: 7.331,44 contra 7.393,40 → −0,84 %. */
+describe("Yahoo: última rueda de un índice de EE.UU.", () => {
+  // Hora de Nueva York (invierno, UTC−5) → timestamp.
+  const ny = (dia: number, h: number, m = 0) => Date.UTC(2026, 11, dia, h + 5, m) / 1000;
+  const grafico = (meta: object, puntos: [number, number | null][]) => ({ meta, timestamp: puntos.map(([t]) => t), indicators: { quote: [{ close: puntos.map(([, v]) => v) }] } });
+  const meta = { chartPreviousClose: 7393.4, regularMarketPrice: 7331.44, regularMarketTime: ny(30, 16, 31) };
+  const puntos: [number, number | null][] = [[ny(30, 9, 30), 7380], [ny(30, 9, 35), null], [ny(30, 15, 55), 7333], [ny(30, 16), 7331.4]];
+
+  it("la variación es contra el cierre oficial anterior y la línea termina en el último valor", () => {
+    const r = ruedaDeNuevaYork(grafico(meta, puntos))!;
+    expect(r.variacion).toBeCloseTo(-0.00838, 5);
+    expect(r).toMatchObject({ ultimo: 7331.44, previo: 7393.4, puntos: [7380, 7333, 7331.44], hora: "2026-12-30T21:31:00.000Z" });
+  });
+  it("sin recorrido, sin cierre anterior o con el valor de otro día, no hay dato", () => {
+    expect(ruedaDeNuevaYork(grafico(meta, []))).toBeNull();
+    expect(ruedaDeNuevaYork(grafico({ ...meta, chartPreviousClose: undefined }, puntos))).toBeNull();
+    expect(ruedaDeNuevaYork(grafico({ ...meta, regularMarketTime: ny(29, 16, 31) }, puntos))).toBeNull();
+  });
+  it("una variación imposible no se muestra", () => {
+    expect(ruedaDeNuevaYork(grafico({ ...meta, regularMarketPrice: 733.14 }, puntos))).toBeNull();
+  });
+});
+
+describe("Wall Street en Mercados", () => {
+  const indice = (ticker: string, hora: string) => ({ nombre: ticker, ticker, puntos: 1, variacion: 0, recorrido: { previo: 1, puntos: [1, 1] }, hora });
+  const ayer = "2026-12-30T21:31:00.000Z";
+
+  it("dice «hoy» solo si la rueda es de hoy; si no, de qué día es", () => {
+    expect(tituloWallStreet(ayer, new Date("2026-12-30T23:50:00-03:00"))).toBe("Wall Street hoy");
+    expect(tituloWallStreet(ayer, new Date("2026-12-31T09:00:00-03:00"))).toBe("Wall Street, cierre del 30\u00a0dic");
+  });
+  it("si uno quedó con el dato de la rueda anterior, no se mezcla con los de hoy", () => {
+    const r = deLaUltimaRueda([indice("SPY", "2026-12-31T15:00:00.000Z"), indice("QQQ", ayer), indice("DIA", "2026-12-31T15:00:10.000Z")]);
+    expect(r.map((i) => i.ticker)).toEqual(["SPY", "DIA"]);
+    expect(deLaUltimaRueda([])).toEqual([]);
   });
 });

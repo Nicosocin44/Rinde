@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { BotonGoogle } from "@/components/modules/cuenta/boton-google";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { PRO_ACTIVO } from "@/config/pro";
+import { puedeIngresarConGoogle, type Origen } from "@/lib/cuenta/google";
 import { borrarCuenta, cerrarSesion, pedirCodigo, verificarCodigo, type Sesion } from "@/lib/cuenta/sesion";
 
 /** Segundos entre un código y el siguiente: Supabase no manda otro antes, y así el botón no termina en un error. */
@@ -13,8 +15,8 @@ const ESPERA_CODIGO = 60;
 const CAMPO = "h-12 w-full rounded-(--radius-control) border border-border-strong bg-surface-2 px-3.5 text-[16px] outline-none focus:border-accent";
 
 /**
- * La cuenta, dentro de Mi cartera. Sin sesión: una franja para guardarla en la cuenta (se entra con un código que llega
- * al mail, sin contraseña). Con sesión: una línea con el mail, "Cerrar sesión" y "Borrar mi cuenta".
+ * La cuenta, dentro de Mi cartera. Sin sesión: una franja para guardarla en la cuenta (se entra con Google o con un
+ * código que llega al mail, sin contraseña). Con sesión: una línea con el mail, "Cerrar sesión" y "Borrar mi cuenta".
  */
 export function CuentaCartera({ sesion }: { sesion: Sesion }) {
   const [abierto, setAbierto] = useState(false);
@@ -61,14 +63,15 @@ export function CuentaCartera({ sesion }: { sesion: Sesion }) {
       <div className="flex flex-col gap-3 rounded-(--radius-card) border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6" data-testid="cuenta-sin-sesion">
         <div className="flex flex-col gap-0.5">
           <p className="font-medium">Guardala en tu cuenta</p>
-          <p className="text-chico text-text-2">Mirá tu cartera desde el celular o la compu. Ingresás con tu mail, sin contraseña.</p>
+          <p className="text-chico text-text-2">Mirá tu cartera desde el celular y la compu. Es gratis y sin contraseña.</p>
         </div>
         <Button variante="secundario" tamano="sm" onClick={() => setAbierto(true)} data-testid="abrir-cuenta">
-          Ingresar con mi mail
+          Ingresar o crear cuenta
         </Button>
       </div>
-      <Sheet abierto={abierto} onCambio={setAbierto} titulo="Ingresá con tu mail" descripcion="Sin contraseña: te llega un código. Si es la primera vez, la cuenta se crea sola.">
+      <Sheet abierto={abierto} onCambio={setAbierto} titulo={TITULO_INGRESO} descripcion={DESCRIPCION_INGRESO}>
         <Ingreso
+          origen="cartera"
           alEntrar={() => {
             setAbierto(false);
             toast("Listo: tu cartera queda guardada en tu cuenta");
@@ -129,8 +132,15 @@ function BorrarCuenta({ email, alCancelar, alBorrar }: { email: string; alCancel
   );
 }
 
-/** Ingresar con el mail (código de un solo uso). Lo usan Mi cartera, el cartel de Rinde Pro y el menú. */
-export function Ingreso({ alEntrar, nota }: { alEntrar: () => void; nota?: string }) {
+export const TITULO_INGRESO = "Ingresá o creá tu cuenta";
+export const DESCRIPCION_INGRESO = "Sin contraseña. Si es la primera vez, la cuenta se crea sola.";
+
+/**
+ * Ingresar o crear la cuenta: con Google o con el mail (código de un solo uso). Lo usan Mi cartera, el cartel de Rinde Pro
+ * y el menú. `alEntrar` es para el mail; con Google se sale de la página, y al volver sigue por `origen`.
+ */
+export function Ingreso({ alEntrar, nota, origen }: { alEntrar: () => void; nota?: string; origen: Origen }) {
+  const [conGoogle] = useState(puedeIngresarConGoogle);
   const [paso, setPaso] = useState<"mail" | "codigo">("mail");
   const [email, setEmail] = useState("");
   const [codigo, setCodigo] = useState("");
@@ -171,9 +181,15 @@ export function Ingreso({ alEntrar, nota }: { alEntrar: () => void; nota?: strin
   if (paso === "mail") {
     return (
       <form onSubmit={enviarMail} className="flex flex-col gap-5">
+        {conGoogle && (
+          <>
+            <BotonGoogle origen={origen} />
+            <p className="flex items-center gap-4 text-chico text-text-3 before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">o con tu mail</p>
+          </>
+        )}
         <label className="flex flex-col gap-1.5">
           <span className="text-label">Tu mail</span>
-          <input type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nombre@mail.com" className={CAMPO} autoFocus />
+          <input type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nombre@mail.com" className={CAMPO} autoFocus={!conGoogle} />
         </label>
         {error && (
           <p role="alert" className="text-chico text-loss">

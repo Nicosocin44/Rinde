@@ -5,6 +5,7 @@ import { ArrowRight, Search } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { normalizar } from "@/lib/activos/buscar";
 import { cn } from "@/lib/cn";
 import { cambiarTema, usePreferencias } from "@/lib/preferencias";
 import { pedirModo } from "@/lib/pro/cliente";
@@ -50,10 +51,6 @@ const BASE: ItemBusqueda[] = [
   { id: "a-posicion", titulo: "Cargar mi cartera", grupo: "Acciones", href: "/cartera?cargar=elegir" },
 ];
 
-function normalizar(t: string) {
-  return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-}
-
 /** Paleta ⌘K: busca instrumentos, bancos, billeteras, calculadoras y acciones. Navegable con teclado. */
 export function CommandPalette() {
   const { paletaAbierta, setPaletaAbierta } = useShell();
@@ -95,7 +92,9 @@ export function CommandPalette() {
         const texto = normalizar(`${i.titulo} ${i.detalle ?? ""} ${i.claves ?? ""}`);
         const titulo = normalizar(i.titulo);
         if (!palabras.every((p) => texto.includes(p))) return null;
-        const puntaje = (titulo.startsWith(q) ? 3 : 0) + (titulo.includes(q) ? 1 : 0) + (i.grupo === "Instrumentos" && titulo === q ? 5 : 0);
+        // Un instrumento se titula con su ticker: si lo que empieza así es el nombre ("coca" → KO), también sube.
+        const nombre = i.grupo === "Instrumentos" && normalizar(i.detalle ?? "").startsWith(q) ? 3 : 0;
+        const puntaje = nombre + (titulo.startsWith(q) ? 3 : 0) + (titulo.includes(q) ? 1 : 0) + (i.grupo === "Instrumentos" && titulo === q ? 5 : 0);
         return { i, puntaje };
       })
       .filter((x): x is { i: (typeof todos)[number]; puntaje: number } => x !== null)

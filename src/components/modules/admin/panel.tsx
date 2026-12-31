@@ -71,7 +71,7 @@ export function Acceso({ sesion, carga }: { sesion: Sesion; carga: Carga<unknown
     return (
       <section className={CAJA}>
         <h2 className="text-h3">Entrá con tu cuenta de Rinde</h2>
-        <p className="mt-2 max-w-xl text-text-2">Esta página es para el equipo. Entrá con tu mail desde Cartera y volvé acá.</p>
+        <p className="mt-2 max-w-xl text-text-2">Esta página es para el equipo. Ingresá a tu cuenta desde el menú y volvé acá.</p>
         <ButtonLink href="/cartera" variante="primario" className="mt-6">
           Ir a Cartera
         </ButtonLink>

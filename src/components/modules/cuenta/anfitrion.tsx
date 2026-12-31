@@ -19,7 +19,7 @@ export function AnfitrionCuenta() {
     if (!cuentasDisponibles) return;
     const abrir = () => {
       tomarPedidoCuenta();
-      setMasAbierto(false); // En el celular, "Ingresá con tu mail" está dentro del menú "Más": se cierra y queda solo el panel.
+      setMasAbierto(false); // En el celular, "Ingresá o creá tu cuenta" está dentro del menú "Más": se cierra y queda solo el panel.
       setMontado(true);
       setAbierto(true);
     };

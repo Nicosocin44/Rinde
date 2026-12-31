@@ -6,7 +6,7 @@ import { Delta } from "@/components/ui/delta";
 import { textoUltimoDato } from "@/components/ui/estado-dato";
 import { PuntoVivo } from "@/components/ui/frescura";
 import type { CotizacionDolar, OpcionPesos } from "@/lib/data/types";
-import { fechaLarga, hora, pesos, porcentaje } from "@/lib/format";
+import { hora, pesos, porcentaje } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 type Parte = { texto: string } | { dato: string; color: "verde" | "celeste"; href: string; transicion?: string; etiqueta: string };
@@ -52,11 +52,12 @@ export function Hero({
   const textoPlano = partes.map((p) => ("texto" in p ? p.texto : p.dato)).join(" ");
 
   return (
-    <section className="pt-8 pb-10 lg:pt-16 lg:pb-14" aria-labelledby="titulo-portada">
+    <section className="pt-6 pb-10 lg:pt-10 lg:pb-14" aria-labelledby="titulo-portada">
       <p className="flex items-center gap-2.5 text-chico font-medium text-text-2">
         <PuntoVivo estado={abierto ? "live" : "close"} />
         <span>
-          La foto de hoy, {fechaLarga(ahora).toLowerCase()}. {abierto ? "Mercado abierto" : "Mercado cerrado"}, {hora(ahora)}.
+          {/* Sin la fecha del día: Google la mostraba al lado del sitio en los resultados, ya vieja. */}
+          La foto de hoy. {abierto ? "Mercado abierto" : "Mercado cerrado"}, {hora(ahora)}.
         </span>
       </p>
 

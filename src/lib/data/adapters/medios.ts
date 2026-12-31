@@ -42,7 +42,8 @@ async function leerFeed(medioId: MedioId, url: string, segundos: number): Promis
   const resultado = rssSchema.safeParse(parser.parse(xml));
   if (!resultado.success) throw new Error(`[${medioId}] el feed cambió de forma`);
   const items = resultado.data.rss.channel.item;
-  return (Array.isArray(items) ? items : [items]).map((i) => ({
+  // Solo direcciones web: el link se muestra en el sitio y va en el informe.
+  return (Array.isArray(items) ? items : [items]).filter((i) => /^https?:\/\//i.test(i.link)).map((i) => ({
     medioId,
     titulo: i.title,
     resumen: i.description ?? "",

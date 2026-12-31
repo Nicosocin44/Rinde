@@ -5,7 +5,7 @@
  *
  * Solo escucha en 127.0.0.1. Lo que empieza con /__/ es para los tests (leer el código de ingreso, correr SQL).
  */
-import { createHmac, randomInt, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomInt, randomUUID } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
@@ -15,6 +15,7 @@ export const PUERTO_FALSO = 54321;
 /** No son claves de nada: las inventa este archivo y solo las entiende este servidor. */
 export const CLAVE_PUBLICA_FALSA = "publica-de-prueba";
 export const CLAVE_SECRETA_FALSA = "secreta-de-prueba";
+export const ID_GOOGLE_FALSO = "google-de-prueba.apps.googleusercontent.com";
 const FIRMA_JWT = "firma-de-prueba";
 
 const comillas = (v) => `'${String(v).replace(/'/g, "''")}'`;
@@ -204,6 +205,15 @@ export async function levantarFalso({ puerto = PUERTO_FALSO } = {}) {
       codigos.delete(email); // Sirve una sola vez.
       return { estado: 200, cuerpo: sesion((await db.query(`select * from auth.users where email = ${comillas(email)}`)).rows[0]) };
     }
+    if (ruta === "/token" && url.searchParams.get("grant_type") === "id_token") {
+      // Lo mismo que revisa Supabase: que lo haya firmado Google, que sea para Rinde y que sea de este ingreso.
+      const datos = leerJwt(cuerpo.id_token);
+      if (!datos || datos.iss !== "https://accounts.google.com") return { estado: 400, cuerpo: { code: "bad_jwt", message: "Bad ID token" } };
+      if (datos.aud !== ID_GOOGLE_FALSO) return { estado: 400, cuerpo: { code: "validation_failed", message: "Unacceptable audience in id_token" } };
+      if (datos.nonce !== createHash("sha256").update(String(cuerpo.nonce ?? "")).digest("hex")) return { estado: 400, cuerpo: { code: "validation_failed", message: "Nonces mismatch" } };
+      await db.query(`insert into auth.users (email) values (${comillas(datos.email)}) on conflict (email) do nothing`);
+      return { estado: 200, cuerpo: sesion((await db.query(`select * from auth.users where email = ${comillas(datos.email)}`)).rows[0]) };
+    }
     if (ruta === "/token") {
       const id = refrescos.get(cuerpo.refresh_token);
       const u = id && (await buscar(id));
@@ -280,6 +290,8 @@ export async function levantarFalso({ puerto = PUERTO_FALSO } = {}) {
 
   async function paraTests(ruta, url, cuerpo) {
     if (ruta === "/codigo") return { estado: 200, cuerpo: { codigo: codigos.get(url.searchParams.get("email").toLowerCase())?.codigo ?? null } };
+    // El comprobante que daría Google al elegir una cuenta.
+    if (ruta === "/google") return { estado: 200, cuerpo: { comprobante: jwt({ iss: "https://accounts.google.com", aud: cuerpo.id, email: cuerpo.email, email_verified: true, nonce: cuerpo.nonce, exp: Math.floor(Date.now() / 1000) + 3600 }) } };
     if (ruta === "/sql") return { estado: 200, cuerpo: (await db.query(cuerpo.sql)).rows };
     if (ruta === "/conf") return { estado: 200, cuerpo: Object.assign(conf, cuerpo, cuerpo.mailsPorHora === null ? { mailsPorHora: Infinity } : {}) };
     if (ruta === "/ia") return { estado: 200, cuerpo: { n: estado.ia.push(...cuerpo) } };

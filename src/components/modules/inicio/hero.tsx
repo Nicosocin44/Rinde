@@ -52,7 +52,7 @@ export function Hero({
   const textoPlano = partes.map((p) => ("texto" in p ? p.texto : p.dato)).join(" ");
 
   return (
-    <section className="pt-8 pb-10 lg:pt-16 lg:pb-14" aria-labelledby="titulo-portada">
+    <section className="pt-6 pb-10 lg:pt-10 lg:pb-14" aria-labelledby="titulo-portada">
       <p className="flex items-center gap-2.5 text-chico font-medium text-text-2">
         <PuntoVivo estado={abierto ? "live" : "close"} />
         <span>

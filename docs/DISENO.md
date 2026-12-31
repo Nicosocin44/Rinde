@@ -331,7 +331,8 @@ Consecuencias concretas:
 - **Distribución de cartera:** una barra horizontal por tipo de activo (o por moneda), de 8 px y todas en `inverse`: el largo es el dato, y no hay que buscar colores en una leyenda. El importe y el porcentaje van en el renglón. Con una sola categoría no se muestra. (Hasta el 28/12/2026 era un donut de seis colores.)
 - **Interés compuesto:** área apilada (aportes en gris, intereses en celeste) con la cifra final grande arriba.
 - **Camino de una meta:** una barra por mes (o cada varios, si son muchos), partida en lo puesto (gris) y lo que rindió (`accent`), y la meta como línea con su nombre encima. Dos carteles en píldora: "Tu fecha" (borde, línea punteada) y "Llegás" (`inverse`, línea llena); si caen el mismo mes, es uno solo. Siempre hay barra para el mes que muestra el encabezado. La plata que no rinde se dibuja rayada, además de decirlo.
-- **Rendimiento por mes (cartera):** barras verticales desde el cero, en "Cómo te fue" (el gráfico de valor va arriba, en el panel del total, con la línea en `accent`: también sube cuando se suma plata, así que ni verde ni rojo; lo que costó va en la misma escala, en `text-3` y de 1 px, y cada línea lleva su nombre arriba). Para arriba en `gain` si el mes ganó, para abajo en `loss` si perdió, con la punta redondeada; el mes en curso, más tenue. El cero es la línea más marcada. Al tocar o pasar el mouse, el mes y su porcentaje van al encabezado y arriba de la barra; sin tocar nada, el encabezado dice cuántos meses dieron positivo. Crecen desde el cero al aparecer y quedan quietas.
+- **Rendimiento por mes (cartera):** barras verticales desde el cero, en "Cómo te fue". Para arriba en `gain` si el mes ganó, para abajo en `loss` si perdió, con la punta redondeada; el mes en curso, más tenue. El cero es la línea más marcada. Al tocar o pasar el mouse, el mes y su porcentaje van al encabezado y arriba de la barra; sin tocar nada, el encabezado dice cuántos meses dieron positivo. Crecen desde el cero al aparecer y quedan quietas.
+- **Cuánto venías ganando (cartera):** arriba, al lado del total. Lo que valía cada día menos lo que había costado, pintado contra el cero: `gain` arriba y `loss` abajo, al 20 %, con la línea en tinta de 2 px y el cero más marcado. No muestra cuánto valía: esa línea sube cuando se suma plata y parecía ganancia. Los importes van a la derecha, en su propio margen. Al recorrerlo (mouse, dedo o flechas), la fecha y la cuenta reemplazan al título, sin cartelito encima del dibujo y sin que nada se corra. Con los saldos ocultos queda la forma y el "$ 0".
 - **Escalas defendidas:** si un dato es atípico, se excluye y se avisa; nunca se deja que rompa la escala.
 - Lightweight Charts se usa con los colores, fuentes y crosshair de este sistema, no con su tema por defecto.
 
@@ -409,15 +410,20 @@ Consecuencias concretas:
 ### Cartera (mobile)
 ```
   Mi cartera
-  ┌──────────────────────────────────────┐
-  │ Tenés 👁              [Pesos|Dólares] │
-  │ $ 12.450.988                         │
-  │ ╱‾╲__╱‾‾╲╱‾‾‾        [1M | 3M | Máx] │
-  │ ──────────────────────────────────── │
-  │ Te costó          Ganás              │
-  │ $ 11.661.275      +$ 789.712  +6,8 % │
-  │ Cambió hoy  −$ 22.396  −0,18 %       │
-  └──────────────────────────────────────┘
+
+  Tenés 👁              [Pesos|Dólares]
+  $ 12.474.791
+  Ganás +$ 841.448  +7,2 %
+
+  Cuánto venías ganando
+  Lo que valía menos lo que te había costado.
+      ╱‾╲__╱‾‾╲╱‾‾‾               $ 500 mil
+  ───╱─────────────────────────── $ 0
+  [1M | 3M | Máx]
+
+  Te costó            Cambió hoy
+  $ 11.633.343        −$ 7.372  −0,06 %
+
   [ + Cargar                        ] [⋯]
   Lo que tenés │ Movimientos │ Cómo te fue
 
@@ -426,7 +432,9 @@ Consecuencias concretas:
   Cómo te fue    "¿Le ganaste a la inflación?", las comparaciones y el rendimiento de cada mes
 ```
 Sin color de sección: tinta y `surface`, con verde y rojo solo para lo que se gana o se pierde (pedido de Benja, 28/12/2026).
-Los renglones no son tarjetas. **Cargar** abre un solo panel con tres caminos (foto, archivo, a mano) y la revisión antes de guardar.
+Los renglones no son tarjetas y, desde el 31/12/2026, el total tampoco: va suelto en la página, alineado con el título y la lista.
+Con su cartera ya cargada, el encabezado se achica (título de 28 px, 40 en la compu, y sin bajada): lo primero es su plata. Lo marca `data-cartera` antes de pintar, así nada salta.
+Si algo gana o pierde solo por lo que hizo el dólar, el renglón lo dice ("por la suba del dólar"). **Cargar** abre un solo panel con tres caminos (foto, archivo, a mano) y la revisión antes de guardar.
 
 ---
 

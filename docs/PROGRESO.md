@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: lunes 28/12/2026, Mi cartera rediseñada (rama `cartera-rediseno`).
+> Escrito para los fundadores. Última actualización: jueves 31/12/2026, Mi cartera rediseñada (rama `cartera-rediseno`).
 
 ## Cómo verlo
 
@@ -14,12 +14,19 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 ---
 
-## Mi cartera, rediseñada (rama `cartera-rediseno`, 28/12/2026)
+## Mi cartera, rediseñada (rama `cartera-rediseno`, 28 al 31/12/2026)
 
 > Benja: "Que rediseñes mi cartera, que sea más fácil entender todo. No lo hagas tan colorido como calculadoras. Quiero sacar una foto a las tenencias y cargarlas, y por otro lado subir el Excel del broker para ver los movimientos y el detalle de cuándo se pagó cada acción".
 
 - **Arriba, tres cuentas que cierran:** Tenés = Te costó + Ganás, y cuánto cambió hoy. Al lado, el gráfico. En el celular, «Ganás» va pegado al total y el gráfico después. En pesos o en dólares, y esa moneda vale para toda la pantalla.
-- **El gráfico, con dos líneas:** cuánto valió (celeste) y lo que te costó (gris fina). La segunda es la cuenta de «Te costó» llevada a cada fecha (`costoEnElTiempo`), así que termina en ese número y la distancia entre las dos es lo que ganás. Con una sola línea, sumar plata parecía ganancia. Si falta el dólar de alguna compra, va solo la primera.
+- **El gráfico muestra cuánto venías ganando** (31/12): lo que valía cada día menos lo que te había costado hasta ahí, verde arriba del cero y rojo abajo. Antes mostraba cuánto valía, y cada vez que sumabas plata parecía una ganancia. Termina en el «Ganás» de al lado. Si falta el dólar de alguna compra, muestra cuánto valía y lo dice.
+- **Sin tarjeta** (31/12, pedido de Benja): el total y el gráfico van sueltos en la página.
+- **Con el dólar de ahora** (31/12): el total usaba el último cierre guardado del MEP y no el de la barra de arriba. Cambiaba solo un rato después, con el mercado cerrado.
+- **«Te costó» en dólares, con el MEP exacto de cada día** (31/12): tomaba uno por semana. En promedio le erraba 0,9 % y, el peor día (27/10/2025), 10 %.
+- **"Por la suba del dólar"** (31/12): un bono que bajó de US$ 78 a US$ 72 y al lado dice "+7 %" parecía un error. Ahora el renglón y el detalle dicen por qué.
+- **Tres noticias y en español** (31/12), una por activo. Antes eran hasta ocho, algunas en inglés.
+- **Un porcentaje menos** (31/12): la TIR quedó solo en modo Pro. «Ganás» y el rendimiento contra la inflación son dos cuentas distintas, y abajo se explica por qué.
+- **Encabezado más chico con tu cartera ya cargada** (31/12): sin la bajada y con el título más chico.
 - **Tres solapas** en vez de una página de seis pantallas:
   - **Lo que tenés:** cada activo en un renglón, con lo que te costó, lo que vale y lo que ganás. Abajo, cómo está repartido, las ideas y las noticias.
   - **Movimientos:** cada compra, venta y cobro por mes, con el día, el precio, lo que pagaste con la comisión y cuánto cambió desde entonces. De una venta, cuánto dejó. Se filtra por activo. Abajo, comisiones y cobros.
@@ -40,8 +47,7 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **"¿Le ganaste a la inflación?"** ahora contesta en poder de compra ("No: perdiste 14,7 % de poder de compra"). Antes decía "14,7 pp", que no es la resta de los dos porcentajes de al lado. Con menos de un mes de historia, espera.
 - **"Te costó" en dólares** usa el MEP del día de cada compra. Tenemos dos años de MEP: si una compra es anterior, ese activo no entra en la cuenta y se avisa.
 - **La unidad "Real" pasó a "Descontar la inflación"**, en las barras de cada mes. La línea del valor en pesos constantes ya no está: el gráfico pasó arriba, junto al total (pedido de Benja), y ahí muestra pesos o dólares.
-- **La línea del gráfico es celeste, no verde o roja:** también sube cuando sumás plata, y en verde al lado de un "Perdés" se contradecía.
-- **En este gráfico, arrastrar ya no dice cuánto subió entre dos fechas:** contaba la plata que sumaste como si fuera suba. En los demás gráficos sigue igual.
+- **El gráfico ya no muestra cuánto valía la cartera,** solo cuánto ganabas. Lo que valía cada día se lee al recorrerlo ("Tenías $ X y te había costado $ Y"). Lo que vendiste deja de contarse, igual que en «Ganás», y se aclara.
 - **Los botones "JSON" y "CSV"** están en el menú de tres puntos: "Bajar los movimientos" y "Bajar una copia completa".
 
 ---

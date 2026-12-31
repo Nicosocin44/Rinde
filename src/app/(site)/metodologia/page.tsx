@@ -457,6 +457,10 @@ XIRR: resolver Σ flujo_i / (1 + r)^((d_i − d_0) / 365) = 0   (rendimiento de 
           <li>
             <strong>Te costó y ganás:</strong> lo que costó cada compra, con su comisión, contra lo que vale hoy. En la otra moneda, cada compra se pasa con el MEP de su día. Si no tenemos el MEP de ese día, ese activo queda afuera de la cuenta y lo avisamos.
           </li>
+          <li>
+            <strong>Cuánto venías ganando:</strong> lo que valía tu cartera cada día menos lo que te había costado hasta ahí. Lo que vendiste deja de contarse.
+          </li>
+          <li>El valor de hoy usa el dólar MEP de este momento, el mismo que ves arriba.</li>
           <li>El primer día se mide contra lo que pagaste, no contra el precio de mercado de ese día.</li>
           <li>Valuamos semanalmente con precios históricos de data912 (CEDEARs, acciones y bonos) y Binance (BTC y ETH). Si una serie tiene un salto de más del 55 % en un día (cambio de ratio), usamos solo los datos posteriores.</li>
           <li>Las letras sin histórico se valúan a la tasa de compra, del precio pagado al valor final.</li>

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: jueves 31/12/2026, Mi cartera rediseñada (rama `cartera-rediseno`).
+> Escrito para los fundadores. Última actualización: jueves 31/12/2026, el gráfico de Mi cartera arranca en la primera compra (rama `grafico-primera-compra`).
 
 ## Cómo verlo
 
@@ -11,6 +11,20 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## El gráfico de Mi cartera, desde la primera compra (rama `grafico-primera-compra`, 31/12/2026)
+
+> Benja: "Que parta el gráfico desde la primera compra".
+
+- **Arranca en $ 0 el día de la primera compra.** Ya empezaba ese día, pero con el precio de cierre: salía con una ganancia (o una pérdida) y no se veía de dónde venía. Ahora parte de lo que se pagó, la misma base que usa el rendimiento. El primer punto dice "El 15 ene 2026 empezaste. Con $ X. Desde ahí se cuenta".
+- **La fecha en que arranca está al pie,** contra el borde izquierdo, en todos los rangos. Antes la primera marca podía caer un mes después.
+- El resto de la línea, «Ganás» y el rendimiento no cambian.
+- La cuenta está en `carteraEnElTiempo` (`src/lib/cartera/resultado.ts`), con sus tests.
+
+### Para revisar
+- **Cartera cargada con una foto:** el precio es el promedio y la fecha aproximada, así que la línea puede saltar en la primera semana desde $ 0 hasta casi toda la ganancia. Se corrige al subir el archivo del broker, que trae cada compra.
 
 ---
 

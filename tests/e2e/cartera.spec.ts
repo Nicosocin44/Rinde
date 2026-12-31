@@ -82,6 +82,13 @@ test("Cartera: el gráfico está arriba, con el total, y cambia de moneda y de r
   await page.keyboard.press("End");
   const ganas = (await page.getByTestId("ganancia-cartera").locator("dd > span").first().innerText()).replace(/^[+−]/, "");
   await expect(grafico.getByRole("heading")).toContainText(ganas);
+
+  // Con toda la historia, arranca en cero el día de la primera compra, y esa fecha está escrita al pie.
+  await rango.getByRole("radio", { name: "Máx" }).click();
+  await linea.focus();
+  await page.keyboard.press("Home");
+  await expect(grafico.getByRole("heading")).toHaveText(/^El \d+.+ empezaste$/);
+  await expect(grafico.getByText(/^Con US\$.+ Desde ahí se cuenta\.$/)).toBeVisible();
 });
 
 test("Cartera: Cómo te fue compara con la inflación y muestra cuánto rindió cada mes", async ({ page }) => {

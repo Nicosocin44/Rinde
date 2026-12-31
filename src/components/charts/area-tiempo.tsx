@@ -88,16 +88,20 @@ export function AreaTiempo({
           (b > 0 ? favor : contra).push(`M${punto(cruce, 0)}L${punto(xb, b)}L${punto(xb, 0)}Z`);
         }
       }
+    // La fecha en que arranca va siempre, contra el borde; las marcas que la pisarían, no.
+    const inicio = fechaCorta(puntos[0]!.fecha);
+    const libre = inicio.length * 6.2 + 12;
     return {
       y,
       xs,
+      inicio,
       linea: v.map((n, k) => `${k ? "L" : "M"}${punto(xs[k]!, n)}`).join(""),
       favor: favor.join(""),
       contra: contra.join(""),
       ticks: ticksLindos(dominio[0], dominio[1], 6),
       marcas: marcasDe(t[0]!, t.at(-1)!, Math.max(2, Math.floor(ancho / 90)))
         .map((m) => ({ x: x(m.t), texto: m.texto }))
-        .filter((m) => m.x > 16 && m.x < ancho - 16),
+        .filter((m) => m.x - m.texto.length * 3.1 > libre && m.x < ancho - 16),
     };
   }, [puntos, contraCero, alto, ancho]);
 
@@ -144,6 +148,7 @@ export function AreaTiempo({
             {eje(n)}
           </span>
         ))}
+        <span className="absolute bottom-0 left-0 whitespace-nowrap">{g.inicio}</span>
         {g.marcas.map((m) => (
           <span key={m.x} className="absolute bottom-0 -translate-x-1/2 whitespace-nowrap" style={{ left: m.x }}>
             {m.texto}

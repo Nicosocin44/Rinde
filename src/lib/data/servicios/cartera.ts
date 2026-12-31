@@ -5,6 +5,8 @@ import * as d912 from "../adapters/data912";
 import { conRespaldo } from "../cache";
 import { traerJson } from "../http";
 import { revalidar } from "../freshness";
+import { hoyAR } from "@/lib/calculos/fechas";
+import { cargarCotizaciones } from "./dolar";
 import { cargarCripto } from "./mercados";
 import { cargarPesos } from "./pesos";
 import { mejoresDelDia } from "@/lib/rankings/pesos";
@@ -12,12 +14,16 @@ import { FUENTES, type OpcionPesos } from "../types";
 
 /**
  * Precios para valuar una cartera: actuales (con variación del día) e históricos semanales de los últimos
- * 2 años, más las series de referencia (MEP, IPC y tasa de plazo fijo a 30 días).
+ * 2 años, más las series de referencia (MEP, IPC y tasa de plazo fijo a 30 días). El MEP de hoy es el de ahora, el mismo
+ * que muestra la barra de arriba.
  */
 export type PreciosCartera = {
   actuales: Record<string, { precio: number; variacion: number | null }>;
   historicos: Record<string, [string, number][]>;
+  /** Un MEP por semana, como los precios históricos: para valuar la cartera a una fecha pasada. */
   mep: [string, number][];
+  /** El MEP de cada día: para pasar cada compra al dólar del día en que se hizo. */
+  mepDiario: [string, number][];
   /** IPC mensual en fracción, con la fecha de fin de mes. */
   ipc: [string, number][];
   /** TNA promedio de depósitos a 30 días (fracción), BCRA. */
@@ -72,10 +78,21 @@ async function historicoBinance(simbolo: "BTC" | "ETH"): Promise<[string, number
   }
 }
 
+/**
+ * El cierre de cada día con el dólar de ahora al final. Con el último cierre guardado, el total no coincidía con el dólar
+ * de la barra de arriba y cambiaba solo cuando la fuente sumaba el cierre del día, con el mercado ya cerrado.
+ */
+export function conDolarDeAhora(serie: [string, number][], ahora: { venta: number; asOf: string } | undefined): [string, number][] {
+  if (!ahora) return serie;
+  const dia = hoyAR(new Date(ahora.asOf));
+  return [...serie.filter(([f]) => f < dia), [dia, ahora.venta]];
+}
+
 /** El MEP día por día. Si la fuente no contesta, el último que sirvió. */
 const cargarMep = () =>
   conRespaldo("cartera:mep", [FUENTES.argentinadatos], async () => {
-    const serie = semanal((await ad.historicoDolar("bolsa")).map((p) => [p.fecha, p.venta]));
+    const desde = hace2Anios();
+    const serie = (await ad.historicoDolar("bolsa")).filter((p) => p.fecha >= desde && Number.isFinite(p.venta) && p.venta > 0).map((p): [string, number] => [p.fecha, p.venta]);
     if (serie.length === 0) throw new Error("ArgentinaDatos no devolvió el MEP");
     return { data: serie, asOf: serie.at(-1)![0], status: "close" as const };
   });
@@ -84,7 +101,7 @@ const cargarMep = () =>
 export async function cargarPreciosCartera(ids: string[]): Promise<PreciosCartera> {
   const unicos = [...new Set(ids)].slice(0, 60);
   const porTipo = (t: string) => unicos.filter((i) => i.startsWith(`${t}:`)).map((i) => i.slice(t.length + 1));
-  const [cedears, stocks, bonos, notas, corp, cripto, mep, ipc, pf, pesos] = await Promise.all([
+  const [cedears, stocks, bonos, notas, corp, cripto, mep, dolares, ipc, pf, pesos] = await Promise.all([
     porTipo("cedear").length ? d912.panel("arg_cedears").catch(() => []) : [],
     porTipo("accion").length ? d912.panel("arg_stocks").catch(() => []) : [],
     porTipo("bono").length || porTipo("lecap").length ? d912.panel("arg_bonds").catch(() => []) : [],
@@ -92,6 +109,7 @@ export async function cargarPreciosCartera(ids: string[]): Promise<PreciosCarter
     porTipo("on").length ? d912.panel("arg_corp").catch(() => []) : [],
     porTipo("cripto").length ? cargarCripto() : null,
     cargarMep(),
+    cargarCotizaciones(),
     ad.inflacionMensual().catch(() => []),
     // Ya normalizada: la fuente mezcla fracción y porcentaje (dividir todo por 100 dejaba días de 2024 en 0,3 %).
     ad.depositos30Dias().catch(() => []),
@@ -99,6 +117,7 @@ export async function cargarPreciosCartera(ids: string[]): Promise<PreciosCarter
   ]);
 
   if (!mep.ok) throw new Error("Sin el dólar MEP no se puede valuar la cartera");
+  const mepDiario = conDolarDeAhora(mep.data, dolares.ok ? dolares.data.find((x) => x.id === "mep") : undefined);
 
   const actuales: PreciosCartera["actuales"] = {};
   const historicos: PreciosCartera["historicos"] = {};
@@ -138,7 +157,8 @@ export async function cargarPreciosCartera(ids: string[]): Promise<PreciosCarter
   return {
     actuales,
     historicos,
-    mep: mep.data,
+    mep: semanal(mepDiario),
+    mepDiario,
     ipc: ipc.filter((p) => p.fecha >= "2020-01-01").map((p) => [p.fecha, p.valor / 100]),
     pf30: semanal(pf.map((p) => [p.fecha, p.valor])),
     mejores: { liquida, a30, lecaps: opciones.filter((o) => o.tipo === "lecap") },

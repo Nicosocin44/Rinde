@@ -29,7 +29,7 @@ export type FilaMovimiento = { mov: Movimiento; activo: Activo; total: number; d
 export function useFilas(datos: DatosCartera, precios: PreciosCartera, analisis: AnalisisCartera, unidad: Unidad): FilaMovimiento[] {
   return useMemo(() => {
     const activos = new Map(datos.activos.map((a) => [a.id, a]));
-    const mepEn = mepDe(precios.mep);
+    const mepEn = mepDe(precios.mepDiario);
     const ventas = resultadoDeVentas(datos.movimientos, datos.activos);
     return datos.movimientos
       .flatMap((mov): FilaMovimiento[] => {

@@ -3,7 +3,7 @@ import { GET } from "@/app/api/cartera/precios/route";
 import type { Activo, Movimiento } from "@/lib/calculos/cartera";
 import { analizarCartera } from "@/lib/cartera/valuacion";
 import { vaciarRespaldo } from "@/lib/data/cache";
-import type { PreciosCartera } from "@/lib/data/servicios/cartera";
+import { conDolarDeAhora, type PreciosCartera } from "@/lib/data/servicios/cartera";
 
 /** Una cartera real cuando se cae una fuente: nunca un número inventado, y si algo está al costo, se dice. */
 const HOY = "2026-12-27";
@@ -17,6 +17,7 @@ const precios = (cambios: Partial<PreciosCartera> = {}): PreciosCartera => ({
   actuales: { "cedear:AAPL": { precio: 22_000, variacion: 0.01 } },
   historicos: {},
   mep: [["2026-10-30", 1600], ["2026-12-25", 1660]],
+  mepDiario: [["2026-10-30", 1600], ["2026-12-25", 1660]],
   ipc: [],
   pf30: [],
   mejores: { liquida: null, a30: null, lecaps: [] },
@@ -40,6 +41,25 @@ describe("valuar la cartera", () => {
   });
   it("sin inflación publicada no compara contra 0 %", () => {
     expect(analizarCartera([apple], movs.slice(1), precios(), HOY).benchmarks.ipc).toBeNull();
+  });
+});
+
+describe("el dólar de ahora", () => {
+  const cierres: [string, number][] = [["2026-12-29", 1640], ["2026-12-30", 1652.7]];
+  it("va al final: el total usa el mismo que la barra de arriba, no el cierre de ayer", () => {
+    expect(conDolarDeAhora(cierres, { venta: 1667.5, asOf: "2026-12-31T17:00:00-03:00" })).toEqual([...cierres, ["2026-12-31", 1667.5]]);
+  });
+  it("cuando la fuente suma el cierre del día, el total no cambia solo", () => {
+    expect(conDolarDeAhora([...cierres, ["2026-12-31", 1660]], { venta: 1667.5, asOf: "2026-12-31T17:00:00-03:00" }).at(-1)).toEqual(["2026-12-31", 1667.5]);
+  });
+  it("un sábado, con el precio del viernes, sigue valiendo el que se muestra", () => {
+    expect(conDolarDeAhora([...cierres, ["2027-01-02", 1652.7]], { venta: 1667.5, asOf: "2026-12-31T17:00:00-03:00" }).at(-1)).toEqual(["2026-12-31", 1667.5]);
+  });
+  it("de noche es todavía el mismo día en Argentina", () => {
+    expect(conDolarDeAhora(cierres, { venta: 1667.5, asOf: "2027-01-01T01:30:00Z" }).at(-1)![0]).toBe("2026-12-31");
+  });
+  it("si no contesta, quedan los cierres", () => {
+    expect(conDolarDeAhora(cierres, undefined)).toBe(cierres);
   });
 });
 

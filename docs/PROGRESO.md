@@ -21,6 +21,7 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **"Dólar MEP en un broker" salió de "Precios con condiciones especiales".** El MEP sigue en el resto del sitio: la barra de arriba, Dólar y su gráfico, Comparar, las alertas y Mi cartera. Brubank (solo para clientes Ultra) queda.
 - **Bytelime salió de "Excluimos… ¿Por qué?".** Ya no estaba en el ranking (24/11/2026) y no va a volver mientras no tenga web ni app. Si no se excluye ningún precio, esa lista no aparece.
 - **"Excluimos 1 cotizaciones"** ahora dice "1 cotización".
+- **/metodologia al día:** decía que no sumábamos Galicia, Santander, BBVA ni Macro porque ninguna fuente los tenía al día. Era cierto en noviembre; el 31/12/2026 CriptoYa los actualiza cada pocos minutos y ya están en el ranking. Sigue faltando Mercado Pago.
 - Tests en `tests/validacion.test.ts` y `tests/dolar-financiero.test.ts`.
 
 ---

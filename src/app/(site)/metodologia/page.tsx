@@ -278,8 +278,7 @@ Brecha = tipo de cambio / oficial − 1`}</Formula>
           </li>
           <li>
             El dólar oficial por entidad junta dos fuentes: CriptoYa y ComparaDolar. Si las dos tienen la misma entidad, queda la de CriptoYa mientras esté al día; si no, la de
-            ComparaDolar. No sumamos entidades que solo muestran su precio dentro de su app (Galicia, Santander, BBVA, Macro y Mercado Pago, en noviembre de 2026): no hay una fuente
-            pública que las tenga al día.
+            ComparaDolar. Si ninguna tiene un precio al día de una entidad, no la mostramos. Es el caso de Mercado Pago (a diciembre de 2026), que lo muestra solo dentro de su app.
           </li>
           <li>Los precios P2P y los que son solo para algunos clientes se muestran aparte, como “condiciones especiales”.</li>
           <li>La normativa cambiaria cambia seguido: verificala antes de operar (revisión: {pais.normativa.revisado.split("-").reverse().join("/")}).</li>

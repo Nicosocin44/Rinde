@@ -70,7 +70,7 @@ export function EscenaRespuesta({ opciones, asOf, estado }: { opciones: OpcionTa
 
         <div data-cierre className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <p className="max-w-[36ch] font-display text-[19px] leading-[1.2] font-bold tracking-[-0.02em] md:text-[24px]">El orden lo decide la tasa. Nadie paga por estar arriba.</p>
-          <EstadoDiscreto estado={estado} asOf={asOf} className="md:self-end" />
+          <EstadoDiscreto estado={estado} asOf={asOf} sinFecha className="md:self-end" />
         </div>
       </div>
     </Escena>

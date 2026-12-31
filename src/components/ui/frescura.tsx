@@ -42,11 +42,14 @@ export function FreshnessBadge({ estado, asOf, className }: { estado: EstadoDato
 export function SourceNote({
   actualizado,
   estado,
+  sinFecha,
   className,
 }: {
   fuentes: Pick<Fuente, "name" | "url">[];
   actualizado?: string | null;
   estado?: EstadoDato;
+  /** "Último cierre", sin el día (ver `EstadoDiscreto`). */
+  sinFecha?: boolean;
   metodologia?: string | false;
   className?: string;
   children?: React.ReactNode;
@@ -54,7 +57,7 @@ export function SourceNote({
   if (!estado) return null;
   return (
     <p className={cn("flex items-center", className)}>
-      <EstadoDiscreto estado={estado} asOf={actualizado} />
+      <EstadoDiscreto estado={estado} asOf={actualizado} sinFecha={sinFecha} />
     </p>
   );
 }

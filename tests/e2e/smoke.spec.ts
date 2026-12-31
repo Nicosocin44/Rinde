@@ -20,6 +20,24 @@ for (const ruta of RUTAS) {
   });
 }
 
+test("el Inicio no le da a Google una fecha para mostrar en los resultados", async ({ request }) => {
+  const html = (await (await request.get("/")).text()).replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, "");
+  expect(html).toContain("La foto de hoy.");
+  expect(html).not.toMatch(/\d{1,2}\sde\s(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/i);
+  expect(html).not.toMatch(/Cierre del \d/);
+});
+
+test("el Inicio le dice a Google que el sitio se llama Rinde", async ({ page }) => {
+  await page.goto("/");
+  const datos = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+  const sitio = datos.filter((d) => d["@type"] === "WebSite");
+  expect(sitio).toHaveLength(1);
+  expect(sitio[0]).toMatchObject({ "@context": "https://schema.org", name: "Rinde", alternateName: ["Dónde Rinde"] });
+  // La dirección no va entre los nombres: Google la elegiría.
+  expect(JSON.stringify(sitio[0].alternateName)).not.toContain("donderinde.com.ar");
+  expect(await page.locator('meta[property="og:site_name"]').getAttribute("content")).toBe("Rinde");
+});
+
 test("404 con el marco del sitio", async ({ page }) => {
   const r = await page.goto("/esto-no-existe");
   expect(r?.status()).toBe(404);

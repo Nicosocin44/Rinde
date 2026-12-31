@@ -127,6 +127,7 @@ Del último texto de una sección al primero de la siguiente, en píxeles:
 
 - **De dónde salía el hueco:** además de los márgenes, cada escena ocupaba una pantalla entera mientras queda fija, aunque tuviera poco contenido. Ahora "Tu plata está repartida" y "Te avisamos antes" ocupan menos y van centradas, y en pantallas muy altas ninguna pasa de 900 px (`fijo` y `topeFijo`, en `src/components/escenas/escena.tsx`). El recorrido de las animaciones es el mismo.
 - **También** se achicó el espacio entre la última sección y el pie, solo en el Inicio.
+- **30/12, rama `inicio-espacio-arriba`:** el espacio entre la barra de cotizaciones y "La foto de hoy" pasó de 64 a 40 px en la compu y de 32 a 24 px en el celular (pedido de Benja).
 - **Revisado** en 1536, 1440, 1366, 768, 375 y 360 px, en claro y oscuro.
 
 ---

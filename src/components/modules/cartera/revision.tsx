@@ -116,6 +116,12 @@ export function Revision({
           precio promedio (si destildás alguna, la dejamos como estaba).
         </p>
       )}
+      {resultado.fechas.length > 0 && (
+        <p role="note" className="rounded-(--radius-card) bg-surface-2 px-4 py-3 text-chico text-text-2" data-testid="fechas-corregidas">
+          <span className="font-semibold text-text">Corregimos desde cuándo tenés {resultado.fechas.map((f) => `${f.ticker} (${fechaCorta(f.movimiento.fecha, true)})`).join(", ")}.</span> Es el día de tu
+          primera compra, según los movimientos.
+        </p>
+      )}
       {pregunta}
       <div data-testid="filas-importadas" className="flex flex-col gap-2">
         {principales.length > 0 && lista(principales)}

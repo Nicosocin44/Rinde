@@ -6,7 +6,7 @@ import { esCuenta, monedaDe } from "../activos";
 import { fechaDe, interpretarPlanilla, numeroDe, type FilaImportada, type Importacion } from "../importar";
 import { enCantidadesDeHoyAlImportar } from "../divisiones";
 import type { DatosCartera } from "../repositorio";
-import { balanzMovimientos, balanzTenencia, fechaDelNombre, formatoBalanz, leerNotaTenencia, tenenciaImportadaHasta, tickersCompletos, type TenenciaActivo } from "./balanz";
+import { balanzMovimientos, balanzTenencia, fechaDelNombre, formatoBalanz, leerNotaTenencia, primerasCompras, tenenciaImportadaHasta, tickersCompletos, type TenenciaActivo } from "./balanz";
 import { aplicarMapeo, type Mapeo } from "./columnas";
 import type { Omitida } from "./tipos";
 
@@ -46,9 +46,12 @@ export function necesitaMapeo(filas: string[][]): boolean {
  */
 export type Reemplazo = { ticker: string; movimientos: Movimiento[]; filas: { archivo: string; n: number }[] };
 
+/** Una compra guardada que salió de una foto, con el día que dicen los movimientos. `antes`: el que había puesto la persona. */
+export type FechaCorregida = { ticker: string; antes: string; movimiento: Movimiento };
+
 export type ImportacionArchivos =
   | { ok: false; error: string }
-  | { ok: true; filas: FilaImportada[]; activos: Activo[]; formatos: { nombre: string; formato: Formato }[]; reemplazos: Reemplazo[] };
+  | { ok: true; filas: FilaImportada[]; activos: Activo[]; formatos: { nombre: string; formato: Formato }[]; reemplazos: Reemplazo[]; fechas: FechaCorregida[] };
 
 const omitida = (o: Omitida, archivo: string): FilaImportada => ({
   n: o.n,
@@ -138,6 +141,9 @@ function yaContada(fila: FilaImportada, cruda: string[], contados: ReadonlyMap<s
  * falta alguna compra o venta (pasa cuando son muchas y no entran en las capturas), queda la posición y sus movimientos
  * de hasta ese día no se suman. Una posición de un activo que ya está en la cartera tampoco: se compara la cantidad.
  *
+ * La foto tampoco dice cuándo se compró: vale lo que contestó la persona. Si los movimientos muestran la primera compra
+ * (`primerasCompras`), vale ese día: en las posiciones de la foto nueva y en las ya guardadas (`fechas`).
+ *
  * `precios` son los de la cartera: con ellos se sabe qué compras se dividieron después (ver `enCantidadesDeHoy`).
  */
 export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<DatosCartera, "activos" | "movimientos">, hoy: string, nuevoId: () => string, precios: Pick<PreciosCartera, "divisiones" | "historicos"> | null = null): ImportacionArchivos {
@@ -190,15 +196,27 @@ export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<Dato
             .map((f) => f.map((c, i) => (i === 5 && !c ? monedaDe(f[4] as TipoActivo) : c)))
         : [];
   const guardadasDeCaptura = guardadas.filter((t) => t.deCaptura);
-  const completosCaptura = tickersCompletos([...guardadasDeCaptura, ...deCapturas.values()], [...boletos, ...conFormato.flatMap(movimientosDe)]);
+  const deTodos = [...boletos, ...conFormato.flatMap(movimientosDe)];
+  const completosCaptura = tickersCompletos([...guardadasDeCaptura, ...deCapturas.values()], deTodos);
+  const primeras = primerasCompras([...guardadasDeCaptura, ...deCapturas.values()].filter((t) => !completosCaptura.has(t.ticker)), deTodos);
+  /**
+   * El día de la primera compra, si corresponde cambiarlo. No, si se cuenta desde el día de la foto: ese precio es el de
+   * hoy, no el que pagó. Tampoco en dólares: si la foto estaba en pesos, se pasó con el MEP del día que dijo la persona.
+   */
+  const fechaReal = (ticker: string, moneda: string, desde: string, dia: string) => (moneda === "ARS" && desde < dia ? (primeras.get(ticker) ?? null) : null);
   const contados = new Map<string, Contado>();
   for (const t of [...guardadasDeCaptura.map((t) => ({ ...t, desde: t.movimiento.fecha })), ...deCapturas.values()]) {
-    if (!completosCaptura.has(t.ticker)) contados.set(t.ticker, { hasta: t.fecha, desde: t.desde });
+    if (!completosCaptura.has(t.ticker)) contados.set(t.ticker, { hasta: t.fecha, desde: fechaReal(t.ticker, t.moneda, t.desde, t.fecha) ?? t.desde });
   }
 
   const completos = new Set([...completosBalanz, ...completosCaptura]);
   const reemplazadas = guardadas.filter((t) => (t.deCaptura ? completosCaptura : completosBalanz).has(t.ticker));
-  const sinReemplazadas = cartera.movimientos.filter((m) => !reemplazadas.some((t) => t.movimiento.id === m.id));
+  const fechas = guardadasDeCaptura.flatMap((t): FechaCorregida[] => {
+    const fecha = fechaReal(t.ticker, t.moneda, t.movimiento.fecha, t.fecha);
+    return fecha && fecha !== t.movimiento.fecha ? [{ ticker: t.ticker, antes: t.movimiento.fecha, movimiento: { ...t.movimiento, fecha } }] : [];
+  });
+  const corregidas = new Map(fechas.map((f) => [f.movimiento.id, f.movimiento]));
+  const sinReemplazadas = cartera.movimientos.filter((m) => !reemplazadas.some((t) => t.movimiento.id === m.id)).map((m) => corregidas.get(m.id) ?? m);
 
   const conMovimientos = new Set(sinReemplazadas.map((m) => m.activoId));
   const acumulado = { activos: [...cartera.activos], movimientos: sinReemplazadas };
@@ -216,7 +234,8 @@ export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<Dato
     } else if (a.formato === "captura-tenencia" || a.formato === "captura-movimientos") {
       omitidas = a.omitidas ?? [];
       origen = a.numeros ?? null;
-      r = a.filas.length > 1 ? interpretarPlanilla(a.filas, acumulado, hoy, nuevoId) : { ok: true, filas: [], activos: [] };
+      if (a.formato === "captura-tenencia") crudas = a.filas.map((f, i) => (i ? [fechaReal(f[3]!.toUpperCase(), f[5]!, f[0]!, a.fecha ?? hoy) ?? f[0]!, ...f.slice(1)] : f));
+      r = crudas.length > 1 ? interpretarPlanilla(crudas, acumulado, hoy, nuevoId) : { ok: true, filas: [], activos: [] };
     } else if (a.formato === "columnas") {
       const convertido = aplicarMapeo(a.filas, a.mapeo!, a.broker ?? "Broker");
       crudas = convertido.filas;
@@ -245,6 +264,7 @@ export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<Dato
         }
         // Ya está en la cartera: sin tildar, para no contarla dos veces. El motivo se completa al final, con todo sumado.
         if (fila.activo && (ticker ? hayEnCartera(ticker) : conMovimientos.has(fila.activo.id))) return { ...fila, estado: "repetida" as const, motivos: [] };
+        if (cruda[0] !== a.filas[f.n - 1]?.[0]) fila.motivos = [...fila.motivos, "Es el día de tu primera compra, según los movimientos."];
         return fila;
       }
       if (a.formato !== "planilla" && a.formato !== "balanz-tenencia") return yaContada(fila, cruda, contados);
@@ -298,5 +318,5 @@ export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<Dato
       return { ticker, movimientos: propias.map((t) => t.movimiento), filas: nuevasFilas.map((f) => ({ archivo: f.archivo ?? "", n: f.n })) };
     })
     .filter((r) => r.filas.length > 0);
-  return { ok: true, filas, activos, formatos: conFormato.map((a) => ({ nombre: a.nombre, formato: a.formato })), reemplazos };
+  return { ok: true, filas, activos, formatos: conFormato.map((a) => ({ nombre: a.nombre, formato: a.formato })), reemplazos, fechas };
 }

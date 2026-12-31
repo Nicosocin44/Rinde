@@ -170,6 +170,14 @@ export function balanzMovimientos(filas: string[][], tenenciaHasta: string | nul
 /** Lo que dice una tenencia de un activo: cuántos nominales había el día `fecha`, y en qué moneda. */
 export type TenenciaActivo = { ticker: string; moneda: string; cantidad: string; fecha: string };
 
+/** Una compra que vino de un archivo de movimientos: "Balanz · boleto 123", "IOL · fila 4". */
+const deArchivo = (nota: string | undefined) => / · (boleto|fila)\b/.test(nota ?? "");
+
+/** El día de la primera compra entre los movimientos que ya subió de un archivo, o null si no subió ninguno. */
+export function primeraCompraSubida(movimientos: readonly { tipo: string; fecha: string; nota?: string }[]): string | null {
+  return movimientos.filter((m) => m.tipo === "compra" && deArchivo(m.nota)).map((m) => m.fecha).sort()[0] ?? null;
+}
+
 /** De qué tenencia salió una compra (por su nota) y de qué día es, o null si es otra cosa. */
 export function leerNotaTenencia(nota: string | undefined): { origen: OrigenTenencia; fecha: string } | null {
   const m = /^Tenencia de (Balanz|tu captura) al (\d{2}\/\d{2}\/\d{4})/.exec(nota ?? "");
@@ -188,6 +196,34 @@ export function leerNotaTenencia(nota: string | undefined): { origen: OrigenTene
  * 100 de una tenencia de agosto. Ahí puede faltar menos de una: la fracción se paga en plata.
  */
 export function tickersCompletos(tenencias: TenenciaActivo[], movimientos: string[][]): Set<string> {
+  const completos = new Set<string>();
+  for (const { t, propios, divisiones } of conSusBoletos(tenencias, movimientos)) {
+    if (propios.some((f) => f[5] !== t.moneda)) continue;
+    const justa = recorrer(propios, [], t.fecha)?.cantidad.eq(t.cantidad);
+    if (justa || (divisiones.length > 0 && recorrer(propios, divisiones, t.fecha)?.cantidad.minus(t.cantidad).abs().lt(1))) completos.add(t.ticker);
+  }
+  return completos;
+}
+
+/**
+ * El día de la primera compra de lo que hay en una tenencia, según `movimientos`: una foto no lo dice. Sirve cuando no se
+ * puede cargar cada compra (por ejemplo, porque fueron en dólares y la cartera va en pesos). Si después de vender todo se
+ * volvió a comprar, cuenta desde ahí. Si a los movimientos les faltan compras, la primera puede ser anterior: no se sabe,
+ * y el activo no entra.
+ */
+export function primerasCompras(tenencias: TenenciaActivo[], movimientos: string[][]): Map<string, string> {
+  const primeras = new Map<string, string>();
+  for (const { t, propios, divisiones } of conSusBoletos(tenencias, movimientos)) {
+    const justo = recorrer(propios, [], t.fecha);
+    const dividido = divisiones.length ? recorrer(propios, divisiones, t.fecha) : null;
+    const alcanza = justo?.cantidad.gte(t.cantidad) ? justo : dividido?.cantidad.plus(1).gt(t.cantidad) ? dividido : null;
+    if (alcanza?.desde) primeras.set(t.ticker, alcanza.desde);
+  }
+  return primeras;
+}
+
+/** La última tenencia de cada activo con sus compras y ventas hasta ese día, en orden, y las divisiones que hubo en el medio. */
+function conSusBoletos(tenencias: TenenciaActivo[], movimientos: string[][]): { t: TenenciaActivo; propios: string[][]; divisiones: Division[] }[] {
   const ultima = new Map<string, TenenciaActivo>();
   for (const t of tenencias) {
     const previa = ultima.get(t.ticker);
@@ -202,24 +238,27 @@ export function tickersCompletos(tenencias: TenenciaActivo[], movimientos: strin
     vistos.add(clave);
     return true;
   });
-  const completos = new Set<string>();
-  for (const t of ultima.values()) {
+  return [...ultima.values()].flatMap((t) => {
     const propios = boletos
       .filter((f) => f[3] === t.ticker && (f[0] ?? "") <= t.fecha)
       .sort((x, y) => x[0]!.localeCompare(y[0]!) || Number(x[1] === "venta") - Number(y[1] === "venta"));
-    if (!propios.length || propios.some((f) => f[5] !== t.moneda)) continue;
-    /** Compras menos ventas, o null si en algún momento se vendió más de lo comprado. */
-    const suma = (divisiones: Division[]) => {
-      let cantidad = d(0);
-      for (const f of propios) {
-        const q = cantidadAl(numeroDe(f[6] ?? "") ?? "0", divisiones, f[0]!, t.fecha);
-        cantidad = f[1] === "compra" ? cantidad.plus(q) : cantidad.minus(q);
-        if (cantidad.lt(0)) return null;
-      }
-      return cantidad;
-    };
+    if (!propios.length) return [];
     const divisiones = divisionesConocidas(propios[0]![4] ?? "", t.ticker).filter((v) => v.fecha > propios[0]![0]! && v.fecha <= t.fecha);
-    if (suma([])?.eq(t.cantidad) || (divisiones.length > 0 && suma(divisiones)?.minus(t.cantidad).abs().lt(1))) completos.add(t.ticker);
+    return [{ t, propios, divisiones }];
+  });
+}
+
+/** Compras menos ventas, y desde cuándo se tiene lo que quedó. Null si en algún momento se vendió más de lo comprado. */
+function recorrer(propios: string[][], divisiones: Division[], hasta: string): { cantidad: ReturnType<typeof d>; desde: string | null } | null {
+  let cantidad = d(0);
+  let desde: string | null = null;
+  for (const f of propios) {
+    const q = cantidadAl(numeroDe(f[6] ?? "") ?? "0", divisiones, f[0]!, hasta);
+    if (f[1] === "compra") {
+      if (cantidad.isZero()) desde = f[0]!;
+      cantidad = cantidad.plus(q);
+    } else cantidad = cantidad.minus(q);
+    if (cantidad.lt(0)) return null;
   }
-  return completos;
+  return { cantidad, desde };
 }

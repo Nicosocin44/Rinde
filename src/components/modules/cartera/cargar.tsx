@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import type { Activo, Movimiento } from "@/lib/calculos/cartera";
 import { hoyAR } from "@/lib/calculos/fechas";
+import { primeraCompraSubida } from "@/lib/cartera/brokers/balanz";
 import { interpretarArchivos, necesitaMapeo, type ArchivoLeido, type ImportacionArchivos } from "@/lib/cartera/brokers";
 import type { Mapeo } from "@/lib/cartera/brokers/columnas";
 import { ajustarFotos } from "@/lib/cartera/fotos/lectura";
@@ -190,6 +191,9 @@ export function CargarCartera({
     interpretarFotos(fotos, avisos, desde, serie);
   };
 
+  /** Si ya subió los movimientos, lo de la foto arranca el día de su primera compra. Si no, se lo preguntamos. */
+  const primera = estado === "propia" && datos ? primeraCompraSubida(datos.movimientos) : null;
+
   const verPro = () => {
     ir(null);
     abrirPro();
@@ -217,14 +221,14 @@ export function CargarCartera({
       if (estado === "demo") await repo.vaciar();
       await repo.sumar(
         resultado.activos.filter((a) => usados.has(a.id)),
-        elegidas.map((f) => f.movimiento!),
+        [...elegidas.map((f) => f.movimiento!), ...resultado.fechas.map((f) => f.movimiento)],
       );
       // La compra al precio promedio de una tenencia guardada se borra solo si quedaron tildadas todas las que la reemplazan.
       const reemplazados = resultado.reemplazos.filter((r) => r.filas.length > 0 && r.filas.every((f) => marcadas.has(`${f.archivo}#${f.n}`)));
       for (const m of reemplazados.flatMap((r) => r.movimientos)) await repo.borrarMovimiento(m.id);
       const via = deFotos ? "foto" : "archivo";
       ir(null);
-      alTerminar(`Sumamos ${cuantas}`, via);
+      alTerminar(elegidas.length ? `Sumamos ${cuantas}` : "Fecha corregida", via);
     } catch {
       setError("No pudimos guardar. Probá de nuevo en un minuto.");
     } finally {
@@ -293,14 +297,14 @@ export function CargarCartera({
           marcadas={marcadas}
           setMarcadas={setMarcadas}
           deFotos={deFotos}
-          pregunta={preguntar && deFotos && <DesdeCuando valor={deFotos.desde} onCambio={(desde) => interpretarFotos(deFotos.fotos, deFotos.avisos, desde, deFotos.mep)} />}
+          pregunta={preguntar && deFotos && <DesdeCuando valor={deFotos.desde} primera={primera} onCambio={(desde) => interpretarFotos(deFotos.fotos, deFotos.avisos, desde, deFotos.mep)} />}
         >
           {mensajeError}
           {/* Fijo abajo: con muchas filas, el botón queda siempre a la vista. */}
           <div className="sticky -bottom-6 -mb-6 flex items-center gap-3 border-t border-border bg-surface pt-4 pb-6">
             {/* Si falta la fecha, el botón lleva a la pregunta: con muchas posiciones queda lejos. */}
-            <Button variante="primario" onClick={faltaDesde ? irALaPregunta : sumar} disabled={trabajando || marcadas.size === 0} data-testid="confirmar-importar">
-              {trabajando ? "Guardando…" : faltaDesde ? "Decinos desde cuándo" : `Sumar ${mezcla ? `${elegidas.length} filas` : cuantosTexto(elegidas)}`}
+            <Button variante="primario" onClick={faltaDesde ? irALaPregunta : sumar} disabled={trabajando || (marcadas.size === 0 && !resultado.fechas.length)} data-testid="confirmar-importar">
+              {trabajando ? "Guardando…" : faltaDesde ? "Decinos desde cuándo" : !elegidas.length && resultado.fechas.length ? "Corregir la fecha" : `Sumar ${mezcla ? `${elegidas.length} filas` : cuantosTexto(elegidas)}`}
             </Button>
             <Button variante="fantasma" onClick={() => (deFotos ? setPidiendoMas(true) : archivo.current?.click())} disabled={trabajando}>
               {deFotos ? "Otra foto" : "Otro archivo"}
@@ -310,7 +314,7 @@ export function CargarCartera({
       ) : mapeando ? (
         <MapeoColumnas key={mapeando.indice} archivo={mapeando.leidos[mapeando.indice]!} broker={nombreBroker(broker)} onListo={alElegirColumnas} onVolver={() => setMapeando(null)} />
       ) : paso === "foto" ? (
-        <ImportarFotos alLeer={(fotos, avisos) => alLeerFotos(fotos, avisos, null)} alVerPro={verPro} alSubirArchivo={() => ir("archivo")} />
+        <ImportarFotos alLeer={(fotos, avisos) => alLeerFotos(fotos, avisos, primera ? { tipo: "fecha", fecha: primera } : null)} alVerPro={verPro} alSubirArchivo={() => ir("archivo")} />
       ) : (
         <SubirArchivo trabajando={trabajando} error={mensajeError} broker={broker} onBroker={setBroker} alElegir={() => archivo.current?.click()} alSoltar={(archivos) => void leerArchivos(archivos)} />
       )}

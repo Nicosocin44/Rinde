@@ -14,6 +14,7 @@ import type { AnalisisCartera } from "@/lib/cartera/valuacion";
 import type { PreciosCartera } from "@/lib/data/servicios/cartera";
 import { dinero, fechaCorta, MASCARA, mesLargo, numero } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { FechaDeLaFoto } from "./fecha-foto";
 import { LogoActivo, precioUnitario, type Unidad } from "./partes";
 import { useSaldos } from "./saldos";
 
@@ -103,7 +104,19 @@ export function QuePaso({ fila }: { fila: FilaMovimiento }) {
 const COLUMNAS = "lg:grid-cols-[64px_minmax(0,1.1fr)_minmax(0,1.2fr)_128px_132px]";
 
 /** Todas las compras, ventas y cobros, por mes: qué día fue, a qué precio y cuánto se pagó. */
-export function Movimientos({ filas, unidad, onElegir, alSubirArchivo }: { filas: FilaMovimiento[]; unidad: Unidad; onElegir: (activoId: string) => void; alSubirArchivo?: () => void }) {
+export function Movimientos({
+  filas,
+  unidad,
+  onElegir,
+  alSubirArchivo,
+  alCambiarFecha,
+}: {
+  filas: FilaMovimiento[];
+  unidad: Unidad;
+  onElegir: (activoId: string) => void;
+  alSubirArchivo?: () => void;
+  alCambiarFecha?: (movimientos: Movimiento[]) => Promise<void>;
+}) {
   const { m } = useSaldos();
   const [activoId, setActivoId] = useState("");
   const [cuantos, setCuantos] = useState(DE_A);
@@ -123,17 +136,20 @@ export function Movimientos({ filas, unidad, onElegir, alSubirArchivo }: { filas
   return (
     <section aria-label="Movimientos" className="flex min-w-0 flex-col gap-6">
       {promedios > 0 && alSubirArchivo && (
-        <div className="flex flex-col items-start gap-3 rounded-(--radius-card) bg-surface-2 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6" data-testid="faltan-compras">
-          <p className="text-chico text-text-2">
-            <span className="block text-[15px] font-semibold text-text">
-              {promedios === 1 ? "De 1 activo sabemos cuánto pagaste en promedio, pero no cada compra." : `De ${promedios} activos sabemos cuánto pagaste en promedio, pero no cada compra.`}
-            </span>
-            Subí el archivo de movimientos de tu broker y ves qué día compraste y a qué precio.
-          </p>
-          <Button variante="primario" tamano="sm" onClick={alSubirArchivo}>
-            <FileUp />
-            Subir el archivo
-          </Button>
+        <div className="flex flex-col gap-4 rounded-(--radius-card) bg-surface-2 p-5" data-testid="faltan-compras">
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+            <p className="text-chico text-text-2">
+              <span className="block text-[15px] font-semibold text-text">
+                {promedios === 1 ? "De 1 activo sabemos cuánto pagaste en promedio, pero no cada compra." : `De ${promedios} activos sabemos cuánto pagaste en promedio, pero no cada compra.`}
+              </span>
+              Subí el archivo de movimientos de tu broker y ves qué día compraste y a qué precio.
+            </p>
+            <Button variante="primario" tamano="sm" onClick={alSubirArchivo}>
+              <FileUp />
+              Subir el archivo
+            </Button>
+          </div>
+          {alCambiarFecha && <FechaDeLaFoto filas={filas} onCambiar={alCambiarFecha} />}
         </div>
       )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">

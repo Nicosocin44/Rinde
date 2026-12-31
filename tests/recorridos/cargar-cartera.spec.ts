@@ -69,6 +69,13 @@ test("una foto carga lo que tenés, y el archivo del broker trae cada compra con
   await expect(lista).toContainText("$ 102.500");
   await expect(lista).toContainText("4 a $ 20.000 c/u");
   await expect(page.getByTestId("faltan-compras")).toContainText("De 1 activo");
+
+  // La de Coca-Cola sigue siendo de la foto: la fecha que puso se puede corregir, y de ahí arranca el gráfico.
+  const fechaFoto = page.getByTestId("fecha-foto");
+  await fechaFoto.getByRole("button", { name: "Cambiar la fecha" }).click();
+  await fechaFoto.getByLabel("¿Cuándo fue tu primera compra?").fill("2026-02-10");
+  await fechaFoto.getByRole("button", { name: "Guardar" }).click();
+  await expect(fechaFoto).toContainText("Contamos KO desde el 10 feb 2026");
   await page.getByRole("radio", { name: "Lo que tenés" }).click();
   await expect(page.getByTestId("posiciones")).toContainText("10 unidades");
 

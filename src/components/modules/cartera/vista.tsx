@@ -13,7 +13,7 @@ import { EstadoDiscreto } from "@/components/ui/estado-dato";
 import { MenuOpciones } from "@/components/ui/menu";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { useToast } from "@/components/ui/toast";
-import type { Activo } from "@/lib/calculos/cartera";
+import type { Activo, Movimiento } from "@/lib/calculos/cartera";
 import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
 import type { Cambio } from "@/lib/cartera/divisiones";
 import { movimientosACsv, type DatosCartera } from "@/lib/cartera/repositorio";
@@ -205,6 +205,11 @@ export function CarteraVista() {
             await recargar();
             toast("Movimiento borrado");
           }}
+          alCambiarFecha={async (movimientos) => {
+            await repo.sumar([], movimientos);
+            await recargar();
+            toast("Fecha cambiada");
+          }}
         />
       </div>
 
@@ -235,6 +240,7 @@ function Contenido({
   onElegir,
   onCargar,
   alBorrar,
+  alCambiarFecha,
 }: {
   /** Tal como se cargaron: es lo que se lista y lo que se baja. */
   cargados: DatosCartera;
@@ -253,6 +259,8 @@ function Contenido({
   onElegir: (activoId: string | null) => void;
   onCargar: (paso: PasoCarga, activo?: Activo) => void;
   alBorrar: (id: string) => Promise<void>;
+  /** Corrige desde cuándo se cuenta lo que salió de una foto. */
+  alCambiarFecha: (movimientos: Movimiento[]) => Promise<void>;
 }) {
   const resultado = useMemo(() => resultadoCartera(analisis.posiciones, datos.movimientos, datos.activos, unidad, precios.mepDiario, analisis.mep), [analisis, datos, unidad, precios]);
   const filas = useFilas(cargados, datos, cambios, precios, analisis, unidad);
@@ -329,7 +337,7 @@ function Contenido({
 
       {ver === "movimientos" && (
         <div className="flex flex-col gap-14 lg:gap-16">
-          <Movimientos filas={filas} unidad={unidad} onElegir={onElegir} alSubirArchivo={propia ? () => onCargar("archivo") : undefined} />
+          <Movimientos filas={filas} unidad={unidad} onElegir={onElegir} alSubirArchivo={propia ? () => onCargar("archivo") : undefined} alCambiarFecha={propia ? alCambiarFecha : undefined} />
           <div className={cn("grid gap-14 lg:gap-16", resumenes.comisiones && "lg:grid-cols-2")}>
             {resumenes.comisiones && <ComisionesCartera resumen={resumenes.comisiones} />}
             <CobrosCartera resumen={resumenes.cobros} />

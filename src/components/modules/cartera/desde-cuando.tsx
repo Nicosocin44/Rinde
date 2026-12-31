@@ -5,6 +5,7 @@ import { useState } from "react";
 import { hoyAR } from "@/lib/calculos/fechas";
 import type { Desde } from "@/lib/cartera/fotos/tenencia";
 import { cn } from "@/lib/cn";
+import { fechaCorta } from "@/lib/format";
 
 /** Respuestas de un toque: nadie se acuerda del día exacto. */
 const HACE = [
@@ -21,8 +22,10 @@ const valida = (f: string) => f >= "1990-01-01" && f <= hoyAR();
 /**
  * Una foto de la tenencia dice cuánto se pagó por cada posición, pero no cuándo. Sin la fecha, la cartera diría que toda
  * la ganancia fue en un día: por eso se pregunta y no se supone. Si no se acuerda, se cuentan desde hoy al precio de hoy.
+ *
+ * `primera`: su primera compra, si ya subió los movimientos. Viene elegida, y se puede cambiar.
  */
-export function DesdeCuando({ valor, onCambio }: { valor: Desde | null; onCambio: (d: Desde | null) => void }) {
+export function DesdeCuando({ valor, onCambio, primera }: { valor: Desde | null; onCambio: (d: Desde | null) => void; primera?: string | null }) {
   const [fecha, setFecha] = useState(valor?.tipo === "fecha" ? valor.fecha : "");
   const elegir = (f: string) => {
     setFecha(f);
@@ -36,10 +39,15 @@ export function DesdeCuando({ valor, onCambio }: { valor: Desde | null; onCambio
           ¿Desde cuándo tenés todo esto?
         </p>
         <p id="desde-detalle" className="text-chico text-text-2">
-          La foto no dice cuándo compraste, y sin eso no podemos comparar con la inflación. Si fue de a poco, elegí una fecha del medio.
+          La foto no dice cuándo compraste. Poné el día de tu primera compra, aunque sea aproximado: desde ahí arranca el gráfico.
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
+        {primera && (
+          <button type="button" aria-pressed={valor?.tipo === "fecha" && fecha === primera} onClick={() => elegir(primera)} className={boton(valor?.tipo === "fecha" && fecha === primera)}>
+            Desde mi primera compra: {fechaCorta(primera, true)}
+          </button>
+        )}
         {HACE.map(({ meses, texto }) => {
           const f = haceMeses(meses);
           const elegido = valor?.tipo === "fecha" && fecha === f;

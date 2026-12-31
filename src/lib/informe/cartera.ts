@@ -1,11 +1,12 @@
 import { BONOS_USD } from "@data/ar/bonos-usd";
 import { cronograma, hoyAR, sumarDias, type Activo } from "@/lib/calculos";
 import { vencimientoLecap } from "@/lib/cartera/activos";
+import { enCantidadesDeHoy } from "@/lib/cartera/divisiones";
 import { analizarCartera, anioDeLaPrimera } from "@/lib/cartera/valuacion";
 import * as ad from "@/lib/data/adapters/argentinadatos";
 import * as binance from "@/lib/data/adapters/binance";
 import * as d912 from "@/lib/data/adapters/data912";
-import { cargarPreciosCartera } from "@/lib/data/servicios/cartera";
+import { cargarPreciosCartera, cierresDeHoy } from "@/lib/data/servicios/cartera";
 import { accionables } from "@/lib/avisos/elegir";
 import { leerCartera } from "@/lib/cartera/servidor";
 import { ideasDeCartera } from "@/lib/insights/cartera";
@@ -27,8 +28,7 @@ async function serieDiaria(a: Activo): Promise<Punto[]> {
   const t = (a.ticker ?? a.id.split(":")[1] ?? "").toUpperCase();
   const velas = (h: { date: string; c: number }[]) => ordenar(h.map((p) => ({ fecha: p.date, valor: p.c })));
   try {
-    if (a.tipo === "cedear") return velas(await d912.historico("cedears", t));
-    if (a.tipo === "accion") return velas(await d912.historico("stocks", t));
+    if (a.tipo === "cedear" || a.tipo === "accion") return ordenar((await cierresDeHoy(a.tipo === "cedear" ? "cedears" : "stocks", t)).serie.map((p) => ({ fecha: p.fecha, valor: p.cierre })));
     if (a.tipo === "bono" || a.tipo === "on") return velas(await d912.historico("bonds", `${t}D`));
     if (a.tipo === "lecap") return velas(await d912.historico("bonds", t));
     if (a.tipo === "cripto" && (t === "BTC" || t === "ETH")) return ordenar((await binance.velasDiarias(t)).map((v) => ({ fecha: v.fecha, valor: v.cierre })));
@@ -59,11 +59,12 @@ function proximos(activos: readonly Activo[], hoy: string): string | null {
 }
 
 export async function carteraDelUsuario(userId: string, c: ContenidoInforme): Promise<CarteraInforme> {
-  const { activos, movimientos } = await leerCartera(userId);
-  if (!activos.length || !movimientos.length) return null;
+  const { activos, movimientos: cargados } = await leerCartera(userId);
+  if (!activos.length || !cargados.length) return null;
   const hoy = hoyAR();
   const periodo: Pick<Periodo, "lunes" | "hasta"> = { lunes: c.lunes, hasta: c.hasta };
-  const [precios, mepH] = await Promise.all([cargarPreciosCartera(activos.map((a) => a.id), anioDeLaPrimera(movimientos, hoy) ?? undefined), ad.historicoDolar("bolsa").catch(() => [])]);
+  const [precios, mepH] = await Promise.all([cargarPreciosCartera(activos.map((a) => a.id), anioDeLaPrimera(cargados, hoy) ?? undefined), ad.historicoDolar("bolsa").catch(() => [])]);
+  const { movimientos } = enCantidadesDeHoy(cargados, precios);
   const analisis = analizarCartera(activos, movimientos, precios, hoy);
   const mep = variacionSemana(ordenar(mepH.map((p) => ({ fecha: p.fecha, valor: p.venta }))), periodo)?.variacion ?? null;
 

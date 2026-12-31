@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: jueves 31/12/2026, el gráfico de Mi cartera arranca en la primera compra (rama `grafico-primera-compra`).
+> Escrito para los fundadores. Última actualización: jueves 31/12/2026, Mi cartera: acciones que se dividen, y el gráfico desde la primera compra (rama `grafico-primera-compra`).
 
 ## Cómo verlo
 
@@ -11,6 +11,27 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Mi cartera y las acciones que se dividen (rama `grafico-primera-compra`, 31/12/2026)
+
+> Benja: "Dale, arreglá lo de las acciones que se dividen".
+
+- **El problema:** YPF pasó de 1 a 10 el 3/8/2026. Quien había cargado 10 a $ 60.000 en marzo tiene hoy 100, pero la cartera contaba 10 y mostraba una pérdida de $ 533.650 que no existía. Ahora cuenta 100 a $ 6.000 y muestra + $ 63.000. Pasaba igual con los cambios de ratio de los CEDEARs.
+- **Lo que la persona cargó no se modifica.** Se convierte cada vez, para las cuentas (`enCantidadesDeHoy`, `src/lib/cartera/divisiones.ts`). En Movimientos se ve lo cargado y abajo "Hoy son 100"; en el detalle, además, cuándo se dividió. La copia que se baja sale como se cargó. Vale igual para los avisos y el informe por mail.
+- **Cuándo no se convierte:** lo que sale de una foto o del Excel de tenencias (trae las cantidades de ese día), y una compra cuyo precio ya coincide con el de hoy ajustado (hay brokers que corrigen las operaciones viejas).
+- **De dónde salen:** `data/ar/divisiones.ts`, 105 CEDEARs y 8 acciones desde 2020, contrastadas con el precio en EE.UU. × CCL. Con la tabla, esa cuenta queda pareja en 311 de los 314 CEDEARs con historia, y los otros tres tienen explicación (está en el archivo).
+- **Las que vengan** se detectan por el salto del precio, solo si es un número claro de 2 a 10 y el papel venía operando. Probado contra 416 papeles desde 2020: ninguna falsa. Igual hay que sumar las nuevas a la tabla una vez por mes.
+- **Más historia en el gráfico:** si data912 no tiene el papel o arranca tarde (Nvidia, en noviembre de 2025), se completa con Yahoo, como en "¿Y si hubieras invertido?". Antes esas compras se dibujaban a lo que costaron.
+
+### Para revisar
+- **Son cálculos:** conviene que los mire Nico.
+- **Seis sin precio de esos días para contrastar** (AVGO, ORLY, SHOP, XLB, XLK, XLY): Yahoo informa la división para el papel de BYMA, y en todos los que sí se pueden contrastar coincide.
+- **Del cambio de ratio de octubre de 2020 no hay lista publicada:** están los 31 que se ven en el precio, de 39.
+- **Los repartos chicos** (menos de 1,5 por 1) no se cuentan.
+- **HWM (Howmet):** el listado oficial dice 1:1, pero el 23/10/2026 el CEDEAR pasó de $ 345.425 a $ 5.920 y hoy da 52:1. Hay que corregir `ratios-cedears.ts` cuando se confirme.
+- **Importar de Balanz:** si el papel se dividió, las compras y ventas del archivo no suman la tenencia y sigue quedando el promedio, como antes.
 
 ---
 
@@ -31,7 +52,6 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 El 3/8/2023 data912 tiene a medio mercado a la mitad, y el 28 y 29/11/2023 a MELI y NFLX a otro precio. La vuelta parecía un cambio de ratio: en unos papeles se perdía la historia anterior (Galicia, YPF, Tesla, Coca-Cola) y en otros se multiplicaba por dos (**Microsoft, Mercado Libre, QQQ**), así que las fichas, el comparador y "¿Y si hubieras invertido?" daban mal antes de esa fecha. Se sacan esos días en el adapter (`sinDiasRotos`). Contrastado a mano: MSFT en enero de 2023, US$ 247,8 ÷ 30 × CCL ≈ $ 3.020; antes daba 6.056, ahora 3.028.
 
 ### Para revisar
-- **Splits y cambios de ratio en Mi cartera (sin resolver, ya estaba):** si alguien carga 10 YPF compradas antes del split del 3/8/2026, la cartera sigue contando 10 y no 100, y muestra una pérdida enorme que no existe. Pasa con cualquier papel que haya cambiado de ratio después de la compra (SPY en mayo de 2026, Netflix en noviembre de 2025). Con una foto de las tenencias no pasa, porque trae las cantidades de hoy.
 - **Si alguien vendió todo y volvió meses después,** ese hueco del medio se sigue viendo en cero: ahí no tenía nada.
 - **Cartera cargada con una foto:** el precio es el promedio y la fecha aproximada, así que la línea puede saltar en la primera semana desde $ 0 hasta casi toda la ganancia. Se corrige al subir el archivo del broker, que trae cada compra.
 

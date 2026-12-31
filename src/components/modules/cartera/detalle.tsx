@@ -10,7 +10,7 @@ import { leerNotaTenencia } from "@/lib/cartera/brokers/balanz";
 import type { Resultado } from "@/lib/cartera/resultado";
 import { delta, dinero, fechaCorta, porcentaje } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { CantidadYPrecio, MOV, QuePaso, type FilaMovimiento } from "./movimientos";
+import { CantidadYPrecio, HoySon, MOV, QuePaso, type FilaMovimiento } from "./movimientos";
 import { cantidadLegible, importe, precioUnitario, tono, type Unidad } from "./partes";
 import { useSaldos } from "./saldos";
 
@@ -160,6 +160,7 @@ function Movimiento({ fila, onBorrar, alSubirArchivo }: { fila: FilaMovimiento; 
           <p className="tabular text-chico text-text-2">
             <CantidadYPrecio fila={{ ...fila, promedio: false }} />
           </p>
+          <HoySon fila={fila} />
         </div>
         <div className="shrink-0 text-right">
           <p className="tabular text-[15px] font-semibold whitespace-nowrap">

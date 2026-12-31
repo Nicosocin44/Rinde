@@ -15,6 +15,7 @@ import { SegmentedControl } from "@/components/ui/segmented";
 import { useToast } from "@/components/ui/toast";
 import type { Activo } from "@/lib/calculos/cartera";
 import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
+import type { Cambio } from "@/lib/cartera/divisiones";
 import { movimientosACsv, type DatosCartera } from "@/lib/cartera/repositorio";
 import { cobros, comisionesPagadas } from "@/lib/cartera/resumenes";
 import { resultadoCartera } from "@/lib/cartera/resultado";
@@ -73,7 +74,7 @@ function bajarCopia(datos: DatosCartera, formato: "json" | "csv") {
 export function CarteraVista() {
   const params = useSearchParams();
   const forzado = params.get("estado");
-  const { datos, estado, precios, errorPrecios, analisis, recargar, guardar, repo, sesion, subidos } = useCartera();
+  const { datos, alDia, cambios, estado, precios, errorPrecios, analisis, recargar, guardar, repo, sesion, subidos } = useCartera();
   const [unidad, setUnidad] = useState<Unidad>("ARS");
   const [ver, setVer] = useState<Ver>(() => VER.find((v) => v === params.get("ver")) ?? "tenes");
   const [paso, setPaso] = useState<PasoCarga | null>(() => pasoDe(params.get("cargar")));
@@ -155,7 +156,7 @@ export function CarteraVista() {
     return <ErrorState titulo="No pudimos traer los precios para valuar tu cartera." detalle={`Tus movimientos están guardados ${conCuenta ? "en tu cuenta" : "en este navegador"}. Probá de nuevo en un minuto.`} />;
   }
 
-  if (!analisis || !datos || !precios) return <EsqueletoCartera />;
+  if (!analisis || !datos || !alDia || !precios) return <EsqueletoCartera />;
 
   return (
     <div className="flex flex-col gap-10 lg:gap-12">
@@ -183,7 +184,9 @@ export function CarteraVista() {
           </div>
         )}
         <Contenido
-          datos={datos}
+          cargados={datos}
+          datos={alDia}
+          cambios={cambios}
           precios={precios}
           analisis={analisis}
           propia={propia}
@@ -217,7 +220,9 @@ export function CarteraVista() {
 }
 
 function Contenido({
+  cargados,
   datos,
+  cambios,
   precios,
   analisis,
   propia,
@@ -231,7 +236,11 @@ function Contenido({
   onCargar,
   alBorrar,
 }: {
+  /** Tal como se cargaron: es lo que se lista y lo que se baja. */
+  cargados: DatosCartera;
+  /** Con las cantidades de hoy (ver `enCantidadesDeHoy`): con esto se hacen las cuentas. */
   datos: DatosCartera;
+  cambios: Map<string, Cambio>;
   precios: PreciosCartera;
   analisis: AnalisisCartera;
   propia: boolean;
@@ -246,7 +255,7 @@ function Contenido({
   alBorrar: (id: string) => Promise<void>;
 }) {
   const resultado = useMemo(() => resultadoCartera(analisis.posiciones, datos.movimientos, datos.activos, unidad, precios.mepDiario, analisis.mep), [analisis, datos, unidad, precios]);
-  const filas = useFilas(datos, precios, analisis, unidad);
+  const filas = useFilas(cargados, datos, cambios, precios, analisis, unidad);
   const ideas = useMemo(
     () => ideasDeCartera({ activos: datos.activos, movimientos: datos.movimientos, analisis, precios, feriados: NO_HABILES_RESPALDO.sinLiquidacion, objetivoPesos: datos.ajustes?.objetivoPesos }),
     [analisis, precios, datos],
@@ -280,8 +289,8 @@ function Contenido({
             <MenuOpciones
               etiqueta="Más opciones"
               opciones={[
-                { etiqueta: "Bajar los movimientos", icono: <Download strokeWidth={1.75} />, onClick: () => bajarCopia(datos, "csv") },
-                { etiqueta: "Bajar una copia completa", icono: <FileJson strokeWidth={1.75} />, onClick: () => bajarCopia(datos, "json") },
+                { etiqueta: "Bajar los movimientos", icono: <Download strokeWidth={1.75} />, onClick: () => bajarCopia(cargados, "csv") },
+                { etiqueta: "Bajar una copia completa", icono: <FileJson strokeWidth={1.75} />, onClick: () => bajarCopia(cargados, "json") },
               ]}
             />
           </div>

@@ -8,6 +8,7 @@ import { aSubir } from "@/lib/cartera/fusion";
 import { anotarCartera } from "@/lib/cartera/marca";
 import { repositorioLocal, type DatosCartera, type PortfolioRepository } from "@/lib/cartera/repositorio";
 import { repositorioNube } from "@/lib/cartera/repositorio-nube";
+import { enCantidadesDeHoy, type Cambio } from "@/lib/cartera/divisiones";
 import { analizarCartera, anioDeLaPrimera } from "@/lib/cartera/valuacion";
 import { supabase } from "@/lib/cuenta/cliente";
 import { useSesion } from "@/lib/cuenta/sesion";
@@ -112,7 +113,14 @@ export function useCartera(preciosIniciales?: PreciosCartera | null) {
     };
   }, [clave, anio, datos]);
 
-  const analisis = useMemo(() => (datos && precios && datos.movimientos.length ? analizarCartera(datos.activos, datos.movimientos, precios, hoyAR()) : null), [datos, precios]);
+  // Lo que se cargó queda como está (`datos`); las cuentas se hacen con las cantidades de hoy (`alDia`).
+  const { alDia, cambios } = useMemo(() => {
+    if (!datos || !precios) return { alDia: datos, cambios: new Map<string, Cambio>() };
+    const r = enCantidadesDeHoy(datos.movimientos, precios);
+    return { alDia: r.cambios.size ? { ...datos, movimientos: r.movimientos } : datos, cambios: r.cambios };
+  }, [datos, precios]);
+
+  const analisis = useMemo(() => (alDia && precios && alDia.movimientos.length ? analizarCartera(alDia.activos, alDia.movimientos, precios, hoyAR()) : null), [alDia, precios]);
 
   const guardar = useCallback(
     async (activo: Activo, movimiento: Movimiento) => {
@@ -124,5 +132,5 @@ export function useCartera(preciosIniciales?: PreciosCartera | null) {
     [estado, repo, recargar],
   );
 
-  return { datos, estado, precios, errorPrecios, analisis, recargar, guardar, repo, sesion, subidos };
+  return { datos, alDia, cambios, estado, precios, errorPrecios, analisis, recargar, guardar, repo, sesion, subidos };
 }

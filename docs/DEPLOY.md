@@ -58,7 +58,7 @@ Lo hace una sola vez quien tenga acceso a la cuenta de Google de Rinde, a Supaba
 2. **Supabase** → *Authentication → Sign In / Providers → Google:* prenderlo, pegar el Client ID y el Client Secret, y guardar. "Skip nonce checks" queda **apagado**.
 3. **Vercel** → *Settings → Environment Variables:* `NEXT_PUBLIC_GOOGLE_CLIENT_ID` con el Client ID, **solo en Production** (Google no acepta las direcciones de las vistas previas). Volver a publicar. En la compu va en `.env.local`.
 
-Para que Google muestre el nombre y el logo, y no solo la dirección, hay que verificar la marca en *Branding*. Es gratis y no frena nada: mientras tanto se ve `donderinde.com.ar`.
+Los pasos 1 y 2 están hechos (31/12/2026, proyecto `rinde-519403`). Google ya muestra el nombre, "Ir a Rinde". Para que muestre también el logo hay que subirlo en *Branding* y pasar la verificación de Google.
 
 ### 6. Tareas programadas (fase 2)
 - Las alertas y los snapshots diarios de tasas corren con **Vercel Cron** (se configura en el repo). Claude Code lo deja armado.

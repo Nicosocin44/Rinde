@@ -245,6 +245,14 @@ export function combinarCotizaciones(principal: Exchanges, segunda: Exchanges, a
 }
 
 /**
+ * Las condiciones de la segunda fuente que valen para el precio que quedó. "Solo para clientes Ultra" es del precio de
+ * Brubank de ComparaDolar: si quedó el de CriptoYa, que es otro y para cualquier cliente, no lleva ese cartel.
+ */
+export function condicionesDeLoElegido(elegidas: Exchanges, segunda: { cotizaciones: Exchanges; condiciones: Record<string, string> }): Record<string, string> {
+  return Object.fromEntries(Object.entries(segunda.condiciones).filter(([id]) => elegidas[id] === segunda.cotizaciones[id]));
+}
+
+/**
  * Normaliza las cotizaciones de CriptoYa en un ranking comparable:
  *  - saltea los que no tienen dónde comprar (SIN_DONDE_COMPRAR);
  *  - excluye cotizaciones viejas, puntas en cero, puntas cruzadas y precios atípicos (> 25 % de la mediana);
@@ -333,7 +341,7 @@ export async function cargarRanking(activo: ActivoDolar) {
       ]);
       const segunda = oficialDeComparaDolar(compara);
       cotizaciones = combinarCotizaciones(bancos, segunda.cotizaciones, ahora, pais.frescura.proveedorMaxHoras * 3600);
-      condiciones = segunda.condiciones;
+      condiciones = condicionesDeLoElegido(cotizaciones, segunda);
     } else {
       cotizaciones = await criptoya.exchanges(activo === "USDT" ? "usdt" : "usdc", "ars", 1);
     }

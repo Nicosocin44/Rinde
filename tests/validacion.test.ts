@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PROVEEDORES, resolverProveedor } from "@data/ar/proveedores";
 import { normalizarCuentas, normalizarFondos, normalizarLecaps, normalizarPlazosFijos } from "@/lib/data/servicios/pesos";
-import { combinarCotizaciones, normalizarRanking, oficialDeComparaDolar } from "@/lib/data/servicios/dolar";
+import { combinarCotizaciones, condicionesDeLoElegido, normalizarRanking, oficialDeComparaDolar } from "@/lib/data/servicios/dolar";
 import { ajusteNelsonSiegel } from "@/lib/data/validacion";
 import { mejorDeCadaTipo, mejoresDelDia } from "@/lib/rankings/pesos";
 
@@ -279,6 +279,31 @@ describe("11. validación de sanidad", () => {
     expect(ranking.proveedores.map((p) => p.id).sort()).toEqual(["bna", "ciudad", "supervielle", "uala"]);
     expect(ranking.especiales).toHaveLength(1);
     expect(ranking.especiales[0]).toMatchObject({ id: "brubank", condicion: "Solo para clientes Ultra" });
+  });
+
+  it("dólar oficial: el cartel de Brubank Ultra va solo con el precio de Ultra, no con el de CriptoYa", () => {
+    // Los precios de las dos fuentes el 31/12/2026 a las 11:04.
+    const ahora = new Date("2026-12-31T14:05:00Z");
+    const t = ahora.getTime() / 1000;
+    const segunda = oficialDeComparaDolar([
+      { slug: "brubank-ultra", ask: 1650, bid: 1615, usdType: "Oficial", conditions: "Solo para clientes Ultra", lastSeenAt: "2026-12-31T14:04:11.503Z", stale: false },
+    ]);
+    const conBrubankDe = (time: number) => {
+      const criptoya = {
+        bna: { ask: 1655, totalAsk: 1655, bid: 1605, totalBid: 1605, time: t - 60 },
+        brubank: { ask: 1675, totalAsk: 1675, bid: 1620, totalBid: 1620, time },
+      };
+      const juntas = combinarCotizaciones(criptoya, segunda.cotizaciones, ahora, 30 * 3600);
+      return normalizarRanking("USD", juntas, ahora, condicionesDeLoElegido(juntas, segunda)).ranking;
+    };
+    // CriptoYa al día: es el precio de cualquier cliente y va en el ranking, sin cartel.
+    const alDia = conBrubankDe(t - 90);
+    expect(alDia.proveedores.find((p) => p.id === "brubank")).toMatchObject({ compras: 1675, vendes: 1620 });
+    expect(alDia.especiales).toEqual([]);
+    // CriptoYa vieja: queda el de Ultra, aparte y con su cartel.
+    const vieja = conBrubankDe(t - 7000 * 3600);
+    expect(vieja.proveedores.map((p) => p.id)).toEqual(["bna"]);
+    expect(vieja.especiales).toMatchObject([{ id: "brubank", compras: 1650, vendes: 1615, condicion: "Solo para clientes Ultra" }]);
   });
 
   it("dólar oficial: Cocos Bank sale con su nombre y como banco, y el MEP del broker Cocos no se mezcla", () => {

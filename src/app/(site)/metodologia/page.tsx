@@ -281,7 +281,7 @@ Brecha = tipo de cambio / oficial − 1`}</Formula>
             ComparaDolar. No sumamos entidades que solo muestran su precio dentro de su app (Galicia, Santander, BBVA, Macro y Mercado Pago, en noviembre de 2026): no hay una fuente
             pública que las tenga al día.
           </li>
-          <li>Los precios P2P, el MEP vía broker y los que son solo para algunos clientes se muestran aparte, como “condiciones especiales”.</li>
+          <li>Los precios P2P y los que son solo para algunos clientes se muestran aparte, como “condiciones especiales”.</li>
           <li>La normativa cambiaria cambia seguido: verificala antes de operar (revisión: {pais.normativa.revisado.split("-").reverse().join("/")}).</li>
         </ul>
       </>

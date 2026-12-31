@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: jueves 31/12/2026, continuar con Google (rama `google-ingresar`).
+> Escrito para los fundadores. Última actualización: jueves 31/12/2026, Dónde comprar dólares sin el MEP ni Bytelime (rama `dolar-sin-mep-ni-bytelime`).
 
 ## Cómo verlo
 
@@ -11,6 +11,17 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Dónde comprar dólares: sin el MEP ni Bytelime (rama `dolar-sin-mep-ni-bytelime`, 31/12/2026)
+
+> Benja, con una captura de las listas de abajo del ranking: "Sacá el de dólar MEP y Bytelime".
+
+- **"Dólar MEP en un broker" salió de "Precios con condiciones especiales".** El MEP sigue en el resto del sitio: la barra de arriba, Dólar y su gráfico, Comparar, las alertas y Mi cartera. Brubank (solo para clientes Ultra) queda.
+- **Bytelime salió de "Excluimos… ¿Por qué?".** Ya no estaba en el ranking (24/11/2026) y no va a volver mientras no tenga web ni app. Si no se excluye ningún precio, esa lista no aparece.
+- **"Excluimos 1 cotizaciones"** ahora dice "1 cotización".
+- Tests en `tests/validacion.test.ts` y `tests/dolar-financiero.test.ts`.
 
 ---
 

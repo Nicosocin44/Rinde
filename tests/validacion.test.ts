@@ -231,7 +231,7 @@ describe("11. validación de sanidad", () => {
     expect(excluidos.map((e) => e.reason).join(" ")).toMatch(/No publica/);
   });
 
-  it("dólar: Bytelime no entra al ranking (no tiene web ni app donde comprar) y queda en los excluidos", () => {
+  it("dólar: Bytelime no aparece, ni en el ranking ni en los excluidos (no tiene web ni app donde comprar)", () => {
     const ahora = new Date("2026-11-24T15:00:00Z");
     const t = ahora.getTime() / 1000;
     const { ranking, excluidos } = normalizarRanking(
@@ -244,7 +244,7 @@ describe("11. validación de sanidad", () => {
       ahora,
     );
     expect(ranking.proveedores.map((p) => p.id).sort()).toEqual(["bna", "supervielle"]);
-    expect(excluidos).toContainEqual({ id: "Bytelime", reason: "No tiene web ni app propia donde comprar" });
+    expect(excluidos).toEqual([]);
   });
 
   it("dólar oficial: ComparaDolar suma entidades y reemplaza las viejas de CriptoYa, sin pisar las que están al día", () => {
@@ -275,7 +275,7 @@ describe("11. validación de sanidad", () => {
     expect(juntas.ciudad!.totalAsk).toBe(1615);
     expect(juntas.uala!.totalAsk).toBe(1632);
 
-    const { ranking } = normalizarRanking("USD", juntas, ahora, [], condiciones);
+    const { ranking } = normalizarRanking("USD", juntas, ahora, condiciones);
     expect(ranking.proveedores.map((p) => p.id).sort()).toEqual(["bna", "ciudad", "supervielle", "uala"]);
     expect(ranking.especiales).toHaveLength(1);
     expect(ranking.especiales[0]).toMatchObject({ id: "brubank", condicion: "Solo para clientes Ultra" });

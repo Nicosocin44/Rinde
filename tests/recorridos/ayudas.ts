@@ -12,6 +12,7 @@ async function pedir<T>(ruta: string, cuerpo?: unknown): Promise<T> {
 
 export const sql = <T = Record<string, unknown>>(consulta: string) => pedir<T[]>("/sql", { sql: consulta });
 export const conf = (c: { duraSesion?: number; mailsPorHora?: number | null; demora?: number; base?: "bien" | "caida" }) => pedir("/conf", c);
+export const comprobanteDeGoogle = async (c: { email: string; id: string; nonce: string }) => (await pedir<{ comprobante: string }>("/google", c)).comprobante;
 /** Lo próximo que contesta Claude: un texto o una herramienta. */
 export const ia = (...respuestas: ({ texto: string } | { herramienta: string; entrada: unknown })[]) => pedir("/ia", respuestas);
 export const mercadoPago = (c: { falla?: boolean; autorizar?: string } = {}) => pedir<{ suscripciones: { id: string; status: string; external_reference: string }[]; pedidos: string[] }>("/mp", c);

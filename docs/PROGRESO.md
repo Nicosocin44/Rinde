@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 30/12/2026, "¿Qué hubiera pasado?" con cualquier activo (rama `que-hubiera-cualquiera`).
+> Escrito para los fundadores. Última actualización: jueves 31/12/2026, continuar con Google (rama `google-ingresar`).
 
 ## Cómo verlo
 
@@ -11,6 +11,27 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Continuar con Google (rama `google-ingresar`, 31/12/2026)
+
+> Nico: "Queremos agregar la opción de continuar con Google para crear una cuenta".
+
+- **Dónde está:** en los tres lugares donde se ingresa (el menú, Mi cartera y antes de pagar Rinde Pro), arriba del mail. El código por mail sigue igual.
+- **Es la misma cuenta:** se unen por la dirección de mail. Quien entraba con el código encuentra su cartera. También se suma lo cargado sin cuenta y, con Rinde Pro, pasa a modo Pro, como con el mail.
+- **Vuelve a donde estaba.** Si iba a pagar Pro, se reabre el cartel. Si cancela en Google, vuelve sin ingresar.
+- **Google dice "Ir a Rinde",** con el link a nuestra privacidad. Con la forma estándar de Supabase diría `xxxx.supabase.co`. Por eso Google vuelve a `/ingresar/google` y Supabase revisa el comprobante. Le pedimos solo el mail: ni nombre, ni foto, ni contactos.
+- **Cuidados:** cada vuelta sirve una vez, por 15 minutos y en el navegador que la pidió. Un link armado por otra persona no abre ninguna sesión.
+- **Adentro de Instagram, Facebook, X o TikTok el botón no aparece:** Google no deja ingresar desde el navegador de esas apps. Ahí queda el mail.
+- **Textos:** "Ingresá con tu mail" pasó a "Ingresá o creá tu cuenta". La privacidad explica qué le pedimos a Google (se ve cuando el botón está prendido).
+- **Configurado el 31/12/2026:** el proyecto "Rinde" de Google Cloud (`rinde-519403`, de la cuenta de Google de Rinde), publicado, y Google prendido en Supabase. **Probado con el Google real** en la compu: entró, volvió a donde estaba y abrió "Tu cuenta". Google nos pasó solo el mail.
+- **Falta para que se vea en la web:** `NEXT_PUBLIC_GOOGLE_CLIENT_ID` en Vercel (solo Production) y publicar. Sin eso, el botón no aparece. Los pasos, en `docs/DEPLOY.md`, 5 bis.
+- **Sin probar en vivo:** que alguien que ya entraba con el código use Google con el mismo mail (sí con la base de prueba).
+- **Tests:** `tests/ingreso-google.test.ts` y `tests/recorridos/google.spec.ts` (con un Google de prueba).
+
+### Decisiones para revisar
+- **Google va primero y el mail después,** porque es un toque contra tres pasos. El mail ya no se selecciona solo al abrir: en el celular, el teclado taparía el botón.
 
 ---
 

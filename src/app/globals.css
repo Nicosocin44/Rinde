@@ -47,6 +47,11 @@
   --cat-4: #9a83f0;
   --cat-5: #ef7350;
   --cat-6: #8a8984;
+
+  /* El botón de Google, con los colores que pide su guía de marca. */
+  --google-fondo: #ffffff;
+  --google-borde: #747775;
+  --google-texto: #1f1f1f;
 }
 
 /* ─────────── Dark: "tinta" ─────────── */
@@ -82,6 +87,10 @@
   --cat-4: #c3b1ff;
   --cat-5: #ff8a65;
   --cat-6: #8b8a84;
+
+  --google-fondo: #131314;
+  --google-borde: #8e918f;
+  --google-texto: #e3e3e3;
 }
 
 /* Lámina invertida: una sección oscura en el tema claro y clara en el oscuro (como Moahu). */

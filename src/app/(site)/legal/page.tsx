@@ -4,6 +4,7 @@ import { Documento, type Seccion } from "@/components/modules/contenido/document
 import { PageHeader } from "@/components/shell/page-header";
 import { PRO_ACTIVO, pro } from "@/config/pro";
 import { site } from "@/config/site";
+import { ingresoConGoogle } from "@/lib/cuenta/google";
 import { pesos } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -65,9 +66,15 @@ const secciones: Seccion[] = [
           instrumentos (por ejemplo, “AAPL”), nunca las cantidades ni los montos. Si borrás los datos del navegador, se borran: exportalas antes.
         </p>
         <p>
-          <strong>Si ingresás con tu mail (es opcional),</strong> guardamos tu mail y tu cartera para que la veas desde cualquier dispositivo. Se guardan en Supabase, nuestro proveedor de base de datos, en servidores de San Pablo
+          <strong>Si ingresás a tu cuenta (es opcional),</strong> guardamos tu mail y tu cartera para que la veas desde cualquier dispositivo. Se guardan en Supabase, nuestro proveedor de base de datos, en servidores de San Pablo
           (Brasil). Cada cuenta ve solo su cartera: lo controla la base de datos, no solo la web. No la compartimos con nadie, no la vendemos y no la usamos para otra cosa.
         </p>
+        {ingresoConGoogle && (
+          <p>
+            <strong>Si ingresás con Google,</strong> le pedimos solo tu dirección de mail, para reconocer tu cuenta. No vemos tu contraseña, tus correos, tus contactos ni nada más de tu cuenta de Google, y no le mandamos tu
+            cartera. Podés sacarle el acceso a {site.name} cuando quieras desde tu cuenta de Google y seguir ingresando con el código que llega a tu mail.
+          </p>
+        )}
         <p>
           <strong>Contamos las visitas</strong> con Vercel Web Analytics, del mismo proveedor que publica la web: qué páginas se visitan, desde qué sitio se llega, el país y el tipo de dispositivo. No usa cookies ni anota quién
           sos, y solo recibe la página visitada: nunca lo que cargás en la web ni lo que va en la dirección después del “?”.

@@ -47,6 +47,19 @@ Claude Code ──(git push)──► GitHub ──(automático)──► Vercel
 - Creen un proyecto en supabase.com (tiene plan gratuito para empezar).
 - Pasen a Claude Code la URL y las claves **por variables de entorno** (`.env.local` en su computadora y Settings en Vercel). Claude Code arma las tablas y la conexión.
 
+### 5 bis. "Continuar con Google"
+Lo hace una sola vez quien tenga acceso a la cuenta de Google de Rinde, a Supabase y a Vercel. Mientras falte algo, el botón no aparece y se ingresa con el mail.
+
+1. **Google Cloud** (console.cloud.google.com → *Google Auth Platform*). Crear el proyecto "Rinde" y completar:
+   - *Branding:* nombre **Rinde**, mail de soporte, página principal `https://www.donderinde.com.ar`, privacidad y términos `https://www.donderinde.com.ar/legal`, dominio autorizado `donderinde.com.ar`.
+   - *Audience:* **External**, y después **Publish app**. Sin publicarla, solo entran los mails cargados como prueba.
+   - *Clients → Create client → Web application.* En *Authorized redirect URIs*, estas dos, letra por letra: `https://www.donderinde.com.ar/ingresar/google` y `http://localhost:3000/ingresar/google`.
+   - Al crearlo da un **Client ID** (no es secreto) y un **Client Secret** (sí: se muestra una sola vez y va solo en Supabase; nunca en el código ni en un chat).
+2. **Supabase** → *Authentication → Sign In / Providers → Google:* prenderlo, pegar el Client ID y el Client Secret, y guardar. "Skip nonce checks" queda **apagado**.
+3. **Vercel** → *Settings → Environment Variables:* `NEXT_PUBLIC_GOOGLE_CLIENT_ID` con el Client ID, **solo en Production** (Google no acepta las direcciones de las vistas previas). Volver a publicar. En la compu va en `.env.local`.
+
+Los pasos 1 y 2 están hechos (31/12/2026, proyecto `rinde-519403`). Google ya muestra el nombre, "Ir a Rinde". Para que muestre también el logo hay que subirlo en *Branding* y pasar la verificación de Google.
+
 ### 6. Tareas programadas (fase 2)
 - Las alertas y los snapshots diarios de tasas corren con **Vercel Cron** (se configura en el repo). Claude Code lo deja armado.
 

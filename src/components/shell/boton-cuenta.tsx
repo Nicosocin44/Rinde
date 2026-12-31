@@ -48,7 +48,7 @@ export function FilaCuenta() {
     >
       <CircleUserRound className="size-5 shrink-0 text-text-2" strokeWidth={1.75} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[15px] font-medium con-sesion:hidden">Ingresá con tu mail</span>
+        <span className="text-[15px] font-medium con-sesion:hidden">Ingresá o creá tu cuenta</span>
         <span className="hidden text-[15px] font-medium con-sesion:inline">Tu cuenta</span>
         <span className="text-chico text-text-3 con-sesion:hidden">Tu cartera en el celular y en la compu. Sin contraseña.</span>
       </span>

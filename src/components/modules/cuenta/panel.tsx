@@ -3,7 +3,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Ingreso } from "@/components/modules/cartera/cuenta";
+import { DESCRIPCION_INGRESO, Ingreso, TITULO_INGRESO } from "@/components/modules/cartera/cuenta";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
@@ -27,8 +27,9 @@ function textoPlan(plan: Plan): string {
 const FILA = "presionable flex w-full items-center justify-between gap-4 py-3.5 text-left";
 
 /**
- * El panel de la cuenta, desde "Ingresar" en el menú. Sin sesión: ingresar con el mail (código, sin contraseña). Al ingresar
- * se queda abierto y pasa a "Tu cuenta": confirma con qué mail ingresó, su plan y adónde seguir.
+ * El panel de la cuenta, desde "Ingresar" en el menú. Sin sesión: ingresar con Google o con el mail (sin contraseña). Al
+ * ingresar se queda abierto (o se vuelve a abrir, si fue con Google) y pasa a "Tu cuenta": con qué mail ingresó, su plan
+ * y adónde seguir.
  */
 export function PanelCuenta({ abierto, onCambio }: { abierto: boolean; onCambio: (abierto: boolean) => void }) {
   const sesion = useSesion();
@@ -56,8 +57,8 @@ export function PanelCuenta({ abierto, onCambio }: { abierto: boolean; onCambio:
     <Sheet
       abierto={abierto}
       onCambio={onCambio}
-      titulo={con ? "Tu cuenta" : "Ingresá con tu mail"}
-      descripcion={con ? undefined : "Sin contraseña: te llega un código. Si es la primera vez, la cuenta se crea sola."}
+      titulo={con ? "Tu cuenta" : TITULO_INGRESO}
+      descripcion={con ? undefined : DESCRIPCION_INGRESO}
     >
       {sesion.estado === "cargando" && (
         <div className="flex flex-col gap-5" aria-busy="true">
@@ -70,6 +71,7 @@ export function PanelCuenta({ abierto, onCambio }: { abierto: boolean; onCambio:
 
       {sesion.estado === "sin" && (
         <Ingreso
+          origen="cuenta"
           alEntrar={() => undefined}
           nota="Con tu cuenta ves tu cartera en el celular y en la compu, y podés tener Rinde Pro. Usamos tu mail solo para eso y no lo compartimos con nadie."
         />

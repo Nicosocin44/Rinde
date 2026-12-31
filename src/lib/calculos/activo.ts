@@ -93,6 +93,38 @@ export function basesDePeriodo(serie: { fecha: FechaISO; cierre: number }[], hoy
   return { mes: base(sumarDias(hoy, -30)), anio: base(sumarDias(hoy, -365)), ultimo: ultimo && ultimo > 0 ? ultimo : null };
 }
 
+/** Cuántos días seguidos puede estar roto un precio en la fuente (los de noviembre de 2023 fueron dos). */
+const MAX_DIAS_ROTOS = 3;
+
+/**
+ * Saca los días con el precio roto: se va más de un 30 % y a lo sumo tres días después vuelve a donde estaba. El 3/8/2023
+ * data912 tiene a medio mercado a la mitad (Galicia: 898,80, 497,25 y 943,45), y la vuelta parecía un cambio de ratio: se
+ * perdía la historia anterior o, peor, se la multiplicaba por dos. No se corrigen ni se rellenan: esos días no tienen
+ * cierre. Un cambio de ratio o una devaluación no vuelven, así que quedan. Al final de la serie no se sabe: también queda.
+ */
+export function sinDiasRotos<T>(serie: T[], cierre: (p: T) => number): T[] {
+  const lejos = (a: number, b: number) => (a < b * 0.7 ? -1 : a > b * 1.4 ? 1 : 0);
+  const salida: T[] = [];
+  for (let i = 0; i < serie.length; i++) {
+    const antes = salida.length ? cierre(salida.at(-1)!) : 0;
+    const lado = antes > 0 ? lejos(cierre(serie[i]!), antes) : 0;
+    if (lado !== 0) {
+      let rotos = 0;
+      for (let k = 1; k <= MAX_DIAS_ROTOS && i + k < serie.length && !rotos; k++) {
+        const despues = cierre(serie[i + k]!);
+        if (Math.abs(despues / antes - 1) > 0.25) continue;
+        if (serie.slice(i, i + k).every((p) => lejos(cierre(p), antes) === lado && lejos(cierre(p), despues) === lado)) rotos = k;
+      }
+      if (rotos) {
+        i += rotos - 1;
+        continue;
+      }
+    }
+    salida.push(serie[i]!);
+  }
+  return salida;
+}
+
 /** Cierres ajustados por cambios de ratio y splits (`ajustarRatios`). Antes de un salto que no se puede explicar, la serie se corta. */
 export function cierresAjustados(serie: { fecha: FechaISO; cierre: number }[]): { fecha: FechaISO; cierre: number }[] {
   const a = ajustarRatios(serie);

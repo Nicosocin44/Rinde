@@ -61,6 +61,7 @@ export default async function Inicio() {
         fuentes={[FUENTES.dolarapi, FUENTES.argentinadatos, FUENTES.data912]}
         actualizado={cotizaciones.ok ? cotizaciones.asOf : null}
         estado={cotizaciones.ok ? cotizaciones.status : "stale"}
+        sinFecha
       />
 
       <CintaCotizaciones cotizaciones={cot ?? []} pulso={pulso} className="mt-10 lg:mt-14" />
@@ -87,6 +88,7 @@ export default async function Inicio() {
           fuentes={[FUENTES.argentinadatos, FUENTES.cnv, FUENTES.data912]}
           actualizado={pesosR.ok ? pesosR.asOf : null}
           estado={pesosR.ok ? pesosR.status : "stale"}
+          sinFecha
           metodologia="/metodologia#donde-rinde"
         />
       </section>

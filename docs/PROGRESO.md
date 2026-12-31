@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: lunes 28/12/2026, el pie sin Noticias (rama `pie-sin-noticias`).
+> Escrito para los fundadores. Última actualización: miércoles 30/12/2026, el Inicio sin fecha para Google (rama `inicio-sin-fecha`).
 
 ## Cómo verlo
 
@@ -11,6 +11,18 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## El Inicio, sin fecha para Google (rama `inicio-sin-fecha`, 30/12/2026)
+
+> Benja, con una captura del resultado de Google: "¿Por qué se ve con una fecha? Quiero que se vea sin".
+
+- **Qué pasaba:** Google mostraba "16 dic 2026" antes de la descripción. Estima esa fecha con lo que lee en la página, y arriba del título decíamos "La foto de hoy, miércoles 16 de diciembre".
+- **Ahora dice "La foto de hoy. Mercado abierto, 14:10".** En los bloques del Inicio, "Cierre del 16 dic" pasa a "Último cierre". El resto del sitio sigue diciendo el día.
+- **Un dato desactualizado sigue diciendo de cuándo es,** también en el Inicio.
+- **Tarda:** el resultado cambia cuando Google vuelve a leer la página, y la decisión final de mostrar una fecha es de Google.
+- **Tests:** `tests/estado-dato.test.ts` y el del Inicio en `tests/e2e/smoke.spec.ts`.
 
 ---
 

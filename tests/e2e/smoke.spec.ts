@@ -20,6 +20,13 @@ for (const ruta of RUTAS) {
   });
 }
 
+test("el Inicio no le da a Google una fecha para mostrar en los resultados", async ({ request }) => {
+  const html = (await (await request.get("/")).text()).replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, "");
+  expect(html).toContain("La foto de hoy.");
+  expect(html).not.toMatch(/\d{1,2}\sde\s(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/i);
+  expect(html).not.toMatch(/Cierre del \d/);
+});
+
 test("404 con el marco del sitio", async ({ page }) => {
   const r = await page.goto("/esto-no-existe");
   expect(r?.status()).toBe(404);

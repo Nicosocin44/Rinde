@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/cartera/precios/route";
 import type { Activo, Movimiento } from "@/lib/calculos/cartera";
-import { analizarCartera } from "@/lib/cartera/valuacion";
+import { analizarCartera, anioDeLaPrimera } from "@/lib/cartera/valuacion";
 import { vaciarRespaldo } from "@/lib/data/cache";
-import { conDolarDeAhora, type PreciosCartera } from "@/lib/data/servicios/cartera";
+import { conDolarDeAhora, desdeCuando, type PreciosCartera } from "@/lib/data/servicios/cartera";
 
 /** Una cartera real cuando se cae una fuente: nunca un número inventado, y si algo está al costo, se dice. */
 const HOY = "2026-12-27";
@@ -63,6 +63,29 @@ describe("el dólar de ahora", () => {
   });
   it("si no contesta, quedan los cierres", () => {
     expect(conDolarDeAhora(cierres, undefined)).toBe(cierres);
+  });
+});
+
+describe("desde cuándo se piden precios", () => {
+  beforeEach(() => vi.useFakeTimers({ now: new Date("2026-12-31T15:00:00Z") }));
+  afterEach(() => vi.useRealTimers());
+  const compra = (fecha: string): Movimiento[] => [...movs, { id: "3", activoId: apple.id, fecha, tipo: "compra", cantidad: "1", precio: "3000" }];
+
+  it("dos años alcanzan para lo reciente: no se manda ni el año", () => {
+    expect(anioDeLaPrimera(movs, "2026-12-31")).toBeNull();
+    expect(anioDeLaPrimera([], "2026-12-31")).toBeNull();
+    expect(desdeCuando()).toBe("2024-12-31");
+  });
+  it("lo comprado antes pide desde ese año, con unos días de margen por los feriados de enero", () => {
+    expect(anioDeLaPrimera(compra("2022-05-10"), "2026-12-31")).toBe(2022);
+    expect(desdeCuando(2022)).toBe("2021-12-15");
+  });
+  it("lo comprado justo hace dos años también, así no le falta la primera semana", () => {
+    expect(anioDeLaPrimera(compra("2025-01-02"), "2026-12-31")).toBe(2025);
+  });
+  it("nunca menos de dos años, ni antes de que hubiera dólar MEP", () => {
+    expect(desdeCuando(2026)).toBe("2024-12-31");
+    expect(desdeCuando(2003)).toBe("2017-12-15");
   });
 });
 

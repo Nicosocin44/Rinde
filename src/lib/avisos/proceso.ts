@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { hoyAR } from "@/lib/calculos";
 import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
 import { leerCartera } from "@/lib/cartera/servidor";
-import { analizarCartera } from "@/lib/cartera/valuacion";
+import { enCantidadesDeHoy } from "@/lib/cartera/divisiones";
+import { analizarCartera, anioDeLaPrimera } from "@/lib/cartera/valuacion";
 import { cargarPreciosCartera } from "@/lib/data/servicios/cartera";
 import { linksDeBaja, tokenDeBaja } from "@/lib/informe/baja";
 import { enviarMail, envioConfigurado } from "@/lib/informe/envio";
@@ -28,9 +29,10 @@ export type ResultadoAvisos = { usuarios: number; conCartera: number; mails: num
 type Enviado = { user_id: string; aviso: string; enviado: string };
 
 async function ideasDe(userId: string, hoy: string): Promise<Idea[] | null> {
-  const { activos, movimientos } = await leerCartera(userId);
-  if (!activos.length || !movimientos.length) return null;
-  const precios = await cargarPreciosCartera(activos.map((a) => a.id));
+  const { activos, movimientos: cargados } = await leerCartera(userId);
+  if (!activos.length || !cargados.length) return null;
+  const precios = await cargarPreciosCartera(activos.map((a) => a.id), anioDeLaPrimera(cargados, hoy) ?? undefined);
+  const { movimientos } = enCantidadesDeHoy(cargados, precios);
   const analisis = analizarCartera(activos, movimientos, precios, hoy);
   return ideasDeCartera({ activos, movimientos, analisis, precios, feriados: NO_HABILES_RESPALDO.sinLiquidacion });
 }

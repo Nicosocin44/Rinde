@@ -7,6 +7,7 @@ import { Delta } from "@/components/ui/delta";
 import { esCuenta, type Activo, type Movimiento, type TipoMovimiento } from "@/lib/calculos/cartera";
 import { d } from "@/lib/calculos/decimal";
 import { leerNotaTenencia } from "@/lib/cartera/brokers/balanz";
+import { textoDivisiones, type Cambio } from "@/lib/cartera/divisiones";
 import type { DatosCartera } from "@/lib/cartera/repositorio";
 import { desdeLaCompra, mepDe, resultadoDeVentas, totalMovimiento } from "@/lib/cartera/resultado";
 import type { AnalisisCartera } from "@/lib/cartera/valuacion";
@@ -23,14 +24,18 @@ const DE_A = 40;
 
 const esCobro = (m: Movimiento) => m.tipo === "cupon" || m.tipo === "dividendo" || m.tipo === "interes";
 
-export type FilaMovimiento = { mov: Movimiento; activo: Activo; total: number; desde: number | null; venta: { ganancia: number; variacion: number | null } | null; promedio: boolean };
+export type FilaMovimiento = { mov: Movimiento; activo: Activo; total: number; desde: number | null; venta: { ganancia: number; variacion: number | null } | null; promedio: boolean; cambio: Cambio | null };
 
-/** Los movimientos con todo lo que se muestra de cada uno, del más nuevo al más viejo. */
-export function useFilas(datos: DatosCartera, precios: PreciosCartera, analisis: AnalisisCartera, unidad: Unidad): FilaMovimiento[] {
+/**
+ * Los movimientos con todo lo que se muestra de cada uno, del más nuevo al más viejo. Se listan como se cargaron; lo que
+ * pasó desde entonces se calcula con las cantidades de hoy (`alDia`).
+ */
+export function useFilas(datos: DatosCartera, alDia: DatosCartera, cambios: Map<string, Cambio>, precios: PreciosCartera, analisis: AnalisisCartera, unidad: Unidad): FilaMovimiento[] {
   return useMemo(() => {
     const activos = new Map(datos.activos.map((a) => [a.id, a]));
     const mepEn = mepDe(precios.mepDiario);
-    const ventas = resultadoDeVentas(datos.movimientos, datos.activos);
+    const ventas = resultadoDeVentas(alDia.movimientos, alDia.activos);
+    const deHoy = new Map(alDia.movimientos.map((x) => [x.id, x]));
     return datos.movimientos
       .flatMap((mov): FilaMovimiento[] => {
         const activo = activos.get(mov.activoId);
@@ -42,14 +47,15 @@ export function useFilas(datos: DatosCartera, precios: PreciosCartera, analisis:
             mov,
             activo,
             total: totalMovimiento(mov, activo).toNumber(),
-            desde: desdeLaCompra(mov, activo, hoy ? d(hoy) : null, unidad, mepEn, analisis.mep)?.toNumber() ?? null,
+            desde: desdeLaCompra(deHoy.get(mov.id) ?? mov, activo, hoy ? d(hoy) : null, unidad, mepEn, analisis.mep)?.toNumber() ?? null,
             venta: v ? { ganancia: v.ganancia.toNumber(), variacion: v.variacion?.toNumber() ?? null } : null,
             promedio: leerNotaTenencia(mov.nota) !== null,
+            cambio: cambios.get(mov.id) ?? null,
           },
         ];
       })
       .sort((a, b) => b.mov.fecha.localeCompare(a.mov.fecha));
-  }, [datos, precios, analisis, unidad]);
+  }, [datos, alDia, cambios, precios, analisis, unidad]);
 }
 
 /** "20 a $ 19.580 c/u". Las cuentas y los cobros no tienen precio: alcanza con el importe. */
@@ -62,6 +68,20 @@ export function CantidadYPrecio({ fila }: { fila: FilaMovimiento }) {
       {oculto ? MASCARA : numero(Number(mov.cantidad), 6, 0)} a {m(precioUnitario(Number(mov.precio), activo))}
       {fila.promedio && " (promedio)"}
     </>
+  );
+}
+
+/** "Hoy son 100: cada una pasó a ser 10 el 3 ago 2026", si el papel se dividió después de ese movimiento. */
+export function HoySon({ fila, corto }: { fila: FilaMovimiento; corto?: boolean }) {
+  const { oculto } = useSaldos();
+  if (!fila.cambio) return null;
+  const cantidad = oculto ? MASCARA : numero(Number(fila.cambio.cantidad), 2, 0);
+  return (
+    <span className="tabular block text-chico text-text-2" data-testid="hoy-son">
+      {fila.mov.tipo === "venta" ? "Serían" : "Hoy son"} {cantidad}
+      {fila.mov.tipo === "venta" && " de hoy"}
+      {!corto && `: ${textoDivisiones(fila.cambio.divisiones)}.`}
+    </span>
   );
 }
 
@@ -170,6 +190,7 @@ export function Movimientos({ filas, unidad, onElegir, alSubirArchivo }: { filas
                           <Aparte>
                             <CantidadYPrecio fila={f} />
                           </Aparte>
+                          <HoySon fila={f} corto />
                         </span>
                         {f.activo.ticker && <span className="hidden text-chico text-text-2 lg:block">{f.activo.ticker}</span>}
                       </span>
@@ -178,6 +199,7 @@ export function Movimientos({ filas, unidad, onElegir, alSubirArchivo }: { filas
                       {MOV[f.mov.tipo]} <span className="text-text-2">
                         <CantidadYPrecio fila={f} />
                       </span>
+                      <HoySon fila={f} corto />
                     </span>
                     <span className="self-start text-right lg:self-center">
                       <span className="tabular block text-[15px] font-medium whitespace-nowrap">{m(dinero(f.total, f.activo.moneda))}</span>

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { AreaTiempo } from "@/components/charts/area-tiempo";
 import { SegmentedControl } from "@/components/ui/segmented";
-import { costoEnElTiempo, type ResultadoCartera } from "@/lib/cartera/resultado";
+import { carteraEnElTiempo, sinTramoQuieto, type ResultadoCartera } from "@/lib/cartera/resultado";
 import type { DatosCartera } from "@/lib/cartera/repositorio";
 import type { AnalisisCartera } from "@/lib/cartera/valuacion";
 import type { PreciosCartera } from "@/lib/data/servicios/cartera";
@@ -19,7 +19,8 @@ const dias = (desde: string, hasta: string) => (Date.parse(hasta) - Date.parse(d
 
 /**
  * Cuánto venías ganando: lo que valía la cartera cada día menos lo que te había costado hasta ahí. Mostrar cuánto valía
- * confundía: sumar plata hacía subir la línea y parecía una ganancia. Termina en el «Ganás» de al lado.
+ * confundía: sumar plata hacía subir la línea y parecía una ganancia. Arranca en cero el día de la primera compra (o,
+ * si la plata estuvo quieta, cuando empieza a moverse) y termina en el «Ganás» de al lado.
  *
  * Si falta el dólar de alguna compra no se sabe cuánto costó: ahí sí va cuánto valía, y lo dice.
  */
@@ -28,10 +29,10 @@ export function GraficoGanancia({ datos, precios, analisis, resultado, unidad }:
   const [rango, setRango] = useState<Rango>("Max");
   const [mirando, setMirando] = useState<string | null>(null);
 
-  const todos = useMemo(() => {
-    const costo = costoEnElTiempo(analisis.serie.map((p) => p.fecha), resultado, datos.movimientos, datos.activos, unidad, precios.mepDiario);
-    return analisis.serie.map((p, i) => ({ fecha: p.fecha, tenias: unidad === "USD" ? p.usd : p.ars, costo: costo?.[i]?.[1] ?? null }));
-  }, [analisis, resultado, datos, unidad, precios]);
+  const todos = useMemo(
+    () => sinTramoQuieto(carteraEnElTiempo(analisis.serie, resultado, datos.movimientos, datos.activos, unidad, precios.mepDiario)),
+    [analisis, resultado, datos, unidad, precios],
+  );
 
   const conCosto = todos.every((p) => p.costo !== null);
   const hasta = todos.at(-1)!.fecha;
@@ -44,23 +45,26 @@ export function GraficoGanancia({ datos, precios, analisis, resultado, unidad }:
   const titulo = !conCosto ? "Cuánto valía, con lo que fuiste sumando" : resultado.total.ganancia.isNegative() ? "Cuánto venías perdiendo" : "Cuánto venías ganando";
   const vendio = datos.movimientos.some((x) => x.tipo === "venta");
 
+  const empezo = (fecha: string) => fecha === analisis.inicio;
   const plata = (n: number) => m(importe(n, unidad));
   const titular = (fecha: string) => {
     const p = todos.find((x) => x.fecha === fecha)!;
     const cuando = `El ${fechaCorta(fecha, true)}`;
     if (p.costo === null) return `${cuando} tenías ${plata(p.tenias)}`;
+    if (empezo(fecha)) return `${cuando} empezaste`;
     const g = p.tenias - p.costo;
     return `${cuando} ${g < 0 ? "perdías" : "ganabas"} ${plata(Math.abs(g))}`;
   };
   const cuenta = (fecha: string) => {
     const p = todos.find((x) => x.fecha === fecha)!;
+    if (p.costo !== null && empezo(fecha)) return `Con ${plata(p.costo)}. Desde ahí se cuenta.`;
     return p.costo === null ? "" : `Tenías ${plata(p.tenias)} y te había costado ${plata(p.costo)}.`;
   };
 
   return (
     <section aria-label="Gráfico de tu cartera" className="grid min-w-0 gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
       {/* Alto fijo: al recorrer el gráfico cambian las palabras y nada se corre. */}
-      <div className="flex min-h-16 flex-col gap-1 sm:min-h-12">
+      <div className="flex min-h-17 flex-col gap-1 sm:min-h-12">
         <h2 className="tabular text-[17px] leading-6 font-semibold tracking-[-0.01em]">{mirando ? titular(mirando) : titulo}</h2>
         <p className="tabular text-chico text-text-2">
           {mirando ? cuenta(mirando) : conCosto && `Lo que valía menos lo que te había costado. ${vendio ? "Lo que vendiste ya no cuenta." : "Sumar plata no lo mueve."}`}

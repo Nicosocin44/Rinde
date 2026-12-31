@@ -128,6 +128,33 @@ export function costoEnElTiempo(fechas: string[], resultado: ResultadoCartera, m
   });
 }
 
+/** Un día del gráfico: cuánto tenías y cuánto te había costado (null si no lo sabemos). La diferencia es lo que ganabas. */
+export type DiaCartera = { fecha: string; tenias: number; costo: number | null };
+
+/**
+ * La cartera día por día, desde la primera compra. Ese día todavía no ganabas nada: tenías lo que pagaste. Con el precio
+ * de cierre, el gráfico arrancaba ya con una ganancia (o una pérdida) y no se veía de dónde salía. Es la misma base que
+ * usa el rendimiento (`analizarCartera`).
+ */
+export function carteraEnElTiempo(serie: { fecha: string; ars: number; usd: number }[], resultado: ResultadoCartera, movimientos: Movimiento[], activos: Activo[], unidad: Moneda, serieMep: [string, number][]): DiaCartera[] {
+  const costos = costoEnElTiempo(serie.map((p) => p.fecha), resultado, movimientos, activos, unidad, serieMep);
+  return serie.map((p, i) => {
+    const costo = costos?.[i]?.[1] ?? null;
+    const vale = unidad === "USD" ? p.usd : p.ars;
+    // Con un solo punto, el primero es también hoy: ahí vale lo que vale.
+    return { fecha: p.fecha, tenias: i === 0 && serie.length > 1 && costo !== null ? costo : vale, costo };
+  });
+}
+
+/**
+ * Sin el principio en el que no pasó nada: plata depositada que todavía no se había invertido, o algo de lo que nadie
+ * publica precios viejos. Queda el último día en cero, que es de donde sale la línea. Si nunca se movió, queda todo.
+ */
+export function sinTramoQuieto(dias: DiaCartera[]): DiaCartera[] {
+  const primero = dias.findIndex((p) => p.costo === null || Math.abs(p.tenias - p.costo) >= 0.01);
+  return primero > 1 ? dias.slice(primero - 1) : dias;
+}
+
 /** Lo que se pagó (o se cobró) de verdad en un movimiento, en la moneda del activo: con la comisión sumada o restada. */
 export function totalMovimiento(m: Movimiento, activo: Activo): Dec {
   const bruto = importe(m, activo.tipo);

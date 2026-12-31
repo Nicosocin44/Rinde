@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ajustarRatios, aPesos, basesDePeriodo, cierreAnterior, cierresAjustados, conPrecioActual, cortarEnSalto, enDolares, estadoDolarImplicito, inflacionEsperadaHasta, maximaCaida, primaContraMep, rango, rendimientos, resumenBono, variacionContra, variacionDesde, variacionesDePeriodo, volatilidadAnual, type Vela } from "@/lib/calculos";
+import { ajustarRatios, aPesos, basesDePeriodo, cierreAnterior, cierresAjustados, conPrecioActual, cortarEnSalto, enDolares, estadoDolarImplicito, inflacionEsperadaHasta, maximaCaida, primaContraMep, rango, rendimientos, resumenBono, sinDiasRotos, variacionContra, variacionDesde, variacionesDePeriodo, volatilidadAnual, type Vela } from "@/lib/calculos";
 
 // Golden tests de la ficha de un activo, calculados a mano.
 
@@ -217,6 +217,25 @@ describe("ficha de bonos, letras y cripto", () => {
     };
     expect(resumenBono(def, "2026-08-01")).toEqual({ pagosPorAnio: 2, tasaHoy: 0.04, tasaMaxima: 0.04, cuotasRestantes: 2, proximaAmortizacion: "2027-01-09", vencimiento: "2027-07-09" });
     expect(resumenBono(def, "2026-02-01").tasaHoy).toBe(0.01);
+  });
+});
+
+describe("días rotos de la fuente", () => {
+  const limpios = (serie: number[]) => sinDiasRotos(serie, (x) => x);
+  it("el 3/8/2023 de Galicia: se va a la mitad y vuelve", () => {
+    expect(limpios([917.65, 898.8, 497.25, 943.45, 950])).toEqual([917.65, 898.8, 943.45, 950]);
+  });
+  it("dos días seguidos, para arriba", () => {
+    expect(limpios([8400, 8480.33, 24865, 24341, 8182.33, 8200])).toEqual([8400, 8480.33, 8182.33, 8200]);
+  });
+  it("un cambio de ratio, un split o una devaluación no vuelven: quedan", () => {
+    for (const serie of [[56000, 18760, 18900, 18500], [83000, 8105, 8200], [100, 100, 60, 61, 58, 62]]) expect(limpios(serie)).toEqual(serie);
+  });
+  it("el último día todavía no se sabe si vuelve: queda", () => {
+    expect(limpios([100, 101, 50])).toEqual([100, 101, 50]);
+  });
+  it("un día movido de verdad no se toca", () => {
+    expect(limpios([100, 78, 99, 120, 101])).toEqual([100, 78, 99, 120, 101]);
   });
 });
 

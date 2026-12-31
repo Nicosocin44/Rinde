@@ -41,6 +41,15 @@ export function valorEn(serie: [string, number][] | undefined, fecha: string): n
   return r ?? serie[0]![1];
 }
 
+/**
+ * El año de la primera operación, para pedir precios desde ahí. Null si alcanza con los dos años que vienen siempre. Va el
+ * año y no la fecha: del navegador sale lo menos posible, y así la respuesta la comparten todos los que piden lo mismo.
+ */
+export function anioDeLaPrimera(movimientos: Movimiento[], hoy: string): number | null {
+  const primera = movimientos.reduce((a, m) => (m.fecha < a ? m.fecha : a), hoy);
+  return diasEntre(primera, hoy) > 715 ? Number(primera.slice(0, 4)) : null;
+}
+
 export type AnalisisCartera = {
   hoy: string;
   inicio: string | null;

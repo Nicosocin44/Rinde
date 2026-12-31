@@ -1,3 +1,4 @@
+import { sinDiasRotos } from "@/lib/calculos/activo";
 import { traerJson } from "../http";
 import { revalidar } from "../freshness";
 import { d912CclSchema, d912HistoricoSchema, d912MepSchema, d912OpcionesSchema, d912PanelSchema } from "../schemas";
@@ -31,10 +32,12 @@ export function cclImplicitos() {
 }
 
 /** Cierres diarios. `clase`: stocks, cedears o bonds (las letras van con bonds). */
-export function historico(clase: "stocks" | "cedears" | "bonds", ticker: string) {
-  return traerJson(`${BASE}/historical/${clase}/${encodeURIComponent(ticker)}`, d912HistoricoSchema, {
+/** Se limpia acá, así los días rotos no llegan a las fichas, la cartera, el comparador ni las calculadoras. */
+export async function historico(clase: "stocks" | "cedears" | "bonds", ticker: string) {
+  const serie = await traerJson(`${BASE}/historical/${clase}/${encodeURIComponent(ticker)}`, d912HistoricoSchema, {
     fuente: FUENTE,
     revalidate: revalidar("historico"),
     timeoutMs: 12000,
   });
+  return sinDiasRotos(serie, (p) => p.c);
 }

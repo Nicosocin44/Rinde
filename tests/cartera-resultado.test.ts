@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { d, derivarPosiciones, valuarPosiciones, type Activo, type Movimiento } from "@/lib/calculos";
 import { analizarCartera } from "@/lib/cartera/valuacion";
 import type { PreciosCartera } from "@/lib/data/servicios/cartera";
-import { costoEnElTiempo, desdeLaCompra, mepDe, porElDolar, resultadoCartera, resultadoDeVentas, totalMovimiento } from "@/lib/cartera/resultado";
+import { carteraEnElTiempo, costoEnElTiempo, desdeLaCompra, mepDe, porElDolar, resultadoCartera, resultadoDeVentas, sinTramoQuieto, totalMovimiento, type DiaCartera } from "@/lib/cartera/resultado";
 
 const HOY = "2026-12-28";
 const AAPL: Activo = { id: "cedear:AAPL", tipo: "cedear", nombre: "Apple", ticker: "AAPL", moneda: "ARS" };
@@ -153,6 +153,31 @@ describe("costoEnElTiempo: la segunda línea del gráfico", () => {
     }
   });
 
+  it("el gráfico arranca en cero el día de la primera compra y termina en «Ganás», en las dos monedas", () => {
+    // Apple se pagó $ 10.100 y ese día cerró a $ 12.000: lo que se ganó ese mismo día no es el punto de partida.
+    const serie = fechas.map((fecha, i) => ({ fecha, ars: [12_000, 14_000, 139_000, 141_000, 131_000, 0][i]!, usd: [10, 11, 110, 112, 104, 0][i]! }));
+    for (const unidad of ["ARS", "USD"] as const) {
+      const r = resultadoCartera(posiciones, movimientos, activos, unidad, MEP, MEP_HOY);
+      const vale = [...r.porActivo.values()].reduce((t, x) => t.plus(x.valor), d(0)).toNumber();
+      const dias = carteraEnElTiempo(serie.map((p) => (p.fecha === HOY ? { ...p, ars: vale, usd: vale } : p)), r, movimientos, activos, unidad, MEP);
+      expect(dias[0]!.fecha).toBe("2026-01-10");
+      expect(dias[0]!.tenias).toBe(dias[0]!.costo);
+      // El resto queda como estaba: lo que valía ese día.
+      expect(dias[1]!.tenias).toBe(unidad === "ARS" ? 14_000 : 11);
+      expect(dias.at(-1)!.tenias - dias.at(-1)!.costo!).toBeCloseTo(r.total.ganancia.toNumber(), 8);
+    }
+  });
+
+  it("si falta el dólar de una compra, el gráfico muestra cuánto valía, también el primer día", () => {
+    const viejos = [mov({ id: "v", activoId: GD35.id, fecha: "2023-03-01", cantidad: "200", precio: "50" })];
+    const r = resultadoCartera(valuar([GD35], viejos, [[GD35.id, 60]]), viejos, [GD35], "ARS", MEP, MEP_HOY);
+    const serie = [{ fecha: "2023-03-01", ars: 90_000, usd: 100 }, { fecha: HOY, ars: 180_000, usd: 120 }];
+    expect(carteraEnElTiempo(serie, r, viejos, [GD35], "ARS", MEP)).toEqual([
+      { fecha: "2023-03-01", tenias: 90_000, costo: null },
+      { fecha: HOY, tenias: 180_000, costo: null },
+    ]);
+  });
+
   it("si falta el dólar de una compra no dibuja una línea a medias", () => {
     const viejos = [movimientos[0]!, mov({ id: "v", activoId: GD35.id, fecha: "2023-03-01", cantidad: "200", precio: "50" })];
     const r = resultadoCartera(valuar(activos, viejos, [[AAPL.id, 2000], [GD35.id, 60]]), viejos, activos, "ARS", MEP, MEP_HOY);
@@ -223,5 +248,26 @@ describe("el rendimiento cuenta desde lo que se pagó", () => {
   it("recién cargada, todavía no hay rendimiento que mostrar", () => {
     const a = analizarCartera([AAPL], [{ ...compra, fecha: HOY }], precios, HOY);
     expect(a.rendimiento.ars!.twr).toBeNull();
+  });
+});
+
+describe("el gráfico sin el principio vacío", () => {
+  const dia = (fecha: string, tenias: number, costo: number | null): DiaCartera => ({ fecha, tenias, costo });
+  const quieta = [dia("2026-01-10", 1000, 1000), dia("2026-01-17", 1000, 1000), dia("2026-08-08", 1000, 1000)];
+  const movida = [dia("2026-08-10", 990, 1000), dia("2026-08-17", 1000, 1000), dia("2026-08-24", 1040, 1000)];
+
+  it("plata depositada en enero que se invirtió en agosto: arranca en agosto, desde cero", () => {
+    expect(sinTramoQuieto([...quieta, ...movida])).toEqual([quieta[2], ...movida]);
+  });
+  it("si se mueve desde el principio, no saca nada (aunque después vuelva a pasar por cero)", () => {
+    const serie = [quieta[0]!, ...movida];
+    expect(sinTramoQuieto(serie)).toEqual(serie);
+  });
+  it("si nunca se movió, queda todo", () => {
+    expect(sinTramoQuieto(quieta)).toEqual(quieta);
+  });
+  it("sin el costo no se sabe si estaba quieta: queda todo", () => {
+    const serie = [...quieta, ...movida].map((p) => ({ ...p, costo: null }));
+    expect(sinTramoQuieto(serie)).toEqual(serie);
   });
 });

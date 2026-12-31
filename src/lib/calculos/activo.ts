@@ -93,6 +93,38 @@ export function basesDePeriodo(serie: { fecha: FechaISO; cierre: number }[], hoy
   return { mes: base(sumarDias(hoy, -30)), anio: base(sumarDias(hoy, -365)), ultimo: ultimo && ultimo > 0 ? ultimo : null };
 }
 
+/** Cuántos días seguidos puede estar roto un precio en la fuente (los de noviembre de 2023 fueron dos). */
+const MAX_DIAS_ROTOS = 3;
+
+/**
+ * Saca los días con el precio roto: se va más de un 30 % y a lo sumo tres días después vuelve a donde estaba. El 3/8/2023
+ * data912 tiene a medio mercado a la mitad (Galicia: 898,80, 497,25 y 943,45), y la vuelta parecía un cambio de ratio: se
+ * perdía la historia anterior o, peor, se la multiplicaba por dos. No se corrigen ni se rellenan: esos días no tienen
+ * cierre. Un cambio de ratio o una devaluación no vuelven, así que quedan. Al final de la serie no se sabe: también queda.
+ */
+export function sinDiasRotos<T>(serie: T[], cierre: (p: T) => number): T[] {
+  const lejos = (a: number, b: number) => (a < b * 0.7 ? -1 : a > b * 1.4 ? 1 : 0);
+  const salida: T[] = [];
+  for (let i = 0; i < serie.length; i++) {
+    const antes = salida.length ? cierre(salida.at(-1)!) : 0;
+    const lado = antes > 0 ? lejos(cierre(serie[i]!), antes) : 0;
+    if (lado !== 0) {
+      let rotos = 0;
+      for (let k = 1; k <= MAX_DIAS_ROTOS && i + k < serie.length && !rotos; k++) {
+        const despues = cierre(serie[i + k]!);
+        if (Math.abs(despues / antes - 1) > 0.25) continue;
+        if (serie.slice(i, i + k).every((p) => lejos(cierre(p), antes) === lado && lejos(cierre(p), despues) === lado)) rotos = k;
+      }
+      if (rotos) {
+        i += rotos - 1;
+        continue;
+      }
+    }
+    salida.push(serie[i]!);
+  }
+  return salida;
+}
+
 /** Cierres ajustados por cambios de ratio y splits (`ajustarRatios`). Antes de un salto que no se puede explicar, la serie se corta. */
 export function cierresAjustados(serie: { fecha: FechaISO; cierre: number }[]): { fecha: FechaISO; cierre: number }[] {
   const a = ajustarRatios(serie);
@@ -334,4 +366,78 @@ export function ajustarRatios(serie: { cierre: number }[], umbral = 0.55, tolera
     }
   }
   return { desde: 0, factores, cambios };
+}
+
+/** "Cada uno pasó a ser `nuevas / viejas`" desde `fecha` (la primera rueda con el precio nuevo): 10 y 1, o 15 y 4. */
+export type Division = { fecha: FechaISO; nuevas: number; viejas: number };
+
+/** ["2026-08-03", "10:1"] → { fecha, nuevas: 10, viejas: 1 }. */
+export const aDivision = ([fecha, relacion]: [string, string]): Division => {
+  const [nuevas, viejas] = relacion.split(":").map(Number);
+  return { fecha, nuevas: nuevas!, viejas: viejas! };
+};
+
+/** Hasta cuántos días después de la fecha puede aparecer el precio nuevo, en un papel que opera poco. */
+const DIAS_HASTA_OPERAR = 20;
+
+/**
+ * Los cierres de un papel en unidades de hoy, y cada vez que se dividió. Las `conocidas` valen siempre; si la fuente
+ * todavía no las ajustó, el precio de antes se corrige con la relación exacta.
+ *
+ * Desde `detectarDesde` (cuando se armó la tabla), un salto que da un número claro es una división nueva. Con cuidado,
+ * porque le cambia la cantidad a la persona:
+ * - El papel tiene que venir operando. Uno que no opera repite un precio viejo durante meses, y cuando vuelve salta: entre
+ *   2020 y 2026 eso pasó decenas de veces, y ninguna era una división.
+ * - De 3 o más hacia abajo vale enseguida (una acción no cae 66 % en un día). A la mitad, o hacia arriba, recién cuatro
+ *   ruedas después: puede ser un día roto de la fuente.
+ * - Hasta 10: más arriba, con lo que se mueve el precio en el día, no se distingue 25 de 27.
+ * Antes de cualquier otro salto de más de 55 %, la serie se corta.
+ */
+export function conDivisiones(cierres: { fecha: FechaISO; cierre: number }[], conocidas: Division[], detectarDesde: FechaISO): { serie: { fecha: FechaISO; cierre: number }[]; divisiones: Division[] } {
+  const serie = sinDiasRotos(
+    cierres.filter((p) => p.cierre > 0),
+    (p) => p.cierre,
+  );
+  const cayo = (i: number) => serie[i - 1]!.cierre / serie[i]!.cierre;
+  const divisiones = [...conocidas];
+
+  // Cada división conocida, en la rueda en la que se ve; si no se ve en ninguna, la fuente ya la ajustó. (Un papel que casi
+  // no opera puede juntar dos en la misma rueda.)
+  const porRueda = new Map<number, { nuevas: number; viejas: number }>();
+  for (const v of conocidas) {
+    const desde = serie.findIndex((p) => p.fecha >= v.fecha);
+    if (desde < 1) continue;
+    let mejor = desde;
+    const lejos = (i: number) => Math.abs(Math.log((cayo(i) * v.viejas) / v.nuevas));
+    for (let i = desde + 1; i < serie.length && diasEntre(v.fecha, serie[i]!.fecha) <= DIAS_HASTA_OPERAR; i++) if (lejos(i) < lejos(mejor)) mejor = i;
+    const otra = porRueda.get(mejor) ?? { nuevas: 1, viejas: 1 };
+    porRueda.set(mejor, { nuevas: otra.nuevas * v.nuevas, viejas: otra.viejas * v.viejas });
+  }
+  const enLaFuente = new Map([...porRueda].filter(([i, v]) => Math.abs(Math.log((cayo(i) * v.viejas) / v.nuevas)) < Math.abs(Math.log(cayo(i)))));
+
+  /** Las cinco ruedas de antes, con precios que cambian, y sin días en el medio. */
+  const veniaOperando = (i: number) => i >= 5 && new Set(serie.slice(i - 5, i).map((p) => p.cierre)).size >= 4 && diasEntre(serie[i - 1]!.fecha, serie[i]!.fecha) <= 5;
+  const nueva = (i: number): Division | null => {
+    if (serie[i]!.fecha <= detectarDesde || !veniaOperando(i)) return null;
+    const veces = Math.max(cayo(i), 1 / cayo(i));
+    const asentado = serie.length - i > MAX_DIAS_ROTOS;
+    const relacion = Math.round(veces);
+    if (relacion < 2 || relacion > 10 || Math.abs(veces / relacion - 1) > (relacion === 2 ? 0.03 : 0.05)) return null;
+    if (!asentado && (relacion === 2 || cayo(i) < 1)) return null;
+    return { fecha: serie[i]!.fecha, nuevas: cayo(i) > 1 ? relacion : 1, viejas: cayo(i) > 1 ? 1 : relacion };
+  };
+
+  const salida: { fecha: FechaISO; cierre: number }[] = [];
+  let factor = d(1);
+  for (let i = serie.length - 1; i >= 0; i--) {
+    salida.push({ fecha: serie[i]!.fecha, cierre: d(serie[i]!.cierre).mul(factor).toNumber() });
+    if (i === 0) break;
+    const conocida = enLaFuente.get(i);
+    const v = conocida ?? nueva(i);
+    if (v) {
+      factor = factor.mul(v.viejas).div(v.nuevas);
+      if (!conocida) divisiones.push(v as Division);
+    } else if (cayo(i) > 1 / 0.45 || cayo(i) < 1 / 1.55) break;
+  }
+  return { serie: salida.reverse(), divisiones: divisiones.sort((a, b) => a.fecha.localeCompare(b.fecha)) };
 }

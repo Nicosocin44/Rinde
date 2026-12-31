@@ -102,6 +102,7 @@ export function balanzTenencia(filas: string[][], fecha: string, completos: Read
  * demás queda omitido, con el motivo:
  * - depósitos y retiros de la cuenta (la cartera suma lo que compraste, no el saldo en el broker);
  * - dividendos en dólares de CEDEARs (la cartera cuenta los CEDEARs en pesos) y los débitos en pesos que los acompañan;
+ * - dividendos en acciones: los papeles que se reciben cuando se divide (ver `motivoDividendoEnAcciones`);
  * - lo que ya está contado en una tenencia importada (`tenenciaHasta`: movimientos hasta ese día), salvo los activos de
  *   `completos`, que se cargan con cada compra y venta en vez de la compra al precio promedio de la tenencia.
  */
@@ -125,6 +126,9 @@ export function balanzMovimientos(filas: string[][], tenenciaHasta: string | nul
     }
     if (fecha && tenenciaHasta && fecha <= tenenciaHasta && !completos.has(ticker)) {
       return omitir(`Ya está contado en la tenencia de Balanz al ${tenenciaHasta.slice(8, 10)}/${tenenciaHasta.slice(5, 7)}.`);
+    }
+    if (clase === "dividendo en acciones") {
+      return omitir(motivoDividendoEnAcciones(TIPOS[normal(col(f, "tipo de instrumento"))] ?? "cedear", ticker, fecha, numeroDe(col(f, "cantidad"))));
     }
     if (clase.startsWith("dividendo")) {
       if (moneda === "USD") return omitir(`Dividendo en dólares de ${ticker}: la cartera cuenta los CEDEARs en pesos, así que no lo sumamos.`);
@@ -165,6 +169,20 @@ export function balanzMovimientos(filas: string[][], tenenciaHasta: string | nul
     salida.origen.push(n);
   });
   return salida;
+}
+
+/** Cuántos días puede haber entre la primera rueda con el precio nuevo y el día en que el broker acredita los papeles. */
+const DIAS_ACREDITACION = 15;
+
+/**
+ * Balanz llama "dividendo en acciones" a los papeles que acredita cuando uno se divide: el 29/5/2026 cada SPY pasó a ser 3
+ * y, con 4, llegaron 8 más. Eso ya está contado (`divisionesConocidas`). Si no conocemos la división, se dice.
+ */
+function motivoDividendoEnAcciones(tipo: string, ticker: string, fecha: string | null, cantidad: string | null): string {
+  const division = fecha && divisionesConocidas(tipo, ticker).find((v) => v.fecha >= sumarDias(fecha, -DIAS_ACREDITACION) && v.fecha <= sumarDias(fecha, DIAS_ACREDITACION));
+  if (division) return `${ticker} se dividió: ${division.viejas === 1 ? "cada uno pasó" : `cada ${division.viejas} pasaron`} a ser ${celdaNumero(d(division.nuevas))}. Ya lo contamos, no hace falta sumarlo.`;
+  const cuantos = cantidad ? `${celdaNumero(d(cantidad).abs())} ` : "";
+  return `Balanz te acreditó ${cuantos}${ticker} como dividendo en acciones. No los sumamos: compará la cantidad que ves acá con la de Balanz.`;
 }
 
 /** Lo que dice una tenencia de un activo: cuántos nominales había el día `fecha`, y en qué moneda. */

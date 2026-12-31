@@ -130,3 +130,18 @@ test.describe("flujos clave", () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 });
+
+test("¿qué hubiera pasado?: se puede elegir cualquier activo, no solo los que se ven al abrir", async ({ page }) => {
+  await page.goto("/calculadoras/que-hubiera-pasado");
+  const hueco = page.getByRole("button", { name: /Qué comprabas/ });
+  const buscador = page.getByRole("combobox", { name: /Buscar: Qué comprabas/ });
+  // La página puede estar todavía cargando: se insiste hasta que abra.
+  await expect(async () => {
+    await hueco.click();
+    await expect(buscador).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+  await buscador.fill("coca-cola");
+  await page.getByRole("listbox", { name: "Qué comprabas" }).getByRole("option", { name: /KO/ }).first().click({ timeout: 20_000 });
+  await expect(hueco).toHaveAccessibleName(/Coca-Cola/);
+  await expect(page.getByText("Comprás KO en BYMA y lo vendés hoy")).toBeVisible({ timeout: 20_000 });
+});

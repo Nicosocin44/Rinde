@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 30/12/2026, la ficha de los CEDEARs pareja (rama `ficha-pareja`).
+> Escrito para los fundadores. Última actualización: miércoles 30/12/2026, "¿Qué hubiera pasado?" con cualquier activo (rama `que-hubiera-cualquiera`).
 
 ## Cómo verlo
 
@@ -11,6 +11,23 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## "¿Qué hubiera pasado?", con cualquier activo (rama `que-hubiera-cualquiera`, 30/12/2026)
+
+> Benja, con una captura de la lista de seis opciones: "Que se pueda poner cualquier opción".
+
+- **Un buscador en lugar de la lista.** Se busca por nombre o ticker entre todo lo que cotiza en BYMA: 404 CEDEARs, 72 acciones, 11 bonos en dólares y Ether. Los seis de antes quedan a la vista al abrir. En la compu se despliega debajo de la frase; en el celular va arriba, para que no lo tape el teclado.
+- **La lista sale de lo que cotiza hoy** (la misma de Mercados), no de una escrita a mano, y se pide recién al abrir el buscador.
+- **La historia se pide al elegir** (`/api/que-hubiera/historia`, guardada una hora). Solo de tickers que conocemos: uno inventado no llega a ninguna fuente.
+- **De dónde sale:** data912; si no la tiene o tiene menos de dos años, el mismo papel en BYMA según Yahoo, siempre que las dos coincidan; si no, la acción en EE.UU. al MEP, y la fila lo dice. A los que operaron hoy se les suma el precio de hoy.
+- **Si no alcanza la historia,** abajo dice desde cuándo hay precios, en vez de una explicación fija que solo valía para los seis de antes.
+- **Tests:** `tests/activos-qh.test.ts` y uno en `tests/e2e/flujos.spec.ts`.
+
+### Decisiones para revisar
+- LECAPs, plazos fijos en particular y fondos no están: no tenemos una historia comparable de cada uno.
+- Para la mayoría de los CEDEARs hay unos dos años de historia: con "5 años" casi ninguno aparece.
 
 ---
 

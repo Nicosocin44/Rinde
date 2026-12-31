@@ -1,34 +1,69 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { CompartirResultado } from "@/components/ui/compartir";
 import { Delta } from "@/components/ui/delta";
 import { hoyAR } from "@/lib/calculos";
-import { activosDisponibles, cuentaQueHubiera, enFrase, PERIODOS_QH, QUE_HUBIERA, type ActivoQH, type PeriodoQH } from "@/lib/calculadoras/cuentas";
-import type { DatosQH } from "@/lib/data/servicios/que-hubiera";
+import { activosDisponibles, cuentaQueHubiera, enFrase, motivoSinActivo, PERIODOS_QH, QUE_HUBIERA, type ActivoQH, type PeriodoQH } from "@/lib/calculadoras/cuentas";
+import type { HistoriaQH } from "@/lib/data/servicios/activos-qh";
+import type { DatosQH, SerieQH } from "@/lib/data/servicios/que-hubiera";
 import { fechaCorta, pesos, pesosCompacto, porcentaje } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Frase, HuecoLista, HuecoMonto } from "./frase";
+import { HuecoActivo } from "./hueco-activo";
 import { MarcoCalculadora, Respuesta } from "./marco";
 import { TituloCalculadora } from "./titulo";
 
 /**
  * "¿Qué hubiera pasado si…?": ponés un monto y una fecha del pasado y ves cuánto tendrías hoy en cada alternativa
- * (quieto, dólar MEP y blue, plazo fijo renovado, una acción o CEDEAR, bitcoin), en pesos y contra la inflación.
+ * (quieto, dólar MEP y blue, plazo fijo renovado, el activo que elijas, bitcoin), en pesos y contra la inflación.
+ * `activos`: los que vienen con la página. El resto se busca, y su historia se pide al elegirlo.
  */
-export function QueHubiera({ datos, activos }: { datos: DatosQH; activos: ActivoQH[] }) {
+export function QueHubiera({ datos: inicial, activos }: { datos: DatosQH; activos: ActivoQH[] }) {
   const [monto, setMonto] = useState(QUE_HUBIERA.monto);
   const [periodo, setPeriodo] = useState<PeriodoQH>(QUE_HUBIERA.periodo);
-  const disponibles = useMemo(() => activosDisponibles(datos, activos), [datos, activos]);
-  const [ticker, setTicker] = useState(disponibles[0]?.ticker ?? "");
+  const disponibles = useMemo(() => activosDisponibles(inicial, activos), [inicial, activos]);
+  const [pedidas, setPedidas] = useState<Record<string, SerieQH>>({});
+  const datos = useMemo(() => ({ ...inicial, activos: { ...inicial.activos, ...pedidas } }), [inicial, pedidas]);
+  const [activo, setActivo] = useState<ActivoQH | null>(disponibles[0] ?? null);
+  const [trayendo, setTrayendo] = useState<ActivoQH | null>(null);
+  const [falla, setFalla] = useState<string | null>(null);
+  const ultimo = useRef("");
   const hoy = useMemo(() => hoyAR(), []);
-  const activo = disponibles.find((a) => a.ticker === ticker) ?? null;
+
+  // Mientras llega la historia queda a la vista la cuenta anterior. Si eligen otro en el medio, vale el último.
+  const elegir = async (a: ActivoQH) => {
+    ultimo.current = a.ticker;
+    setFalla(null);
+    if ((datos.activos[a.ticker]?.length ?? 0) > 1) {
+      setTrayendo(null);
+      setActivo(a);
+      return;
+    }
+    setTrayendo(a);
+    try {
+      const r = await fetch(`/api/que-hubiera/historia?ticker=${encodeURIComponent(a.ticker)}`, { signal: AbortSignal.timeout(20_000) });
+      if (ultimo.current !== a.ticker) return;
+      if (r.status === 404) setFalla(`Nadie publica la historia de precios de ${a.nombre}. Probá con otro.`);
+      else if (!r.ok) throw new Error(`La historia respondió ${r.status}`);
+      else {
+        const h = (await r.json()) as HistoriaQH;
+        if (ultimo.current !== a.ticker) return;
+        setPedidas((x) => ({ ...x, [a.ticker]: h.serie }));
+        setActivo({ ...a, clase: h.clase, deEeuu: h.deEeuu });
+      }
+    } catch {
+      if (ultimo.current === a.ticker) setFalla(`No pudimos traer los precios de ${a.nombre}. Probá de nuevo en un rato.`);
+    }
+    if (ultimo.current === a.ticker) setTrayendo(null);
+  };
   const r = useMemo(() => cuentaQueHubiera(datos, monto, periodo, activo, hoy), [datos, monto, periodo, activo, hoy]);
 
   const mejor = r.escenarios[0];
   const quieto = r.escenarios.find((e) => e.id === "quieto");
   const maximo = Math.max(...r.escenarios.map((e) => e.valor), r.necesario ?? 0);
   const etiquetaPeriodo = PERIODOS_QH.find((p) => p.valor === periodo)!.etiqueta;
+  const sinActivo = activo && motivoSinActivo(datos.activos[activo.ticker] ?? [], r.desde);
   const falta = (id: string) => !r.escenarios.some((e) => e.id === id);
 
   return (
@@ -37,16 +72,16 @@ export function QueHubiera({ datos, activos }: { datos: DatosQH; activos: Activo
       ancla="que-hubiera"
       titulo={<TituloCalculadora corto="¿Qué hubiera pasado?">Si hace un tiempo ponías tu plata en algo, ¿cuánto tendrías hoy?</TituloCalculadora>}
       frase={
+        <>
         <Frase etiqueta="Tu plata de antes">
-          Hace <HuecoLista etiqueta="Hace cuánto" valor={periodo} onChange={setPeriodo} opciones={PERIODOS_QH} /> tenía <HuecoMonto etiqueta="Monto" valor={monto} onChange={setMonto} cola="." /> ¿Y si los ponía en dólares, plazo fijo
-          {activo ? (
-            <>
-              , bitcoin o <HuecoLista etiqueta="Acción o CEDEAR" valor={ticker} onChange={setTicker} opciones={disponibles.map((a) => ({ valor: a.ticker, etiqueta: a.nombre }))} cola="?" />
-            </>
-          ) : (
-            " o bitcoin?"
-          )}
+          Hace{" "}
+          <HuecoLista etiqueta="Hace cuánto" valor={periodo} onChange={setPeriodo} opciones={PERIODOS_QH} /> tenía <HuecoMonto etiqueta="Monto" valor={monto} onChange={setMonto} cola="." /> ¿Y si los ponía en dólares, plazo fijo, bitcoin o{" "}
+          <HuecoActivo etiqueta="Qué comprabas" elegido={trayendo ?? activo} cargando={trayendo !== null} sugeridos={disponibles} onElegir={elegir} cola="?" />
         </Frase>
+        <p role="status" className="text-chico text-text-2 empty:hidden">
+          {falla ?? (trayendo ? `Trayendo los precios de ${trayendo.nombre}…` : null)}
+        </p>
+        </>
       }
       respuesta={
         mejor && quieto ? (
@@ -106,7 +141,7 @@ export function QueHubiera({ datos, activos }: { datos: DatosQH; activos: Activo
       </ol>
       <p className="mt-4 max-w-3xl text-chico text-text-3">
         {r.necesario && "La rayita marca cuánto hacía falta para empatarle a la inflación (IPC del INDEC; el mes en curso, con la que espera el mercado). "}
-        {activo && falta("activo") && `${activo.nombre} no aparece: su historia de precios comparable no llega a esa fecha (la serie tiene un salto en agosto de 2023 que no pudimos explicar). `}
+        {activo && falta("activo") && `${activo.nombre} no aparece: ${sinActivo?.tipo === "arranca" ? `los precios que tenemos arrancan el ${fechaCorta(sinActivo.fecha, true)}` : "no tiene precios cerca de esas fechas"}. `}
         {falta("btc") && "Bitcoin no aparece: tenemos su precio en pesos desde febrero de 2023. "}
         Sin comisiones ni impuestos. Lo que pasó no dice qué va a pasar.
       </p>

@@ -58,6 +58,9 @@ describe("el dólar de ahora", () => {
   it("de noche es todavía el mismo día en Argentina", () => {
     expect(conDolarDeAhora(cierres, { venta: 1667.5, asOf: "2027-01-01T01:30:00Z" }).at(-1)![0]).toBe("2026-12-31");
   });
+  it("si quedó viejo porque la fuente está caída, valen los cierres", () => {
+    expect(conDolarDeAhora(cierres, { venta: 1580, asOf: "2026-12-22T17:00:00-03:00" })).toBe(cierres);
+  });
   it("si no contesta, quedan los cierres", () => {
     expect(conDolarDeAhora(cierres, undefined)).toBe(cierres);
   });

@@ -5,7 +5,8 @@ import * as d912 from "../adapters/data912";
 import { conRespaldo } from "../cache";
 import { traerJson } from "../http";
 import { revalidar } from "../freshness";
-import { hoyAR } from "@/lib/calculos/fechas";
+import { habilesEntre, hoyAR } from "@/lib/calculos/fechas";
+import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
 import { cargarCotizaciones } from "./dolar";
 import { cargarCripto } from "./mercados";
 import { cargarPesos } from "./pesos";
@@ -80,11 +81,14 @@ async function historicoBinance(simbolo: "BTC" | "ETH"): Promise<[string, number
 
 /**
  * El cierre de cada día con el dólar de ahora al final. Con el último cierre guardado, el total no coincidía con el dólar
- * de la barra de arriba y cambiaba solo cuando la fuente sumaba el cierre del día, con el mercado ya cerrado.
+ * de la barra de arriba y cambiaba solo cuando la fuente sumaba el cierre del día, con el mercado ya cerrado. Si el de
+ * "ahora" quedó más de una rueda atrás de los cierres (la fuente está caída), valen los cierres.
  */
 export function conDolarDeAhora(serie: [string, number][], ahora: { venta: number; asOf: string } | undefined): [string, number][] {
   if (!ahora) return serie;
   const dia = hoyAR(new Date(ahora.asOf));
+  const ultimo = serie.at(-1)?.[0];
+  if (ultimo && habilesEntre(dia, ultimo, NO_HABILES_RESPALDO.sinRueda) > 1) return serie;
   return [...serie.filter(([f]) => f < dia), [dia, ahora.venta]];
 }
 

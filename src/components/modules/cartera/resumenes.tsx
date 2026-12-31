@@ -163,10 +163,10 @@ export function NoticiasCartera({ ids }: { ids: string[] }) {
           </Link>
         </p>
       ) : (
-        <ol className="border-t border-border lg:grid lg:grid-cols-2 lg:gap-x-16">
+        <ol className="border-t border-border lg:grid lg:grid-cols-3 lg:gap-x-12 lg:border-t-0">
           {/* Como en la sección Noticias: el medio y la hora arriba, el título grande y el ticker con su logo, que lleva a su ficha. */}
           {noticias.map((n) => (
-            <li key={n.id} className="flex flex-col gap-2 border-b border-border py-5">
+            <li key={n.id} className="flex flex-col gap-2 border-b border-border py-5 lg:border-t lg:border-b-0">
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-text-2">
                 <ProviderMark medio={n.medioId} sigla={n.medio.slice(0, 2)} tamano={20} className="rounded-[6px]" />
                 <span className="font-semibold text-text">{n.medio}</span>

@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { leerBusqueda, sinMedio, type NoticiaBuscada } from "@/lib/data/adapters/googlenews";
-import { consultasDe } from "@/lib/data/servicios/noticias-activo";
+import { consultasDe, noticiasDeCartera } from "@/lib/data/servicios/noticias-activo";
 import { esRuido, juntarNoticias } from "@/lib/noticias/activo";
 import type { Noticia } from "@/lib/noticias";
 
@@ -113,5 +113,43 @@ describe("noticias de un activo · qué se busca", () => {
     expect(consultasDe({ tipo: "bono", ticker: "AL30", nombre: "Bonar 2030" }).directas[0]!.q).toBe('"AL30" bonos');
     expect(consultasDe({ tipo: "lecap", ticker: "S30N6", nombre: null }).indirectas[0]!.q).toMatch(/LECAP/);
     expect(consultasDe({ tipo: "cripto", ticker: "BTC", nombre: null }).directas.map((x) => x.q)).toEqual(['"Bitcoin"', '"Bitcoin"']);
+  });
+});
+
+describe("noticias de la cartera: tres y en español", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  /** Google contesta dos notas por búsqueda; la primera letra del día dice de qué activo es. */
+  const conGoogle = (notas: Record<string, [string, string][]>) => {
+    const pedidas: URL[] = [];
+    vi.stubGlobal("fetch", async (u: string | URL) => {
+      const url = new URL(String(u));
+      pedidas.push(url);
+      const clave = Object.keys(notas).find((k) => url.searchParams.get("q")!.includes(k));
+      const items = (clave ? notas[clave]! : []).map(([titulo, fecha]) => `<item><title>${titulo} - Infobae</title><link>https://news.google.com/rss/articles/${encodeURIComponent(titulo)}</link><pubDate>${fecha}</pubDate><source url="https://www.infobae.com">Infobae</source></item>`);
+      return new Response(`<rss version="2.0"><channel><title>x</title>${items.join("")}</channel></rss>`);
+    });
+    return pedidas;
+  };
+  const cuando = (horas: number) => new Date(Date.now() - horas * 3_600_000).toUTCString();
+  const cedear = (ticker: string, nombre: string, sector: string | null = null) => ({ tipo: "cedear" as const, ticker, nombre, sector });
+
+  it("una de cada activo antes que dos del que más sale, y de la más nueva a la más vieja", async () => {
+    conGoogle({
+      Apple: [["Apple presentó su nuevo teléfono plegable", cuando(1)], ["Apple abrió una oficina en Córdoba", cuando(2)]],
+      Nvidia: [["Nvidia anunció un acuerdo con Foxconn", cuando(20)]],
+      Tesla: [["Tesla bajó el precio de sus autos en Europa", cuando(10)]],
+    });
+    const n = await noticiasDeCartera([cedear("AAPL", "Apple"), cedear("NVDA", "Nvidia"), cedear("TSLA", "Tesla")], [], (x) => x.fuente ?? "");
+    expect(n.map((x) => x.ticker)).toEqual(["AAPL", "TSLA", "NVDA"]);
+  });
+  it("si sobra lugar, entra la segunda; nunca más de tres", async () => {
+    conGoogle({ Apple: [["Apple presentó su nuevo teléfono plegable", cuando(1)], ["Apple abrió una oficina en Córdoba", cuando(2)]] });
+    expect(await noticiasDeCartera([cedear("AAPL", "Apple")], [], (x) => x.fuente ?? "")).toHaveLength(2);
+  });
+  it("solo busca en los medios en español, también los ETF", async () => {
+    const pedidas = conGoogle({});
+    await noticiasDeCartera([cedear("AAPL", "Apple"), cedear("SPY", "SPDR S&P 500", "ETF")], [], (x) => x.fuente ?? "");
+    expect(pedidas).toHaveLength(2);
+    expect(pedidas.every((u) => u.searchParams.get("hl")!.startsWith("es"))).toBe(true);
   });
 });

@@ -76,25 +76,29 @@ export type NoticiaDeCartera = { id: string; titulo: string; url: string; fecha:
 
 /**
  * Las noticias de lo que tenés en la cartera: las que nombran a cada activo (de nuestros medios y de Google Noticias),
- * sin las del mercado que lo mueve. Hasta 2 por activo (así no se las lleva todas el que más sale en las noticias),
- * todas juntas de la más nueva a la más vieja, sin repetir.
+ * sin las del mercado que lo mueve. Pocas y en español: primero una de cada activo (así no se las lleva todas el que más
+ * sale) y, si sobra lugar, la segunda. De la más nueva a la más vieja, sin repetir.
  */
-export async function noticiasDeCartera(activos: ActivoParaNoticias[], todas: Noticia[], nombreMedio: (n: Noticia) => string, maximo = 8): Promise<NoticiaDeCartera[]> {
+export async function noticiasDeCartera(activos: ActivoParaNoticias[], todas: Noticia[], nombreMedio: (n: Noticia) => string, maximo = 3): Promise<NoticiaDeCartera[]> {
   const porActivo = await Promise.all(
     activos.map(async (a) => {
       const buscar = a.nombre ? nombreParaBuscar(a.nombre) : null;
       const propias = todas.filter((n) => n.tickers.includes(a.ticker) || (buscar !== null && menciona(`${n.titulo} ${n.resumen}`, buscar)));
-      const directas = await buscarTodas(consultasDe(a).directas);
+      // Los ETF solo se buscan en inglés: acá, la misma búsqueda en los medios en español.
+      const { directas: todasLasConsultas } = consultasDe(a);
+      const enEspanol = todasLasConsultas.filter((c) => c.idioma === "es");
+      const directas = await buscarTodas(enEspanol.length ? enEspanol : todasLasConsultas.map((c) => ({ ...c, idioma: "es" as const })));
       return juntarNoticias({ propias: propias.slice(0, 8), directas, indirectas: [] })
-        .filter((n) => !n.indirecta)
+        .filter((n) => !n.indirecta && n.idioma !== "en")
         .slice(0, 2)
         .map((n) => ({ id: n.id, titulo: n.titulo, url: n.url, fecha: n.fecha, medioId: n.medioId, medio: nombreMedio(n), idioma: n.idioma, ticker: a.ticker }));
     }),
   );
   const vistas = new Set<string>();
-  return porActivo
-    .flat()
-    .sort((x, y) => y.fecha.localeCompare(x.fecha))
-    .filter((n) => (vistas.has(n.url) ? false : (vistas.add(n.url), true)))
-    .slice(0, maximo);
+  const nuevas = (lista: (NoticiaDeCartera | undefined)[]) =>
+    lista
+      .filter((n) => n !== undefined)
+      .sort((x, y) => y.fecha.localeCompare(x.fecha))
+      .filter((n) => (vistas.has(n.url) ? false : (vistas.add(n.url), true)));
+  return [...nuevas(porActivo.map((l) => l[0])), ...nuevas(porActivo.map((l) => l[1]))].slice(0, maximo).sort((x, y) => y.fecha.localeCompare(x.fecha));
 }

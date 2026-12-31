@@ -130,3 +130,39 @@ test.describe("flujos clave", () => {
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 });
+
+test("¿qué hubiera pasado?: se puede elegir cualquier activo, no solo los que se ven al abrir", async ({ page }) => {
+  await page.goto("/calculadoras/que-hubiera-pasado");
+  const hueco = page.getByRole("button", { name: /Qué comprabas/ });
+  const buscador = page.getByRole("combobox", { name: /Buscar: Qué comprabas/ });
+  // La página puede estar todavía cargando: se insiste hasta que abra.
+  await expect(async () => {
+    await hueco.click();
+    await expect(buscador).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+  await buscador.fill("coca-cola");
+  await page.getByRole("listbox", { name: "Qué comprabas" }).getByRole("option", { name: /KO/ }).first().click({ timeout: 20_000 });
+  await expect(hueco).toHaveAccessibleName(/Coca-Cola/);
+  await expect(page.getByText("Comprás KO en BYMA y lo vendés hoy")).toBeVisible({ timeout: 20_000 });
+});
+
+test("el buscador del sitio encuentra un CEDEAR que no está en nuestras listas, por su nombre", async ({ page }) => {
+  await page.goto("/mercados");
+  const campo = page.getByRole("textbox", { name: "Buscar", exact: true });
+  await expect(async () => {
+    await page.getByRole("button", { name: "Buscar" }).first().click();
+    await expect(campo).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+  await campo.fill("airbnb");
+  await expect(page.locator("#resultados-busqueda").getByRole("option").first()).toContainText("ABNB", { timeout: 20_000 });
+});
+
+test("comparar: encuentra cualquier CEDEAR y pone primero el que empieza así", async ({ page }) => {
+  await page.goto("/mercados/comparar");
+  const campo = page.getByRole("combobox", { name: "Buscar un activo para comparar" });
+  await expect(async () => {
+    await campo.fill("");
+    await campo.fill("airbnb");
+    await expect(page.locator("#opciones-comparar").getByRole("option").first()).toContainText("ABNB", { timeout: 3_000 });
+  }).toPass({ timeout: 25_000 });
+});

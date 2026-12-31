@@ -733,7 +733,7 @@
 @media (hover: hover) {
   .hueco:hover { background: color-mix(in oklab, var(--tema) 58%, transparent); }
 }
-.hueco:focus-within {
+.hueco:focus-within, .hueco[data-abierto] {
   background: var(--tema);
   color: var(--color-tinta);
   outline: 2px solid var(--c-text);

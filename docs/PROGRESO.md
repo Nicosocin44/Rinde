@@ -35,6 +35,24 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 ---
 
+## "¿Qué hubiera pasado?", con cualquier activo (rama `que-hubiera-cualquiera`, 30/12/2026)
+
+> Benja, con una captura de la lista de seis opciones: "Que se pueda poner cualquier opción".
+
+- **Un buscador en lugar de la lista.** Se busca por nombre o ticker entre todo lo que cotiza en BYMA: 404 CEDEARs, 72 acciones, 11 bonos en dólares y Ether. Los seis de antes quedan a la vista al abrir. En la compu se despliega debajo de la frase; en el celular va arriba, para que no lo tape el teclado.
+- **La lista sale de lo que cotiza hoy** (la misma de Mercados), no de una escrita a mano, y se pide recién al abrir el buscador.
+- **La historia se pide al elegir** (`/api/que-hubiera/historia`, guardada una hora). Solo de tickers que conocemos: uno inventado no llega a ninguna fuente.
+- **De dónde sale:** data912; si no la tiene o tiene menos de dos años, el mismo papel en BYMA según Yahoo, siempre que las dos coincidan; si no, la acción en EE.UU. al MEP, y la fila lo dice. A los que operaron hoy se les suma el precio de hoy.
+- **Si no alcanza la historia,** abajo dice desde cuándo hay precios, en vez de una explicación fija que solo valía para los seis de antes.
+- **El buscador del sitio y el de Comparar, también con todos.** Usaban una lista escrita a mano con 62 CEDEARs; ahora suman los que cotizan en BYMA (`/api/buscar`). Si la fuente no responde, queda la lista de antes. Lo que empieza con lo escrito va primero, por ticker o por nombre ("coca" → KO).
+- **Tests:** `tests/activos-qh.test.ts` y tres en `tests/e2e/flujos.spec.ts`.
+
+### Decisiones para revisar
+- LECAPs, plazos fijos en particular y fondos no están: no tenemos una historia comparable de cada uno.
+- Para la mayoría de los CEDEARs hay unos dos años de historia: con "5 años" casi ninguno aparece.
+
+---
+
 ## La ficha de los CEDEARs, pareja (rama `ficha-pareja`, 30/12/2026)
 
 > Benja, con una captura del hueco debajo del gráfico de Nvidia: "Sacaría 3 de la parte de la derecha para que quede parejo, ¿cuáles sacarías?". Y después: "Dale, sacá esas tres y estirá el gráfico".

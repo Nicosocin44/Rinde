@@ -26,10 +26,11 @@ export function Frase({ etiqueta, children }: { etiqueta: string; children: Reac
  * El hueco: teñido con el color de la calculadora y, al tocarlo, del color pleno. `cola` es el signo que sigue (coma o
  * punto): va pegado, para que nunca empiece un renglón.
  */
-function Hueco({ cola, children, lista = false }: { cola?: string; children: ReactNode; lista?: boolean }) {
+export function Hueco({ cola, children, lista = false, abierto = false }: { cola?: string; children: ReactNode; lista?: boolean; abierto?: boolean }) {
   return (
     <span className="whitespace-nowrap">
       <span
+        data-abierto={abierto || undefined}
         className={cn(
           "hueco relative inline-flex h-[1.42em] items-center rounded-[0.38em] px-[0.34em] align-middle leading-none font-bold tabular-nums",
           "transition-colors duration-(--duration-short) ease-(--ease-standard)",

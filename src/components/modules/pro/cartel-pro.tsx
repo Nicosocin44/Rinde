@@ -29,7 +29,7 @@ type Cargado = { estado: "cargando" } | { estado: "listo"; suscripcion: Suscripc
 
 /**
  * El cartel de Rinde Pro: qué incluye, el pago con Mercado Pago (suscripción mensual) y el canje de un código
- * promocional. Pide entrar con el mail: Pro queda asociado a la cuenta, así sirve en el celular y en la compu.
+ * promocional. Pide entrar a la cuenta: Pro queda asociado a la cuenta, así sirve en el celular y en la compu.
  */
 export function CartelPro({
   abierto,
@@ -50,7 +50,7 @@ export function CartelPro({
   const sesion = useSesion();
   const toast = useToast();
   const [cargado, setCargado] = useState<Cargado>({ estado: "cargando" });
-  // Lo que eligió antes de entrar con el mail: al entrar, sigue por ahí (el código ya abierto, por ejemplo).
+  // Lo que eligió antes de entrar a la cuenta: al entrar, sigue por ahí (el código ya abierto, por ejemplo).
   const [intencion, setIntencion] = useState<"pagar" | "codigo" | null>(null);
 
   const aplicar = useCallback((s: Suscripcion | null) => {
@@ -108,10 +108,10 @@ export function CartelPro({
         {sesion.estado === "sin" && intencion && (
           <section className="flex flex-col gap-4 border-t border-border pt-5">
             <div className="flex flex-col gap-0.5">
-              <p className="font-medium">{intencion === "pagar" ? "Antes de pagar, ingresá con tu mail" : "Para canjear el código, ingresá con tu mail"}</p>
-              <p className="text-chico text-text-2">Pro queda en tu cuenta: lo tenés en el celular y en la compu. Sin contraseña, te llega un código al mail.</p>
+              <p className="font-medium">{intencion === "pagar" ? "Antes de pagar, ingresá o creá tu cuenta" : "Para canjear el código, ingresá o creá tu cuenta"}</p>
+              <p className="text-chico text-text-2">Pro queda en tu cuenta: lo tenés en el celular y en la compu. Es sin contraseña.</p>
             </div>
-            <Ingreso alEntrar={() => toast("Ingresaste con tu mail")} nota="Usamos tu mail para tu cuenta y para avisarte de tu suscripción. No lo compartimos con nadie." />
+            <Ingreso origen="pro" alEntrar={() => toast("Ingresaste a tu cuenta")} nota="Usamos tu mail para tu cuenta y para avisarte de tu suscripción. No lo compartimos con nadie." />
             <button type="button" className="self-start text-chico text-text-2 underline decoration-border-strong underline-offset-4 hover:text-text" onClick={() => setIntencion(null)}>
               Volver
             </button>

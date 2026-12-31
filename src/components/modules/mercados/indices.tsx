@@ -35,15 +35,15 @@ export function IndicesEEUU({ indices, recorridos = {} }: { indices: IndiceEEUU[
                   en dólares · en pesos <Delta valor={i.variacionArs} className="text-micro" />
                 </span>
               </span>
-              <span className="flex shrink-0 flex-col items-end justify-between gap-2">
-                <span className="font-mono text-[11px] text-text-3">vía {i.ticker}</span>
-                {recorridos[i.ticker] && <MiniDia puntos={recorridos[i.ticker]!.puntos} previo={recorridos[i.ticker]!.previo} positivo={(i.variacionUsd ?? 0) >= 0} ancho={84} alto={36} />}
-              </span>
+              {recorridos[i.ticker] && (
+                <span className="shrink-0 self-center">
+                  <MiniDia puntos={recorridos[i.ticker]!.puntos} previo={recorridos[i.ticker]!.previo} positivo={(i.variacionUsd ?? 0) >= 0} ancho={84} alto={36} />
+                </span>
+              )}
             </Link>
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-micro text-text-3">Variación de hoy del CEDEAR del ETF que replica cada índice, en la rueda de BYMA. No es el índice en sí, pero se mueve casi igual.</p>
     </section>
   );
 }

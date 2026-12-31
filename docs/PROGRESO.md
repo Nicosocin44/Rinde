@@ -20,10 +20,19 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 - **Arranca en $ 0 el día de la primera compra.** Ya empezaba ese día, pero con el precio de cierre: salía con una ganancia (o una pérdida) y no se veía de dónde venía. Ahora parte de lo que se pagó, la misma base que usa el rendimiento. El primer punto dice "El 15 ene 2026 empezaste. Con $ X. Desde ahí se cuenta".
 - **La fecha en que arranca está al pie,** contra el borde izquierdo, en todos los rangos. Antes la primera marca podía caer un mes después.
-- El resto de la línea, «Ganás» y el rendimiento no cambian.
+- **Sin un tramo vacío al principio.** Benja: "que la línea arranque en el primer depósito para que no haya toda una línea en la que no hay nada". Tenía tres causas:
+  - Pedíamos precios de los últimos dos años: lo comprado antes se dibujaba en cero hasta ahí. Ahora se piden desde el año de la primera compra (hasta 2018, el primero con MEP). Al servidor viaja solo el año. También corrige el rendimiento y la comparación con el dólar y el plazo fijo de esas carteras, que arrancaba dos años atrás.
+  - data912 tiene roto el 3/8/2023 en medio mercado y se perdía todo lo anterior (ver abajo).
+  - Si la plata estuvo depositada sin invertirse, la línea arranca cuando empieza a moverse (`sinTramoQuieto`).
+- «Ganás» en pesos no cambia. En dólares, ahora entra lo comprado hace más de dos años, que antes quedaba afuera por falta del MEP de ese día.
 - La cuenta está en `carteraEnElTiempo` (`src/lib/cartera/resultado.ts`), con sus tests.
 
+### Precios viejos al doble (corregido en la misma rama)
+El 3/8/2023 data912 tiene a medio mercado a la mitad, y el 28 y 29/11/2023 a MELI y NFLX a otro precio. La vuelta parecía un cambio de ratio: en unos papeles se perdía la historia anterior (Galicia, YPF, Tesla, Coca-Cola) y en otros se multiplicaba por dos (**Microsoft, Mercado Libre, QQQ**), así que las fichas, el comparador y "¿Y si hubieras invertido?" daban mal antes de esa fecha. Se sacan esos días en el adapter (`sinDiasRotos`). Contrastado a mano: MSFT en enero de 2023, US$ 247,8 ÷ 30 × CCL ≈ $ 3.020; antes daba 6.056, ahora 3.028.
+
 ### Para revisar
+- **Splits y cambios de ratio en Mi cartera (sin resolver, ya estaba):** si alguien carga 10 YPF compradas antes del split del 3/8/2026, la cartera sigue contando 10 y no 100, y muestra una pérdida enorme que no existe. Pasa con cualquier papel que haya cambiado de ratio después de la compra (SPY en mayo de 2026, Netflix en noviembre de 2025). Con una foto de las tenencias no pasa, porque trae las cantidades de hoy.
+- **Si alguien vendió todo y volvió meses después,** ese hueco del medio se sigue viendo en cero: ahí no tenía nada.
 - **Cartera cargada con una foto:** el precio es el promedio y la fecha aproximada, así que la línea puede saltar en la primera semana desde $ 0 hasta casi toda la ganancia. Se corrige al subir el archivo del broker, que trae cada compra.
 
 ---

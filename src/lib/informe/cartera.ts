@@ -1,7 +1,7 @@
 import { BONOS_USD } from "@data/ar/bonos-usd";
 import { cronograma, hoyAR, sumarDias, type Activo } from "@/lib/calculos";
 import { vencimientoLecap } from "@/lib/cartera/activos";
-import { analizarCartera } from "@/lib/cartera/valuacion";
+import { analizarCartera, anioDeLaPrimera } from "@/lib/cartera/valuacion";
 import * as ad from "@/lib/data/adapters/argentinadatos";
 import * as binance from "@/lib/data/adapters/binance";
 import * as d912 from "@/lib/data/adapters/data912";
@@ -63,7 +63,7 @@ export async function carteraDelUsuario(userId: string, c: ContenidoInforme): Pr
   if (!activos.length || !movimientos.length) return null;
   const hoy = hoyAR();
   const periodo: Pick<Periodo, "lunes" | "hasta"> = { lunes: c.lunes, hasta: c.hasta };
-  const [precios, mepH] = await Promise.all([cargarPreciosCartera(activos.map((a) => a.id)), ad.historicoDolar("bolsa").catch(() => [])]);
+  const [precios, mepH] = await Promise.all([cargarPreciosCartera(activos.map((a) => a.id), anioDeLaPrimera(movimientos, hoy) ?? undefined), ad.historicoDolar("bolsa").catch(() => [])]);
   const analisis = analizarCartera(activos, movimientos, precios, hoy);
   const mep = variacionSemana(ordenar(mepH.map((p) => ({ fecha: p.fecha, valor: p.venta }))), periodo)?.variacion ?? null;
 

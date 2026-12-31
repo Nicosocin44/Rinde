@@ -146,6 +146,15 @@ export function carteraEnElTiempo(serie: { fecha: string; ars: number; usd: numb
   });
 }
 
+/**
+ * Sin el principio en el que no pasó nada: plata depositada que todavía no se había invertido, o algo de lo que nadie
+ * publica precios viejos. Queda el último día en cero, que es de donde sale la línea. Si nunca se movió, queda todo.
+ */
+export function sinTramoQuieto(dias: DiaCartera[]): DiaCartera[] {
+  const primero = dias.findIndex((p) => p.costo === null || Math.abs(p.tenias - p.costo) >= 0.01);
+  return primero > 1 ? dias.slice(primero - 1) : dias;
+}
+
 /** Lo que se pagó (o se cobró) de verdad en un movimiento, en la moneda del activo: con la comisión sumada o restada. */
 export function totalMovimiento(m: Movimiento, activo: Activo): Dec {
   const bruto = importe(m, activo.tipo);

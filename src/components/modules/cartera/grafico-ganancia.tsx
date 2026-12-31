@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { AreaTiempo } from "@/components/charts/area-tiempo";
 import { SegmentedControl } from "@/components/ui/segmented";
-import { carteraEnElTiempo, type ResultadoCartera } from "@/lib/cartera/resultado";
+import { carteraEnElTiempo, sinTramoQuieto, type ResultadoCartera } from "@/lib/cartera/resultado";
 import type { DatosCartera } from "@/lib/cartera/repositorio";
 import type { AnalisisCartera } from "@/lib/cartera/valuacion";
 import type { PreciosCartera } from "@/lib/data/servicios/cartera";
@@ -19,8 +19,8 @@ const dias = (desde: string, hasta: string) => (Date.parse(hasta) - Date.parse(d
 
 /**
  * Cuánto venías ganando: lo que valía la cartera cada día menos lo que te había costado hasta ahí. Mostrar cuánto valía
- * confundía: sumar plata hacía subir la línea y parecía una ganancia. Arranca en cero el día de la primera compra y termina
- * en el «Ganás» de al lado.
+ * confundía: sumar plata hacía subir la línea y parecía una ganancia. Arranca en cero el día de la primera compra (o,
+ * si la plata estuvo quieta, cuando empieza a moverse) y termina en el «Ganás» de al lado.
  *
  * Si falta el dólar de alguna compra no se sabe cuánto costó: ahí sí va cuánto valía, y lo dice.
  */
@@ -30,7 +30,7 @@ export function GraficoGanancia({ datos, precios, analisis, resultado, unidad }:
   const [mirando, setMirando] = useState<string | null>(null);
 
   const todos = useMemo(
-    () => carteraEnElTiempo(analisis.serie, resultado, datos.movimientos, datos.activos, unidad, precios.mepDiario),
+    () => sinTramoQuieto(carteraEnElTiempo(analisis.serie, resultado, datos.movimientos, datos.activos, unidad, precios.mepDiario)),
     [analisis, resultado, datos, unidad, precios],
   );
 
@@ -45,18 +45,19 @@ export function GraficoGanancia({ datos, precios, analisis, resultado, unidad }:
   const titulo = !conCosto ? "Cuánto valía, con lo que fuiste sumando" : resultado.total.ganancia.isNegative() ? "Cuánto venías perdiendo" : "Cuánto venías ganando";
   const vendio = datos.movimientos.some((x) => x.tipo === "venta");
 
+  const empezo = (fecha: string) => fecha === analisis.inicio;
   const plata = (n: number) => m(importe(n, unidad));
   const titular = (fecha: string) => {
     const p = todos.find((x) => x.fecha === fecha)!;
     const cuando = `El ${fechaCorta(fecha, true)}`;
     if (p.costo === null) return `${cuando} tenías ${plata(p.tenias)}`;
-    if (p === todos[0]) return `${cuando} empezaste`;
+    if (empezo(fecha)) return `${cuando} empezaste`;
     const g = p.tenias - p.costo;
     return `${cuando} ${g < 0 ? "perdías" : "ganabas"} ${plata(Math.abs(g))}`;
   };
   const cuenta = (fecha: string) => {
     const p = todos.find((x) => x.fecha === fecha)!;
-    if (p.costo !== null && p === todos[0]) return `Con ${plata(p.costo)}. Desde ahí se cuenta.`;
+    if (p.costo !== null && empezo(fecha)) return `Con ${plata(p.costo)}. Desde ahí se cuenta.`;
     return p.costo === null ? "" : `Tenías ${plata(p.tenias)} y te había costado ${plata(p.costo)}.`;
   };
 

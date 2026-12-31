@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { d, derivarPosiciones, valuarPosiciones, type Activo, type Movimiento } from "@/lib/calculos";
 import { analizarCartera } from "@/lib/cartera/valuacion";
 import type { PreciosCartera } from "@/lib/data/servicios/cartera";
-import { carteraEnElTiempo, costoEnElTiempo, desdeLaCompra, mepDe, porElDolar, resultadoCartera, resultadoDeVentas, totalMovimiento } from "@/lib/cartera/resultado";
+import { carteraEnElTiempo, costoEnElTiempo, desdeLaCompra, mepDe, porElDolar, resultadoCartera, resultadoDeVentas, sinTramoQuieto, totalMovimiento, type DiaCartera } from "@/lib/cartera/resultado";
 
 const HOY = "2026-12-28";
 const AAPL: Activo = { id: "cedear:AAPL", tipo: "cedear", nombre: "Apple", ticker: "AAPL", moneda: "ARS" };
@@ -248,5 +248,26 @@ describe("el rendimiento cuenta desde lo que se pagó", () => {
   it("recién cargada, todavía no hay rendimiento que mostrar", () => {
     const a = analizarCartera([AAPL], [{ ...compra, fecha: HOY }], precios, HOY);
     expect(a.rendimiento.ars!.twr).toBeNull();
+  });
+});
+
+describe("el gráfico sin el principio vacío", () => {
+  const dia = (fecha: string, tenias: number, costo: number | null): DiaCartera => ({ fecha, tenias, costo });
+  const quieta = [dia("2026-01-10", 1000, 1000), dia("2026-01-17", 1000, 1000), dia("2026-08-08", 1000, 1000)];
+  const movida = [dia("2026-08-10", 990, 1000), dia("2026-08-17", 1000, 1000), dia("2026-08-24", 1040, 1000)];
+
+  it("plata depositada en enero que se invirtió en agosto: arranca en agosto, desde cero", () => {
+    expect(sinTramoQuieto([...quieta, ...movida])).toEqual([quieta[2], ...movida]);
+  });
+  it("si se mueve desde el principio, no saca nada (aunque después vuelva a pasar por cero)", () => {
+    const serie = [quieta[0]!, ...movida];
+    expect(sinTramoQuieto(serie)).toEqual(serie);
+  });
+  it("si nunca se movió, queda todo", () => {
+    expect(sinTramoQuieto(quieta)).toEqual(quieta);
+  });
+  it("sin el costo no se sabe si estaba quieta: queda todo", () => {
+    const serie = [...quieta, ...movida].map((p) => ({ ...p, costo: null }));
+    expect(sinTramoQuieto(serie)).toEqual(serie);
   });
 });

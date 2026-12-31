@@ -15,7 +15,7 @@ import { FUENTES, type OpcionPesos } from "../types";
 
 /**
  * Precios para valuar una cartera: actuales (con variación del día) e históricos semanales de los últimos
- * 2 años, más las series de referencia (MEP, IPC y tasa de plazo fijo a 30 días). El MEP de hoy es el de ahora, el mismo
+ * 2 años (o desde la primera compra, si es anterior), más las series de referencia (MEP, IPC y tasa de plazo fijo a 30 días). El MEP de hoy es el de ahora, el mismo
  * que muestra la barra de arriba.
  */
 export type PreciosCartera = {
@@ -37,9 +37,22 @@ const binanceSchema = z.array(z.tuple([z.number(), z.string(), z.string(), z.str
 
 const hace2Anios = () => new Date(Date.now() - 730 * 86_400_000).toISOString().slice(0, 10);
 
-/** Una muestra por semana (el último dato de cada semana) desde hace 2 años, más el último. */
-function semanal(serie: [string, number][]): [string, number][] {
-  const desde = hace2Anios();
+/** El primer año con dólar MEP publicado. Antes no se puede pasar nada de una moneda a la otra. */
+const PRIMER_ANIO = 2018;
+
+/**
+ * Desde cuándo hacen falta precios: 2 años, o el año de la primera compra si es anterior. Con solo 2 años, lo comprado
+ * antes valía lo que costó hasta ese día: una línea chata y un salto. Arranca unos días antes de que empiece el año, para
+ * que las compras de los primeros días (feriados) tengan el último cierre.
+ */
+export function desdeCuando(anio?: number): string {
+  const dos = hace2Anios();
+  const pedido = anio ? `${Math.max(anio, PRIMER_ANIO) - 1}-12-15` : dos;
+  return pedido < dos ? pedido : dos;
+}
+
+/** Una muestra por semana (el último dato de cada semana) desde `desde`, más el último. */
+function semanal(serie: [string, number][], desde: string): [string, number][] {
   const filtrada = serie.filter(([f, v]) => f >= desde && Number.isFinite(v) && v > 0);
   const porSemana = new Map<string, [string, number]>();
   for (const p of filtrada) {
@@ -61,18 +74,20 @@ function sinSaltos(serie: [string, number][]): [string, number][] {
   return serie;
 }
 
-async function historico912(clase: "stocks" | "cedears" | "bonds", ticker: string): Promise<[string, number][]> {
+async function historico912(clase: "stocks" | "cedears" | "bonds", ticker: string, desde: string): Promise<[string, number][]> {
   try {
     const h = await d912.historico(clase, ticker);
-    return semanal(sinSaltos(h.map((p) => [p.date, p.c])));
+    return semanal(sinSaltos(h.map((p) => [p.date, p.c])), desde);
   } catch {
     return [];
   }
 }
 
-async function historicoBinance(simbolo: "BTC" | "ETH"): Promise<[string, number][]> {
+async function historicoBinance(simbolo: "BTC" | "ETH", desde: string): Promise<[string, number][]> {
+  // Binance no da más de 1.000 por pedido (19 años de semanas).
+  const semanas = Math.min(1000, Math.ceil((Date.now() - Date.parse(desde)) / (7 * 86_400_000)) + 4);
   try {
-    const k = await traerJson(`${API_BINANCE}/klines?symbol=${simbolo}USDT&interval=1w&limit=110`, binanceSchema, { fuente: "Binance", revalidate: revalidar("historico"), timeoutMs: 8000 });
+    const k = await traerJson(`${API_BINANCE}/klines?symbol=${simbolo}USDT&interval=1w&limit=${semanas}`, binanceSchema, { fuente: "Binance", revalidate: revalidar("historico"), timeoutMs: 8000 });
     return k.map((r) => [new Date(r[0]).toISOString().slice(0, 10), Number(r[4])]);
   } catch {
     return [];
@@ -95,14 +110,17 @@ export function conDolarDeAhora(serie: [string, number][], ahora: { venta: numbe
 /** El MEP día por día. Si la fuente no contesta, el último que sirvió. */
 const cargarMep = () =>
   conRespaldo("cartera:mep", [FUENTES.argentinadatos], async () => {
-    const desde = hace2Anios();
-    const serie = (await ad.historicoDolar("bolsa")).filter((p) => p.fecha >= desde && Number.isFinite(p.venta) && p.venta > 0).map((p): [string, number] => [p.fecha, p.venta]);
+    const serie = (await ad.historicoDolar("bolsa")).filter((p) => Number.isFinite(p.venta) && p.venta > 0).map((p): [string, number] => [p.fecha, p.venta]);
     if (serie.length === 0) throw new Error("ArgentinaDatos no devolvió el MEP");
     return { data: serie, asOf: serie.at(-1)![0], status: "close" as const };
   });
 
-/** Falla si no hay dólar MEP: sin él no se puede sumar lo que está en dólares con lo que está en pesos. */
-export async function cargarPreciosCartera(ids: string[]): Promise<PreciosCartera> {
+/**
+ * `anio`: el de la primera compra (ver `desdeCuando`). Falla si no hay dólar MEP: sin él no se puede sumar lo que está en
+ * dólares con lo que está en pesos.
+ */
+export async function cargarPreciosCartera(ids: string[], anio?: number): Promise<PreciosCartera> {
+  const desde = desdeCuando(anio);
   const unicos = [...new Set(ids)].slice(0, 60);
   const porTipo = (t: string) => unicos.filter((i) => i.startsWith(`${t}:`)).map((i) => i.slice(t.length + 1));
   const [cedears, stocks, bonos, notas, corp, cripto, mep, dolares, ipc, pf, pesos] = await Promise.all([
@@ -121,7 +139,7 @@ export async function cargarPreciosCartera(ids: string[]): Promise<PreciosCarter
   ]);
 
   if (!mep.ok) throw new Error("Sin el dólar MEP no se puede valuar la cartera");
-  const mepDiario = conDolarDeAhora(mep.data, dolares.ok ? dolares.data.find((x) => x.id === "mep") : undefined);
+  const mepDiario = conDolarDeAhora(mep.data.filter(([f]) => f >= desde), dolares.ok ? dolares.data.find((x) => x.id === "mep") : undefined);
 
   const actuales: PreciosCartera["actuales"] = {};
   const historicos: PreciosCartera["historicos"] = {};
@@ -133,26 +151,26 @@ export async function cargarPreciosCartera(ids: string[]): Promise<PreciosCarter
   const tareas: Promise<void>[] = [];
   for (const t of porTipo("cedear")) {
     registrar(`cedear:${t}`, buscar(cedears, t));
-    tareas.push(historico912("cedears", t).then((h) => void (historicos[`cedear:${t}`] = h)));
+    tareas.push(historico912("cedears", t, desde).then((h) => void (historicos[`cedear:${t}`] = h)));
   }
   for (const t of porTipo("accion")) {
     registrar(`accion:${t}`, buscar(stocks, t));
-    tareas.push(historico912("stocks", t).then((h) => void (historicos[`accion:${t}`] = h)));
+    tareas.push(historico912("stocks", t, desde).then((h) => void (historicos[`accion:${t}`] = h)));
   }
   for (const t of porTipo("bono")) {
     registrar(`bono:${t}`, buscar(bonos, `${t}D`));
-    tareas.push(historico912("bonds", `${t}D`).then((h) => void (historicos[`bono:${t}`] = h)));
+    tareas.push(historico912("bonds", `${t}D`, desde).then((h) => void (historicos[`bono:${t}`] = h)));
   }
   for (const t of porTipo("on")) {
     registrar(`on:${t}`, buscar(corp, `${t}D`));
-    tareas.push(historico912("bonds", `${t}D`).then((h) => void (historicos[`on:${t}`] = h)));
+    tareas.push(historico912("bonds", `${t}D`, desde).then((h) => void (historicos[`on:${t}`] = h)));
   }
   for (const t of porTipo("lecap")) registrar(`lecap:${t}`, buscar(notas, t) ?? buscar(bonos, t));
   for (const t of porTipo("cripto")) {
     const c = cripto?.ok ? cripto.data.find((x) => x.simbolo === t) : null;
     if (t === "USDT" || t === "USDC") actuales[`cripto:${t}`] = { precio: 1, variacion: 0 };
     else if (c?.precioUsd) actuales[`cripto:${t}`] = { precio: c.precioUsd, variacion: null };
-    if (t === "BTC" || t === "ETH") tareas.push(historicoBinance(t).then((h) => void (historicos[`cripto:${t}`] = h)));
+    if (t === "BTC" || t === "ETH") tareas.push(historicoBinance(t, desde).then((h) => void (historicos[`cripto:${t}`] = h)));
   }
   await Promise.all(tareas);
 
@@ -161,10 +179,10 @@ export async function cargarPreciosCartera(ids: string[]): Promise<PreciosCarter
   return {
     actuales,
     historicos,
-    mep: semanal(mepDiario),
+    mep: semanal(mepDiario, desde),
     mepDiario,
-    ipc: ipc.filter((p) => p.fecha >= "2020-01-01").map((p) => [p.fecha, p.valor / 100]),
-    pf30: semanal(pf.map((p) => [p.fecha, p.valor])),
+    ipc: ipc.filter((p) => p.fecha >= (desde < "2020-01-01" ? desde : "2020-01-01")).map((p) => [p.fecha, p.valor / 100]),
+    pf30: semanal(pf.map((p) => [p.fecha, p.valor]), desde),
     mejores: { liquida, a30, lecaps: opciones.filter((o) => o.tipo === "lecap") },
     asOf: new Date().toISOString(),
   };

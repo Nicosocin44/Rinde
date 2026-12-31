@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { hoyAR } from "@/lib/calculos";
 import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
 import { leerCartera } from "@/lib/cartera/servidor";
-import { analizarCartera } from "@/lib/cartera/valuacion";
+import { analizarCartera, anioDeLaPrimera } from "@/lib/cartera/valuacion";
 import { cargarPreciosCartera } from "@/lib/data/servicios/cartera";
 import { linksDeBaja, tokenDeBaja } from "@/lib/informe/baja";
 import { enviarMail, envioConfigurado } from "@/lib/informe/envio";
@@ -30,7 +30,7 @@ type Enviado = { user_id: string; aviso: string; enviado: string };
 async function ideasDe(userId: string, hoy: string): Promise<Idea[] | null> {
   const { activos, movimientos } = await leerCartera(userId);
   if (!activos.length || !movimientos.length) return null;
-  const precios = await cargarPreciosCartera(activos.map((a) => a.id));
+  const precios = await cargarPreciosCartera(activos.map((a) => a.id), anioDeLaPrimera(movimientos, hoy) ?? undefined);
   const analisis = analizarCartera(activos, movimientos, precios, hoy);
   return ideasDeCartera({ activos, movimientos, analisis, precios, feriados: NO_HABILES_RESPALDO.sinLiquidacion });
 }

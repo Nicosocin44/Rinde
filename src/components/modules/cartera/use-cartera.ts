@@ -8,7 +8,7 @@ import { aSubir } from "@/lib/cartera/fusion";
 import { anotarCartera } from "@/lib/cartera/marca";
 import { repositorioLocal, type DatosCartera, type PortfolioRepository } from "@/lib/cartera/repositorio";
 import { repositorioNube } from "@/lib/cartera/repositorio-nube";
-import { analizarCartera } from "@/lib/cartera/valuacion";
+import { analizarCartera, anioDeLaPrimera } from "@/lib/cartera/valuacion";
 import { supabase } from "@/lib/cuenta/cliente";
 import { useSesion } from "@/lib/cuenta/sesion";
 import type { PreciosCartera } from "@/lib/data/servicios/cartera";
@@ -94,11 +94,12 @@ export function useCartera(preciosIniciales?: PreciosCartera | null) {
 
   const ids = useMemo(() => (datos ? datos.activos.filter((a) => !["billetera", "plazo_fijo", "fci", "efectivo_usd"].includes(a.tipo)).map((a) => a.id).sort() : []), [datos]);
   const clave = ids.join(",");
+  const anio = useMemo(() => (datos ? anioDeLaPrimera(datos.movimientos, hoyAR()) : null), [datos]);
 
   useEffect(() => {
     if (!datos) return;
     let vivo = true;
-    fetch(`/api/cartera/precios?ids=${encodeURIComponent(clave)}`)
+    fetch(`/api/cartera/precios?ids=${encodeURIComponent(clave)}${anio ? `&desde=${anio}` : ""}`)
       .then((r) => (r.ok ? (r.json() as Promise<PreciosCartera>) : Promise.reject(new Error(String(r.status)))))
       .then((p) => {
         if (!vivo) return;
@@ -109,7 +110,7 @@ export function useCartera(preciosIniciales?: PreciosCartera | null) {
     return () => {
       vivo = false;
     };
-  }, [clave, datos]);
+  }, [clave, anio, datos]);
 
   const analisis = useMemo(() => (datos && precios && datos.movimientos.length ? analizarCartera(datos.activos, datos.movimientos, precios, hoyAR()) : null), [datos, precios]);
 

@@ -1,7 +1,7 @@
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { describe, expect, it } from "vitest";
 import { interpretarArchivos } from "@/lib/cartera/brokers";
-import { leerNotaTenencia } from "@/lib/cartera/brokers/balanz";
+import { leerNotaTenencia, primeraCompraSubida } from "@/lib/cartera/brokers/balanz";
 import { ajustarFotos, filasDeLectura, instrucciones, LecturaFoto, type MovimientoLeido, type PosicionLeida } from "@/lib/cartera/fotos/lectura";
 import { archivosDeFotos, filasDePosiciones, type Desde, type FotoLeida } from "@/lib/cartera/fotos/tenencia";
 import { esImagen } from "@/lib/cartera/fotos/servidor";
@@ -283,6 +283,54 @@ describe("fotos: la tenencia y los movimientos juntos, sin contar nada dos veces
     expect(cuantos(guardar(r), "NVDA")).toBe(17);
     const venta = leer([foto("Captura 1", { movimientos: [mov({ ticker: "GGAL", tipo_activo: "accion", tipo_movimiento: "venta", cantidad: "3", precio: "6000" })] })]);
     expect(venta.filas[0]!.motivos.join(" ")).toContain("subí también la captura de tu tenencia");
+  });
+});
+
+describe("fotos: desde cuándo, según la primera compra de los movimientos", () => {
+  const TITULOS = ["Descripcion", "Ticker", "Tipo de Instrumento", "Concertacion", "Cantidad", "Precio", "Liquidacion", "Moneda", "Importe"];
+  const boleto = (n: number, ticker: string, fecha: string, cantidad: string, { venta = false, moneda = "Dólares" } = {}) => [`Boleto / ${n} / ${venta ? "VENTA" : "COMPRA"} / 1 / ${ticker} / U$S`, ticker, "Cedears", fecha, cantidad, "12", fecha, moneda, "-60"];
+  const archivo = (...filas: string[][]) => [{ nombre: "movimientos.xlsx", filas: [TITULOS, ...filas] }];
+  const AAPL = pos({ activo: "Apple", ticker: "AAPL", cantidad: "10", valor_inicial: "185000", valor_actual: "200000" });
+  const conFoto = (desde: Desde = DESDE) => guardar(leer([foto("Captura 1", { posiciones: [AAPL] })], { desde }));
+  const subir = (c: Cartera, filas: string[][]) => {
+    const r = interpretarArchivos(archivo(...filas), c, HOY, nuevoId);
+    if (!r.ok) throw new Error(r.error);
+    return r;
+  };
+
+  it("lo comprado en dólares no se puede cargar en pesos, pero sí dice qué día fue la primera compra", () => {
+    const c = conFoto();
+    expect(c.movimientos[0]!.fecha).toBe("2026-06-01");
+    const r = subir(c, [boleto(1, "AAPL", "2026-08-10", "6"), boleto(2, "AAPL", "2026-09-02", "4")]);
+    expect(r.fechas).toMatchObject([{ ticker: "AAPL", antes: "2026-06-01", movimiento: { id: c.movimientos[0]!.id, fecha: "2026-08-10", cantidad: "10" } }]);
+    expect(r.reemplazos).toEqual([]);
+  });
+
+  it("si vendió todo y volvió a comprar, cuenta desde que volvió", () => {
+    const r = subir(conFoto(), [boleto(1, "AAPL", "2026-07-01", "3"), boleto(2, "AAPL", "2026-07-20", "3", { venta: true }), boleto(3, "AAPL", "2026-09-02", "10")]);
+    expect(r.fechas.map((f) => f.movimiento.fecha)).toEqual(["2026-09-02"]);
+  });
+
+  it("si al archivo le faltan compras, la primera puede ser anterior: queda la fecha que puso la persona", () => {
+    expect(subir(conFoto(), [boleto(1, "AAPL", "2026-08-10", "6")]).fechas).toEqual([]);
+    expect(subir(conFoto(), [boleto(1, "MSFT", "2026-08-10", "6")]).fechas).toEqual([]);
+  });
+
+  it("«no me acuerdo» no se toca: va al precio de ese día, no a lo que pagó", () => {
+    expect(subir(conFoto({ tipo: "hoy" }), [boleto(1, "AAPL", "2026-08-10", "10")]).fechas).toEqual([]);
+  });
+
+  it("con la foto y los movimientos juntos, la posición ya entra con ese día", () => {
+    const { archivos } = archivosDeFotos([foto("Captura 1", { posiciones: [AAPL] })], HOY, DESDE, sinMep);
+    const r = interpretarArchivos([...archivos, ...archivo(boleto(1, "AAPL", "2026-08-10", "10"))], vacia, HOY, nuevoId);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.filas.find((f) => f.tenencia)).toMatchObject({ estado: "lista", fecha: "2026-08-10", motivos: ["Es el día de tu primera compra, según los movimientos."] });
+  });
+
+  it("al subir la foto, la primera compra de los movimientos ya cargados; lo de la foto o a mano no cuenta", () => {
+    const m = (fecha: string, nota?: string, tipo = "compra") => ({ fecha, tipo, nota });
+    expect(primeraCompraSubida([m("2026-05-04", "Balanz · boleto 2"), m("2026-03-27", "Balanz · boleto 1"), m("2026-03-01", "IOL · fila 3", "venta"), m("2025-12-31", "Tenencia de tu captura al 31/12/2026"), m("2026-01-10")])).toBe("2026-03-27");
+    expect(primeraCompraSubida([m("2026-01-10"), m("2025-12-31", "Tenencia de tu captura al 31/12/2026")])).toBeNull();
   });
 });
 

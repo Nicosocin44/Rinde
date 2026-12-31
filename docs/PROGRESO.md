@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: jueves 31/12/2026, Mi cartera: acciones que se dividen, y el gráfico desde la primera compra (rama `grafico-primera-compra`).
+> Escrito para los fundadores. Última actualización: jueves 31/12/2026, Mi cartera: lo de la foto, desde la primera compra (rama `cartera-fecha-primera-compra`).
 
 ## Cómo verlo
 
@@ -11,6 +11,22 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Mi cartera: lo de la foto, desde la primera compra (rama `cartera-fecha-primera-compra`, 31/12/2026)
+
+> Benja: "Compré por primera vez ahí y me marca que arranque en diciembre" y "¿Puede ser que tome la fecha viendo la primera compra y, si no subiste movimientos, lo que pusiste a mano?".
+
+- **El problema:** una foto de la tenencia no dice cuándo se compró, así que vale lo que contesta la persona. Con "Hace 1 año", el gráfico arrancaba el 31/12/2025 aunque la primera compra fuera de marzo, y esa fecha no se podía corregir.
+- **Si subió los movimientos, manda la primera compra de cada activo** (`primerasCompras`, `src/lib/cartera/brokers/balanz.ts`). Hace falta cuando no se puede cargar cada compra, por ejemplo porque fueron en dólares: antes quedaba la fecha contestada. Vale en cualquier orden, y se avisa antes de guardar.
+- **Si sube la foto después de los movimientos,** la pregunta viene con su primera compra elegida. Se puede cambiar.
+- **Si no subió movimientos, vale lo que puso a mano,** y ahora se corrige: Movimientos → "Cambiar la fecha".
+- **Cuándo no se cambia solo:** si a los movimientos les faltan compras de ese activo (la primera puede ser anterior) o si no figura. Ahí lo dice y ofrece de un toque "Contar desde el 27 mar".
+- **Cuándo no se puede cambiar:** lo que se cuenta "desde hoy" (va al precio de hoy, no a lo que se pagó) y los bonos y las cripto (si la foto estaba en pesos, el precio salió del dólar de esa fecha).
+
+### Para revisar
+- **La pregunta de la foto ahora pide el día de la primera compra.** Antes, si compró de a poco, pedía "una fecha del medio", que compara mejor con la inflación pero hace arrancar el gráfico en un día que no es.
 
 ---
 

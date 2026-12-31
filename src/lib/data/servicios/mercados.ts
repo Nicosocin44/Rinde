@@ -5,7 +5,7 @@ import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
 import { fotoDeReferencia } from "@/lib/calculos/curvas";
 import { resolverProveedor } from "@data/ar/proveedores";
 import { especiesEnDolares } from "@/lib/activos/especies";
-import { cronograma, d, esHabil, fechaLiquidacion, hoyAR, metricasBono, spread, sumarDias } from "@/lib/calculos";
+import { cronograma, esHabil, fechaLiquidacion, hoyAR, metricasBono, spread, sumarDias } from "@/lib/calculos";
 import * as binance from "../adapters/binance";
 import * as criptoya from "../adapters/criptoya";
 import * as d912 from "../adapters/data912";
@@ -202,28 +202,38 @@ export function normalizarAcciones(panel: Panel): Accion[] {
     .sort((a, b) => (a.panel === b.panel ? b.volumen - a.volumen : a.panel === "líder" ? -1 : 1));
 }
 
-/** Los índices de EE.UU. y el CEDEAR del ETF que replica a cada uno. */
+/** Los índices de EE.UU. y el CEDEAR del ETF que sigue a cada uno (a su ficha lleva la tarjeta). */
 export const INDICES_EEUU = [
-  { nombre: "S&P 500", ticker: "SPY" },
-  { nombre: "Nasdaq 100", ticker: "QQQ" },
-  { nombre: "Dow Jones", ticker: "DIA" },
+  { nombre: "S&P 500", simbolo: "^GSPC", ticker: "SPY" },
+  { nombre: "Nasdaq 100", simbolo: "^NDX", ticker: "QQQ" },
+  { nombre: "Dow Jones", simbolo: "^DJI", ticker: "DIA" },
 ] as const;
 
 /**
- * Cómo vienen hoy los índices de EE.UU., medidos por el CEDEAR de su ETF. La variación en dólares sale de la especie
- * D (dólar MEP): es la que se parece a la del índice. La de pesos suma, además, lo que se movió el dólar.
+ * Wall Street: los índices mismos, de Yahoo. Hasta el 30/12/2026 se medían por su CEDEAR, que en BYMA se mueve distinto
+ * (ese día, S&P 500 −0,84 % y el CEDEAR de SPY en dólares −0,54 %).
+ *
+ * Si uno no responde queda su último dato, pero solo si es de la misma rueda que los demás: tres tarjetas juntas se leen
+ * como del mismo día. Sin ninguno, la sección no se muestra y el resto de la página sigue igual.
  */
-/**
- * Recorrido del día de cada ETF de "Wall Street hoy" en Nueva York (Yahoo, cada 5 minutos), para el minigráfico de la
- * tarjeta. Si Yahoo no responde, la tarjeta se muestra igual, sin gráfico.
- */
-export async function cargarRecorridosEEUU(): Promise<Record<string, yahoo.RecorridoDelDia>> {
-  const resultados = await Promise.allSettled(INDICES_EEUU.map((i) => yahoo.recorridoDelDia(i.ticker)));
-  const salida: Record<string, yahoo.RecorridoDelDia> = {};
-  resultados.forEach((r, k) => {
-    if (r.status === "fulfilled" && r.value) salida[INDICES_EEUU[k]!.ticker] = r.value;
-  });
-  return salida;
+export async function cargarWallStreet(): Promise<IndiceEEUU[]> {
+  const cargados = await Promise.all(
+    INDICES_EEUU.map(({ nombre, simbolo, ticker }) =>
+      conRespaldo<IndiceEEUU>(`indice:${ticker}`, [FUENTES.yahoo], async () => {
+        const r = await yahoo.ruedaIndiceEEUU(simbolo);
+        if (!r) throw new Error(`${nombre}: sin una rueda completa para mostrar`);
+        return { data: { nombre, ticker, puntos: r.ultimo, variacion: r.variacion, recorrido: { previo: r.previo, puntos: r.puntos }, hora: r.hora }, asOf: r.hora, status: "delayed" };
+      }),
+    ),
+  );
+  return deLaUltimaRueda(cargados.flatMap((c) => (c.ok ? [c.data] : [])));
+}
+
+/** Los índices que son de la rueda más nueva. Puro. */
+export function deLaUltimaRueda(indices: IndiceEEUU[]): IndiceEEUU[] {
+  const dia = (i: IndiceEEUU) => hoyAR(new Date(i.hora));
+  const ultima = indices.map(dia).sort().at(-1);
+  return indices.filter((i) => dia(i) === ultima);
 }
 
 /**
@@ -238,17 +248,6 @@ export async function cargarMerval(): Promise<Merval | null> {
 }
 
 export type Merval = { puntos: number; variacion: number; variacionUsd: number | null; recorrido: yahoo.RecorridoDelDia; hora: string };
-
-export function indicesEEUU(panel: Panel): IndiceEEUU[] {
-  const porSimbolo = new Map(panel.map((p) => [p.symbol, p]));
-  const pct = (p: Panel[number] | undefined) => (p && precio(p) && typeof p.pct_change === "number" ? d(p.pct_change).div(100).toNumber() : null);
-  return INDICES_EEUU.flatMap(({ nombre, ticker }) => {
-    const ars = porSimbolo.get(ticker);
-    const precioArs = precio(ars);
-    if (!precioArs) return [];
-    return [{ nombre, ticker, precioArs, variacionArs: pct(ars), variacionUsd: pct(porSimbolo.get(`${ticker}D`)) }];
-  });
-}
 
 /**
  * Nombres de los tickers que no están en nuestras listas curadas (por ejemplo NBIS → Nebius Group), desde Wikidata.
@@ -283,7 +282,7 @@ export async function cargarTickerEnPesos(ticker: string): Promise<string> {
 }
 
 export async function cargarMercados() {
-  return conRespaldo<{ cedears: Cedear[]; acciones: Accion[]; mepPromedio: number | null; indices: IndiceEEUU[] }>("mercados", [FUENTES.data912], async () => {
+  return conRespaldo<{ cedears: Cedear[]; acciones: Accion[]; mepPromedio: number | null }>("mercados", [FUENTES.data912], async () => {
     const [cedears, mep, ccl, acciones] = await Promise.all([
       d912.panel("arg_cedears"),
       d912.mepImplicitos().catch(() => [] as Mep),
@@ -298,7 +297,7 @@ export async function cargarMercados() {
     const lista = normalizarCedears(cedears, mep, cclMapa).map((c) => ({ ...c, nombre: c.nombre ?? nombresCedears[c.ticker] ?? null }));
     const meps = lista.slice(0, 30).map((c) => c.mepImplicito).filter((x): x is number => x !== null && x > 0);
     return {
-      data: { cedears: lista, acciones: normalizarAcciones(acciones).map((a) => ({ ...a, nombre: a.nombre ?? nombresAcciones[a.ticker] ?? null })), mepPromedio: meps.length ? mediana(meps) : null, indices: indicesEEUU(cedears) },
+      data: { cedears: lista, acciones: normalizarAcciones(acciones).map((a) => ({ ...a, nombre: a.nombre ?? nombresAcciones[a.ticker] ?? null })), mepPromedio: meps.length ? mediana(meps) : null },
       ...(await momentoData912(huboRueda(cedears) || huboRueda(acciones))),
     };
   });

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 30/12/2026, el Inicio sin fecha para Google (rama `inicio-sin-fecha`).
+> Escrito para los fundadores. Última actualización: miércoles 30/12/2026, Wall Street con los índices de verdad (rama `wall-street-limpio`).
 
 ## Cómo verlo
 
@@ -11,6 +11,22 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Wall Street, con los índices de verdad (rama `wall-street-limpio`, 30/12/2026)
+
+> Benja, con una captura de "Wall Street hoy": "Sacá lo de variación… y los vía. Además, ¿qué harías?". Y después: "Mostrá el índice real en las tres tarjetas".
+
+- **Se fueron** la nota de abajo ("Variación de hoy del CEDEAR del ETF…") y los "vía SPY".
+- **El número ahora es el del índice** (S&P 500, Nasdaq 100 y Dow Jones, de Yahoo), no el de su CEDEAR en BYMA. El 30/12: S&P 500 −0,84 % contra −0,54 % que mostrábamos. Sin la nota, la tarjeta habría dicho algo que no era. La línea del costado ya era de Nueva York: ahora número y dibujo salen del mismo lugar.
+- **Cada tarjeta, como la del Merval:** variación, puntos y recorrido. Salió "en dólares · en pesos", que costaba entender; lo que se movió cada CEDEAR sigue en la tabla. Al tocarla abre la ficha de SPY, QQQ o DIA, como antes.
+- **"Hoy" solo si es de hoy.** A la mañana, los feriados y los fines de semana el título dice "Wall Street, cierre del 30 dic".
+- **Cuidados:** la variación es contra el cierre oficial anterior; una de más de 20 % no se muestra; si un índice no responde, queda su último dato solo si es de la misma rueda que los otros.
+- **Tests:** 5 nuevos en `tests/yahoo.test.ts`.
+
+### Decisiones para revisar
+- **Permiso para mostrar los índices:** los valores del S&P 500 y el Dow Jones son de S&P Dow Jones Indices, y los del Nasdaq 100, de Nasdaq. Yahoo tampoco es una fuente oficial (ya estaba anotado para el Merval). Hay que revisar sus condiciones para uso comercial. Si no se puede, la alternativa es mostrar los ETF con su nombre ("SPY", "QQQ" y "DIA").
 
 ---
 

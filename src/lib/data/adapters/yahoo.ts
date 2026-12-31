@@ -1,10 +1,11 @@
 import { z } from "zod";
+import { d } from "@/lib/calculos/decimal";
 import { traerJson } from "../http";
 
 /**
- * Yahoo Finance (API de gráficos, sin autenticación): recorrido del día de un ETF de EE.UU. en velas de 5 minutos y,
- * más abajo, la historia diaria de una acción de EE.UU.
- * Verificado el 18/11/2026 con SPY, QQQ y DIA: 79 puntos de la rueda regular y el cierre anterior.
+ * Yahoo Finance (API de gráficos, sin autenticación): la última rueda de los índices de EE.UU. y del Merval en velas de
+ * 5 minutos y, más abajo, la historia diaria de una acción de EE.UU.
+ * Verificado el 30/12/2026 con ^GSPC, ^NDX y ^DJI: 79 puntos de la rueda, el último valor y el cierre oficial anterior.
  * No es una API oficial: antes del lanzamiento comercial hay que revisar sus condiciones (ver PROGRESO.md).
  */
 const graficoSchema = z.object({
@@ -28,22 +29,6 @@ export type RecorridoDelDia = {
   puntos: number[];
 };
 
-/** Recorrido del día de un ticker de EE.UU. Caché de 5 minutos. null si no hay datos suficientes. */
-export async function recorridoDelDia(ticker: string): Promise<RecorridoDelDia | null> {
-  const r = await traerJson(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=1d&interval=5m`, graficoSchema, {
-    fuente: "yahoo",
-    revalidate: 300,
-    timeoutMs: 6000,
-    headers: { "user-agent": "Mozilla/5.0" },
-  });
-  const res = r.chart.result?.[0];
-  if (!res) return null;
-  const puntos = (res.indicators.quote[0]?.close ?? []).filter((x): x is number => typeof x === "number" && x > 0);
-  const previo = res.meta.chartPreviousClose ?? res.meta.previousClose;
-  if (puntos.length < 2 || !previo || previo <= 0) return null;
-  return { previo, puntos };
-}
-
 // ───────────────────────── Última rueda de un índice argentino ─────────────────────────
 
 export type RuedaDelDia = RecorridoDelDia & {
@@ -54,6 +39,41 @@ export type RuedaDelDia = RecorridoDelDia & {
   /** Hora del último dato (ISO). */
   hora: string;
 };
+
+type Grafico = NonNullable<z.infer<typeof graficoSchema>["chart"]["result"]>[number];
+
+const diaEnNuevaYork = (segundos: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date(segundos * 1000));
+
+/**
+ * La última rueda de un índice de EE.UU. La variación es contra el cierre oficial anterior que informa Yahoo: el último
+ * punto de 5 minutos del día previo es de las 15:55 y puede diferir unos puntos. Puro (se testea aparte).
+ *
+ * null si falta algo, si el último valor no es del mismo día que el recorrido (sería comparar dos ruedas distintas) o si
+ * la variación no es creíble: en EE.UU. la rueda se suspende cuando el índice cae 20 %.
+ */
+export function ruedaDeNuevaYork({ meta, timestamp = [], indicators }: Grafico): RuedaDelDia | null {
+  const cierres = indicators.quote[0]?.close ?? [];
+  const validos = timestamp.flatMap((t, i) => (typeof cierres[i] === "number" && cierres[i]! > 0 ? [{ t, v: cierres[i]! }] : []));
+  const previo = meta.chartPreviousClose ?? meta.previousClose;
+  const { regularMarketPrice: ultimo, regularMarketTime: cuando } = meta;
+  if (!validos.length || !previo || previo <= 0 || !ultimo || ultimo <= 0 || !cuando) return null;
+  if (diaEnNuevaYork(validos.at(-1)!.t) !== diaEnNuevaYork(cuando) || diaEnNuevaYork(validos[0]!.t) !== diaEnNuevaYork(cuando)) return null;
+  const variacion = d(ultimo).div(previo).minus(1).toNumber();
+  if (Math.abs(variacion) > 0.2) return null;
+  return { previo, puntos: [...validos.slice(0, -1).map((x) => x.v), ultimo], ultimo, variacion, hora: new Date(cuando * 1000).toISOString() };
+}
+
+/** Un índice de EE.UU. (^GSPC, ^NDX, ^DJI): último valor, variación y recorrido de la rueda. Caché de un minuto. */
+export async function ruedaIndiceEEUU(simbolo: string): Promise<RuedaDelDia | null> {
+  const r = await traerJson(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(simbolo)}?range=1d&interval=5m`, graficoSchema, {
+    fuente: "yahoo",
+    revalidate: 60,
+    timeoutMs: 6000,
+    headers: { "user-agent": "Mozilla/5.0" },
+  });
+  const res = r.chart.result?.[0];
+  return res ? ruedaDeNuevaYork(res) : null;
+}
 
 /**
  * La última rueda de un índice de BYMA en la serie de 5 minutos de Yahoo, que trae todo el día de Nueva York:

@@ -347,9 +347,14 @@ Año = precio de ahora / cierre en o antes de hace 365 días − 1`}</Formula>
   },
   {
     id: "merval",
-    titulo: "Merval y actualización de los precios",
+    titulo: "Wall Street, Merval y actualización de los precios",
     contenido: (
       <>
+        <p>
+          El S&amp;P 500, el Nasdaq 100 y el Dow Jones de la solapa CEDEARs son los índices mismos, de Yahoo Finance: los puntos, el recorrido de la rueda y la variación contra
+          el cierre anterior. No son los CEDEARs SPY, QQQ y DIA, que los siguen pero cotizan en Buenos Aires y en el día se pueden mover distinto: esos están en la tabla. Si la
+          última rueda de Nueva York no es de hoy, el título dice de qué día es.
+        </p>
         <p>
           El Merval de la solapa Acciones es el MSCI Merval: desde el 19 de octubre de 2026 lo calcula MSCI (antes era el S&amp;P Merval), con una base de 100.000 puntos al
           16 de octubre de 2026. Puntos, variación del día en pesos y en dólares y recorrido de la rueda, de Yahoo Finance; la variación es contra el cierre de la rueda anterior.

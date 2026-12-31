@@ -81,6 +81,7 @@ Fuente externa ──► Adapter (fetch + timeout + reintento) ──► Schema 
 | Dólares y cripto | 15 s | 1 min |
 | data912 live (bonos, letras, CEDEARs, acciones) | 15 s (data912 renueva cada 30 s) | 15 min |
 | Merval (MSCI Merval, Yahoo) | 15 s | 15 s |
+| Wall Street (^GSPC, ^NDX y ^DJI, Yahoo) | 1 min | 1 min |
 | Plazo fijo, billeteras, FCI, caución | 1 h | 6 h |
 | Variables del BCRA | 6 h | 6 h |
 | Inflación, REM, UVA, CER | 12 h | 24 h |

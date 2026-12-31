@@ -11,7 +11,7 @@ import { ratioCoincide, ratioOficial, textoRatio } from "@/lib/activos/ratio";
 import { cierreAnterior, enDolares, hoyAR, maximaCaida, primaContraMep, rango, rendimientos, sumarDias, velasEnOtraMoneda, volatilidadAnual, compactar } from "@/lib/calculos";
 import type { FichaActivo } from "@/lib/data/servicios/activo";
 import { FUENTES, type EstadoDato } from "@/lib/data/types";
-import { dolares, fechaCorta, numero, pesos, pesosCompacto, porcentaje } from "@/lib/format";
+import { dolares, fechaCorta, numero, pesos, porcentaje } from "@/lib/format";
 import { BotonComparar } from "./comparar-boton";
 import { BalancesEmpresa } from "./balances";
 import { AvisoActivo, SeguirActivo } from "./seguir";
@@ -71,7 +71,8 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
     ...(a.hoy && (a.hoy.compra || a.hoy.venta)
       ? [{ etiqueta: "Puntas: compra / venta", valor: `${a.hoy.compra ? pesos(a.hoy.compra, 2) : "—"} / ${a.hoy.venta ? pesos(a.hoy.venta, 2) : "—"}`, ayuda: "La mejor oferta para comprar y para vender en BYMA ahora." }]
       : []),
-    ...(a.hoy?.operaciones ? [{ etiqueta: "Operaciones del día", valor: numero(a.hoy.operaciones, 0) }] : []),
+    // En un CEDEAR alcanza con el volumen y las puntas: su columna ya es la más larga (pedido de Benja, 30/12/2026).
+    ...(a.tipo === "accion" && a.hoy?.operaciones ? [{ etiqueta: "Operaciones del día", valor: numero(a.hoy.operaciones, 0) }] : []),
     { etiqueta: "Volatilidad anual", valor: vol !== null ? porcentaje(vol, 1) : "—", ayuda: "Cuánto se mueve el precio: el desvío de las variaciones diarias del último año, anualizado." },
     { etiqueta: "Máxima caída (1 año)", valor: caida ? <span className="text-loss">{porcentaje(caida.caida, 1)}</span> : "—", ayuda: caida ? `Del ${fechaCorta(caida.pico, true)} al ${fechaCorta(caida.piso, true)}.` : undefined },
   ];
@@ -94,9 +95,7 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
       { etiqueta: "Un CEDEAR, en dólares", valor: a.precioUsd ? dolares(a.precioUsd, 2) : "—", ayuda: "Su precio en la especie en dólares (D). Un CEDEAR puede ser una fracción de la acción, por eso no coincide con el precio en EE.UU." },
       { etiqueta: "Una acción en EE.UU.", valor: a.subyacente ? <>{dolares(a.subyacente.precio, 2)} <Delta valor={a.subyacente.variacion} className="text-micro" /></> : "—", ayuda: "La acción de origen, en su mercado, con demora." },
       { etiqueta: "Dólar implícito (MEP)", valor: a.mepImplicito ? pesos(a.mepImplicito, 2) : "—", ayuda: "Lo que pagás por cada dólar al comprar este CEDEAR en pesos." },
-      { etiqueta: "Dólar implícito (CCL)", valor: a.cclImplicito ? pesos(a.cclImplicito, 2) : "—" },
       ...(ratio ? [{ etiqueta: "Ratio", valor: textoRatio(ratio), ayuda: "Cuántos CEDEARs hacen falta para tener una acción." }] : []),
-      ...(a.subyacente?.volumen ? [{ etiqueta: "Volumen en EE.UU.", valor: `${pesosCompacto(a.subyacente.volumen, "").trim()} acciones` }] : []),
     );
   }
 
@@ -155,6 +154,7 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
           )}
           {!sinHistoria ? (
             <GraficoFicha
+              estirar
               ticker={a.ticker}
               series={[
                 { id: "ars", etiqueta: "En pesos", titulo: `${a.ticker} en pesos`, moneda: "$", serie: cierres.map((p) => [p.fecha, p.cierre]), velas: compactar(a.velas), variacionDia: a.variacion },
@@ -170,7 +170,7 @@ export function FichaAccion({ a, mepHoy, asOf, estado }: { a: FichaActivo; mepHo
             />
           ) : eeuu ? (
             <>
-              <GraficoFicha ticker={a.ticker} series={[{ id: "eeuu", etiqueta: "En EE.UU.", titulo: `${a.ticker} en EE.UU., en dólares`, moneda: "US$", serie: cierresEeuu.map((p) => [p.fecha, p.cierre]), velas: compactar(eeuu) }]} />
+              <GraficoFicha estirar ticker={a.ticker} series={[{ id: "eeuu", etiqueta: "En EE.UU.", titulo: `${a.ticker} en EE.UU., en dólares`, moneda: "US$", serie: cierresEeuu.map((p) => [p.fecha, p.cierre]), velas: compactar(eeuu) }]} />
               <p className="text-micro text-text-3">
                 data912 no publica la historia de este CEDEAR (en general, porque es nuevo): el gráfico es el de la acción en Estados Unidos, en dólares. El CEDEAR sigue ese precio, pasado a pesos con el dólar CCL.
               </p>

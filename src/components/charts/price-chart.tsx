@@ -89,6 +89,7 @@ export function PriceChart({
   titulo,
   rangoInicial = "3M",
   alto = 320,
+  estirar = false,
   moneda = "$",
   decimales = 2,
   formato,
@@ -117,6 +118,8 @@ export function PriceChart({
   titulo: React.ReactNode;
   rangoInicial?: Rango;
   alto?: number;
+  /** Ocupa el alto que le sobra a su columna (flex); `alto` pasa a ser el mínimo. */
+  estirar?: boolean;
   moneda?: string | null;
   decimales?: number;
   formato?: (v: number) => string;
@@ -294,7 +297,7 @@ export function PriceChart({
     const ya = s.priceToCoordinate(t.desde[1]);
     const yb = s.priceToCoordinate(t.hasta[1]);
     if (xa === null || xb === null || ya === null || yb === null) return setTramo(null);
-    setTramo({ ...t, a: { x: xa, y: ya }, b: { x: xb, y: yb }, alto: alto - chart.timeScale().height() });
+    setTramo({ ...t, a: { x: xa, y: ya }, b: { x: xb, y: yb }, alto: (contenedor.current?.clientHeight ?? alto) - chart.timeScale().height() });
   };
   const xEn = (e: React.PointerEvent<HTMLElement>) => e.clientX - e.currentTarget.getBoundingClientRect().left;
   /** Compu: apretar y arrastrar. Celular: dos dedos (con uno solo se sigue viendo cada fecha). */
@@ -372,7 +375,7 @@ export function PriceChart({
   const mostrarDia = variacionDia !== undefined && variacionDia !== null && !esDia;
 
   return (
-    <div className={cn("@container flex flex-col gap-5", className)}>
+    <div className={cn("@container flex flex-col gap-5", estirar && "flex-1", className)}>
       {/*
         Los botones (tipo y rango) van al lado del precio solo si el gráfico es ancho (46rem) y, si no, en su propia fila:
         lo decide el ancho del gráfico, no el largo del texto, así no pasan de una a dos filas al tocar un rango (el texto
@@ -438,11 +441,11 @@ export function PriceChart({
           <SegmentedControl etiqueta="Rango" tamano="sm" valor={pendiente ?? rango} onChange={elegirRango} opciones={rangos} />
         </div>
       </div>
-      <div className="flex flex-col gap-2">
+      <div className={cn("flex flex-col gap-2", estirar && "flex-1")}>
         <div
-          style={{ height: alto }}
+          style={estirar ? { minHeight: alto } : { height: alto }}
           aria-busy={pendiente !== null}
-          className={cn("relative w-full touch-pan-y transition-opacity duration-200 select-none", pendiente && "opacity-40")}
+          className={cn("relative w-full touch-pan-y transition-opacity duration-200 select-none", estirar && "flex-1", pendiente && "opacity-40")}
           onPointerDown={alApretar}
           onPointerMove={alMoverPuntero}
           onPointerUp={alSoltar}

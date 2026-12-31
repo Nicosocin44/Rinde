@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: miércoles 30/12/2026, Wall Street con los índices de verdad (rama `wall-street-limpio`).
+> Escrito para los fundadores. Última actualización: miércoles 30/12/2026, la ficha de los CEDEARs pareja (rama `ficha-pareja`).
 
 ## Cómo verlo
 
@@ -11,6 +11,17 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## La ficha de los CEDEARs, pareja (rama `ficha-pareja`, 30/12/2026)
+
+> Benja, con una captura del hueco debajo del gráfico de Nvidia: "Sacaría 3 de la parte de la derecha para que quede parejo, ¿cuáles sacarías?". Y después: "Dale, sacá esas tres y estirá el gráfico".
+
+- **Salieron de "Datos clave", solo en los CEDEARs:** "Operaciones del día" (dice casi lo mismo que el volumen y las puntas), "Dólar implícito (CCL)" (queda el MEP, que es el de la frase de abajo del gráfico) y "Volumen en EE.UU." (el CEDEAR se opera acá).
+- **El gráfico crece hasta emparejar la columna de la derecha.** Sacar tres filas no alcanzaba: sobraban 315 px y esas filas suman 147. En Nvidia pasa de 320 a 488 px. Como se ajusta solo, queda parejo tenga las filas que tenga.
+- **Sin cambios** en las acciones argentinas (ahí la columna de datos es la más corta) ni en el alto del gráfico en celular y tablet, donde va todo en una sola columna.
+- **Cómo:** `estirar` en `PriceChart`: ocupa el alto que sobra y `alto` pasa a ser el mínimo. El sombreado al arrastrar usa el alto real.
 
 ---
 

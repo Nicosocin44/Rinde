@@ -43,3 +43,18 @@ test("404 con el marco del sitio", async ({ page }) => {
   expect(r?.status()).toBe(404);
   await expect(page.getByText("Esta página no rinde.")).toBeVisible();
 });
+
+/** El gráfico crece hasta emparejar la columna de datos (pedido de Benja, 30/12/2026: quedaba un hueco debajo). */
+test("ficha de un CEDEAR: el gráfico termina a la par de los datos clave", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/activo/NVDA");
+  const precio = page.getByRole("region", { name: "Precio" });
+  await expect(precio.locator("canvas").first()).toBeVisible({ timeout: 20_000 });
+  const abajo = async (l: import("@playwright/test").Locator) => {
+    const c = await l.boundingBox();
+    return c!.y + c!.height;
+  };
+  const datos = page.getByRole("region", { name: "Datos clave" });
+  await expect.poll(async () => Math.abs((await abajo(precio.locator(":scope > *").last())) - (await abajo(datos.locator("dl"))))).toBeLessThanOrEqual(2);
+  await expect(datos.getByText("Volumen en EE.UU.")).toHaveCount(0);
+});

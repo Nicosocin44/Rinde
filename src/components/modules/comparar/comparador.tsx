@@ -10,6 +10,7 @@ import type { ItemBusqueda } from "@/components/shell/command-palette";
 import { Delta } from "@/components/ui/delta";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { DIAS_RANGO_COMPARAR, desdeCero, enMoneda, inicioComun, numerosDelPeriodo, type MonedaSerie, type RangoComparar } from "@/lib/calculos/comparar";
+import { buscarActivos } from "@/lib/activos/buscar";
 import { cn } from "@/lib/cn";
 import type { Comparacion } from "@/lib/data/servicios/comparar";
 import { dolares, fechaCorta, pesos, porcentaje } from "@/lib/format";
@@ -199,18 +200,17 @@ export function Comparador({ tickers, datos, hoy }: { tickers: string[]; datos: 
 function ElegirActivos({ elegidos, onCambio }: { elegidos: string[]; onCambio: (lista: string[]) => void }) {
   const [texto, setTexto] = useState("");
   const [abierto, setAbierto] = useState(false);
-  const [indice, setIndice] = useState<ItemBusqueda[] | null>(null);
+  const [indice, setIndice] = useState<(ItemBusqueda & { ticker: string; nombre: string })[] | null>(null);
   const pedido = useRef(false);
   const cargar = () => {
     if (pedido.current) return;
     pedido.current = true;
     fetch("/api/buscar")
       .then((r) => r.json())
-      .then((items: ItemBusqueda[]) => setIndice(items.filter((x) => x.grupo === "Instrumentos" && !x.id.startsWith("l-") && x.id !== "k-USDT" && x.id !== "k-USDC")))
+      .then((items: ItemBusqueda[]) => setIndice(items.filter((x) => x.grupo === "Instrumentos" && !x.id.startsWith("l-") && x.id !== "k-USDT" && x.id !== "k-USDC").map((x) => ({ ...x, ticker: x.titulo, nombre: x.detalle ?? "" }))))
       .catch(() => setIndice([]));
   };
-  const q = texto.trim().toLowerCase();
-  const opciones = q && indice ? indice.filter((x) => !elegidos.includes(x.titulo) && `${x.titulo} ${x.detalle} ${x.claves}`.toLowerCase().includes(q)).slice(0, 8) : [];
+  const opciones = indice ? buscarActivos(indice.filter((x) => !elegidos.includes(x.ticker)), texto, 8) : [];
   const lleno = elegidos.length >= MAXIMO;
   const agregar = (t: string) => {
     if (lleno || elegidos.includes(t)) return;

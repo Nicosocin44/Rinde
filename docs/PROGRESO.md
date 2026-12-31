@@ -23,7 +23,8 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **La historia se pide al elegir** (`/api/que-hubiera/historia`, guardada una hora). Solo de tickers que conocemos: uno inventado no llega a ninguna fuente.
 - **De dónde sale:** data912; si no la tiene o tiene menos de dos años, el mismo papel en BYMA según Yahoo, siempre que las dos coincidan; si no, la acción en EE.UU. al MEP, y la fila lo dice. A los que operaron hoy se les suma el precio de hoy.
 - **Si no alcanza la historia,** abajo dice desde cuándo hay precios, en vez de una explicación fija que solo valía para los seis de antes.
-- **Tests:** `tests/activos-qh.test.ts` y uno en `tests/e2e/flujos.spec.ts`.
+- **El buscador del sitio y el de Comparar, también con todos.** Usaban una lista escrita a mano con 62 CEDEARs; ahora suman los que cotizan en BYMA (`/api/buscar`). Si la fuente no responde, queda la lista de antes. Lo que empieza con lo escrito va primero, por ticker o por nombre ("coca" → KO).
+- **Tests:** `tests/activos-qh.test.ts` y tres en `tests/e2e/flujos.spec.ts`.
 
 ### Decisiones para revisar
 - LECAPs, plazos fijos en particular y fondos no están: no tenemos una historia comparable de cada uno.

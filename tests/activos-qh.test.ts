@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buscarActivos } from "@/lib/calculadoras/activos";
+import { buscarActivos } from "@/lib/activos/buscar";
 import { cuentaQueHubiera, motivoSinActivo, type ActivoQH } from "@/lib/calculadoras/cuentas";
 import { masLarga } from "@/lib/data/servicios/activos-qh";
 import type { DatosQH } from "@/lib/data/servicios/que-hubiera";

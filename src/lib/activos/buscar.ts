@@ -1,6 +1,5 @@
-import type { ActivoQH } from "./cuentas";
-
-const normalizar = (t: string) =>
+/** Sin acentos ni mayúsculas, para buscar. */
+export const normalizar = (t: string) =>
   t
     .toLowerCase()
     .normalize("NFD")
@@ -10,7 +9,7 @@ const normalizar = (t: string) =>
  * Busca por ticker o por nombre, sin acentos ni mayúsculas. Primero el ticker exacto, después los que empiezan así, los
  * que tienen una palabra que empieza así y, al final, el resto. A igual coincidencia queda el orden de la lista.
  */
-export function buscarActivos(lista: ActivoQH[], consulta: string, maximo = 40): ActivoQH[] {
+export function buscarActivos<T extends { ticker: string; nombre: string }>(lista: T[], consulta: string, maximo = 40): T[] {
   const q = normalizar(consulta.trim());
   if (!q) return [];
   const palabras = q.split(/\s+/);

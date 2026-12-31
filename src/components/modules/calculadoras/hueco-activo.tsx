@@ -4,7 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import * as Popover from "@radix-ui/react-popover";
 import { ChevronDown, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { buscarActivos } from "@/lib/calculadoras/activos";
+import { buscarActivos } from "@/lib/activos/buscar";
 import type { ActivoQH } from "@/lib/calculadoras/cuentas";
 import { cn } from "@/lib/cn";
 import { useEsDesktop } from "@/lib/use-media";

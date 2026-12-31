@@ -42,13 +42,12 @@ export type ResultadoCartera = {
   sinCosto: string[];
 };
 
-export function resultadoCartera(posiciones: PosicionValuada[], movimientos: Movimiento[], activos: Activo[], unidad: Moneda, serieMep: [string, number][], mepHoy: number): ResultadoCartera {
-  const mapa = new Map(activos.map((a) => [a.id, a]));
+/** Los movimientos con el precio y la comisión pasados a `unidad`, y los activos a los que les falta el dólar de algún día. */
+function enUnidad(movimientos: Movimiento[], activos: ReadonlyMap<string, Activo>, unidad: Moneda, serieMep: [string, number][]) {
   const mepEn = mepDe(serieMep);
   const faltaDolar = new Set<string>();
-  // Los mismos movimientos con el precio y la comisión pasados a `unidad`: el costo sale de la misma cuenta de siempre.
   const convertidos = movimientos.flatMap((m): Movimiento[] => {
-    const activo = mapa.get(m.activoId);
+    const activo = activos.get(m.activoId);
     if (!activo) return [];
     const k = cambio(activo.moneda, unidad, mepEn(m.fecha));
     if (!k) {
@@ -57,6 +56,13 @@ export function resultadoCartera(posiciones: PosicionValuada[], movimientos: Mov
     }
     return [{ ...m, precio: d(m.precio).mul(k).toString(), comision: m.comision ? d(m.comision).mul(k).toString() : undefined }];
   });
+  return { convertidos, faltaDolar };
+}
+
+export function resultadoCartera(posiciones: PosicionValuada[], movimientos: Movimiento[], activos: Activo[], unidad: Moneda, serieMep: [string, number][], mepHoy: number): ResultadoCartera {
+  const mapa = new Map(activos.map((a) => [a.id, a]));
+  // Con los importes en `unidad`, el costo sale de la misma cuenta de siempre.
+  const { convertidos, faltaDolar } = enUnidad(movimientos, mapa, unidad, serieMep);
   const costos = derivarPosiciones(convertidos, mapa);
 
   const porActivo = new Map<string, Resultado>();
@@ -75,6 +81,39 @@ export function resultadoCartera(posiciones: PosicionValuada[], movimientos: Mov
     gananciaTotal = gananciaTotal.plus(ganancia ?? CERO);
   }
   return { porActivo, total: { costo: costoTotal, ganancia: gananciaTotal, variacion: costoTotal.gt(0) ? gananciaTotal.div(costoTotal) : null }, sinCosto };
+}
+
+/**
+ * Cuánto te había costado lo que tenías en cada fecha: la segunda línea del gráfico. Es la cuenta de «Te costó» llevada
+ * hacia atrás, así que termina en ese número y la distancia hasta lo que valía es lo que ganabas. Null si falta el
+ * dólar de alguna compra: una línea a la que le falta una parte diría una ganancia que no es.
+ */
+export function costoEnElTiempo(fechas: string[], resultado: ResultadoCartera, movimientos: Movimiento[], activos: Activo[], unidad: Moneda, serieMep: [string, number][]): [string, number][] | null {
+  const mapa = new Map(activos.map((a) => [a.id, a]));
+  const { convertidos, faltaDolar } = enUnidad(movimientos, mapa, unidad, serieMep);
+  if (faltaDolar.size > 0 || resultado.sinCosto.length > 0) return null;
+
+  // El costo solo cambia los días con movimientos: por activo, cuánto subió o bajó cada uno de esos días.
+  const porActivo = new Map<string, Movimiento[]>();
+  for (const m of convertidos) porActivo.set(m.activoId, [...(porActivo.get(m.activoId) ?? []), m]);
+  const saltos: [string, Dec][] = [];
+  for (const [id, propios] of porActivo) {
+    let antes = CERO;
+    for (const fecha of [...new Set(propios.map((m) => m.fecha))].sort()) {
+      const costo = derivarPosiciones(propios, mapa, fecha).get(id)?.costoTotal ?? CERO;
+      saltos.push([fecha, costo.minus(antes)]);
+      antes = costo;
+    }
+  }
+  saltos.sort(([a], [b]) => a.localeCompare(b));
+
+  let acumulado = CERO;
+  let i = 0;
+  return fechas.map((fecha, n) => {
+    for (; i < saltos.length && saltos[i]![0] <= fecha; i++) acumulado = acumulado.plus(saltos[i]![1]);
+    // El último punto es el «Te costó» de la pantalla (que a lo que hoy no tiene precio lo cuenta por lo que vale).
+    return [fecha, (n === fechas.length - 1 ? resultado.total.costo : acumulado).toNumber()];
+  });
 }
 
 /** Lo que se pagó (o se cobró) de verdad en un movimiento, en la moneda del activo: con la comisión sumada o restada. */

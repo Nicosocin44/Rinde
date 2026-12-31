@@ -18,7 +18,8 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 > Benja: "Que rediseñes mi cartera, que sea más fácil entender todo. No lo hagas tan colorido como calculadoras. Quiero sacar una foto a las tenencias y cargarlas, y por otro lado subir el Excel del broker para ver los movimientos y el detalle de cuándo se pagó cada acción".
 
-- **Arriba, tres cuentas que cierran:** Tenés = Te costó + Ganás, y cuánto cambió hoy. Al lado (en el celular, debajo del total), el gráfico de cuánto valió. En pesos o en dólares, y esa moneda vale para toda la pantalla.
+- **Arriba, tres cuentas que cierran:** Tenés = Te costó + Ganás, y cuánto cambió hoy. Al lado, el gráfico. En el celular, «Ganás» va pegado al total y el gráfico después. En pesos o en dólares, y esa moneda vale para toda la pantalla.
+- **El gráfico, con dos líneas:** cuánto valió (celeste) y lo que te costó (gris fina). La segunda es la cuenta de «Te costó» llevada a cada fecha (`costoEnElTiempo`), así que termina en ese número y la distancia entre las dos es lo que ganás. Con una sola línea, sumar plata parecía ganancia. Si falta el dólar de alguna compra, va solo la primera.
 - **Tres solapas** en vez de una página de seis pantallas:
   - **Lo que tenés:** cada activo en un renglón, con lo que te costó, lo que vale y lo que ganás. Abajo, cómo está repartido, las ideas y las noticias.
   - **Movimientos:** cada compra, venta y cobro por mes, con el día, el precio, lo que pagaste con la comisión y cuánto cambió desde entonces. De una venta, cuánto dejó. Se filtra por activo. Abajo, comisiones y cobros.
@@ -40,6 +41,7 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **"Te costó" en dólares** usa el MEP del día de cada compra. Tenemos dos años de MEP: si una compra es anterior, ese activo no entra en la cuenta y se avisa.
 - **La unidad "Real" pasó a "Descontar la inflación"**, en las barras de cada mes. La línea del valor en pesos constantes ya no está: el gráfico pasó arriba, junto al total (pedido de Benja), y ahí muestra pesos o dólares.
 - **La línea del gráfico es celeste, no verde o roja:** también sube cuando sumás plata, y en verde al lado de un "Perdés" se contradecía.
+- **En este gráfico, arrastrar ya no dice cuánto subió entre dos fechas:** contaba la plata que sumaste como si fuera suba. En los demás gráficos sigue igual.
 - **Los botones "JSON" y "CSV"** están en el menú de tres puntos: "Bajar los movimientos" y "Bajar una copia completa".
 
 ---

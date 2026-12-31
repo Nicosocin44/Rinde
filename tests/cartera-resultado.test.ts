@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { d, derivarPosiciones, valuarPosiciones, type Activo, type Movimiento } from "@/lib/calculos";
 import { analizarCartera } from "@/lib/cartera/valuacion";
 import type { PreciosCartera } from "@/lib/data/servicios/cartera";
-import { desdeLaCompra, mepDe, resultadoCartera, resultadoDeVentas, totalMovimiento } from "@/lib/cartera/resultado";
+import { costoEnElTiempo, desdeLaCompra, mepDe, resultadoCartera, resultadoDeVentas, totalMovimiento } from "@/lib/cartera/resultado";
 
 const HOY = "2026-12-28";
 const AAPL: Activo = { id: "cedear:AAPL", tipo: "cedear", nombre: "Apple", ticker: "AAPL", moneda: "ARS" };
@@ -94,6 +94,45 @@ describe("resultadoCartera", () => {
     expect(r.porActivo.get(RARO.id)).toMatchObject({ ganancia: null, variacion: null });
     expect(r.total.ganancia.toNumber()).toBe(0);
     expect(r.total.costo.toNumber()).toBe(10_000);
+  });
+});
+
+describe("costoEnElTiempo: la segunda línea del gráfico", () => {
+  const activos = [AAPL, GD35];
+  const movimientos = [
+    mov({ id: "a", activoId: AAPL.id, fecha: "2026-01-10", comision: "100" }), // $ 10.100
+    mov({ id: "b", activoId: GD35.id, fecha: "2026-06-10", cantidad: "200", precio: "50" }), // US$ 100 × 1.250 = $ 125.000
+    mov({ id: "c", activoId: AAPL.id, fecha: "2026-09-10", tipo: "venta", cantidad: "5", precio: "3000" }), // se va la mitad del costo de Apple
+  ];
+  const posiciones = valuar(activos, movimientos, [[AAPL.id, 2000], [GD35.id, 60]]);
+  const fechas = ["2026-01-10", "2026-03-01", "2026-06-10", "2026-09-09", "2026-09-10", HOY];
+
+  it("sube con cada compra, baja con lo que costó lo vendido y queda quieta entre medio", () => {
+    const r = resultadoCartera(posiciones, movimientos, activos, "ARS", MEP, MEP_HOY);
+    expect(costoEnElTiempo(fechas, r, movimientos, activos, "ARS", MEP)).toEqual([
+      ["2026-01-10", 10_100],
+      ["2026-03-01", 10_100],
+      ["2026-06-10", 135_100],
+      ["2026-09-09", 135_100],
+      ["2026-09-10", 130_050],
+      [HOY, 130_050],
+    ]);
+  });
+
+  it("termina en «Te costó», y la distancia con lo que vale hoy es «Ganás», en las dos monedas", () => {
+    for (const unidad of ["ARS", "USD"] as const) {
+      const r = resultadoCartera(posiciones, movimientos, activos, unidad, MEP, MEP_HOY);
+      const ultimo = costoEnElTiempo(fechas, r, movimientos, activos, unidad, MEP)!.at(-1)![1];
+      const valor = [...r.porActivo.values()].reduce((t, x) => t.plus(x.valor), d(0)).toNumber();
+      expect(ultimo).toBeCloseTo(r.total.costo.toNumber(), 10);
+      expect(valor - ultimo).toBeCloseTo(r.total.ganancia.toNumber(), 8);
+    }
+  });
+
+  it("si falta el dólar de una compra no dibuja una línea a medias", () => {
+    const viejos = [movimientos[0]!, mov({ id: "v", activoId: GD35.id, fecha: "2023-03-01", cantidad: "200", precio: "50" })];
+    const r = resultadoCartera(valuar(activos, viejos, [[AAPL.id, 2000], [GD35.id, 60]]), viejos, activos, "ARS", MEP, MEP_HOY);
+    expect(costoEnElTiempo(fechas, r, viejos, activos, "ARS", MEP)).toBeNull();
   });
 });
 

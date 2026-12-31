@@ -54,7 +54,9 @@ test("Cartera: el gráfico está arriba, con el total, y cambia de moneda y de r
   const resumen = page.getByRole("region", { name: "Resumen de tu cartera" });
   const grafico = resumen.getByRole("region", { name: "Gráfico de tu cartera" });
   await expect(grafico.locator("canvas").first()).toBeVisible();
-  await expect(grafico.getByText("Cuánto valió, con lo que fuiste sumando")).toBeVisible();
+  // Las dos líneas, con su nombre: la distancia entre ellas es lo que ganás.
+  await expect(grafico.getByText("Cuánto valió", { exact: true })).toBeVisible();
+  await expect(grafico.getByText("Lo que te costó", { exact: true })).toBeVisible();
   const rango = grafico.getByRole("radiogroup", { name: "Rango" });
   await expect(rango.getByRole("radio", { name: "Máx" })).toHaveAttribute("aria-checked", "true");
   await rango.getByRole("radio", { name: "3M" }).click();
@@ -64,7 +66,7 @@ test("Cartera: el gráfico está arriba, con el total, y cambia de moneda y de r
   await resumen.getByRole("radiogroup", { name: "Unidad" }).getByRole("radio", { name: "Dólares" }).click();
   const caja = (await grafico.locator("canvas").first().boundingBox())!;
   await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2);
-  await expect(grafico.getByText(/US\$\s?\d/)).toBeVisible();
+  await expect(grafico.getByText(/US\$\s?\d/)).toHaveCount(2);
 });
 
 test("Cartera: Cómo te fue compara con la inflación y muestra cuánto rindió cada mes", async ({ page }) => {

@@ -18,7 +18,7 @@ import type { Activo } from "@/lib/calculos/cartera";
 import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
 import { movimientosACsv, type DatosCartera } from "@/lib/cartera/repositorio";
 import { cobros, comisionesPagadas } from "@/lib/cartera/resumenes";
-import { resultadoCartera } from "@/lib/cartera/resultado";
+import { costoEnElTiempo, resultadoCartera, type ResultadoCartera } from "@/lib/cartera/resultado";
 import { rendimientoMensualCartera, type AnalisisCartera } from "@/lib/cartera/valuacion";
 import type { PreciosCartera } from "@/lib/data/servicios/cartera";
 import { ideasDeCartera } from "@/lib/insights/cartera";
@@ -270,7 +270,7 @@ function Contenido({
 
   return (
     <>
-      <Resumen a={analisis} resultado={resultado} unidad={unidad} onUnidad={onUnidad} grafico={analisis.serie.length > 2 ? <GraficoCartera analisis={analisis} unidad={unidad} /> : undefined} />
+      <Resumen a={analisis} resultado={resultado} unidad={unidad} onUnidad={onUnidad} grafico={analisis.serie.length > 2 ? <GraficoCartera datos={datos} precios={precios} analisis={analisis} resultado={resultado} unidad={unidad} /> : undefined} />
 
       <div className="flex flex-col gap-4 sm:flex-row-reverse sm:items-center lg:mt-3">
         {propia && (
@@ -355,17 +355,26 @@ function rangosDe(serie: AnalisisCartera["serie"]): Rango[] {
   return [...cortos.filter(([, d]) => d < dias).map(([r]) => r), "Max"];
 }
 
-/** Cuánto valió la cartera, en la moneda elegida. Va en el panel de arriba, al lado del total. */
-function GraficoCartera({ analisis, unidad }: { analisis: AnalisisCartera; unidad: Unidad }) {
+/**
+ * Cuánto valió la cartera y cuánto había costado, en la moneda elegida: la distancia entre las dos líneas es lo que
+ * ganás. Va en el panel de arriba, al lado del total.
+ */
+function GraficoCartera({ datos, precios, analisis, resultado, unidad }: { datos: DatosCartera; precios: PreciosCartera; analisis: AnalisisCartera; resultado: ResultadoCartera; unidad: Unidad }) {
   const { oculto } = useSaldos();
   const dolares = unidad === "USD";
+  const costo = useMemo(
+    () => costoEnElTiempo(analisis.serie.map((p) => p.fecha), resultado, datos.movimientos, datos.activos, unidad, precios.mep),
+    [analisis, resultado, datos, unidad, precios],
+  );
+  const referencia = useMemo(() => (costo ? { serie: costo, etiqueta: "Lo que te costó" } : undefined), [costo]);
   return (
     <section aria-label="Gráfico de tu cartera">
       <PriceChart
         // Con los saldos ocultos, el eje y el cursor dicen "$ ••••": se ve la forma, no las cifras.
         key={`${unidad}-${oculto}`}
         integrado
-        titulo="Cuánto valió, con lo que fuiste sumando"
+        titulo={referencia ? "Cuánto valió" : "Cuánto valió, con lo que fuiste sumando"}
+        referencia={referencia}
         serie={analisis.serie.map((p) => [p.fecha, dolares ? p.usd : p.ars] as [string, number])}
         rangoInicial="Max"
         rangosVisibles={rangosDe(analisis.serie)}
@@ -429,7 +438,7 @@ function ComoTeFue({ datos, precios, analisis, unidad }: { datos: DatosCartera; 
 function EsqueletoCartera() {
   return (
     <div className="flex flex-col gap-5" aria-busy="true" aria-label="Cargando tu cartera">
-      <Skeleton className="h-[540px] w-full rounded-(--radius-panel) sm:h-[560px] lg:h-[400px]" />
+      <Skeleton className="h-[546px] w-full rounded-(--radius-panel) sm:h-[600px] lg:h-[410px]" />
       <Skeleton className="h-11 w-full sm:w-80" />
       <div className="flex flex-col gap-3">
         {[0, 1, 2, 3, 4].map((i) => (

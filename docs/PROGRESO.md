@@ -21,7 +21,8 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **Qué pasaba:** Google mostraba "16 dic 2026" antes de la descripción. Estima esa fecha con lo que lee en la página, y arriba del título decíamos "La foto de hoy, miércoles 16 de diciembre".
 - **Ahora dice "La foto de hoy. Mercado abierto, 14:10".** En los bloques del Inicio, "Cierre del 16 dic" pasa a "Último cierre". El resto del sitio sigue diciendo el día.
 - **Un dato desactualizado sigue diciendo de cuándo es,** también en el Inicio.
-- **Tarda:** el resultado cambia cuando Google vuelve a leer la página, y la decisión final de mostrar una fecha es de Google.
+- **El nombre de arriba** (Benja: "Quiero el nombre arriba de Rinde"): seguía saliendo «donderinde.com.ar». Se sacó la dirección de los nombres posibles, porque la guía de Google dice que la usa si el nombre no lo convence, y el dato va solo, como en su ejemplo. Quedan "Rinde" y, si no, "Dónde Rinde".
+- **Tarda:** el resultado cambia cuando Google vuelve a leer la página, y la decisión final sobre la fecha y el nombre es de Google.
 - **Tests:** `tests/estado-dato.test.ts` y el del Inicio en `tests/e2e/smoke.spec.ts`.
 
 ---

@@ -47,14 +47,13 @@ export default async function Inicio() {
   return (
     <div className="-mb-8 flex flex-col lg:-mb-12">
       <ScrollSuave />
-      {/* El nombre con el que Google presenta el sitio (hoy muestra "donderinde.com.ar") y quiénes somos. */}
+      {/*
+        El nombre con el que Google presenta el sitio. Va solo, como en su guía, y sin la dirección entre los nombres
+        posibles: Google dice que, si está, la elige cuando no lo convence el nombre, y mostraba "donderinde.com.ar".
+      */}
+      <DatosEstructurados datos={{ "@type": "WebSite", name: site.name, alternateName: ["Dónde Rinde"], url: `${site.url}/`, inLanguage: site.locale }} />
       <DatosEstructurados
-        datos={{
-          "@graph": [
-            { "@type": "WebSite", name: site.name, alternateName: ["Dónde Rinde", "donderinde.com.ar"], url: `${site.url}/`, inLanguage: site.locale },
-            { "@type": "Organization", name: site.name, url: `${site.url}/`, logo: `${site.url}/iconos/512`, email: site.contacto, sameAs: [`https://www.instagram.com/${site.redes.instagram}/`, `https://x.com/${site.redes.x}`] },
-          ],
-        }}
+        datos={{ "@type": "Organization", name: site.name, url: `${site.url}/`, logo: `${site.url}/iconos/512`, email: site.contacto, sameAs: [`https://www.instagram.com/${site.redes.instagram}/`, `https://x.com/${site.redes.x}`] }}
       />
       <Hero mep={mep} oficial={oficial} mejorLiquida={liquida} mejorA30={a30} resumen={resumenDelDia(cot, macro.ok ? macro.data : null, curva)} abierto={mercadoAbierto()} />
       <SourceNote

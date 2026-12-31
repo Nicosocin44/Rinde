@@ -181,7 +181,8 @@ const TIPOS_BANCARIOS = new Set(["banco", "casa_de_cambio", "billetera"]);
  * Proveedores que CriptoYa publica pero donde la gente no puede ir a comprar: no tienen web ni app propia.
  * Bytelime S.A.S. es una casa de cambio registrada en el BCRA, pero bytelime.com es un dominio a la venta y no tiene app
  * con su nombre (operaba las compras de dólares de otras apps, como Manteca). En un ranking para decidir dónde comprar,
- * una opción a la que no se puede ir confunde. (24/11/2026)
+ * una opción a la que no se puede ir confunde. (24/11/2026) Tampoco va en la lista de excluidos: ahí se explica qué precio
+ * falta hoy y por qué, y este no va a estar nunca. (31/12/2026)
  */
 const SIN_DONDE_COMPRAR = new Set(["bytelime"]);
 
@@ -244,8 +245,16 @@ export function combinarCotizaciones(principal: Exchanges, segunda: Exchanges, a
 }
 
 /**
+ * Las condiciones de la segunda fuente que valen para el precio que quedó. "Solo para clientes Ultra" es del precio de
+ * Brubank de ComparaDolar: si quedó el de CriptoYa, que es otro y para cualquier cliente, no lleva ese cartel.
+ */
+export function condicionesDeLoElegido(elegidas: Exchanges, segunda: { cotizaciones: Exchanges; condiciones: Record<string, string> }): Record<string, string> {
+  return Object.fromEntries(Object.entries(segunda.condiciones).filter(([id]) => elegidas[id] === segunda.cotizaciones[id]));
+}
+
+/**
  * Normaliza las cotizaciones de CriptoYa en un ranking comparable:
- *  - excluye los que no tienen dónde comprar (SIN_DONDE_COMPRAR);
+ *  - saltea los que no tienen dónde comprar (SIN_DONDE_COMPRAR);
  *  - excluye cotizaciones viejas, puntas en cero, puntas cruzadas y precios atípicos (> 25 % de la mediana);
  *  - separa los P2P (precio de un aviso, depende de la contraparte) como "condiciones especiales";
  *  - separa también los que tienen `condiciones` (por ejemplo, solo para un tipo de cliente).
@@ -254,7 +263,6 @@ export function normalizarRanking(
   activo: ActivoDolar,
   cotizaciones: Exchanges,
   ahora: Date,
-  extrasEspeciales: RankingDolar["especiales"] = [],
   condiciones: Record<string, string> = {},
 ): { ranking: RankingDolar; excluidos: Excluido[] } {
   const excluidos: Excluido[] = [];
@@ -263,10 +271,7 @@ export function normalizarRanking(
   const candidatos: ProveedorDolar[] = [];
   for (const [id, c] of Object.entries(cotizaciones)) {
     const proveedor = resolverProveedor(id, activo === "USD" ? "banco" : "exchange");
-    if (SIN_DONDE_COMPRAR.has(proveedor.id)) {
-      excluidos.push({ id: proveedor.nombre, reason: "No tiene web ni app propia donde comprar" });
-      continue;
-    }
+    if (SIN_DONDE_COMPRAR.has(proveedor.id)) continue;
     if (!(c.totalAsk > 0) || !(c.totalBid > 0)) {
       excluidos.push({ id: proveedor.nombre, reason: "No publica precio de compra o de venta" });
       continue;
@@ -302,7 +307,7 @@ export function normalizarRanking(
   }
   const med = mediana(candidatos.map((c) => c.compras));
   const comparables: ProveedorDolar[] = [];
-  const especiales: RankingDolar["especiales"] = [...extrasEspeciales];
+  const especiales: RankingDolar["especiales"] = [];
   const vistos = new Set<string>();
   for (const c of candidatos) {
     if (Math.abs(c.compras / med - 1) > pais.bandas.desvioDolar || Math.abs(c.vendes / med - 1) > pais.bandas.desvioDolar) {
@@ -323,47 +328,24 @@ export function normalizarRanking(
 }
 
 export async function cargarRanking(activo: ActivoDolar) {
-  const fuentes: Fuente[] = [FUENTES.criptoya, ...(activo === "USD" ? [FUENTES.comparadolar, FUENTES.dolarapi] : [])];
+  const fuentes: Fuente[] = [FUENTES.criptoya, ...(activo === "USD" ? [FUENTES.comparadolar] : [])];
   return conRespaldo<RankingDolar>(`dolar:ranking:${activo}`, fuentes, async () => {
     const ahora = new Date();
-    let extras: RankingDolar["especiales"] = [];
     let condiciones: Record<string, string> = {};
     let cotizaciones: Exchanges;
     if (activo === "USD") {
       // Si una de las dos fuentes de bancos falla, el ranking sale con la otra.
-      const [bancos, compara, dolares] = await Promise.all([
+      const [bancos, compara] = await Promise.all([
         criptoya.bancos().catch(() => ({}) as Exchanges),
         comparadolar.dolares().catch(() => []),
-        cargarCotizaciones(),
       ]);
       const segunda = oficialDeComparaDolar(compara);
       cotizaciones = combinarCotizaciones(bancos, segunda.cotizaciones, ahora, pais.frescura.proveedorMaxHoras * 3600);
-      condiciones = segunda.condiciones;
-      // Solo con las dos puntas de ahora: sin punta compradora, o con un precio de otro día, no se puede comparar.
-      const mep = dolares.ok ? dolares.data.find((d) => d.id === "mep") : undefined;
-      if (mep?.compra && mep.respaldo !== "ultimo_valido") {
-        extras = [
-          {
-            id: "mep-broker",
-            nombre: "Dólar MEP en un broker",
-            tipo: "exchange",
-            compras: mep.venta,
-            vendes: mep.compra,
-            pizarraCompra: mep.venta,
-            pizarraVenta: mep.compra,
-            spread: spread(mep.venta, mep.compra).toNumber(),
-            costoMil: mep.venta * 1000,
-            recibisMil: mep.compra * 1000,
-            opera247: false,
-            asOf: mep.asOf,
-            condicion: "Necesitás una cuenta en un broker. Se compra un bono en pesos y se vende en dólares; la comisión del broker va aparte.",
-          },
-        ];
-      }
+      condiciones = condicionesDeLoElegido(cotizaciones, segunda);
     } else {
       cotizaciones = await criptoya.exchanges(activo === "USDT" ? "usdt" : "usdc", "ars", 1);
     }
-    const { ranking, excluidos } = normalizarRanking(activo, cotizaciones, ahora, extras, condiciones);
+    const { ranking, excluidos } = normalizarRanking(activo, cotizaciones, ahora, condiciones);
     if (ranking.proveedores.length === 0) throw new Error("Ningún proveedor pasó la validación");
     const asOf = ranking.proveedores.map((p) => p.asOf).sort().at(-1)!;
     const status = activo === "USD" ? peorEstado([estadoEnVivo(asOf)]) : estadoEnVivo(asOf, ahora, true);

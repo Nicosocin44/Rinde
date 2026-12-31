@@ -201,14 +201,10 @@ describe("el 24/12/2026 de punta a punta", () => {
     expect(evaluar(alerta("menor", 1670), conCierre)).toMatchObject({ cumplida: false, sinDato: true });
   });
 
-  it("ranking: el MEP en un broker no aparece con las puntas rotas, y vuelve cuando son normales", async () => {
-    const especiales = async () => {
-      const r = await cargarRanking("USD");
-      return r.ok ? r.data.especiales.map((e) => [e.id, e.compras, e.vendes]) : null;
-    };
-    expect(await especiales()).toEqual([]);
+  it("ranking: Dónde comprar es del dólar oficial; el MEP no va ahí, ni con las puntas normales", async () => {
     fuentes.dolarapi = DOLARAPI.map((d) => (d.casa === "bolsa" ? { ...d, compra: 1660, venta: 1668 } : d));
-    expect(await especiales()).toEqual([["mep-broker", 1668, 1660]]);
+    const r = await cargarRanking("USD");
+    expect(r.ok && [...r.data.proveedores, ...r.data.especiales].filter((p) => /mep/i.test(p.id + p.nombre))).toEqual([]);
   });
 
   it("histórico: si ArgentinaDatos guarda el día roto (y lo repite el feriado), no llega a la serie", async () => {

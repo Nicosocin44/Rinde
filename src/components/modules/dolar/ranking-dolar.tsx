@@ -212,7 +212,7 @@ export function RankingDolar({ rankings }: { rankings: Record<ActivoDolar, Carga
               <ul className="flex flex-col">
                 {r.data.especiales.map((p) => (
                   <li key={p.id} className="flex items-center gap-3 border-b border-border py-3 last:border-0">
-                    <ProviderMark proveedorId={p.id} sigla={p.id === "mep-broker" ? "ME" : undefined} />
+                    <ProviderMark proveedorId={p.id} />
                     <div className="min-w-0 flex-1">
                       <p className="text-[15px] font-medium">{p.nombre}</p>
                       <p className="text-chico text-text-3">{p.condicion}</p>
@@ -228,7 +228,7 @@ export function RankingDolar({ rankings }: { rankings: Record<ActivoDolar, Carga
           )}
 
           {r.excluded && r.excluded.length > 0 && (
-            <Desplegable abierto={verExcluidos} onCambio={setVerExcluidos} titulo={`Excluimos ${r.excluded.length} cotizaciones. ¿Por qué?`} ayuda="Validamos cada precio antes de mostrarlo: así no ves un dato viejo como si fuera de hoy.">
+            <Desplegable abierto={verExcluidos} onCambio={setVerExcluidos} titulo={`Excluimos ${r.excluded.length} ${r.excluded.length === 1 ? "cotización" : "cotizaciones"}. ¿Por qué?`} ayuda="Validamos cada precio antes de mostrarlo: así no ves un dato viejo como si fuera de hoy.">
               <ul className="flex flex-col">
                 {r.excluded.map((e) => (
                   <li key={e.id} className="flex justify-between gap-4 border-b border-border py-2.5 text-chico last:border-0">

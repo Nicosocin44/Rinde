@@ -52,6 +52,19 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 
 ---
 
+## Dónde comprar dólares: sin el MEP ni Bytelime (rama `dolar-sin-mep-ni-bytelime`, 31/12/2026)
+
+> Benja, con una captura de las listas de abajo del ranking: "Sacá el de dólar MEP y Bytelime".
+
+- **"Dólar MEP en un broker" salió de "Precios con condiciones especiales".** El MEP sigue en el resto del sitio: la barra de arriba, Dólar y su gráfico, Comparar, las alertas y Mi cartera.
+- **Brubank entró al ranking.** Se veía a $ 1.675, el precio de CriptoYa para cualquier cliente, con el cartel "Solo para clientes Ultra", que es de otro precio: el de ComparaDolar ($ 1.650). Pasó porque CriptoYa volvió a actualizar Brubank. Ahora el cartel va solo si el precio que se muestra es el de Ultra (`condicionesDeLoElegido`), que queda como respaldo si CriptoYa se atrasa.
+- **Bytelime salió de "Excluimos… ¿Por qué?".** Ya no estaba en el ranking (24/11/2026) y no va a volver mientras no tenga web ni app. Si no se excluye ningún precio, esa lista no aparece.
+- **"Excluimos 1 cotizaciones"** ahora dice "1 cotización".
+- **/metodologia al día:** decía que no sumábamos Galicia, Santander, BBVA ni Macro porque ninguna fuente los tenía al día. Era cierto en noviembre; el 31/12/2026 CriptoYa los actualiza cada pocos minutos y ya están en el ranking. Sigue faltando Mercado Pago.
+- Tests en `tests/validacion.test.ts` y `tests/dolar-financiero.test.ts`.
+
+---
+
 ## Continuar con Google (rama `google-ingresar`, 31/12/2026)
 
 > Nico: "Queremos agregar la opción de continuar con Google para crear una cuenta".

@@ -32,6 +32,8 @@ export type Resultado = {
   /** Null si no se sabe el costo o si no hay precio de hoy (está valuado al costo: no hay ganancia que mostrar). */
   ganancia: Dec | null;
   variacion: Dec | null;
+  /** Si se gana o se pierde solo por lo que hizo el dólar (ver `porElDolar`). */
+  dolar: "suba" | "baja" | null;
 };
 
 export type ResultadoCartera = {
@@ -41,6 +43,16 @@ export type ResultadoCartera = {
   /** Los que no entran en el total porque falta el dólar del día en que se compraron. */
   sinCosto: string[];
 };
+
+/**
+ * Un bono en dólares puede bajar y aun así ganar en pesos, porque el dólar subió: "de US$ 78 a US$ 72" al lado de "+7 %"
+ * parece un error. Dice cuándo pasa eso: la ganancia mirada en `unidad` no existe (o es al revés) en la moneda del activo.
+ */
+export function porElDolar(ganancia: Dec | null, enSuMoneda: Dec, moneda: Moneda, unidad: Moneda): "suba" | "baja" | null {
+  if (!ganancia || moneda === unidad || ganancia.isZero()) return null;
+  if (ganancia.gt(0) ? enSuMoneda.gt(0) : enSuMoneda.lt(0)) return null;
+  return ganancia.gt(0) === (unidad === "ARS") ? "suba" : "baja";
+}
 
 /** Los movimientos con el precio y la comisión pasados a `unidad`, y los activos a los que les falta el dólar de algún día. */
 function enUnidad(movimientos: Movimiento[], activos: ReadonlyMap<string, Activo>, unidad: Moneda, serieMep: [string, number][]) {
@@ -74,7 +86,7 @@ export function resultadoCartera(posiciones: PosicionValuada[], movimientos: Mov
     const costo = faltaDolar.has(p.activoId) ? null : (costos.get(p.activoId)?.costoTotal ?? CERO);
     if (!costo) sinCosto.push(p.activo.nombre);
     const ganancia = costo && !p.sinPrecio ? valor.minus(costo) : null;
-    porActivo.set(p.activoId, { costo, valor, ganancia, variacion: ganancia && costo?.gt(0) ? ganancia.div(costo) : null });
+    porActivo.set(p.activoId, { costo, valor, ganancia, variacion: ganancia && costo?.gt(0) ? ganancia.div(costo) : null, dolar: porElDolar(ganancia, p.noRealizado, p.activo.moneda, unidad) });
     if (!costo) continue;
     // Sin precio de hoy vale lo que costó: no suma ni resta ganancia.
     costoTotal = costoTotal.plus(p.sinPrecio ? valor : costo);

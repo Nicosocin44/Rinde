@@ -23,6 +23,13 @@ test("Cartera: cargar una posición", async ({ page }) => {
   await expect(page.getByTestId("posiciones")).toContainText("Apple");
   await expect(page.getByText("Datos de ejemplo")).toHaveCount(0);
   await expect(page.getByTestId("total-cartera")).toContainText(/\d/);
+
+  // Con su cartera cargada, el encabezado se achica (y al volver a entrar ya abre así): lo primero es su plata.
+  const bajada = page.getByText("Todo lo que tenés, junto");
+  await expect(bajada).toBeHidden();
+  await page.reload({ waitUntil: "commit" });
+  await expect(page.getByRole("heading", { level: 1, name: "Mi cartera" })).toBeVisible();
+  await expect(bajada).toBeHidden();
 });
 
 // Cada test arranca con un navegador limpio: se ve la cartera de ejemplo y los saldos a la vista.
@@ -53,20 +60,28 @@ test("Cartera: el gráfico está arriba, con el total, y cambia de moneda y de r
   await page.goto("/cartera");
   const resumen = page.getByRole("region", { name: "Resumen de tu cartera" });
   const grafico = resumen.getByRole("region", { name: "Gráfico de tu cartera" });
-  await expect(grafico.locator("canvas").first()).toBeVisible();
-  // Las dos líneas, con su nombre: la distancia entre ellas es lo que ganás.
-  await expect(grafico.getByText("Cuánto valió", { exact: true })).toBeVisible();
-  await expect(grafico.getByText("Lo que te costó", { exact: true })).toBeVisible();
+  await expect(grafico.getByRole("heading", { name: /^Cuánto venías (ganando|perdiendo)$/ })).toBeVisible();
   const rango = grafico.getByRole("radiogroup", { name: "Rango" });
   await expect(rango.getByRole("radio", { name: "Máx" })).toHaveAttribute("aria-checked", "true");
   await rango.getByRole("radio", { name: "3M" }).click();
   await expect(rango.getByRole("radio", { name: "3M" })).toHaveAttribute("aria-checked", "true");
 
-  // Al recorrerlo dice la fecha y cuánto valía ese día, en la moneda elegida.
+  // Al recorrerlo dice la fecha y cuánto ganabas ese día, en la moneda elegida, y la cuenta cierra.
   await resumen.getByRole("radiogroup", { name: "Unidad" }).getByRole("radio", { name: "Dólares" }).click();
-  const caja = (await grafico.locator("canvas").first().boundingBox())!;
+  // En dólares el ejemplo puede perder, según el día: el título lo dice.
+  const linea = grafico.getByRole("slider", { name: /^Cuánto venías (ganando|perdiendo)$/ });
+  const caja = (await linea.boundingBox())!;
   await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2);
-  await expect(grafico.getByText(/US\$\s?\d/)).toHaveCount(2);
+  await expect(grafico.getByRole("heading")).toHaveText(/^El \d+.+ (ganabas|perdías) US\$\s?\d/);
+  await expect(grafico.getByText(/^Tenías US\$.+ y te había costado US\$/)).toBeVisible();
+  await page.mouse.move(5, 5);
+  await expect(grafico.getByRole("heading")).toHaveText(/^Cuánto venías (ganando|perdiendo)$/);
+
+  // Con el teclado también, y el último punto es el «Ganás» de al lado.
+  await linea.focus();
+  await page.keyboard.press("End");
+  const ganas = (await page.getByTestId("ganancia-cartera").locator("dd > span").first().innerText()).replace(/^[+−]/, "");
+  await expect(grafico.getByRole("heading")).toContainText(ganas);
 });
 
 test("Cartera: Cómo te fue compara con la inflación y muestra cuánto rindió cada mes", async ({ page }) => {

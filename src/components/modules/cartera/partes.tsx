@@ -48,14 +48,14 @@ export const tono = (x: number) => (Math.abs(x) < 0.005 ? "text-text-2" : x > 0 
 
 // ───────────────────────── El resumen ─────────────────────────
 
-/** Lo primero que se ve: cuánto vale todo, cuánto te costó, cuánto ganás y cuánto cambió hoy. */
+/** Lo primero que se ve, suelto en la página: cuánto vale todo, cuánto te costó, cuánto ganás y cuánto cambió hoy. */
 export function Resumen({ a, resultado, unidad, onUnidad, grafico }: { a: AnalisisCartera; resultado: ResultadoCartera; unidad: Unidad; onUnidad: (u: Unidad) => void; grafico?: ReactNode }) {
   const { oculto, m } = useSaldos();
   const { total, sinCosto } = resultado;
   const ganancia = total.ganancia.toNumber();
   const hoy = a.variacionDia ? a.variacionDia.monto / (unidad === "USD" ? a.mep : 1) : null;
   return (
-    <section aria-label="Resumen de tu cartera" className="card flex flex-col gap-5 rounded-(--radius-panel) p-5 sm:p-7 lg:gap-7 lg:p-9">
+    <section aria-label="Resumen de tu cartera" className="flex flex-col gap-5 pb-2 lg:gap-7 lg:pb-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center">
           <p className="text-bajada-chica">
@@ -135,6 +135,9 @@ function Dato({ titulo, valor, detalle, clase, className, testid }: { titulo: st
 
 const COLUMNAS = "md:grid-cols-[32px_minmax(0,1fr)_136px_136px_128px_16px]";
 
+/** Un bono que bajó en dólares y gana en pesos parece un error si no se dice por qué. */
+const POR_EL_DOLAR = { suba: "por la suba del dólar", baja: "por la baja del dólar" } as const;
+
 /** Cada activo en un renglón: qué es, cuánto te costó, cuánto vale y cuánto ganás. Se toca para ver sus movimientos. */
 export function LoQueTenes({ posiciones, resultado, unidad, onElegir }: { posiciones: PosicionValuada[]; resultado: ResultadoCartera; unidad: Unidad; onElegir: (activoId: string) => void }) {
   const { oculto, m } = useSaldos();
@@ -183,12 +186,15 @@ export function LoQueTenes({ posiciones, resultado, unidad, onElegir }: { posici
                     <>
                       <span className={cn("tabular block truncate text-[15px] font-medium", tono(r.ganancia.toNumber()))}>{m(importeConSigno(r.ganancia.toNumber(), unidad))}</span>
                       <Delta valor={r.variacion?.toNumber() ?? null} className="text-[12px] leading-4" />
+                      {r.dolar && <span className="block text-[12px] leading-4 whitespace-nowrap text-text-2">{POR_EL_DOLAR[r.dolar]}</span>}
                     </>
                   ) : (
                     <span className="text-text-3">—</span>
                   )}
                 </span>
                 <ChevronRight aria-hidden strokeWidth={1.75} className="size-4 text-text-3" />
+                {/* En el celular no entra al lado del nombre: va en su renglón, debajo del porcentaje. */}
+                {r.dolar && <span className="col-span-2 col-start-2 text-right text-[12px] leading-4 text-text-2 md:hidden">{POR_EL_DOLAR[r.dolar]}</span>}
               </button>
             </li>
           );
@@ -307,9 +313,10 @@ export function Comparacion({ a }: { a: AnalisisCartera }) {
           <>
             <p className="text-h2">{real >= 0 ? "Sí: ganaste" : "No: perdiste"} {porcentaje(Math.abs(real), 1)} de poder de compra.</p>
             <p className="text-bajada-chica">
-              En {meses} {meses === 1 ? "mes" : "meses"} tu cartera rindió {porcentaje(twr!, 1)} en pesos y los precios subieron {porcentaje(ipc!, 1)}.
+              En {meses} {meses === 1 ? "mes" : "meses"} los precios subieron {porcentaje(ipc!, 1)} y tu cartera rindió {real >= 0 ? "más" : "menos"}.
             </p>
-            {xirr !== null && <p className="text-chico text-text-2">Contando el día en que pusiste cada peso, tu plata rindió {porcentaje(xirr, 1)} anual (TIR).</p>}
+            {/* Otro porcentaje de rendimiento, medido distinto: en Simple solo confunde. */}
+            {xirr !== null && <p className="solo-pro text-chico text-text-2">Contando el día en que pusiste cada peso, tu plata rindió {porcentaje(xirr, 1)} anual (TIR).</p>}
           </>
         ) : (
           <p className="text-bajada-chica">Cuando tu cartera tenga un mes, te lo decimos acá.</p>

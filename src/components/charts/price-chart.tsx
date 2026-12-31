@@ -97,19 +97,10 @@ export function PriceChart({
   variacionEn = "porcentaje",
   tono = "direccion",
   compacto = false,
-  integrado = false,
-  rangosVisibles,
-  referencia,
   pedirHistoria,
 }: {
   /** Sin cifra ni variación en el encabezado (cuando la serie no es un precio, como el valor de una cartera con aportes). */
   compacto?: boolean;
-  /** Dentro de un panel que ya dice la cifra: arriba una sola línea (el título o, al tocar, la fecha y su valor) y los rangos abajo. */
-  integrado?: boolean;
-  /** Los rangos que se ofrecen (todos, si no se dice). Con uno solo, no hay nada que elegir y no se muestran. */
-  rangosVisibles?: Rango[];
-  /** Solo con `integrado`: otra línea en la misma escala, gris y fina, con las mismas fechas que la serie. Las dos llevan su nombre arriba. */
-  referencia?: { serie: SerieCompacta; etiqueta: string };
   /** "puntos": la variación es una diferencia en pp (para series que ya son porcentajes, como la brecha). */
   variacionEn?: "porcentaje" | "puntos";
   /** "direccion": verde o rojo según el período. "neutro": color de marca (cuando subir no es bueno ni malo). */
@@ -137,8 +128,6 @@ export function PriceChart({
   const contenedor = useRef<HTMLDivElement>(null);
   const grafico = useRef<IChartApi | null>(null);
   const serieApi = useRef<ISeriesApi<SeriesType> | null>(null);
-  const referenciaApi = useRef<ISeriesApi<"Line"> | null>(null);
-  const hayReferencia = integrado && (referencia?.serie.length ?? 0) > 1;
   const hayIntradia = (intradia?.length ?? 0) > 1;
   const [rango, setRango] = useState<Rango>(rangoInicial === "1D" && !hayIntradia ? "1M" : rangoInicial);
   // Mientras llegan los años anteriores: el rango que se eligió y, si no llegaron, el aviso.
@@ -156,7 +145,7 @@ export function PriceChart({
       // Sin almacenamiento (modo privado): queda en área.
     }
   }, []);
-  const [scrub, setScrub] = useState<{ valor: number; fecha: string; referencia: number | null } | null>(null);
+  const [scrub, setScrub] = useState<{ valor: number; fecha: string } | null>(null);
   // El tramo: lo que está dibujado ([fecha, valor], el cierre en las velas), dónde se apretó el mouse y dónde están los dedos.
   const [tramo, setTramo] = useState<TramoVisible | null>(null);
   const dibujados = useRef<[string, number][]>([]);
@@ -204,23 +193,20 @@ export function PriceChart({
       autoSize: true,
       layout: { background: { type: ColorType.Solid, color: "transparent" }, fontFamily: "var(--font-inter), system-ui", fontSize: 11, attributionLogo: true },
       grid: { vertLines: { visible: false }, horzLines: { style: LineStyle.Solid } },
-      // En un panel el gráfico es bajo: abajo queda lugar para el logo de TradingView, que si no tapa la línea, y no se
-      // dibuja un número que no entre entero.
-      rightPriceScale: { borderVisible: false, ...(integrado ? { scaleMargins: { top: 0.06, bottom: 0.2 }, entireTextOnly: true } : { scaleMargins: { top: 0.12, bottom: 0.08 } }) },
+      rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.12, bottom: 0.08 } },
       timeScale: { borderVisible: false, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
       crosshair: { mode: CrosshairMode.Magnet, horzLine: { visible: false, labelVisible: false }, vertLine: { labelVisible: false, style: LineStyle.Solid, width: 1 } },
       handleScale: false,
       handleScroll: false,
-      localization: { locale: "es-AR", timeFormatter: (t: Time) => fechaCorta(new Date((t as number) * 1000).toISOString().slice(0, 10)), priceFormatter: (p: number) => (formatoRef.current ? formatoRef.current(p) : numero(p, p >= 1000 ? 0 : 2)) },
+      localization: { locale: "es-AR", priceFormatter: (p: number) => (formatoRef.current ? formatoRef.current(p) : numero(p, p >= 1000 ? 0 : 2)) },
     });
     grafico.current = chart;
     return () => {
       chart.remove();
       grafico.current = null;
       serieApi.current = null;
-      referenciaApi.current = null;
     };
-  }, [integrado]);
+  }, []);
 
   // La serie según el tipo (área, línea o velas). Se recrea al cambiar de tipo.
   useEffect(() => {
@@ -241,8 +227,7 @@ export function PriceChart({
         return;
       }
       const segundos = (p.time as number) - (esDia ? DESFASE_AR : 0);
-      const otra = referenciaApi.current ? (p.seriesData.get(referenciaApi.current) as { value?: number } | undefined)?.value : undefined;
-      setScrub({ valor, fecha: new Date(segundos * 1000).toISOString(), referencia: otra ?? null });
+      setScrub({ valor, fecha: new Date(segundos * 1000).toISOString() });
     };
     chart.subscribeCrosshairMove(alMover);
     return () => {
@@ -254,18 +239,6 @@ export function PriceChart({
     };
   }, [tipo, esDia]);
 
-  // La línea de referencia, si hay. Va después de la serie: se dibuja encima del relleno.
-  useEffect(() => {
-    const chart = grafico.current;
-    if (!chart || !hayReferencia) return;
-    const r = chart.addSeries(LineSeries, { lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerRadius: 3, crosshairMarkerBorderWidth: 1 });
-    referenciaApi.current = r;
-    return () => {
-      if (referenciaApi.current === r) referenciaApi.current = null;
-      if (grafico.current === chart) chart.removeSeries(r);
-    };
-  }, [tipo, esDia, hayReferencia]);
-
   // Colores: dependen del tema, del tipo y de la dirección del período.
   useEffect(() => {
     const chart = grafico.current;
@@ -275,13 +248,9 @@ export function PriceChart({
     chart.applyOptions({
       layout: { textColor: leerColor("--c-text-3") },
       grid: { horzLines: { color: leerColor("--c-border") } },
-      // Con dos líneas, arriba van los dos importes y la fecha se lee en el eje, debajo del dedo: las tres cosas en una
-      // fila no entran en un celular angosto.
-      crosshair: { vertLine: { color: leerColor("--c-border-strong"), labelVisible: hayReferencia, labelBackgroundColor: leerColor("--c-inverse") } },
+      crosshair: { vertLine: { color: leerColor("--c-border-strong") } },
       timeScale: { timeVisible: esDia, secondsVisible: false },
     });
-    const gris = leerColor("--c-text-3");
-    referenciaApi.current?.applyOptions({ color: gris, crosshairMarkerBackgroundColor: gris, crosshairMarkerBorderColor: leerColor("--c-surface") });
     if (tipo === "velas") {
       const sube_ = leerColor("--c-gain");
       const baja = leerColor("--c-loss");
@@ -291,7 +260,7 @@ export function PriceChart({
     } else {
       s.applyOptions({ lineColor: color, topColor: hexConAlfa(color, 0.16), bottomColor: hexConAlfa(color, 0), crosshairMarkerBackgroundColor: color, crosshairMarkerBorderColor: leerColor("--c-surface") });
     }
-  }, [tema, coloresAlt, sube, tono, tipo, esDia, hayReferencia]);
+  }, [tema, coloresAlt, sube, tono, tipo, esDia]);
 
   // Datos.
   useEffect(() => {
@@ -305,10 +274,8 @@ export function PriceChart({
       s.setData(puntos.map(([f, v]) => ({ time: aTiempo(f, esDia), value: v })));
       dibujados.current = puntos;
     }
-    const desde = puntos[0]?.[0] ?? "";
-    referenciaApi.current?.setData((referencia?.serie ?? []).filter(([f]) => f >= desde).map(([f, v]) => ({ time: aTiempo(f, esDia), value: v })));
     grafico.current?.timeScale().fitContent();
-  }, [puntos, velasVisibles, tipo, esDia, rango, referencia, hayReferencia]);
+  }, [puntos, velasVisibles, tipo, esDia, rango]);
 
   // ── Tramo: dos puntos del gráfico y cuánto cambió entre ellos ──
   /** El dato dibujado más cercano a una posición horizontal (en píxeles, dentro del gráfico). */
@@ -332,8 +299,6 @@ export function PriceChart({
   const xEn = (e: React.PointerEvent<HTMLElement>) => e.clientX - e.currentTarget.getBoundingClientRect().left;
   /** Compu: apretar y arrastrar. Celular: dos dedos (con uno solo se sigue viendo cada fecha). */
   const alApretar = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Con la línea de lo que costó, la serie también sube al sumar plata: "subió 150 % entre estas fechas" confundiría.
-    if (hayReferencia) return;
     if (e.pointerType === "mouse") {
       if (e.button !== 0) return;
       arrastre.current = indiceEn(xEn(e));
@@ -397,7 +362,7 @@ export function PriceChart({
 
   const mostrado = tramo?.hasta[1] ?? scrub?.valor ?? actual?.[1] ?? null;
   const variacionMostrada = scrub && inicial ? cambio(scrub.valor, inicial[1]) : variacion;
-  const rangos = RANGOS.filter((r) => (r.valor !== "1D" || hayIntradia) && (!rangosVisibles || rangosVisibles.includes(r.valor)));
+  const rangos = hayIntradia ? RANGOS : RANGOS.filter((r) => r.valor !== "1D");
   const tipos: { valor: TipoGrafico; etiqueta: string }[] = [
     { valor: "area", etiqueta: "Área" },
     { valor: "linea", etiqueta: "Línea" },
@@ -406,52 +371,27 @@ export function PriceChart({
   const fechaScrub = (iso: string) => (esDia ? `a las ${hora(iso)}` : `al ${fechaCorta(iso.slice(0, 10), true)}`);
   const mostrarDia = variacionDia !== undefined && variacionDia !== null && !esDia;
 
-  const selectorRango = rangos.length > 1 && <SegmentedControl etiqueta="Rango" tamano="sm" valor={pendiente ?? rango} onChange={elegirRango} opciones={rangos} />;
-  /** Con la cifra en otro lado: qué se está mirando, en una línea. */
-  const lectura = tramo ? (
-    <span className="inline-flex items-center gap-1.5">
-      {fechaTramo(tramo.desde[0])} → {fechaTramo(tramo.hasta[0])}: <Delta valor={tramo.variacion} tipo={variacionEn === "puntos" ? "puntos" : "porcentaje"} className="font-medium" />
-    </span>
-  ) : scrub ? (
-    <>
-      {esDia ? hora(scrub.fecha) : fechaCorta(scrub.fecha.slice(0, 10), true)}: <span className="font-medium text-text">{formato ? formato(scrub.valor) : `${moneda ?? ""} ${numero(scrub.valor, decimales)}`}</span>
-    </>
-  ) : null;
-
-  const enTexto = (v: number) => (formato ? formato(v) : `${moneda ?? ""}\u00a0${numero(v, decimales)}`);
-
   return (
-    <div className={cn("@container flex flex-col", integrado ? "gap-2" : "gap-5", className)}>
+    <div className={cn("@container flex flex-col gap-5", className)}>
       {/*
         Los botones (tipo y rango) van al lado del precio solo si el gráfico es ancho (46rem) y, si no, en su propia fila:
         lo decide el ancho del gráfico, no el largo del texto, así no pasan de una a dos filas al tocar un rango (el texto
         de la variación cambia). Siempre en una sola fila: en el celular, donde no entran, se desliza de costado.
       */}
-      {integrado ? (
-        hayReferencia && referencia ? (
-          // Qué es cada línea; al recorrer el gráfico, cuánto daba cada una ese día. En una sola fila: nada se corre.
-          <p className="tabular flex min-h-5 flex-wrap items-center gap-x-3 text-chico whitespace-nowrap text-text-2">
-            <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="h-0.5 w-3 rounded-full bg-accent" />
-              {scrub ? <span className="font-medium text-text">{enTexto(scrub.valor)}</span> : titulo}
-            </span>
-            {(!scrub || scrub.referencia !== null) && (
-              <span className="inline-flex items-center gap-1.5">
-                <span aria-hidden className="h-0.5 w-3 rounded-full bg-text-3" />
-                {scrub ? enTexto(scrub.referencia!) : referencia.etiqueta}
-              </span>
-            )}
-          </p>
-        ) : (
-          <p className="tabular min-h-5 text-chico text-text-2">{lectura ?? titulo}</p>
-        )
-      ) : (
       <div className="flex flex-col gap-4 @min-[46rem]:flex-row @min-[46rem]:items-end @min-[46rem]:justify-between">
         {compacto ? (
           <div className="flex min-w-0 flex-col gap-1">
             <div className="text-label">{titulo}</div>
             <p className="tabular h-5 text-chico text-text-2">
-              {lectura ?? (
+              {tramo ? (
+                <span className="inline-flex items-center gap-1.5">
+                  {fechaTramo(tramo.desde[0])} → {fechaTramo(tramo.hasta[0])}: <Delta valor={tramo.variacion} tipo={variacionEn === "puntos" ? "puntos" : "porcentaje"} className="font-medium" />
+                </span>
+              ) : scrub ? (
+                <>
+                  {esDia ? hora(scrub.fecha) : fechaCorta(scrub.fecha.slice(0, 10), true)}: <span className="font-medium text-text">{formato ? formato(scrub.valor) : `${moneda ?? ""} ${numero(scrub.valor, decimales)}`}</span>
+                </>
+              ) : (
                 <>
                   <span className="[@media(pointer:coarse)]:hidden">Pasá el cursor para ver cada fecha</span>
                   <span className="hidden [@media(pointer:coarse)]:inline">Tocá el gráfico para ver cada fecha</span>
@@ -495,10 +435,9 @@ export function PriceChart({
         <div className="carril flex max-w-full items-center gap-2 overflow-x-auto *:shrink-0 @min-[46rem]:shrink-0 @min-[46rem]:overflow-visible @min-[46rem]:mask-none">
           {acciones}
           {!compacto && <SegmentedControl etiqueta="Tipo de gráfico" tamano="sm" valor={tipo} onChange={elegirTipo} opciones={tipos} />}
-          {selectorRango}
+          <SegmentedControl etiqueta="Rango" tamano="sm" valor={pendiente ?? rango} onChange={elegirRango} opciones={rangos} />
         </div>
       </div>
-      )}
       <div className="flex flex-col gap-2">
         <div
           style={{ height: alto }}
@@ -530,9 +469,6 @@ export function PriceChart({
             </div>
           )}
         </div>
-        {integrado ? (
-          selectorRango && <div className="flex">{selectorRango}</div>
-        ) : (
         <p aria-live="polite" className="text-micro text-text-3">
           {pendiente ? (
             "Trayendo los años anteriores…"
@@ -545,7 +481,6 @@ export function PriceChart({
             </>
           )}
         </p>
-        )}
       </div>
     </div>
   );

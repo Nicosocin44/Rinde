@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { d, derivarPosiciones, valuarPosiciones, type Activo, type Movimiento } from "@/lib/calculos";
 import { analizarCartera } from "@/lib/cartera/valuacion";
 import type { PreciosCartera } from "@/lib/data/servicios/cartera";
-import { costoEnElTiempo, desdeLaCompra, mepDe, resultadoCartera, resultadoDeVentas, totalMovimiento } from "@/lib/cartera/resultado";
+import { costoEnElTiempo, desdeLaCompra, mepDe, porElDolar, resultadoCartera, resultadoDeVentas, totalMovimiento } from "@/lib/cartera/resultado";
 
 const HOY = "2026-12-28";
 const AAPL: Activo = { id: "cedear:AAPL", tipo: "cedear", nombre: "Apple", ticker: "AAPL", moneda: "ARS" };
@@ -29,6 +29,30 @@ describe("mepDe", () => {
     expect(en("2026-05-31")).toBe(1000);
     expect(en("2026-06-01")).toBe(1250);
     expect(en("2026-01-04")).toBeNull();
+  });
+});
+
+describe("porElDolar", () => {
+  it("un bono que bajó en dólares y gana en pesos: por la suba del dólar", () => {
+    expect(porElDolar(d(79_356), d(-64.8), "USD", "ARS")).toBe("suba");
+  });
+  it("los dólares guardados, que en dólares no ganan nada, también", () => {
+    expect(porElDolar(d(369_600), d(0), "USD", "ARS")).toBe("suba");
+  });
+  it("si también gana en dólares, no es solo por el dólar", () => {
+    expect(porElDolar(d(67_000), d(20), "USD", "ARS")).toBeNull();
+  });
+  it("si el dólar baja, se pierde en pesos algo que en dólares subió", () => {
+    expect(porElDolar(d(-5_000), d(3), "USD", "ARS")).toBe("baja");
+  });
+  it("mirado en dólares es al revés: pesos que rindieron menos que el dólar pierden por su suba", () => {
+    expect(porElDolar(d(-12), d(9_000), "ARS", "USD")).toBe("suba");
+    expect(porElDolar(d(12), d(-9_000), "ARS", "USD")).toBe("baja");
+  });
+  it("en su propia moneda, sin ganancia o sin precio, no hay nada que explicar", () => {
+    expect(porElDolar(d(100), d(-1), "ARS", "ARS")).toBeNull();
+    expect(porElDolar(d(0), d(-1), "USD", "ARS")).toBeNull();
+    expect(porElDolar(null, d(0), "USD", "ARS")).toBeNull();
   });
 });
 

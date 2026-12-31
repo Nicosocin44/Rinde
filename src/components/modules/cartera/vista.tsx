@@ -7,7 +7,6 @@ import { useEffect, useMemo, useState } from "react";
 import { TARIFARIOS_BROKERS } from "@data/ar/comisiones-brokers";
 import { PRO_ACTIVO } from "@/config/pro";
 import { BarrasRendimiento } from "@/components/charts/barras-rendimiento";
-import { PriceChart, type Rango } from "@/components/charts/price-chart";
 import { Button } from "@/components/ui/button";
 import { ErrorState, Skeleton } from "@/components/ui/estados";
 import { EstadoDiscreto } from "@/components/ui/estado-dato";
@@ -18,21 +17,20 @@ import type { Activo } from "@/lib/calculos/cartera";
 import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
 import { movimientosACsv, type DatosCartera } from "@/lib/cartera/repositorio";
 import { cobros, comisionesPagadas } from "@/lib/cartera/resumenes";
-import { costoEnElTiempo, resultadoCartera, type ResultadoCartera } from "@/lib/cartera/resultado";
+import { resultadoCartera } from "@/lib/cartera/resultado";
 import { rendimientoMensualCartera, type AnalisisCartera } from "@/lib/cartera/valuacion";
 import type { PreciosCartera } from "@/lib/data/servicios/cartera";
 import { ideasDeCartera } from "@/lib/insights/cartera";
 import { abrirPro, tieneProGuardado } from "@/lib/pro/cliente";
-import { MASCARA } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { CargarCartera, type PasoCarga } from "./cargar";
 import { CuentaCartera } from "./cuenta";
 import { DetalleActivo } from "./detalle";
+import { GraficoGanancia } from "./grafico-ganancia";
 import { Movimientos, useFilas } from "./movimientos";
 import { OpcionesDeCarga, type Via } from "./opciones-carga";
 import { Comparacion, Ideas, LoQueTenes, Reparto, Resumen, type Unidad } from "./partes";
 import { CobrosCartera, ComisionesCartera, idsParaNoticias, NoticiasCartera } from "./resumenes";
-import { useSaldos } from "./saldos";
 import { useCartera } from "./use-cartera";
 
 /** Las tres solapas: qué tenés, cada compra y cada venta, y cómo te fue. */
@@ -247,7 +245,7 @@ function Contenido({
   onCargar: (paso: PasoCarga, activo?: Activo) => void;
   alBorrar: (id: string) => Promise<void>;
 }) {
-  const resultado = useMemo(() => resultadoCartera(analisis.posiciones, datos.movimientos, datos.activos, unidad, precios.mep, analisis.mep), [analisis, datos, unidad, precios]);
+  const resultado = useMemo(() => resultadoCartera(analisis.posiciones, datos.movimientos, datos.activos, unidad, precios.mepDiario, analisis.mep), [analisis, datos, unidad, precios]);
   const filas = useFilas(datos, precios, analisis, unidad);
   const ideas = useMemo(
     () => ideasDeCartera({ activos: datos.activos, movimientos: datos.movimientos, analisis, precios, feriados: NO_HABILES_RESPALDO.sinLiquidacion, objetivoPesos: datos.ajustes?.objetivoPesos }),
@@ -270,7 +268,7 @@ function Contenido({
 
   return (
     <>
-      <Resumen a={analisis} resultado={resultado} unidad={unidad} onUnidad={onUnidad} grafico={analisis.serie.length > 2 ? <GraficoCartera datos={datos} precios={precios} analisis={analisis} resultado={resultado} unidad={unidad} /> : undefined} />
+      <Resumen a={analisis} resultado={resultado} unidad={unidad} onUnidad={onUnidad} grafico={analisis.serie.length > 2 ? <GraficoGanancia datos={datos} precios={precios} analisis={analisis} resultado={resultado} unidad={unidad} /> : undefined} />
 
       <div className="flex flex-col gap-4 sm:flex-row-reverse sm:items-center lg:mt-3">
         {propia && (
@@ -348,47 +346,6 @@ function Contenido({
   );
 }
 
-/** Los rangos más cortos que la historia de la cartera, y toda la historia. La serie es semanal: menos de un mes no dibuja nada. */
-function rangosDe(serie: AnalisisCartera["serie"]): Rango[] {
-  const dias = (Date.parse(serie.at(-1)!.fecha) - Date.parse(serie[0]!.fecha)) / 86_400_000;
-  const cortos = [["1M", 31], ["3M", 92], ["1A", 366], ["5A", 1827]] as const;
-  return [...cortos.filter(([, d]) => d < dias).map(([r]) => r), "Max"];
-}
-
-/**
- * Cuánto valió la cartera y cuánto había costado, en la moneda elegida: la distancia entre las dos líneas es lo que
- * ganás. Va en el panel de arriba, al lado del total.
- */
-function GraficoCartera({ datos, precios, analisis, resultado, unidad }: { datos: DatosCartera; precios: PreciosCartera; analisis: AnalisisCartera; resultado: ResultadoCartera; unidad: Unidad }) {
-  const { oculto } = useSaldos();
-  const dolares = unidad === "USD";
-  const costo = useMemo(
-    () => costoEnElTiempo(analisis.serie.map((p) => p.fecha), resultado, datos.movimientos, datos.activos, unidad, precios.mep),
-    [analisis, resultado, datos, unidad, precios],
-  );
-  const referencia = useMemo(() => (costo ? { serie: costo, etiqueta: "Lo que te costó" } : undefined), [costo]);
-  return (
-    <section aria-label="Gráfico de tu cartera">
-      <PriceChart
-        // Con los saldos ocultos, el eje y el cursor dicen "$ ••••": se ve la forma, no las cifras.
-        key={`${unidad}-${oculto}`}
-        integrado
-        titulo={referencia ? "Cuánto valió" : "Cuánto valió, con lo que fuiste sumando"}
-        referencia={referencia}
-        serie={analisis.serie.map((p) => [p.fecha, dolares ? p.usd : p.ars] as [string, number])}
-        rangoInicial="Max"
-        rangosVisibles={rangosDe(analisis.serie)}
-        moneda={dolares ? "US$" : "$"}
-        decimales={dolares ? 2 : 0}
-        formato={oculto ? () => `${dolares ? "US$" : "$"}\u00a0${MASCARA}` : undefined}
-        // Sube también cuando sumás plata: ni verde ni rojo. Lo que ganás lo dicen las cuentas de al lado.
-        tono="neutro"
-        alto={200}
-      />
-    </section>
-  );
-}
-
 /** Contra la inflación, el dólar y el plazo fijo; y cuánto rindió cada mes, sin contar aportes. */
 function ComoTeFue({ datos, precios, analisis, unidad }: { datos: DatosCartera; precios: PreciosCartera; analisis: AnalisisCartera; unidad: Unidad }) {
   const [todosLosMeses, setTodosLosMeses] = useState(false);
@@ -438,7 +395,20 @@ function ComoTeFue({ datos, precios, analisis, unidad }: { datos: DatosCartera; 
 function EsqueletoCartera() {
   return (
     <div className="flex flex-col gap-5" aria-busy="true" aria-label="Cargando tu cartera">
-      <Skeleton className="h-[546px] w-full rounded-(--radius-panel) sm:h-[600px] lg:h-[410px]" />
+      {/* Con la misma forma que lo que llega: el aviso del ejemplo (si no cargó la suya), el total con sus cuentas y el gráfico. */}
+      <Skeleton className="h-[100px] w-full rounded-(--radius-card) con-cartera:hidden sm:h-12" />
+      <div className="flex h-[580px] flex-col gap-6 sm:h-[598px] lg:h-[348px]">
+        <Skeleton className="h-9 w-40 shrink-0" />
+        <div className="grid min-h-0 flex-1 gap-6 max-lg:grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-14">
+          <div className="flex flex-col justify-between gap-5">
+            <Skeleton className="h-13 w-4/5 sm:h-20" />
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-7 w-full max-lg:not-last:hidden" />
+            ))}
+          </div>
+          <Skeleton className="h-full w-full rounded-(--radius-card)" />
+        </div>
+      </div>
       <Skeleton className="h-11 w-full sm:w-80" />
       <div className="flex flex-col gap-3">
         {[0, 1, 2, 3, 4].map((i) => (

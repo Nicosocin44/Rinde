@@ -124,9 +124,10 @@ function Numeros({ p, r, peso, unidad }: { p: PosicionValuada; r: Resultado; pes
         {/* Un bono puede ganar en pesos y perder en dólares: se dice, para que los precios de abajo no confundan. */}
         {enSuMoneda !== null && (
           <p className="text-chico text-text-2">
-            Mirado en {p.activo.moneda === "USD" ? "dólares" : "pesos"}, {delta(enSuMoneda)}.
+            Mirado en {p.activo.moneda === "USD" ? "dólares" : "pesos"}, {delta(enSuMoneda)}.{r.dolar && ` En ${unidad === "ARS" ? "pesos" : "dólares"} ${g! < 0 ? "perdés" : "ganás"} por la ${r.dolar} del dólar.`}
           </p>
         )}
+        {enSuMoneda === null && r.dolar && <p className="text-chico text-text-2">Es por la {r.dolar} del dólar.</p>}
       </div>
       <dl className="border-t border-border">
         {datos.map(([k, v]) => (

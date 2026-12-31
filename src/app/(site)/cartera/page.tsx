@@ -11,7 +11,12 @@ export const metadata: Metadata = {
 export default function Cartera() {
   return (
     <>
-      <PageHeader titulo="Mi cartera" bajada="Todo lo que tenés, junto: en pesos, en dólares y contra la inflación." className="mb-6 lg:mb-8" />
+      <PageHeader
+        titulo="Mi cartera"
+        bajada="Todo lo que tenés, junto: en pesos, en dólares y contra la inflación."
+        // Con su cartera ya cargada no hace falta explicar qué es: lo primero es su plata.
+        className="mb-6 con-cartera:mb-5 con-cartera:pt-4 lg:mb-8 lg:con-cartera:mb-7 lg:con-cartera:pt-9 con-cartera:[&_.text-bajada]:hidden con-cartera:[&_h1]:text-[28px] lg:con-cartera:[&_h1]:text-[40px]"
+      />
       <Suspense fallback={null}>
         <CarteraVista />
       </Suspense>

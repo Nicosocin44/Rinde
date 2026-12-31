@@ -12,6 +12,8 @@
 @custom-variant con-sesion (&:where([data-sesion], [data-sesion] *));
 /* Con metas guardadas en este navegador (lo marca el mismo script): Metas abre directo con la lista. */
 @custom-variant con-metas (&:where([data-metas], [data-metas] *));
+/* Con su cartera ya cargada (lo marca el mismo script): Mi cartera abre con el encabezado chico. */
+@custom-variant con-cartera (&:where([data-cartera], [data-cartera] *));
 
 /* ─────────── Light: "papel" ─────────── */
 :root,

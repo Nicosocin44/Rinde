@@ -78,6 +78,15 @@ describe("Movimientos de Balanz", () => {
     expect(r.omitidas).toHaveLength(5);
   });
 
+  it("los papeles que se acreditan al dividirse no son un débito: dice que ya está contado o, si no conocemos la división, que lo compare", () => {
+    const acreditado = (ticker: string, fecha: string, cantidad: string) =>
+      balanzMovimientos([MOVIMIENTOS[0]!, [`Dividendo en acciones / ${ticker}`, ticker, "Cedears", fecha, cantidad, "-1", fecha, "", "0"]], null);
+    const conocida = acreditado("SPY", "2026-06-01", "8");
+    expect(conocida.filas).toHaveLength(1);
+    expect(conocida.omitidas[0]!.motivo).toBe("SPY se dividió: cada uno pasó a ser 3. Ya lo contamos, no hace falta sumarlo.");
+    expect(acreditado("SPY", "2026-09-01", "2").omitidas[0]!.motivo).toBe("Balanz te acreditó 2 SPY como dividendo en acciones. No los sumamos: compará la cantidad que ves acá con la de Balanz.");
+  });
+
   it("con una tenencia importada al 25/11, lo de hasta ese día ya está contado", () => {
     const conTenencia = balanzMovimientos(MOVIMIENTOS, "2026-11-25");
     expect(conTenencia.filas).toHaveLength(1);

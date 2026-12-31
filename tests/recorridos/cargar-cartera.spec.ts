@@ -52,8 +52,8 @@ test("una foto carga lo que tenés, y el archivo del broker trae cada compra con
 
   // De la foto sale una sola compra, al precio promedio: lo dice y ofrece subir el archivo.
   await page.getByRole("radio", { name: "Movimientos" }).click();
-  await expect(page.getByTestId("faltan-compras")).toContainText("De 2 activos");
-  await page.getByTestId("faltan-compras").getByRole("button", { name: "Subir el archivo" }).click();
+  await expect(page.getByTestId("faltan-compras")).toContainText("AAPL y KO están cargados con el precio promedio");
+  await page.getByTestId("faltan-compras").getByRole("button", { name: "Cargar cada compra" }).click();
   const [elegir] = await Promise.all([page.waitForEvent("filechooser"), page.getByTestId("elegir-archivo").click()]);
   await elegir.setFiles({ name: "movimientos.csv", mimeType: "text/csv", buffer: Buffer.from(MOVIMIENTOS) });
 
@@ -68,14 +68,14 @@ test("una foto carga lo que tenés, y el archivo del broker trae cada compra con
   await expect(lista).toContainText("6 a $ 17.000 c/u");
   await expect(lista).toContainText("$ 102.500");
   await expect(lista).toContainText("4 a $ 20.000 c/u");
-  await expect(page.getByTestId("faltan-compras")).toContainText("De 1 activo");
+  await expect(page.getByTestId("faltan-compras")).toContainText("KO está cargado con el precio promedio");
 
   // La de Coca-Cola sigue siendo de la foto: la fecha que puso se puede corregir, y de ahí arranca el gráfico.
-  const fechaFoto = page.getByTestId("fecha-foto");
+  const fechaFoto = page.getByTestId("faltan-compras");
   await fechaFoto.getByRole("button", { name: "Cambiar la fecha" }).click();
   await fechaFoto.getByLabel("¿Cuándo fue tu primera compra?").fill("2026-02-10");
   await fechaFoto.getByRole("button", { name: "Guardar" }).click();
-  await expect(fechaFoto).toContainText("Contamos KO desde el 10 feb 2026");
+  await expect(fechaFoto).toContainText("de una sola vez, el 10 feb 2026");
   await page.getByRole("radio", { name: "Lo que tenés" }).click();
   await expect(page.getByTestId("posiciones")).toContainText("10 unidades");
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { FileUp } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Delta } from "@/components/ui/delta";
@@ -14,7 +13,7 @@ import type { AnalisisCartera } from "@/lib/cartera/valuacion";
 import type { PreciosCartera } from "@/lib/data/servicios/cartera";
 import { dinero, fechaCorta, MASCARA, mesLargo, numero } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { FechaDeLaFoto } from "./fecha-foto";
+import { AvisoPromedio } from "./aviso-promedio";
 import { LogoActivo, precioUnitario, type Unidad } from "./partes";
 import { useSaldos } from "./saldos";
 
@@ -124,7 +123,6 @@ export function Movimientos({
   // Si se borró el último movimiento del activo elegido, vuelven a verse todos.
   const elegido = activos.some((a) => a.id === activoId) ? activoId : "";
   const propias = elegido ? filas.filter((f) => f.activo.id === elegido) : filas;
-  const promedios = new Set(filas.filter((f) => f.promedio).map((f) => f.activo.id)).size;
 
   const meses: { mes: string; filas: FilaMovimiento[] }[] = [];
   for (const f of propias.slice(0, cuantos)) {
@@ -135,23 +133,7 @@ export function Movimientos({
 
   return (
     <section aria-label="Movimientos" className="flex min-w-0 flex-col gap-6">
-      {promedios > 0 && alSubirArchivo && (
-        <div className="flex flex-col gap-4 rounded-(--radius-card) bg-surface-2 p-5" data-testid="faltan-compras">
-          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-            <p className="text-chico text-text-2">
-              <span className="block text-[15px] font-semibold text-text">
-                {promedios === 1 ? "De 1 activo sabemos cuánto pagaste en promedio, pero no cada compra." : `De ${promedios} activos sabemos cuánto pagaste en promedio, pero no cada compra.`}
-              </span>
-              Subí el archivo de movimientos de tu broker y ves qué día compraste y a qué precio.
-            </p>
-            <Button variante="primario" tamano="sm" onClick={alSubirArchivo}>
-              <FileUp />
-              Subir el archivo
-            </Button>
-          </div>
-          {alCambiarFecha && <FechaDeLaFoto filas={filas} onCambiar={alCambiarFecha} />}
-        </div>
-      )}
+      {alSubirArchivo && <AvisoPromedio filas={filas} alCargarCompras={alSubirArchivo} onCambiar={alCambiarFecha} />}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <p className="max-w-xl text-chico text-text-2">Lo que pagaste o cobraste, con la comisión. El porcentaje es cuánto cambió desde esa compra, en {unidad === "USD" ? "dólares" : "pesos"}.</p>
         {activos.length > 1 && (

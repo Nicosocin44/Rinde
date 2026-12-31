@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: jueves 31/12/2026, Mi cartera: lo de la foto, desde la primera compra (rama `cartera-fecha-primera-compra`).
+> Escrito para los fundadores. Última actualización: jueves 31/12/2026, Mi cartera: dos textos más claros (rama `cartera-textos-claros`).
 
 ## Cómo verlo
 
@@ -11,6 +11,18 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Mi cartera: dos textos más claros (rama `cartera-textos-claros`, 31/12/2026)
+
+> Benja, sobre el aviso de Movimientos: "¿Qué es eso?". Y después: "Dale, corregí los dos textos".
+
+- **El aviso de lo cargado con una foto, en una línea:** "KO está cargado con el precio promedio, como si lo hubieras comprado de una sola vez, el 10 feb 2026", con "Cambiar la fecha" y "Cargar cada compra". Antes eran un título, una bajada, un botón blanco y otra frase, y no nombraba al activo.
+- **Si son varios con fechas distintas,** dice cuántos y las fechas quedan a un toque ("Ver las fechas"). Se muestran abiertas si hay una fecha para corregir.
+- **Lo que se cuenta desde el día de la foto** ahora lo dice así: va al precio de ese día, no al promedio.
+- **En la revisión del Excel de Balanz, "Dividendo en acciones" ya no figura como "Débito en pesos del dividendo".** Son los papeles que Balanz acredita cuando uno se divide: "SPY se dividió: cada uno pasó a ser 3. Ya lo contamos, no hace falta sumarlo". Si la división no está en nuestra tabla, pide comparar la cantidad con la de Balanz.
+- **No cambia ninguna cuenta.**
 
 ---
 

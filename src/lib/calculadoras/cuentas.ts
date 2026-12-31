@@ -146,7 +146,7 @@ export const PERIODOS_QH = [
 export type PeriodoQH = (typeof PERIODOS_QH)[number]["valor"];
 export const QUE_HUBIERA: { monto: number; periodo: PeriodoQH } = { monto: 1_000_000, periodo: "12" };
 
-export type ActivoQH = { ticker: string; nombre: string };
+export type ActivoQH = { ticker: string; nombre: string; clase?: "cedear" | "accion" | "bono" | "cripto"; /** Sin historia en BYMA: es el precio de la acción en EE.UU. */ deEeuu?: boolean };
 const aPuntos = (s: SerieQH): Punto[] => s.map(([fecha, valor]) => ({ fecha, valor }));
 
 /** El nombre de una alternativa en medio de una frase: "plazo fijo", "dólar MEP"; las acciones quedan como se llaman. */
@@ -154,6 +154,21 @@ export const enFrase = (e: Pick<Escenario, "id" | "nombre">) => (e.id === "activ
 
 /** Los activos que tienen historia para comparar, en el orden de siempre. */
 export const activosDisponibles = (datos: DatosQH, activos: ActivoQH[]) => activos.filter((a) => (datos.activos[a.ticker]?.length ?? 0) > 1);
+
+const detalleActivo = (a: ActivoQH) =>
+  a.clase === "bono"
+    ? `Comprás ${a.ticker}, reinvertís lo que paga y lo vendés hoy`
+    : a.clase === "cripto"
+      ? "Comprado con pesos al dólar cripto"
+      : a.deEeuu
+        ? `Con el precio de ${a.ticker} en EE.UU., al dólar MEP`
+        : `Comprás ${a.ticker} en BYMA y lo vendés hoy`;
+
+/** Por qué el activo elegido no entra en la cuenta, para contarlo abajo. La serie viene ordenada. */
+export function motivoSinActivo(serie: SerieQH, desde: string): { tipo: "arranca"; fecha: string } | { tipo: "sin-precio" } {
+  const primera = serie[0]?.[0];
+  return primera && primera > desde ? { tipo: "arranca", fecha: primera } : { tipo: "sin-precio" };
+}
 
 /** Cuánto tendría hoy en cada alternativa, ordenado por el valor de hoy, y cuánto hacía falta para empatarle a la inflación. */
 export function cuentaQueHubiera(datos: DatosQH, monto: number, periodo: PeriodoQH, activo: ActivoQH | null, hoy: string): { desde: string; necesario: number | null; escenarios: Escenario[] } {
@@ -170,7 +185,7 @@ export function cuentaQueHubiera(datos: DatosQH, monto: number, periodo: Periodo
       { id: "mep", nombre: "Dólar MEP", detalle: "Comprás dólares y los vendés hoy", valor: porPrecio(monto, aPuntos(datos.mep), desde, hoy) },
       { id: "blue", nombre: "Dólar blue", detalle: "Comprás dólares y los vendés hoy", valor: porPrecio(monto, aPuntos(datos.blue), desde, hoy) },
       { id: "pf", nombre: "Plazo fijo", detalle: "Renovado cada 30 días a la tasa promedio", valor: plazoFijoRenovado(monto, aPuntos(datos.plazoFijo), desde, hoy) },
-      { id: "activo", nombre: activo?.nombre ?? "", detalle: `Comprás ${activo?.ticker} en BYMA y lo vendés hoy`, valor: activo ? porPrecio(monto, aPuntos(datos.activos[activo.ticker] ?? []), desde, hoy) : null },
+      { id: "activo", nombre: activo?.nombre ?? "", detalle: activo ? detalleActivo(activo) : "", valor: activo ? porPrecio(monto, aPuntos(datos.activos[activo.ticker] ?? []), desde, hoy) : null },
       { id: "btc", nombre: "Bitcoin", detalle: "Comprado con pesos al dólar cripto", valor: porPrecio(monto, aPuntos(datos.bitcoin), desde, hoy) },
     ],
     necesario,

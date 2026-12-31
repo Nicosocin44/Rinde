@@ -563,8 +563,10 @@ Plazo fijo = Π (1 + TNA del momento × días / 365), renovado cada 30 días   (
 Para no perder = monto × IPC de hoy / IPC de esa fecha   (el mes en curso se proyecta con el REM)
 Contra la inflación = valor de hoy / lo que necesitabas para no perder − 1`}</Formula>
         <p className="mt-3">
-          Los dólares son MEP y blue (ArgentinaDatos); las acciones y CEDEARs, su precio en pesos en BYMA (data912), cortado en el último cambio de ratio; bitcoin, su precio en
-          dólares en Binance por el dólar cripto de cada día. Sin comisiones ni impuestos. Ordena solo por cuánto tendrías hoy: son rendimientos pasados, no una recomendación.
+          Los dólares son MEP y blue (ArgentinaDatos). Se puede elegir cualquier CEDEAR o acción de BYMA, los bonos en dólares y Ether. Las acciones y CEDEARs van a su precio en
+          pesos en BYMA, ajustado por splits y cambios de ratio (data912 y, si no tiene su historia o es corta, Yahoo Finance); si un CEDEAR no tiene historia en ninguna de las dos,
+          se usa la acción en EE.UU. al dólar MEP de cada día, y se avisa. Los bonos suman lo que pagaron, reinvertido, también al MEP. Bitcoin y Ether, su precio en dólares en
+          Binance por el dólar cripto de cada día. Los dividendos de las acciones no se cuentan. Sin comisiones ni impuestos. Ordena solo por cuánto tendrías hoy: son rendimientos pasados, no una recomendación.
         </p>
       </>
     ),

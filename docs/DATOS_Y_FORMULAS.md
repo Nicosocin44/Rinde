@@ -179,8 +179,9 @@ Con `VF` = valor final por 100 VN, `P` = precio por 100 VN y `d` = días corrido
 - Costo: **promedio ponderado.** Las comisiones suman al costo en compras y restan del producido en ventas.
 - P&L realizado: `(precio_venta − costo_promedio) × cantidad − comisiones`. No realizado: `(precio_actual − costo_promedio) × cantidad`.
 - Valuación en ARS, en **USD MEP** (con el MEP de cada fecha) y en **pesos constantes** (ajustados por IPC).
-- **TWR** (para comparar contra índices), con flujos al inicio del día: `r_t = V_t / (V_{t−1} + F_t) − 1` y `TWR = Π(1 + r_t) − 1`.
+- **TWR** (para comparar contra índices), con flujos al inicio del día: `r_t = V_t / (V_{t−1} + F_t) − 1` y `TWR = Π(1 + r_t) − 1`. Antes de la primera compra la cartera vale 0, así que el primer día rinde contra lo que se pagó, no contra el precio de mercado de ese día (28/12/2026).
 - **XIRR** (el retorno de *tu* plata): resolver `Σ CF_i / (1 + r)^((d_i − d_0)/365) = 0`, con aportes negativos y valor final positivo. Newton con bisección de respaldo; si no converge, devolver `null` y la UI lo explica.
+- **"Te costó" y "Ganás"** en cada moneda (`src/lib/cartera/resultado.ts`): el costo de cada compra se pasa con el MEP de su día; `ganancia = valor de hoy − costo`. Sin el MEP de ese día no hay costo en la otra moneda: queda afuera y se avisa, no se estima.
 - Benchmarks: IPC, dólar MEP, plazo fijo promedio a 30 días renovado y (fase 2) S&P 500 en pesos.
 - **Si existe `src/lib/calculos.ts` de un proyecto anterior,** sus funciones de TWR y TIR se reutilizan y sus tests se migran.
 

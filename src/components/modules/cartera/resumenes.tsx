@@ -35,7 +35,7 @@ export function ComisionesCartera({ resumen }: { resumen: ResumenComisiones | nu
       <Titulo id="titulo-comisiones">Comisiones</Titulo>
       {resumen.operaciones === 0 ? (
         <p className="border-t border-border pt-4 text-chico text-text-2">
-          Tus operaciones no tienen la comisión cargada. Si importás los movimientos de tu broker (o cargás la comisión de cada una), te mostramos cuánto pagás y cuánto pagarías en el más barato.
+          Tus operaciones no tienen la comisión cargada. Si subís el archivo de movimientos de tu broker (o cargás la comisión de cada una), te mostramos cuánto pagás y cuánto pagarías en el más barato.
         </p>
       ) : (
         <div className="flex flex-col gap-4 border-t border-border pt-4">
@@ -80,7 +80,7 @@ export function CobrosCartera({ resumen }: { resumen: ResumenCobros | null }) {
     <section aria-labelledby="titulo-cobros" className="flex flex-col gap-5" data-testid="cobros-cartera">
       <Titulo id="titulo-cobros">Dividendos y cupones</Titulo>
       {!resumen ? (
-        <p className="border-t border-border pt-4 text-chico text-text-2">Todavía no cargaste cobros. Cuando cobres un dividendo o un cupón, cargalo (o importalo de tu broker) y lo ves acá.</p>
+        <p className="border-t border-border pt-4 text-chico text-text-2">Todavía no cargaste cobros. Cuando cobres un dividendo o un cupón, cargalo (o subí el archivo de tu broker) y lo ves acá.</p>
       ) : (
         <div className="flex flex-col gap-4 border-t border-border pt-4">
           <p className="text-chico text-text-2">
@@ -163,10 +163,10 @@ export function NoticiasCartera({ ids }: { ids: string[] }) {
           </Link>
         </p>
       ) : (
-        <ol className="border-t border-border lg:grid lg:grid-cols-2 lg:gap-x-16">
+        <ol className="border-t border-border lg:grid lg:grid-cols-3 lg:gap-x-12 lg:border-t-0">
           {/* Como en la sección Noticias: el medio y la hora arriba, el título grande y el ticker con su logo, que lleva a su ficha. */}
           {noticias.map((n) => (
-            <li key={n.id} className="flex flex-col gap-2 border-b border-border py-5">
+            <li key={n.id} className="flex flex-col gap-2 border-b border-border py-5 lg:border-t lg:border-b-0">
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-text-2">
                 <ProviderMark medio={n.medioId} sigla={n.medio.slice(0, 2)} tamano={20} className="rounded-[6px]" />
                 <span className="font-semibold text-text">{n.medio}</span>

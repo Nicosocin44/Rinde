@@ -5,6 +5,7 @@ import { carteraDemo } from "@data/samples/cartera-demo";
 import { hoyAR } from "@/lib/calculos/fechas";
 import type { Activo, Movimiento } from "@/lib/calculos/cartera";
 import { aSubir } from "@/lib/cartera/fusion";
+import { anotarCartera } from "@/lib/cartera/marca";
 import { repositorioLocal, type DatosCartera, type PortfolioRepository } from "@/lib/cartera/repositorio";
 import { repositorioNube } from "@/lib/cartera/repositorio-nube";
 import { analizarCartera } from "@/lib/cartera/valuacion";
@@ -75,6 +76,8 @@ export function useCartera(preciosIniciales?: PreciosCartera | null) {
   const aplicar = useCallback((r: Lectura) => {
     setDatos(r.datos);
     setEstado(r.estado);
+    // Si la cuenta no contestó, no se sabe: queda como estaba.
+    if (r.estado !== "error") anotarCartera(r.estado === "propia");
     if (r.subidos > 0) setSubidos({ cantidad: r.subidos, vez: Date.now() });
   }, []);
 

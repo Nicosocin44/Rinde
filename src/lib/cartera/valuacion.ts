@@ -133,9 +133,13 @@ export function analizarCartera(activosLista: Activo[], movimientos: Movimiento[
   const semanas: string[] = [];
   if (inicio) for (let f = inicio; f < hoy; f = sumarDias(f, 7)) semanas.push(f);
   const puntos = inicio ? puntosDeValuacion(movimientos, activos, contextoEn, [...semanas, hoy]) : [];
-  const enUsd = reexpresar(puntos, (f) => mepEn(f));
-  const enReal = reexpresar(puntos, (f) => nivelIpc(f));
-  const twrSerie = serieTwr(puntos);
+  // Antes de la primera compra no había nada: con ese punto en cero, el primer día rinde contra lo que se pagó, como las
+  // compras siguientes. Sin él, la base era el precio de mercado de ese día, y lo cargado con una foto (precio promedio y
+  // una fecha aproximada) perdía casi toda su ganancia: "Ganás 34 %" arriba y "rindió 6 %" abajo.
+  const conBase = puntos.length > 1 ? [{ fecha: puntos[0]!.fecha, valor: 0, flujo: 0 }, ...puntos] : puntos;
+  const enUsd = reexpresar(conBase, (f) => mepEn(f));
+  const enReal = reexpresar(conBase, (f) => nivelIpc(f));
+  const twrSerie = serieTwr(conBase).slice(conBase.length - puntos.length);
   const baseIpc = inicio ? nivelIpc(inicio) : null;
 
   const serie = puntos.map((p, i) => {
@@ -198,7 +202,7 @@ export function analizarCartera(activosLista: Activo[], movimientos: Movimiento[
     mep: mepHoy,
     variacionDia: conVariacion ? { monto: deltaDia, fraccion: total - deltaDia > 0 ? deltaDia / (total - deltaDia) : 0 } : null,
     serie,
-    rendimiento: { ars: resumenRendimiento(puntos), usd: resumenRendimiento(enUsd), real: resumenRendimiento(enReal) },
+    rendimiento: { ars: resumenRendimiento(conBase), usd: resumenRendimiento(enUsd), real: resumenRendimiento(enReal) },
     benchmarks: { ipc, mep, plazoFijo },
     distribucion: {
       porTipo: agrupar((p) => p.activo.tipo, (k) => ETIQUETA_TIPO[k as Activo["tipo"]] ?? k),

@@ -72,7 +72,7 @@ export function tipoSeguro(tipo: MovimientoLeido["tipo_activo"], ticker: string)
 
 /** Las instrucciones para la IA. `hoy` en AAAA-MM-DD (hora de Argentina), para completar el año de las fechas. */
 export function instrucciones(hoy: string): string {
-  return `Leés capturas de pantalla de brokers, bancos, billeteras y exchanges de la Argentina para cargar una cartera de inversiones. Una captura puede mostrar la tenencia (lo que la persona tiene hoy), que va en "posiciones", o las operaciones que hizo (compras, ventas, depósitos, cobros), que van en "movimientos". Si muestra las dos cosas, devolvé las dos.
+  return `Leés capturas de pantalla (o fotos sacadas a una pantalla) de brokers, bancos, billeteras y exchanges de la Argentina para cargar una cartera de inversiones. Una captura puede mostrar la tenencia (lo que la persona tiene hoy), que va en "posiciones", o las operaciones que hizo (compras, ventas, depósitos, cobros), que van en "movimientos". Si muestra las dos cosas, devolvé las dos.
 
 Hoy es ${hoy}.
 

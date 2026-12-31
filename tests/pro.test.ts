@@ -195,7 +195,7 @@ describe("cartel de Rinde Pro", () => {
 
   it("nombra todo lo que hoy es solo de Pro, con los topes que se controlan de verdad", () => {
     expect(detalle(/Rindecito/)).toContain(`${RINDECITO.preguntasPorDia} preguntas por día`);
-    expect(detalle(/capturas/)).toContain(`Hasta ${FOTOS.porDia} por día`);
+    expect(detalle(/cartera con una foto/)).toContain(`Hasta ${FOTOS.porDia} por día`);
     expect(detalle(/Alertas por mail/)).toContain(`Hasta ${LIMITE_PRO}`);
     expect(detalle(/Informe semanal/)).toContain("tu cartera");
   });

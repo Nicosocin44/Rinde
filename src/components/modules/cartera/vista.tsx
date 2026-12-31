@@ -1,39 +1,47 @@
 "use client";
 
-import { Download, Plus, Upload } from "lucide-react";
+import { Download, FileJson, Plus } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { TARIFARIOS_BROKERS } from "@data/ar/comisiones-brokers";
 import { PRO_ACTIVO } from "@/config/pro";
 import { BarrasRendimiento } from "@/components/charts/barras-rendimiento";
-import { PriceChart } from "@/components/charts/price-chart";
 import { Button } from "@/components/ui/button";
-import { EmptyState, ErrorState, Skeleton } from "@/components/ui/estados";
+import { ErrorState, Skeleton } from "@/components/ui/estados";
 import { EstadoDiscreto } from "@/components/ui/estado-dato";
+import { MenuOpciones } from "@/components/ui/menu";
 import { SegmentedControl } from "@/components/ui/segmented";
-import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
+import type { Activo } from "@/lib/calculos/cartera";
 import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
-import { leerNotaTenencia } from "@/lib/cartera/brokers/balanz";
-import { movimientosACsv } from "@/lib/cartera/repositorio";
-import { rendimientoMensualCartera } from "@/lib/cartera/valuacion";
+import { movimientosACsv, type DatosCartera } from "@/lib/cartera/repositorio";
 import { cobros, comisionesPagadas } from "@/lib/cartera/resumenes";
-import type { PosicionValuada } from "@/lib/calculos";
+import { resultadoCartera } from "@/lib/cartera/resultado";
+import { rendimientoMensualCartera, type AnalisisCartera } from "@/lib/cartera/valuacion";
+import type { PreciosCartera } from "@/lib/data/servicios/cartera";
 import { ideasDeCartera } from "@/lib/insights/cartera";
 import { abrirPro, tieneProGuardado } from "@/lib/pro/cliente";
-import { dinero, fechaCorta, MASCARA, numero } from "@/lib/format";
+import { cn } from "@/lib/cn";
+import { CargarCartera, type PasoCarga } from "./cargar";
 import { CuentaCartera } from "./cuenta";
-import { ImportarCartera } from "./importar";
-import { Comparacion, Distribucion, HeroCartera, Ideas, Posiciones, type Unidad } from "./partes";
-import { FormMovimiento } from "./form-movimiento";
+import { DetalleActivo } from "./detalle";
+import { GraficoGanancia } from "./grafico-ganancia";
+import { Movimientos, useFilas } from "./movimientos";
+import { OpcionesDeCarga, type Via } from "./opciones-carga";
+import { Comparacion, Ideas, LoQueTenes, Reparto, Resumen, type Unidad } from "./partes";
 import { CobrosCartera, ComisionesCartera, idsParaNoticias, NoticiasCartera } from "./resumenes";
-import { useSaldos } from "./saldos";
 import { useCartera } from "./use-cartera";
 
-type Grafico = "linea" | "barras";
+/** Las tres solapas: qué tenés, cada compra y cada venta, y cómo te fue. */
+type Ver = "tenes" | "movimientos" | "resultado";
+const VER: Ver[] = ["tenes", "movimientos", "resultado"];
 
-const MOV: Record<string, string> = { compra: "Compra", venta: "Venta", deposito: "Depósito", retiro: "Retiro", cupon: "Cupón", dividendo: "Dividendo", interes: "Interés" };
+/** `?cargar=`: el panel abierto de entrada. `1` es de los enlaces viejos: abre la carga a mano. */
+function pasoDe(param: string | null): PasoCarga | null {
+  if (param === "1") return "mano";
+  return param === "elegir" || param === "foto" || param === "archivo" || param === "mano" ? param : null;
+}
 
 /** Debajo de las ideas: con Pro, dónde se apagan los avisos por mail; sin Pro, que existen. */
 function IdeasPorMail({ recibe }: { recibe: boolean }) {
@@ -53,124 +61,70 @@ function IdeasPorMail({ recibe }: { recibe: boolean }) {
   );
 }
 
+function bajarCopia(datos: DatosCartera, formato: "json" | "csv") {
+  const contenido = formato === "json" ? JSON.stringify({ ...datos, exportado: new Date().toISOString() }, null, 2) : movimientosACsv(datos);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([contenido], { type: formato === "json" ? "application/json" : "text/csv" }));
+  a.download = `cartera-${new Date().toISOString().slice(0, 10)}.${formato}`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 export function CarteraVista() {
   const params = useSearchParams();
   const forzado = params.get("estado");
   const { datos, estado, precios, errorPrecios, analisis, recargar, guardar, repo, sesion, subidos } = useCartera();
   const [unidad, setUnidad] = useState<Unidad>("ARS");
-  const [grafico, setGrafico] = useState<Grafico>("linea");
-  const [todosLosMeses, setTodosLosMeses] = useState(false);
-  const [cargar, setCargar] = useState(params.get("cargar") === "1");
-  const [detalle, setDetalle] = useState<PosicionValuada | null>(null);
-  const [importando, setImportando] = useState(false);
+  const [ver, setVer] = useState<Ver>(() => VER.find((v) => v === params.get("ver")) ?? "tenes");
+  const [paso, setPaso] = useState<PasoCarga | null>(() => pasoDe(params.get("cargar")));
+  /** Al cargar otro movimiento desde el detalle de un activo: ya se sabe de cuál. */
+  const [deActivo, setDeActivo] = useState<Activo | undefined>();
+  const [elegido, setElegido] = useState<string | null>(null);
   const toast = useToast();
-  const { oculto, m } = useSaldos();
   const conCuenta = sesion.estado === "con";
+  const propia = estado === "propia";
 
   // Al iniciar sesión, lo que había en este navegador se suma a la cuenta.
   useEffect(() => {
     if (subidos) toast(subidos.cantidad === 1 ? "Sumamos a tu cuenta el movimiento que tenías en este navegador" : `Sumamos a tu cuenta los ${subidos.cantidad} movimientos que tenías en este navegador`);
   }, [subidos, toast]);
 
-  const ideas = useMemo(
-    () =>
-      analisis && precios && datos
-        ? ideasDeCartera({ activos: datos.activos, movimientos: datos.movimientos, analisis, precios, feriados: NO_HABILES_RESPALDO.sinLiquidacion, objetivoPesos: datos.ajustes?.objetivoPesos })
-        : [],
-    [analisis, precios, datos],
-  );
-
-  // El rendimiento de cada mes: valúa la cartera en cada fin de mes, así que se calcula recién al abrir las barras.
-  const mensual = useMemo(
-    () => (grafico === "barras" && analisis && datos && precios ? rendimientoMensualCartera(datos.activos, datos.movimientos, precios, analisis.hoy) : null),
-    [grafico, analisis, datos, precios],
-  );
-
-  // La columna de al lado de las posiciones: comisiones, cobros y noticias.
-  const resumenes = useMemo(() => {
-    if (!analisis || !datos) return null;
-    return {
-      comisiones: comisionesPagadas(datos.movimientos, datos.activos, TARIFARIOS_BROKERS, analisis.hoy),
-      cobros: cobros(datos.movimientos, datos.activos, analisis.hoy, analisis.mep),
-      noticias: idsParaNoticias(analisis.posiciones),
-    };
-  }, [analisis, datos]);
-
-  const exportar = async (formato: "json" | "csv") => {
-    if (!datos) return;
-    const contenido = formato === "json" ? JSON.stringify({ ...datos, exportado: new Date().toISOString() }, null, 2) : movimientosACsv(datos);
-    const blob = new Blob([contenido], { type: formato === "json" ? "application/json" : "text/csv" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `cartera-${new Date().toISOString().slice(0, 10)}.${formato}`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+  /** La solapa queda en la dirección: al volver de la ficha de un activo se ve la misma. */
+  const irA = (v: Ver) => {
+    setVer(v);
+    window.history.replaceState(null, "", v === "tenes" ? window.location.pathname : `?ver=${v}`);
+  };
+  const abrirCarga = (p: PasoCarga, activo?: Activo) => {
+    setElegido(null);
+    setDeActivo(activo);
+    setPaso(p);
   };
 
-  const borrar = async (id: string) => {
-    await repo.borrarMovimiento(id);
-    await recargar();
-    setDetalle(null);
-    toast("Movimiento borrado");
-  };
-
-  const empezarVacia = async () => {
-    await repo.guardarAjustes({ id: "ajustes", demoDescartada: true });
-    await recargar();
-  };
-
-  const acciones = (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button variante="primario" onClick={() => setCargar(true)} data-testid="abrir-cargar">
-        <Plus />
-        Cargar movimiento
-      </Button>
-      {estado === "propia" && (
-        <>
-          <Button variante="fantasma" onClick={() => exportar("json")}>
-            <Download />
-            JSON
-          </Button>
-          <Button variante="fantasma" onClick={() => exportar("csv")}>
-            <Download />
-            CSV
-          </Button>
-        </>
-      )}
-      <Button variante="fantasma" onClick={() => setImportando(true)} data-testid="abrir-importar">
-        <Upload />
-        Importar
-      </Button>
-    </div>
-  );
-
-  const formulario = (
-    <>
-    <ImportarCartera
-      mep={precios?.mep}
-      abierto={importando}
-      onCambio={setImportando}
+  const panel = (
+    <CargarCartera
+      paso={paso}
+      onPaso={(p) => {
+        setPaso(p);
+        if (p === "elegir") setDeActivo(undefined);
+      }}
+      activo={deActivo}
+      precios={precios}
       datos={datos}
       estado={estado}
+      conCuenta={conCuenta}
       repo={repo}
-      alTerminar={async (mensaje) => {
+      onGuardar={async (a, m) => {
+        await guardar(a, m);
+        setPaso(null);
+        toast("Movimiento guardado");
+      }}
+      alTerminar={async (mensaje, via) => {
         await recargar();
         toast(mensaje);
+        // Lo que se acaba de cargar, a la vista: la foto trae lo que tenés; el archivo, los movimientos.
+        irA(via === "archivo" ? "movimientos" : "tenes");
       }}
     />
-    <Sheet abierto={cargar} onCambio={setCargar} titulo="Cargar movimiento" descripcion={estado === "demo" ? "Al guardar, empieza tu cartera y se oculta la de ejemplo." : undefined}>
-      <FormMovimiento
-        precios={precios}
-        conCuenta={conCuenta}
-        activosExistentes={estado === "propia" ? (datos?.activos ?? []) : []}
-        onGuardar={async (a, m) => {
-          await guardar(a, m);
-          setCargar(false);
-          toast("Movimiento guardado");
-        }}
-      />
-    </Sheet>
-    </>
   );
 
   if (estado === "cargando" || forzado === "carga") return <EsqueletoCartera />;
@@ -178,13 +132,17 @@ export function CarteraVista() {
   if (estado === "vacia" || forzado === "vacio") {
     return (
       <div className="flex flex-col gap-10">
+        <section aria-labelledby="titulo-vacia" className="flex max-w-2xl flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <h2 id="titulo-vacia" className="text-h2">
+              Todavía no cargaste nada.
+            </h2>
+            <p className="text-bajada-chica">Elegí cómo cargar lo que tenés. Después ves cuánto vale todo, cuánto te costó y cuánto ganás.</p>
+          </div>
+          <OpcionesDeCarga onElegir={(via: Via) => abrirCarga(via)} />
+        </section>
         <CuentaCartera sesion={sesion} />
-        <EmptyState
-          titulo="Todavía no cargaste nada."
-          ayuda="Cargá lo que tenés (billetera, plazo fijo, CEDEARs, bonos, cripto o dólares) y te mostramos cuánto rinde todo junto, en pesos, en dólares y contra la inflación."
-          accion={acciones}
-        />
-        {formulario}
+        {panel}
       </div>
     );
   }
@@ -197,205 +155,265 @@ export function CarteraVista() {
     return <ErrorState titulo="No pudimos traer los precios para valuar tu cartera." detalle={`Tus movimientos están guardados ${conCuenta ? "en tu cuenta" : "en este navegador"}. Probá de nuevo en un minuto.`} />;
   }
 
-  if (!analisis) return <EsqueletoCartera />;
-
-  const serie = analisis.serie.map((p) => [p.fecha, unidad === "USD" ? p.usd : unidad === "REAL" ? (p.real ?? p.ars) : p.ars] as [string, number]);
-  // Línea: el valor de la cartera. Barras: cuánto rindió cada mes (sin contar aportes), verde para arriba y rojo para abajo.
-  const selectorGrafico = (
-    <SegmentedControl
-      etiqueta="Tipo de gráfico"
-      tamano="sm"
-      valor={grafico}
-      onChange={setGrafico}
-      opciones={[
-        { valor: "linea", etiqueta: "Línea" },
-        { valor: "barras", etiqueta: "Barras" },
-      ]}
-    />
-  );
-  const movimientos = detalle ? (datos?.movimientos ?? []).filter((m) => m.activoId === detalle.activoId).sort((a, b) => b.fecha.localeCompare(a.fecha)) : [];
+  if (!analisis || !datos || !precios) return <EsqueletoCartera />;
 
   return (
-    <div className="flex flex-col gap-16 lg:gap-20">
-      {/* Solo si hay algo que mostrar (sin sesión): vacío, el bloque sumaba igual la separación entre bloques (80 px de aire). */}
-      {sesion.estado === "sin" && (
-        <div className={estado === "demo" ? "-mb-10 lg:-mb-14" : undefined}>
-          <CuentaCartera sesion={sesion} />
-        </div>
-      )}
-      {estado === "demo" && (
-        <div role="status" className="-mb-6 flex flex-col gap-3 border-l-2 border-warn pl-4 sm:flex-row sm:items-center sm:justify-between lg:-mb-10">
-          <div>
-            <p className="font-medium text-warn">Datos de ejemplo</p>
-            <p className="text-chico text-text-2">Es una cartera inventada con precios reales, para que veas cómo funciona. Cargá la tuya: se guarda solo en tu navegador.</p>
-          </div>
-          <Button variante="secundario" tamano="sm" onClick={empezarVacia}>
-            Empezar con la mía
-          </Button>
-        </div>
-      )}
-
-      <section className="flex flex-col gap-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <HeroCartera a={analisis} unidad={unidad} />
-          <SegmentedControl
-            etiqueta="Unidad"
-            valor={unidad}
-            onChange={setUnidad}
-            opciones={[
-              { valor: "ARS", etiqueta: "Pesos" },
-              { valor: "USD", etiqueta: "Dólares" },
-              { valor: "REAL", etiqueta: "Real" },
-            ]}
-          />
-        </div>
-        {serie.length > 2 && grafico === "barras" && mensual ? (
-          <BarrasRendimiento
-            key={`${unidad}-${todosLosMeses}`}
-            meses={todosLosMeses ? mensual[unidad] : mensual[unidad].slice(-12)}
-            hoy={analisis.hoy}
-            titulo={unidad === "USD" ? "Rendimiento de cada mes, en dólares MEP" : unidad === "REAL" ? "Rendimiento de cada mes, descontada la inflación" : "Rendimiento de cada mes, en pesos"}
-            alto={240}
-            acciones={
-              <>
-                {selectorGrafico}
-                {mensual[unidad].length > 12 && (
-                  <SegmentedControl
-                    etiqueta="Meses"
-                    tamano="sm"
-                    valor={todosLosMeses ? "todos" : "12"}
-                    onChange={(v) => setTodosLosMeses(v === "todos")}
-                    opciones={[
-                      { valor: "12", etiqueta: "1A" },
-                      { valor: "todos", etiqueta: "Máx" },
-                    ]}
-                  />
-                )}
-              </>
-            }
-          />
-        ) : serie.length > 2 ? (
-          <PriceChart
-            // Con los saldos ocultos, el eje, el valor y el cursor dicen "$ ••••": se ve la forma, no las cifras.
-            key={`${unidad}-${oculto}`}
-            formato={oculto ? () => `${unidad === "USD" ? "US$" : "$"}\u00a0${MASCARA}` : undefined}
-            serie={serie}
-            titulo={unidad === "USD" ? "Valor en dólares MEP" : unidad === "REAL" ? "Valor en pesos constantes" : "Valor en pesos"}
-            rangoInicial="Max"
-            moneda={unidad === "USD" ? "US$" : "$"}
-            decimales={unidad === "USD" ? 2 : 0}
-            alto={240}
-            compacto
-            acciones={selectorGrafico}
-          />
-        ) : null}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          {acciones}
-          <div className="flex flex-col gap-1 sm:items-end">
-            {precios && estado !== "demo" && <EstadoDiscreto estado="delayed" asOf={precios.asOf} />}
-            {conCuenta && <CuentaCartera sesion={sesion} />}
-          </div>
-        </div>
-      </section>
-
-      <Comparacion a={analisis} />
-      <Ideas ideas={ideas} pie={PRO_ACTIVO ? <IdeasPorMail recibe={conCuenta && tieneProGuardado()} /> : undefined} />
-      {/*
-        Dos columnas en la compu (izquierda: distribución, comisiones y cobros; derecha: posiciones) y abajo, a todo el
-        ancho, las noticias. En el celular, una sola: las columnas se disuelven (`contents`) y `order` pone las posiciones
-        justo después de la distribución.
-      */}
-      <div className="flex flex-col gap-16 lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-16">
-        <div className="contents lg:flex lg:flex-col lg:gap-16">
-          <div className="order-1">
-            <Distribucion a={analisis} />
-          </div>
-          {resumenes && (
-            <>
-              {resumenes.comisiones && (
-                <div className="order-4">
-                  <ComisionesCartera resumen={resumenes.comisiones} />
-                </div>
-              )}
-              <div className="order-5">
-                <CobrosCartera resumen={resumenes.cobros} />
-              </div>
-            </>
-          )}
-        </div>
-        <div className="contents lg:flex lg:flex-col lg:gap-16">
-          <div className="order-2">
-            <Posiciones posiciones={analisis.posiciones} total={analisis.totalArs} onElegir={setDetalle} />
-          </div>
-        </div>
-        {resumenes && resumenes.noticias.length > 0 && (
-          <div className="order-6 lg:col-span-2">
-            <NoticiasCartera ids={resumenes.noticias} />
+    <div className="flex flex-col gap-10 lg:gap-12">
+      <div className="flex flex-col gap-5">
+        {estado === "demo" && (
+          <div role="status" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+            <p className="text-chico text-text-2">
+              <span className="font-semibold text-warn">Datos de ejemplo.</span> Es una cartera inventada, con precios reales. Cargá la tuya y se va.
+            </p>
+            <div className="flex shrink-0 items-center gap-2">
+              <Button variante="primario" className="max-sm:flex-1" onClick={() => abrirCarga("elegir")} data-testid="abrir-cargar">
+                <Plus />
+                Cargar la mía
+              </Button>
+              <Button
+                variante="fantasma"
+                onClick={async () => {
+                  await repo.guardarAjustes({ id: "ajustes", demoDescartada: true });
+                  await recargar();
+                }}
+              >
+                Sacar el ejemplo
+              </Button>
+            </div>
           </div>
         )}
+        <Contenido
+          datos={datos}
+          precios={precios}
+          analisis={analisis}
+          propia={propia}
+          conPro={conCuenta && tieneProGuardado()}
+          unidad={unidad}
+          onUnidad={setUnidad}
+          ver={ver}
+          onVer={irA}
+          elegido={elegido}
+          onElegir={setElegido}
+          onCargar={abrirCarga}
+          alBorrar={async (id) => {
+            await repo.borrarMovimiento(id);
+            // Si era el último movimiento del activo, no queda nada que mostrar en su detalle.
+            if (datos.movimientos.filter((m) => m.activoId === elegido).length <= 1) setElegido(null);
+            await recargar();
+            toast("Movimiento borrado");
+          }}
+        />
       </div>
-      {analisis.sinPrecio.length > 0 && <p className="text-micro">Sin precio de mercado hoy: {analisis.sinPrecio.join(", ")}. Los valuamos al costo.</p>}
-      <p className="text-micro">
-        Valuación con precios de cierre o con demora (data912, CriptoYa, Binance) y MEP de ArgentinaDatos. Las letras sin precio histórico se valúan a la tasa de compra. No es asesoramiento financiero: es una foto de
-        tu cartera con la cuenta a la vista.
-      </p>
 
-      {formulario}
-      <Sheet abierto={detalle !== null} onCambio={(v) => !v && setDetalle(null)} titulo={detalle?.activo.nombre ?? ""} descripcion={detalle ? `${detalle.activo.ticker ?? ""} · ${movimientos.length} ${movimientos.length === 1 ? "movimiento" : "movimientos"}` : undefined}>
-        {detalle && (
-          <ul className="flex flex-col">
-            {movimientos.map((mov) => (
-              <li key={mov.id} className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-0">
-                <div className="min-w-0">
-                  <p className="text-[15px] font-medium">
-                    {MOV[mov.tipo]}
-                    {leerNotaTenencia(mov.nota) && " al precio promedio"}
-                  </p>
-                  <p className="text-chico text-text-3">{fechaCorta(mov.fecha, true)}</p>
-                  <NotaTenencia nota={mov.nota} />
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="tabular whitespace-nowrap text-[15px]">
-                    {["billetera", "plazo_fijo", "fci", "efectivo_usd"].includes(detalle.activo.tipo) || mov.tipo === "cupon" || mov.tipo === "dividendo"
-                      ? m(dinero(Number(mov.cantidad) * Number(mov.precio), detalle.activo.moneda))
-                      : `${oculto ? MASCARA : numero(Number(mov.cantidad), 6, 0)} a ${m(dinero(Number(mov.precio), detalle.activo.moneda))}`}
-                  </p>
-                  {estado === "propia" && (
-                    <button type="button" onClick={() => borrar(mov.id)} className="text-micro hover:text-loss">
-                      Borrar
-                    </button>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Sheet>
+      <footer className="flex flex-col gap-6 border-t border-border pt-8">
+        <CuentaCartera sesion={sesion} />
+        <p className="max-w-3xl text-micro">
+          Los precios son de cierre o con demora, y el dólar es el MEP. Las letras sin precio histórico se valúan a la tasa de compra. No es asesoramiento financiero: es una foto de tu cartera, con la cuenta a la vista.
+        </p>
+      </footer>
+      {panel}
     </div>
   );
 }
 
-/** Una compra armada con una tenencia (el Excel de Balanz o una captura): el total al precio promedio, no una compra real. */
-function NotaTenencia({ nota }: { nota: string | undefined }) {
-  const t = leerNotaTenencia(nota);
-  if (!t) return null;
+function Contenido({
+  datos,
+  precios,
+  analisis,
+  propia,
+  conPro,
+  unidad,
+  onUnidad,
+  ver,
+  onVer,
+  elegido,
+  onElegir,
+  onCargar,
+  alBorrar,
+}: {
+  datos: DatosCartera;
+  precios: PreciosCartera;
+  analisis: AnalisisCartera;
+  propia: boolean;
+  conPro: boolean;
+  unidad: Unidad;
+  onUnidad: (u: Unidad) => void;
+  ver: Ver;
+  onVer: (v: Ver) => void;
+  elegido: string | null;
+  onElegir: (activoId: string | null) => void;
+  onCargar: (paso: PasoCarga, activo?: Activo) => void;
+  alBorrar: (id: string) => Promise<void>;
+}) {
+  const resultado = useMemo(() => resultadoCartera(analisis.posiciones, datos.movimientos, datos.activos, unidad, precios.mepDiario, analisis.mep), [analisis, datos, unidad, precios]);
+  const filas = useFilas(datos, precios, analisis, unidad);
+  const ideas = useMemo(
+    () => ideasDeCartera({ activos: datos.activos, movimientos: datos.movimientos, analisis, precios, feriados: NO_HABILES_RESPALDO.sinLiquidacion, objetivoPesos: datos.ajustes?.objetivoPesos }),
+    [analisis, precios, datos],
+  );
+  const resumenes = useMemo(
+    () => ({
+      comisiones: comisionesPagadas(datos.movimientos, datos.activos, TARIFARIOS_BROKERS, analisis.hoy),
+      cobros: cobros(datos.movimientos, datos.activos, analisis.hoy, analisis.mep),
+      noticias: idsParaNoticias(analisis.posiciones),
+    }),
+    [analisis, datos],
+  );
+
+  // Con todo en un solo tipo y una sola moneda, "100 %" no dice nada.
+  const repartida = analisis.distribucion.porTipo.length > 1 || analisis.distribucion.porMoneda.length > 1;
+
+  const activo = elegido ? (datos.activos.find((a) => a.id === elegido) ?? null) : null;
+  const posicion = analisis.posiciones.find((p) => p.activoId === elegido) ?? null;
+
   return (
-    <p className="mt-1 text-micro text-text-3">
-      De la tenencia de {t.origen} al {fechaCorta(t.fecha, true)}. Para ver cada compra,{" "}
-      {t.origen === "Balanz" ? "importá el Excel «Movimientos» de Balanz desde tu primera compra." : "subí capturas de todos tus movimientos de este activo, o el archivo de tu broker."}
-    </p>
+    <>
+      <Resumen a={analisis} resultado={resultado} unidad={unidad} onUnidad={onUnidad} grafico={analisis.serie.length > 2 ? <GraficoGanancia datos={datos} precios={precios} analisis={analisis} resultado={resultado} unidad={unidad} /> : undefined} />
+
+      <div className="flex flex-col gap-4 sm:flex-row-reverse sm:items-center lg:mt-3">
+        {propia && (
+          <div className="flex items-center gap-1">
+            <Button variante="primario" className="max-sm:flex-1" onClick={() => onCargar("elegir")} data-testid="abrir-cargar">
+              <Plus />
+              Cargar
+            </Button>
+            <MenuOpciones
+              etiqueta="Más opciones"
+              opciones={[
+                { etiqueta: "Bajar los movimientos", icono: <Download strokeWidth={1.75} />, onClick: () => bajarCopia(datos, "csv") },
+                { etiqueta: "Bajar una copia completa", icono: <FileJson strokeWidth={1.75} />, onClick: () => bajarCopia(datos, "json") },
+              ]}
+            />
+          </div>
+        )}
+        <SegmentedControl
+          etiqueta="Qué ver"
+          estilo="linea"
+          valor={ver}
+          onChange={onVer}
+          className="max-sm:flex max-sm:w-full max-sm:*:flex-1 max-sm:*:px-1 sm:mr-auto sm:-ml-3 [&_button]:text-[15px]"
+          opciones={[
+            { valor: "tenes", etiqueta: "Lo que tenés" },
+            { valor: "movimientos", etiqueta: "Movimientos" },
+            { valor: "resultado", etiqueta: "Cómo te fue" },
+          ]}
+        />
+      </div>
+
+      {ver === "tenes" && (
+        <div className="flex flex-col gap-14 lg:gap-16">
+          <div className={cn("grid gap-12 xl:gap-16", repartida && "xl:grid-cols-[minmax(0,1fr)_320px]")}>
+            <div className="flex min-w-0 flex-col gap-3">
+              <LoQueTenes posiciones={analisis.posiciones} resultado={resultado} unidad={unidad} onElegir={onElegir} />
+              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-text-2">
+                <p className="text-chico">Tocá un activo para ver cada compra y cuánto pagaste.</p>
+                {propia && <EstadoDiscreto estado="delayed" asOf={precios.asOf} />}
+              </div>
+              {analisis.sinPrecio.length > 0 && <p className="text-chico text-text-2">Hoy no tenemos el precio de {analisis.sinPrecio.join(", ")}: en el total cuentan por lo que te costaron.</p>}
+            </div>
+            {repartida && <Reparto a={analisis} unidad={unidad} />}
+          </div>
+          <Ideas ideas={ideas} pie={PRO_ACTIVO ? <IdeasPorMail recibe={conPro} /> : undefined} />
+          {resumenes.noticias.length > 0 && <NoticiasCartera ids={resumenes.noticias} />}
+        </div>
+      )}
+
+      {ver === "movimientos" && (
+        <div className="flex flex-col gap-14 lg:gap-16">
+          <Movimientos filas={filas} unidad={unidad} onElegir={onElegir} alSubirArchivo={propia ? () => onCargar("archivo") : undefined} />
+          <div className={cn("grid gap-14 lg:gap-16", resumenes.comisiones && "lg:grid-cols-2")}>
+            {resumenes.comisiones && <ComisionesCartera resumen={resumenes.comisiones} />}
+            <CobrosCartera resumen={resumenes.cobros} />
+          </div>
+        </div>
+      )}
+
+      {ver === "resultado" && <ComoTeFue datos={datos} precios={precios} analisis={analisis} unidad={unidad} />}
+
+      <DetalleActivo
+        activo={activo}
+        posicion={posicion}
+        resultado={posicion ? (resultado.porActivo.get(posicion.activoId) ?? null) : null}
+        peso={posicion && analisis.totalArs > 0 ? posicion.valorArs.toNumber() / analisis.totalArs : 0}
+        filas={filas.filter((f) => f.activo.id === elegido)}
+        unidad={unidad}
+        onCerrar={() => onElegir(null)}
+        onBorrar={propia ? alBorrar : undefined}
+        onCargar={propia && activo ? () => onCargar("mano", activo) : undefined}
+        alSubirArchivo={propia ? () => onCargar("archivo") : undefined}
+      />
+    </>
+  );
+}
+
+/** Contra la inflación, el dólar y el plazo fijo; y cuánto rindió cada mes, sin contar aportes. */
+function ComoTeFue({ datos, precios, analisis, unidad }: { datos: DatosCartera; precios: PreciosCartera; analisis: AnalisisCartera; unidad: Unidad }) {
+  const [todosLosMeses, setTodosLosMeses] = useState(false);
+  const [sinInflacion, setSinInflacion] = useState(false);
+  const real = sinInflacion && unidad === "ARS";
+  const clave = real ? "REAL" : unidad;
+  const mensual = useMemo(() => rendimientoMensualCartera(datos.activos, datos.movimientos, precios, analisis.hoy), [analisis, datos, precios]);
+
+  return (
+    <div className="flex flex-col gap-14 lg:gap-16">
+      <Comparacion a={analisis} />
+      {analisis.serie.length > 2 && (
+        <section aria-label="Rendimiento de cada mes" className="flex flex-col gap-4">
+          <BarrasRendimiento
+            key={`${clave}-${todosLosMeses}`}
+            meses={todosLosMeses ? mensual[clave] : mensual[clave].slice(-12)}
+            hoy={analisis.hoy}
+            titulo={unidad === "USD" ? "Rendimiento de cada mes, en dólares MEP" : real ? "Rendimiento de cada mes, descontada la inflación" : "Rendimiento de cada mes, en pesos"}
+            alto={260}
+            acciones={
+              mensual[clave].length > 12 ? (
+                <SegmentedControl
+                  etiqueta="Meses"
+                  tamano="sm"
+                  valor={todosLosMeses ? "todos" : "12"}
+                  onChange={(v) => setTodosLosMeses(v === "todos")}
+                  opciones={[
+                    { valor: "12", etiqueta: "1A" },
+                    { valor: "todos", etiqueta: "Máx" },
+                  ]}
+                />
+              ) : undefined
+            }
+          />
+          {unidad === "ARS" && (
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 self-start text-[15px]">
+              <input type="checkbox" checked={sinInflacion} onChange={(e) => setSinInflacion(e.target.checked)} className="size-5 accent-(--c-inverse)" />
+              Descontar la inflación
+            </label>
+          )}
+        </section>
+      )}
+    </div>
   );
 }
 
 function EsqueletoCartera() {
   return (
-    <div className="flex flex-col gap-8" aria-busy="true" aria-label="Cargando tu cartera">
-      <Skeleton className="h-14 w-72" />
-      <Skeleton className="h-5 w-48" />
-      <Skeleton className="h-[240px] w-full rounded-(--radius-card)" />
-      <div className="grid gap-4 md:grid-cols-2">
-        <Skeleton className="h-32" />
-        <Skeleton className="h-32" />
+    <div className="flex flex-col gap-5" aria-busy="true" aria-label="Cargando tu cartera">
+      {/* Con la misma forma que lo que llega: el aviso del ejemplo (si no cargó la suya), el total con sus cuentas y el gráfico. */}
+      <Skeleton className="h-[100px] w-full rounded-(--radius-card) con-cartera:hidden sm:h-12" />
+      <div className="flex h-[580px] flex-col gap-6 sm:h-[598px] lg:h-[348px]">
+        <Skeleton className="h-9 w-40 shrink-0" />
+        <div className="grid min-h-0 flex-1 gap-6 max-lg:grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-14">
+          <div className="flex flex-col justify-between gap-5">
+            <Skeleton className="h-13 w-4/5 sm:h-20" />
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-7 w-full max-lg:not-last:hidden" />
+            ))}
+          </div>
+          <Skeleton className="h-full w-full rounded-(--radius-card)" />
+        </div>
+      </div>
+      <Skeleton className="h-11 w-full sm:w-80" />
+      <div className="flex flex-col gap-3">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Skeleton key={i} className="h-14 w-full" />
+        ))}
       </div>
     </div>
   );

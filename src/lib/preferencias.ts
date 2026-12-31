@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { PRO_ACTIVO } from "@/config/pro";
+import { CLAVE_HAY_CARTERA } from "@/lib/cartera/marca";
 import { CLAVE_SESION, cuentasDisponibles } from "@/lib/cuenta/config";
 import { CLAVE_HAY_METAS } from "@/lib/metas/marca";
 
@@ -22,7 +23,7 @@ const POR_DEFECTO: Preferencias = { tema: "dark", modo: "simple", coloresAlt: fa
  * Script inline para <head>: aplica las preferencias antes del primer pintado. Con el plan Pro encendido, quien tiene Pro
  * (la copia de `rinde:pro`, ver `lib/pro/cliente.ts`) ve el modo Pro salvo que haya elegido Simple; los demás, Simple.
  */
-export const SCRIPT_PREFERENCIAS = `(function(){try{var d=document.documentElement;d.dataset.js='';var q=new URLSearchParams(location.search);var t=q.get('tema')||localStorage.getItem('${CLAVES.tema}');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.dataset.theme=t;var m=q.get('modo')||localStorage.getItem('${CLAVES.modo}');if(${PRO_ACTIVO}){var p=null;try{p=JSON.parse(localStorage.getItem('rinde:pro')||'null')}catch(e){}m=p&&(p.vence===null||Date.parse(p.vence)>Date.now())?m||'pro':'simple'}d.dataset.modo=m==='pro'?'pro':'simple';if(localStorage.getItem('${CLAVES.colores}')==='alt')d.dataset.colores='alt';if(${cuentasDisponibles}&&localStorage.getItem('${CLAVE_SESION}'))d.dataset.sesion='';if(localStorage.getItem('${CLAVE_HAY_METAS}'))d.dataset.metas=''}catch(e){document.documentElement.dataset.theme='dark'}})();`;
+export const SCRIPT_PREFERENCIAS = `(function(){try{var d=document.documentElement;d.dataset.js='';var q=new URLSearchParams(location.search);var t=q.get('tema')||localStorage.getItem('${CLAVES.tema}');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.dataset.theme=t;var m=q.get('modo')||localStorage.getItem('${CLAVES.modo}');if(${PRO_ACTIVO}){var p=null;try{p=JSON.parse(localStorage.getItem('rinde:pro')||'null')}catch(e){}m=p&&(p.vence===null||Date.parse(p.vence)>Date.now())?m||'pro':'simple'}d.dataset.modo=m==='pro'?'pro':'simple';if(localStorage.getItem('${CLAVES.colores}')==='alt')d.dataset.colores='alt';if(${cuentasDisponibles}&&localStorage.getItem('${CLAVE_SESION}'))d.dataset.sesion='';if(localStorage.getItem('${CLAVE_HAY_METAS}'))d.dataset.metas='';if(localStorage.getItem('${CLAVE_HAY_CARTERA}'))d.dataset.cartera=''}catch(e){document.documentElement.dataset.theme='dark'}})();`;
 
 let cache: Preferencias = POR_DEFECTO;
 let firma = "";

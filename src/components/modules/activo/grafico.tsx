@@ -7,6 +7,7 @@ import type { VelaCompacta } from "@/lib/calculos";
 import type { HistoriaAnterior } from "@/lib/data/servicios/historia";
 import { YieldCurve } from "@/components/charts/yield-curve";
 import { SegmentedControl } from "@/components/ui/segmented";
+import { cn } from "@/lib/cn";
 import { fijarMonedaVista } from "@/lib/favoritos/moneda-vista";
 import { numero, porcentaje } from "@/lib/format";
 
@@ -38,7 +39,7 @@ function conAnterior(s: SerieGrafico, anterior: HistoriaAnterior | undefined): S
  * Gráfico de la ficha, con una o más series para elegir (en pesos / en dólares). En dólares se ve si el activo le ganó
  * a la devaluación, que en pesos queda escondida. El selector va arriba del gráfico: en 375 px no entra al lado de los rangos.
  */
-export function GraficoActivo({ series }: { series: SerieGrafico[] }) {
+export function GraficoActivo({ series, estirar }: { series: SerieGrafico[]; estirar?: boolean }) {
   const validas = series.filter((s) => s.serie.length > 1);
   const [id, setId] = useState(validas[0]?.id ?? "");
   // Los años anteriores de cada serie, cuando alguien los pidió.
@@ -67,7 +68,7 @@ export function GraficoActivo({ series }: { series: SerieGrafico[] }) {
   }, [monedaVista]);
   if (!actual) return null;
   return (
-    <div className="flex flex-col gap-4">
+    <div className={cn("flex flex-col gap-4", estirar && "flex-1")}>
       {validas.length > 1 && (
         <SegmentedControl etiqueta="Moneda del gráfico" tamano="sm" className="self-start" valor={actual.id} onChange={setId} opciones={validas.map((s) => ({ valor: s.id, etiqueta: s.etiqueta }))} />
       )}
@@ -81,6 +82,7 @@ export function GraficoActivo({ series }: { series: SerieGrafico[] }) {
         titulo={actual.titulo}
         rangoInicial="1A"
         alto={320}
+        estirar={estirar}
         moneda={actual.moneda}
         pedirHistoria={actual.historia && !anterior ? () => pedirHistoria(actual.id, actual.historia!) : undefined}
       />

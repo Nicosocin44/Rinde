@@ -430,7 +430,7 @@ export function PriceChart({
       {integrado ? (
         hayReferencia && referencia ? (
           // Qué es cada línea; al recorrer el gráfico, cuánto daba cada una ese día. En una sola fila: nada se corre.
-          <p className="tabular flex min-h-5 items-center gap-x-3 text-chico whitespace-nowrap text-text-2">
+          <p className="tabular flex min-h-5 flex-wrap items-center gap-x-3 text-chico whitespace-nowrap text-text-2">
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden className="h-0.5 w-3 rounded-full bg-accent" />
               {scrub ? <span className="font-medium text-text">{enTexto(scrub.valor)}</span> : titulo}

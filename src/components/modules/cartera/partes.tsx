@@ -56,7 +56,7 @@ export function Resumen({ a, resultado, unidad, onUnidad, grafico }: { a: Analis
   const hoy = a.variacionDia ? a.variacionDia.monto / (unidad === "USD" ? a.mep : 1) : null;
   return (
     <section aria-label="Resumen de tu cartera" className="card flex flex-col gap-5 rounded-(--radius-panel) p-5 sm:p-7 lg:gap-7 lg:p-9">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center">
           <p className="text-bajada-chica">
             Tenés<span className="max-sm:hidden"> en total</span>

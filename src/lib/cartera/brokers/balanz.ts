@@ -1,3 +1,5 @@
+import { cantidadAl, divisionesConocidas } from "@/lib/activos/divisiones";
+import type { Division } from "@/lib/calculos/activo";
 import { d } from "@/lib/calculos/decimal";
 import { sumarDias } from "@/lib/calculos/fechas";
 import { COLUMNAS, fechaDe, numeroDe } from "../importar";
@@ -179,8 +181,11 @@ export function leerNotaTenencia(nota: string | undefined): { origen: OrigenTene
  * Los activos de una tenencia que se pueden cargar con cada compra y venta en vez de una sola compra al precio promedio:
  * en `movimientos` (filas de nuestra planilla, como las deja `balanzMovimientos`) están todas. Hasta el día de la
  * tenencia, las compras menos las ventas suman justo sus nominales, todas en la misma moneda, y nunca se vende más de lo
- * comprado. Si falta alguna (el archivo no arranca desde la primera compra, se compró en dólares, hubo un split), el
- * activo no entra y queda el promedio, como antes. Un boleto repetido en dos archivos se cuenta una vez.
+ * comprado. Si falta alguna (el archivo no arranca desde la primera compra, se compró en dólares), el activo no entra y
+ * queda el promedio, como antes. Un boleto repetido en dos archivos se cuenta una vez.
+ *
+ * Si el papel se dividió en el medio, cada boleto se pasa a las cantidades del día de la tenencia: 10 YPF de marzo son las
+ * 100 de una tenencia de agosto. Ahí puede faltar menos de una: la fracción se paga en plata.
  */
 export function tickersCompletos(tenencias: TenenciaActivo[], movimientos: string[][]): Set<string> {
   const ultima = new Map<string, TenenciaActivo>();
@@ -203,14 +208,18 @@ export function tickersCompletos(tenencias: TenenciaActivo[], movimientos: strin
       .filter((f) => f[3] === t.ticker && (f[0] ?? "") <= t.fecha)
       .sort((x, y) => x[0]!.localeCompare(y[0]!) || Number(x[1] === "venta") - Number(y[1] === "venta"));
     if (!propios.length || propios.some((f) => f[5] !== t.moneda)) continue;
-    let cantidad = d(0);
-    let vendioDeMas = false;
-    for (const f of propios) {
-      const q = d(numeroDe(f[6] ?? "") ?? "0");
-      cantidad = f[1] === "compra" ? cantidad.plus(q) : cantidad.minus(q);
-      if (cantidad.lt(0)) vendioDeMas = true;
-    }
-    if (!vendioDeMas && cantidad.eq(d(t.cantidad))) completos.add(t.ticker);
+    /** Compras menos ventas, o null si en algún momento se vendió más de lo comprado. */
+    const suma = (divisiones: Division[]) => {
+      let cantidad = d(0);
+      for (const f of propios) {
+        const q = cantidadAl(numeroDe(f[6] ?? "") ?? "0", divisiones, f[0]!, t.fecha);
+        cantidad = f[1] === "compra" ? cantidad.plus(q) : cantidad.minus(q);
+        if (cantidad.lt(0)) return null;
+      }
+      return cantidad;
+    };
+    const divisiones = divisionesConocidas(propios[0]![4] ?? "", t.ticker).filter((v) => v.fecha > propios[0]![0]! && v.fecha <= t.fecha);
+    if (suma([])?.eq(t.cantidad) || (divisiones.length > 0 && suma(divisiones)?.minus(t.cantidad).abs().lt(1))) completos.add(t.ticker);
   }
   return completos;
 }

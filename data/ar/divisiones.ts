@@ -18,8 +18,8 @@
  *
  * Cada uno se contrastó con precio en EE.UU. × CCL ÷ precio en BYMA, tres meses antes y tres después, o con el ratio
  * oficial de hoy (`ratios-cedears.ts`). Con la tabla aplicada, esa cuenta queda pareja desde fines de 2020 en 311 de los 314
- * CEDEARs con historia; los otros tres son DD y GE (se escindieron: no cambia la cantidad) y HWM (el listado de ratios
- * quedó viejo: el 23/10/2026 pasó de $ 345.425 a $ 5.920). Los repartos de menos de 1,5 por 1 no están. Un papel que cambió de código figura con los dos.
+ * CEDEARs con historia; los otros son DD y GE (se escindieron: no cambia la cantidad) y HWM (el listado de BYMA quedó
+ * viejo). Los repartos de menos de 1,5 por 1 no están. Un papel que cambió de código figura con los dos.
  */
 export const DIVISIONES_AL = "2026-12-31";
 

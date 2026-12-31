@@ -6,6 +6,7 @@
  * (https://www.byma.com.ar/productos/productos-financieros/cedears). Leído el 15/12/2026.
  * - XLU figura dos veces: vale la fila del fondo de servicios públicos (la otra es la de CIBR, con el código equivocado).
  * - MRSH y BNY cotizan con el código nuevo y el listado trae el anterior (MMC y BK): mismo ratio, y coincide con el precio.
+ * - HWM figura 1:1, pero Comafi (que lo emite) publica 52:1 y es lo que da el precio desde el 23/10/2026.
  *
  * Los ratios cambian (BYMA lo avisa antes): la ficha solo muestra los que coinciden con el precio de hoy (`ratioCoincide`).
  * Para actualizarlo, bajar el listado nuevo y reemplazar la tabla.
@@ -27,7 +28,7 @@ export const RATIOS_CEDEARS: Record<string, string> = {
   FSLR: "18:1", FXI: "5:1", GDX: "10:1", GE: "8:1", GEV: "180:1", GFI: "1:1", GGB: "1:4", GILD: "4:1", GLD: "50:1", GLNG: "10:1", GLOB: "18:1",
   GLW: "4:1", GM: "6:1", GOOGL: "58:1", GPRK: "1:1", GRMN: "3:1", GS: "13:1", GSK: "4:1", GT: "2:1", HAL: "2:1", HAPV3: "1:1", HD: "32:1", HDB: "2:1",
   HHPD: "2:1", HIMS: "4:1", HL: "1:1", HMC: "1:1", HMY: "1:1", HNPIY: "1:1", HOG: "3:1", HON: "8:1", HOOD: "29:1", HPQ: "1:1", HSBC: "2:1",
-  HSY: "21:1", HUT: "5:1", HWM: "1:1", IBB: "27:1", IBIT: "10:1", IBKR: "17:1", IBM: "15:1", IBN: "1:1", ICLN: "5:1", IEMG: "12:1", IEUR: "11:1",
+  HSY: "21:1", HUT: "5:1", HWM: "52:1", IBB: "27:1", IBIT: "10:1", IBKR: "17:1", IBM: "15:1", IBN: "1:1", ICLN: "5:1", IEMG: "12:1", IEUR: "11:1",
   IFF: "12:1", IGPT: "10:1", IJH: "12:1", ILF: "6:1", ILIT: "3:1", INDA: "10:1", INFY: "1:1", ING: "3:1", INTC: "5:1", IP: "4:1", IREN: "12:1",
   ISRG: "90:1", ITA: "50:1", ITUB: "1:1", ITUB3: "1:1", IVE: "40:1", IVV: "692:1", IVW: "20:1", IWM: "10:1", JCI: "2:1", JD: "4:1", JMIA: "1:1",
   JMOM: "17:1", JNJ: "15:1", JOYY: "5:1", JPM: "15:1", KB: "2:1", KEEL: "1:5", KEP: "1:1", KGC: "1:1", KLAC: "34:1", KMB: "6:1", KO: "5:1",

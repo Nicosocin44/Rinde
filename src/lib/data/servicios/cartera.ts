@@ -6,8 +6,9 @@ import * as yahoo from "../adapters/yahoo";
 import { conRespaldo } from "../cache";
 import { traerJson } from "../http";
 import { revalidar } from "../freshness";
-import { DIVISIONES_ACCIONES, DIVISIONES_AL, DIVISIONES_CEDEARS } from "@data/ar/divisiones";
-import { aDivision, conDivisiones, type Division } from "@/lib/calculos/activo";
+import { DIVISIONES_AL } from "@data/ar/divisiones";
+import { divisionesConocidas } from "@/lib/activos/divisiones";
+import { conDivisiones, type Division } from "@/lib/calculos/activo";
 import { diasEntre, habilesEntre, hoyAR } from "@/lib/calculos/fechas";
 import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
 import { masLarga } from "./activos-qh";
@@ -90,20 +91,19 @@ async function historicoBono(ticker: string, desde: string): Promise<[string, nu
   }
 }
 
-const DIVISIONES = { cedears: DIVISIONES_CEDEARS, stocks: DIVISIONES_ACCIONES };
-
 /**
  * Los cierres de un CEDEAR o una acción en unidades de hoy, y sus divisiones. Con el precio de ahora al final: el día en
  * que un papel se divide, la historia todavía no lo tiene. Si ese precio no se entiende con la historia (uno viejo de un
  * papel que casi no opera), no se usa.
  *
  * Con `desde`, si data912 no llega hasta ahí (no tiene la mayoría de los CEDEARs, y la de Nvidia arranca en noviembre de
- * 2025) se completa con el mismo papel en BYMA según Yahoo, si coinciden, como en "¿Y si hubieras invertido?".
+ * 2025) se completa con el mismo papel en BYMA según Yahoo, si coinciden, como en "¿Y si hubieras invertido?". Solo de un
+ * papel con precio de hoy: por un ticker que no existe no se molesta a la segunda fuente.
  */
 export async function cierresDeHoy(clase: "stocks" | "cedears", ticker: string, precioAhora?: number, desde?: string): Promise<CierresDeHoy> {
-  const conocidas = (DIVISIONES[clase][ticker] ?? []).map(aDivision);
+  const conocidas = divisionesConocidas(clase === "cedears" ? "cedear" : "accion", ticker);
   const propia = hastaAhora(await d912.historico(clase, ticker).then((h) => h.map((p) => ({ fecha: p.date, cierre: p.c }))).catch(() => []), conocidas, precioAhora);
-  if (!desde || (propia.serie.length > 1 && propia.serie[0]!.fecha <= desde)) return propia;
+  if (!desde || !precioAhora || (propia.serie.length > 1 && propia.serie[0]!.fecha <= desde)) return propia;
   const anios = (Date.now() - Date.parse(desde)) / (365.25 * 86_400_000);
   const velas = await yahoo.historicoBYMA(ticker, anios <= 2 ? "2y" : anios <= 5 ? "5y" : "10y").catch(() => []);
   const otra = hastaAhora(velas.map((v) => ({ fecha: v.fecha, cierre: v.cierre })), conocidas, precioAhora);

@@ -1,3 +1,4 @@
+import { divisionesConocidas } from "@/lib/activos/divisiones";
 import type { Division } from "@/lib/calculos/activo";
 import type { Movimiento } from "@/lib/calculos/cartera";
 import { d } from "@/lib/calculos/decimal";
@@ -54,6 +55,20 @@ export function enCantidadesDeHoy(movimientos: Movimiento[], precios: Pick<Preci
     return { ...m, cantidad, precio: d(m.precio).mul(viejas).div(nuevas).toString() };
   });
   return { movimientos: cambios.size ? alDia : movimientos, cambios };
+}
+
+/**
+ * Lo mismo al importar, para comparar lo que hay en la cartera con lo que trae el archivo. De un activo nuevo todavía no
+ * hay precios: sus divisiones salen de la tabla.
+ */
+export function enCantidadesDeHoyAlImportar(movimientos: Movimiento[], precios: Pick<PreciosCartera, "divisiones" | "historicos"> | null): Movimiento[] {
+  const divisiones = Object.fromEntries(
+    [...new Set(movimientos.map((m) => m.activoId))].map((id) => {
+      const [tipo = "", ticker = ""] = id.split(":");
+      return [id, precios?.divisiones?.[id] ?? divisionesConocidas(tipo, ticker)];
+    }),
+  );
+  return enCantidadesDeHoy(movimientos, { divisiones, historicos: precios?.historicos ?? {} }).movimientos;
 }
 
 /** "cada una pasó a ser 10 el 3 ago 2026", "cada 4 pasaron a ser 15 el 17 nov 2022", "se dividió 2 veces desde entonces". */

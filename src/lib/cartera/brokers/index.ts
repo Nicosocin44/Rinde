@@ -1,8 +1,10 @@
 import type { Activo, Movimiento, TipoActivo } from "@/lib/calculos/cartera";
 import { d } from "@/lib/calculos/decimal";
+import type { PreciosCartera } from "@/lib/data/servicios/cartera";
 import { fechaCorta, numero } from "@/lib/format";
 import { esCuenta, monedaDe } from "../activos";
 import { fechaDe, interpretarPlanilla, numeroDe, type FilaImportada, type Importacion } from "../importar";
+import { enCantidadesDeHoyAlImportar } from "../divisiones";
 import type { DatosCartera } from "../repositorio";
 import { balanzMovimientos, balanzTenencia, fechaDelNombre, formatoBalanz, leerNotaTenencia, tenenciaImportadaHasta, tickersCompletos, type TenenciaActivo } from "./balanz";
 import { aplicarMapeo, type Mapeo } from "./columnas";
@@ -63,14 +65,17 @@ const omitida = (o: Omitida, archivo: string): FilaImportada => ({
   archivo,
 });
 
+/** Movimientos en cantidades de hoy: sin esto, vender 40 YPF de las 100 que salieron de 10 parece vender de más. */
+type AlDia = (movimientos: Movimiento[]) => Movimiento[];
+
 /**
  * Una venta de más de lo que hay en la cartera (contando lo anterior y lo del archivo, en orden de fecha) se marca para
  * revisar: pasa cuando se suben solo los movimientos de un período y lo vendido se compró antes.
  */
-function avisarVentasDeMas(filas: FilaImportada[], previos: Movimiento[], consejo: string) {
+function avisarVentasDeMas(filas: FilaImportada[], previos: Movimiento[], consejo: string, alDia: AlDia) {
   const tenencia = new Map<string, ReturnType<typeof d>>();
   const sumar = (id: string, q: ReturnType<typeof d>) => tenencia.set(id, (tenencia.get(id) ?? d(0)).plus(q));
-  for (const m of previos) {
+  for (const m of alDia(previos)) {
     if (m.tipo === "compra") sumar(m.activoId, d(m.cantidad));
     else if (m.tipo === "venta") sumar(m.activoId, d(m.cantidad).neg());
   }
@@ -78,7 +83,7 @@ function avisarVentasDeMas(filas: FilaImportada[], previos: Movimiento[], consej
     .filter((f) => f.movimiento && (f.estado === "lista" || f.estado === "aviso"))
     .sort((x, y) => x.fecha!.localeCompare(y.fecha!) || Number(x.tipo === "venta") - Number(y.tipo === "venta"));
   for (const f of ordenadas) {
-    const m = f.movimiento!;
+    const m = alDia([f.movimiento!])[0]!;
     if (m.tipo === "compra") sumar(m.activoId, d(m.cantidad));
     if (m.tipo !== "venta") continue;
     sumar(m.activoId, d(m.cantidad).neg());
@@ -132,8 +137,11 @@ function yaContada(fila: FilaImportada, cruda: string[], contados: ReadonlyMap<s
  * Con una captura de tenencia es igual, con los movimientos de otras capturas o del archivo del broker. Si de un activo
  * falta alguna compra o venta (pasa cuando son muchas y no entran en las capturas), queda la posición y sus movimientos
  * de hasta ese día no se suman. Una posición de un activo que ya está en la cartera tampoco: se compara la cantidad.
+ *
+ * `precios` son los de la cartera: con ellos se sabe qué compras se dividieron después (ver `enCantidadesDeHoy`).
  */
-export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<DatosCartera, "activos" | "movimientos">, hoy: string, nuevoId: () => string): ImportacionArchivos {
+export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<DatosCartera, "activos" | "movimientos">, hoy: string, nuevoId: () => string, precios: Pick<PreciosCartera, "divisiones" | "historicos"> | null = null): ImportacionArchivos {
+  const alDia: AlDia = (movimientos) => enCantidadesDeHoyAlImportar(movimientos, precios);
   const conFormato = archivos.map((a) => ({ ...a, formato: a.formato ?? (a.mapeo ? ("columnas" as const) : detectarFormato(a.filas)) }));
   const esTenencia = (f: Formato) => f === "balanz-tenencia" || f === "captura-tenencia";
   const ordenados = [...conFormato].sort((a, b) => Number(esTenencia(b.formato)) - Number(esTenencia(a.formato)));
@@ -159,7 +167,7 @@ export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<Dato
 
   // Lo mismo con las capturas de tenencia, contra los movimientos de cualquier broker. Un activo que ya está en la
   // cartera no se toma de la captura nueva: manda lo guardado.
-  const enCartera = cantidadPorTicker(cartera.movimientos, activoDe);
+  const enCartera = cantidadPorTicker(alDia(cartera.movimientos), activoDe);
   const hayEnCartera = (ticker: string) => enCartera.get(ticker)?.gt(0) ?? false;
   const deCapturas = new Map<string, TenenciaActivo & { desde: string }>();
   for (const a of conFormato) {
@@ -247,9 +255,9 @@ export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<Dato
       }
       return fila;
     });
-    if (a.formato === "balanz-movimientos") avisarVentasDeMas(propias, acumulado.movimientos, "subí también el Excel de Mis instrumentos.");
-    if (a.formato === "columnas") avisarVentasDeMas(propias, acumulado.movimientos, "cargá primero lo que tenías (con la planilla).");
-    if (a.formato === "captura-movimientos") avisarVentasDeMas(propias, acumulado.movimientos, "subí también la captura de tu tenencia.");
+    if (a.formato === "balanz-movimientos") avisarVentasDeMas(propias, acumulado.movimientos, "subí también el Excel de Mis instrumentos.", alDia);
+    if (a.formato === "columnas") avisarVentasDeMas(propias, acumulado.movimientos, "cargá primero lo que tenías (con la planilla).", alDia);
+    if (a.formato === "captura-movimientos") avisarVentasDeMas(propias, acumulado.movimientos, "subí también la captura de tu tenencia.", alDia);
     filas.push(...[...propias, ...omitidas.map((o) => ({ ...omitida(o, a.nombre), ...(a.formato === "captura-tenencia" ? { tenencia: true } : {}) }))].sort((x, y) => x.n - y.n));
     activos.push(...r.activos);
     acumulado.activos.push(...r.activos);
@@ -259,7 +267,7 @@ export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<Dato
   if (!filas.length) return { ok: false, error: archivos.length > 1 ? "Los archivos no tienen movimientos." : "El archivo no tiene movimientos." };
 
   // Las posiciones que ya estaban en la cartera, contra lo que va a quedar con lo que se suma ahora.
-  const quedan = cantidadPorTicker(acumulado.movimientos, new Map(acumulado.activos.map((x) => [x.id, x])));
+  const quedan = cantidadPorTicker(alDia(acumulado.movimientos), new Map(acumulado.activos.map((x) => [x.id, x])));
   for (const f of filas) {
     if (!f.tenencia || f.estado !== "repetida" || f.motivos.length || !f.activo) continue;
     if (esCuenta(f.activo.tipo)) {
@@ -268,10 +276,13 @@ export function interpretarArchivos(archivos: ArchivoLeido[], cartera: Pick<Dato
     }
     const ticker = f.activo.ticker!;
     const tenes = quedan.get(ticker.toUpperCase()) ?? d(0);
+    const enCaptura = d(f.movimiento ? alDia([f.movimiento])[0]!.cantidad : (f.cantidad ?? 0));
+    // Al dividirse, la fracción se paga en plata: puede quedar menos de una de diferencia.
+    const igual = tenes.eq(enCaptura) || (!tenes.isInteger() && tenes.minus(enCaptura).abs().lt(1));
     f.motivos = [
-      tenes.eq(f.cantidad ?? 0)
+      igual
         ? "Ya está en tu cartera, con la misma cantidad."
-        : `En tu cartera hay ${numero(tenes.toNumber(), 6, 0)} ${ticker} y en la captura, ${numero(Number(f.cantidad), 6, 0)}: subí la captura de los movimientos que faltan. Tildala solo si es de otro broker.`,
+        : `En tu cartera hay ${numero(tenes.toNumber(), 6, 0)} ${ticker} y en la captura, ${numero(enCaptura.toNumber(), 6, 0)}: subí la captura de los movimientos que faltan. Tildala solo si es de otro broker.`,
     ];
   }
 

@@ -8,6 +8,7 @@ import { PROVEEDORES } from "@data/ar/proveedores";
 import { Button } from "@/components/ui/button";
 import { MoneyInput, NumberField } from "@/components/ui/money-input";
 import { SegmentedControl } from "@/components/ui/segmented";
+import { divisionesConocidas } from "@/lib/activos/divisiones";
 import { hoyAR, sumarDias } from "@/lib/calculos/fechas";
 import { esCuenta, idActivo, monedaDe } from "@/lib/cartera/activos";
 import { precioCuenta, type Activo, type Movimiento, type TipoActivo, type TipoMovimiento } from "@/lib/calculos/cartera";
@@ -67,6 +68,8 @@ export function FormMovimiento({ inicial, precios, onGuardar, activosExistentes,
   const activoId = idActivo(tipo, cuenta ? nombre : tickerNorm, fecha);
   const precioHoy = precios?.actuales[activoId]?.precio ?? null;
   const precioUsado = precio ?? (fecha === hoyAR() ? precioHoy : null);
+  // Se dividió después de la fecha elegida: hay que aclarar qué cantidad va, la de ese día o la de hoy.
+  const seDividio = !cuenta && (precios?.divisiones?.[activoId] ?? divisionesConocidas(tipo, tickerNorm)).some((v) => v.fecha > fecha);
   const porCien = tipo === "bono" || tipo === "lecap";
   const importe = cuenta ? monto : precioUsado ? (cantidad * precioUsado) / (porCien ? 100 : 1) : null;
 
@@ -204,6 +207,11 @@ export function FormMovimiento({ inicial, precios, onGuardar, activosExistentes,
         </>
       ) : (
         <>
+          {seDividio && (
+            <p className="text-chico text-text-2" data-testid="se-dividio">
+              {tickerNorm} se dividió después de esa fecha. Poné la cantidad y el precio de ese día: nosotros los pasamos a los de hoy.
+            </p>
+          )}
           <NumberField etiqueta={porCien ? "Nominales" : "Cantidad"} valor={cantidad} onChange={setCantidad} min={0} paso={1} decimales={tipo === "cripto" ? 8 : 0} />
           <NumberField
             etiqueta={`Precio ${porCien ? "por 100 nominales" : "por unidad"} (${moneda === "USD" ? "US$" : "$"})`}

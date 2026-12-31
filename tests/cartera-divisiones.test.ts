@@ -2,7 +2,11 @@ import { DIVISIONES_ACCIONES, DIVISIONES_CEDEARS } from "@data/ar/divisiones";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { aDivision, conDivisiones, type Division } from "@/lib/calculos/activo";
 import type { Activo, Movimiento } from "@/lib/calculos/cartera";
+import { divisionesConocidas } from "@/lib/activos/divisiones";
+import { interpretarArchivos } from "@/lib/cartera/brokers";
+import { balanzMovimientos, notaTenencia, tickersCompletos } from "@/lib/cartera/brokers/balanz";
 import { enCantidadesDeHoy, textoDivisiones } from "@/lib/cartera/divisiones";
+import { COLUMNAS } from "@/lib/cartera/importar";
 import { resultadoCartera, resultadoDeVentas } from "@/lib/cartera/resultado";
 import { analizarCartera } from "@/lib/cartera/valuacion";
 import { cierresDeHoy, variacionSinDivision, type PreciosCartera } from "@/lib/data/servicios/cartera";
@@ -155,6 +159,12 @@ describe("el día en que se divide", () => {
     expect((await cierresDeHoy("cedears", "PRUEBA3", 84, "2025-01-31")).serie.map((p) => p.cierre)).toEqual([80, 81, 82, 81, 83]);
     expect((await cierresDeHoy("cedears", "PRUEBA3", 84)).serie).toEqual([]);
   });
+  it("por un ticker que no cotiza no le pregunta a Yahoo", async () => {
+    const pedidos: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => (pedidos.push(String(url)), Response.json({ Error: "Nahh no tengo ese ticker loko" })));
+    await cierresDeHoy("cedears", "PRUEBA4", undefined, "2025-01-31");
+    expect(pedidos.filter((u) => u.includes("yahoo"))).toEqual([]);
+  });
   it("un precio que no se entiende con la historia no la borra", async () => {
     historia([8000, 8100, 8200, 8150, 8300]);
     const r = await cierresDeHoy("stocks", "PRUEBA2", 83000);
@@ -167,7 +177,59 @@ describe("el día en que se divide", () => {
   });
 });
 
+describe("al subir una foto o el archivo del broker", () => {
+  const COLS = ["Descripcion", "Ticker", "Tipo de Instrumento", "Concertacion", "Cantidad", "Precio", "Liquidacion", "Moneda", "Importe"];
+  const boleto = (n: number, op: "COMPRA" | "VENTA", fecha: string, cantidad: string, precio: string) => [`Boleto / ${n} / ${op} / 1 / YPFD / $`, "YPFD", "Acciones", fecha, cantidad, precio, fecha, "Pesos", ""];
+  const compra = boleto(1, "COMPRA", "2026-03-10", "10", "60000");
+  const venta = boleto(2, "VENTA", "2026-09-01", "-40", "7000");
+  const vacia = { activos: [], movimientos: [] };
+  let n = 0;
+  const importar = (archivos: Parameters<typeof interpretarArchivos>[0], cartera: Parameters<typeof interpretarArchivos>[1] = vacia) => {
+    const r = interpretarArchivos(archivos, cartera, HOY, () => `n${++n}`, precios);
+    if (!r.ok) throw new Error(r.error);
+    return r;
+  };
+  const foto = (cantidad: string) => ({
+    nombre: "foto.png",
+    formato: "captura-tenencia" as const,
+    fecha: HOY,
+    filas: [COLUMNAS, ["2026-06-01", "compra", "YPF", "YPFD", "accion", "ARS", cantidad, "6000", "", notaTenencia(HOY, "tu captura"), "", ""]],
+  });
+  const guardada = { activos: [YPF], movimientos: [mov("1", YPF, "2026-03-10", "compra", "10", "60000")] };
+
+  it("vender 40 de las 100 que salieron de 10 no es vender de más", () => {
+    const r = importar([{ nombre: "movimientos.xlsx", filas: [COLS, venta] }], guardada);
+    expect(r.filas[0]!.motivos.join(" ")).not.toMatch(/Vendés más/);
+    const deMas = importar([{ nombre: "movimientos.xlsx", filas: [COLS, boleto(3, "VENTA", "2026-09-01", "-140", "7000")] }], guardada);
+    expect(deMas.filas[0]!.motivos.join(" ")).toMatch(/Vendés más/);
+  });
+  it("una foto con 100 y una compra guardada de 10 es lo mismo: no pide movimientos que no faltan", () => {
+    expect(importar([foto("100")], guardada).filas[0]).toMatchObject({ estado: "repetida", motivos: ["Ya está en tu cartera, con la misma cantidad."] });
+    expect(importar([foto("130")], guardada).filas[0]!.motivos[0]).toMatch(/En tu cartera hay 100 YPFD y en la captura, 130/);
+  });
+  it("con la foto y el archivo, entra cada compra y venta en vez del promedio", () => {
+    const r = importar([foto("60"), { nombre: "movimientos.xlsx", filas: [COLS, compra, venta] }]);
+    const entran = r.filas.filter((f) => f.movimiento && (f.estado === "lista" || f.estado === "aviso"));
+    expect(entran.map((f) => [f.movimiento!.tipo, f.movimiento!.cantidad])).toEqual([["compra", "10"], ["venta", "40"]]);
+    expect(enCantidadesDeHoy(entran.map((f) => f.movimiento!), precios).movimientos.map((m) => m.cantidad)).toEqual(["100", "40"]);
+  });
+  it("si no cierra, queda la foto: falta una compra", () => {
+    expect(tickersCompletos([{ ticker: "YPFD", moneda: "ARS", cantidad: "75", fecha: HOY }], balanzMovimientos([COLS, compra, venta], null).filas.slice(1))).toEqual(new Set());
+  });
+  it("la fracción se paga en plata: 10 de Marsh son 37,5 y quedan 37", () => {
+    const fila = ["2022-03-10", "compra", "", "MRSH", "cedear", "ARS", "10", "3000", "", "", "", ""];
+    const tenencia = { ticker: "MRSH", moneda: "ARS", fecha: HOY };
+    expect(tickersCompletos([{ ...tenencia, cantidad: "37" }], [fila])).toEqual(new Set(["MRSH"]));
+    expect(tickersCompletos([{ ...tenencia, cantidad: "36" }], [fila])).toEqual(new Set());
+  });
+});
+
 describe("la tabla", () => {
+  it("un ticker cualquiera no tiene divisiones", () => {
+    for (const t of ["", "NOEXISTE", "constructor", "__proto__"]) expect(divisionesConocidas("cedear", t)).toEqual([]);
+    expect(divisionesConocidas("bono", "AL30")).toEqual([]);
+    expect(divisionesConocidas("accion", "ypfd")).toEqual([{ fecha: "2026-08-03", nuevas: 10, viejas: 1 }]);
+  });
   it("fechas en orden y relaciones que cambian algo", () => {
     for (const [ticker, lista] of [...Object.entries(DIVISIONES_CEDEARS), ...Object.entries(DIVISIONES_ACCIONES)]) {
       const fechas = lista.map(([f]) => f);

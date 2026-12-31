@@ -3,6 +3,7 @@ import { hoyAR } from "@/lib/calculos/fechas";
 import { tasaPorPeriodo, valorFuturo, valorReal } from "@/lib/calculos/interes-compuesto";
 import { gananciaConTope } from "@/lib/calculos/tasas";
 import { describir, evaluar, type Alerta } from "@/lib/alertas/evaluar";
+import { enCantidadesDeHoy } from "@/lib/cartera/divisiones";
 import { analizarCartera, valorEn } from "@/lib/cartera/valuacion";
 import { obtenerMacro, obtenerPesos, obtenerRanking } from "@/lib/data";
 import { cargarPreciosCartera } from "@/lib/data/servicios/cartera";
@@ -70,7 +71,7 @@ export async function armarHistoria(): Promise<DatosHistoria> {
   ]);
 
   // 1 · El problema: dónde está repartida la plata (cartera de ejemplo).
-  const analisis = precios ? analizarCartera(demo.activos, demo.movimientos, precios, hoy) : null;
+  const analisis = precios ? analizarCartera(demo.activos, enCantidadesDeHoy(demo.movimientos, precios).movimientos, precios, hoy) : null;
   const elegidos = ["billetera:mercadopago", "plazo_fijo:bna-1021", "efectivo_usd:ahorro", "cedear:AAPL", "lecap:T30J7", "cripto:BTC"];
   const piezas: Pieza[] = elegidos.flatMap((id) => {
     const activo = demo.activos.find((a) => a.id === id);

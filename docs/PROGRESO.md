@@ -23,6 +23,8 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **Cuándo no se convierte:** lo que sale de una foto o del Excel de tenencias (trae las cantidades de ese día), y una compra cuyo precio ya coincide con el de hoy ajustado (hay brokers que corrigen las operaciones viejas).
 - **De dónde salen:** `data/ar/divisiones.ts`, 105 CEDEARs y 8 acciones desde 2020, contrastadas con el precio en EE.UU. × CCL. Con la tabla, esa cuenta queda pareja en 311 de los 314 CEDEARs con historia, y los otros tres tienen explicación (está en el archivo).
 - **Las que vengan** se detectan por el salto del precio, solo si es un número claro de 2 a 10 y el papel venía operando. Probado contra 416 papeles desde 2020: ninguna falsa. Igual hay que sumar las nuevas a la tabla una vez por mes.
+- **Al subir una foto o el archivo del broker,** también se compara en cantidades de hoy. Antes, con 10 YPF guardadas de marzo, una foto con 100 pedía "los movimientos que faltan" y vender 40 avisaba "Vendés más de lo que hay". Y si el papel se dividió, ahora entra cada compra y venta en vez del promedio (`tickersCompletos`).
+- **Al cargar a mano** una compra de antes de una división, el formulario lo dice y pide la cantidad y el precio de ese día.
 - **Más historia en el gráfico:** si data912 no tiene el papel o arranca tarde (Nvidia, en noviembre de 2025), se completa con Yahoo, como en "¿Y si hubieras invertido?". Antes esas compras se dibujaban a lo que costaron.
 
 ### Para revisar
@@ -30,8 +32,8 @@ Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con u
 - **Seis sin precio de esos días para contrastar** (AVGO, ORLY, SHOP, XLB, XLK, XLY): Yahoo informa la división para el papel de BYMA, y en todos los que sí se pueden contrastar coincide.
 - **Del cambio de ratio de octubre de 2020 no hay lista publicada:** están los 31 que se ven en el precio, de 39.
 - **Los repartos chicos** (menos de 1,5 por 1) no se cuentan.
-- **HWM (Howmet):** el listado oficial dice 1:1, pero el 23/10/2026 el CEDEAR pasó de $ 345.425 a $ 5.920 y hoy da 52:1. Hay que corregir `ratios-cedears.ts` cuando se confirme.
-- **Importar de Balanz:** si el papel se dividió, las compras y ventas del archivo no suman la tenencia y sigue quedando el promedio, como antes.
+- **HWM (Howmet):** el listado de BYMA dice 1:1, pero Comafi, que lo emite, publica 52:1, y es lo que da el precio desde el 23/10/2026. Se corrigió en `ratios-cedears.ts`.
+- **Alertas de precio:** una alerta puesta antes de una división va a avisar mal, porque compara con el precio viejo. Hoy no hay ninguna afectada que sepamos; conviene resolverlo antes de la próxima división grande.
 
 ---
 

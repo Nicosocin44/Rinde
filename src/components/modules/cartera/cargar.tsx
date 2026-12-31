@@ -149,7 +149,7 @@ export function CargarCartera({
   };
 
   // La cartera de ejemplo no cuenta: ni para reusar activos ni para marcar repetidos.
-  const leer = (leidos: ArchivoLeido[]) => interpretarArchivos(leidos, estado === "propia" && datos ? datos : { activos: [], movimientos: [] }, hoyAR(), () => crypto.randomUUID());
+  const leer = (leidos: ArchivoLeido[]) => interpretarArchivos(leidos, estado === "propia" && datos ? datos : { activos: [], movimientos: [] }, hoyAR(), () => crypto.randomUUID(), precios);
 
   const interpretar = (leidos: ArchivoLeido[]) => {
     const r = leer(leidos);

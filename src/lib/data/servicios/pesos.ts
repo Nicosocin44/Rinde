@@ -22,7 +22,7 @@ import * as ad from "../adapters/argentinadatos";
 import * as byma from "../adapters/bymadata";
 import * as d912 from "../adapters/data912";
 import { conRespaldo } from "../cache";
-import { estadoPeriodico, mercadoAbierto, peorEstado } from "../freshness";
+import { cierreDeRueda, estadoPeriodico, mercadoAbierto, peorEstado, ruedaAnterior } from "../freshness";
 import { FUENTES, type Caucion, type CurvaLecaps, type Excluido, type FondoMM, type Lecap, type OpcionPesos, type PlazoFijoBanco } from "../types";
 import { ajusteCuadratico, ajusteNelsonSiegel, deduplicar, enBanda } from "../validacion";
 import { cargarDiasNoHabiles } from "./feriados";
@@ -221,7 +221,7 @@ export function normalizarFondos(fondos: FondoComparaTasas[], hoy: string): { fo
 
 const PLAZOS_PF = [30, 60, 90, 180, 365] as const;
 
-export function normalizarPlazosFijos(filas: z.infer<typeof adPlazoFijoSchema>): { bancos: PlazoFijoBanco[]; opciones: OpcionPesos[]; excluidas: Excluido[] } {
+export function normalizarPlazosFijos(filas: z.infer<typeof adPlazoFijoSchema>, asOf = new Date().toISOString()): { bancos: PlazoFijoBanco[]; opciones: OpcionPesos[]; excluidas: Excluido[] } {
   const excluidas: Excluido[] = [];
   const bancos: PlazoFijoBanco[] = [];
   const opciones: OpcionPesos[] = [];
@@ -268,7 +268,7 @@ export function normalizarPlazosFijos(filas: z.infer<typeof adPlazoFijoSchema>):
         condicionEspecial: false,
         garantia: "SEDESA",
         riesgo: "muy bajo",
-        asOf: new Date().toISOString(),
+        asOf,
         fuenteId: "argentinadatos",
       });
     }
@@ -560,7 +560,7 @@ export async function curvaLecapsAnterior(curva: CurvaLecaps, hoy = hoyAR()): Pr
   return puntos.length > 0 ? { fecha, puntos } : null;
 }
 
-function opcionesLecap(curva: CurvaLecaps): OpcionPesos[] {
+function opcionesLecap(curva: CurvaLecaps, asOf: string): OpcionPesos[] {
   return curva.letras
     .filter((l) => l.enCurva)
     .map((l) => ({
@@ -579,7 +579,7 @@ function opcionesLecap(curva: CurvaLecaps): OpcionPesos[] {
       condicionEspecial: false,
       garantia: "Tesoro nacional",
       riesgo: "bajo",
-      asOf: new Date().toISOString(),
+      asOf,
       fuenteId: "data912",
     }));
 }
@@ -598,9 +598,13 @@ export type DatosPesos = {
 
 export async function cargarPesos() {
   return conRespaldo<DatosPesos>("pesos", [FUENTES.argentinadatos, FUENTES.cnv, FUENTES.data912, FUENTES.byma], async () => {
-    const hoy = hoyAR();
+    const ahora = new Date();
+    const hoy = hoyAR(ahora);
     // Todo lo de pesos cuenta por liquidación: los días en que no se liquida, BYMA no informa cauciones aunque haya rueda.
-    const { sinLiquidacion: feriados } = await cargarDiasNoHabiles();
+    const { sinLiquidacion: feriados, sinRueda } = await cargarDiasNoHabiles();
+    // Un feriado, un fin de semana o antes de que abra, lo que traen las fuentes es de la última rueda, no de hoy.
+    const rueda = ruedaAnterior(true, ahora, sinRueda);
+    const alDia = rueda ? cierreDeRueda(rueda) : ahora.toISOString();
     const [cuentasR, fondosR, pfR, caucionesR, caucionesBymaR, notasR, bonosR, letrasR] = await Promise.allSettled([
       ad.cuentasRemuneradas(),
       cargarComparaTasas(),
@@ -616,7 +620,7 @@ export async function cargarPesos() {
 
     const cuentas = ok(cuentasR) ? normalizarCuentas(ok(cuentasR)!, hoy) : null;
     const fondos = ok(fondosR) ? normalizarFondos(ok(fondosR)!, hoy) : null;
-    const pf = ok(pfR) ? normalizarPlazosFijos(ok(pfR)!) : null;
+    const pf = ok(pfR) ? normalizarPlazosFijos(ok(pfR)!, alDia) : null;
     // Caución: BYMA Data (la fuente original, con la rueda del día); si no trae nada (fin de semana o feriado), la última
     // rueda de BYMA que guardamos; y ArgentinaDatos de respaldo. Vale la rueda más reciente; a igual rueda, la de BYMA en vivo.
     const cau = elegirCauciones(
@@ -644,19 +648,20 @@ export async function cargarPesos() {
       ...(fondos?.opciones ?? []),
       ...(pf?.opciones ?? []),
       ...(cau?.vigente ? opcionesCaucion(cau.cauciones, cau.fuente) : []),
-      ...(lecaps ? opcionesLecap(lecaps.curva) : []),
+      ...(lecaps ? opcionesLecap(lecaps.curva, alDia) : []),
     ];
     const ultima = (fechas: (string | undefined)[]) => fechas.filter(Boolean).sort().at(-1) ?? null;
+    const fechaCuentas = ultima(cuentas?.opciones.map((o) => o.asOf) ?? []);
     const estados: DatosPesos["estados"] = {
-      cuentas: { ok: !!cuentas, asOf: ultima(cuentas?.opciones.map((o) => o.asOf) ?? []) },
+      cuentas: { ok: !!cuentas, asOf: fechaCuentas && rueda && fechaCuentas.slice(0, 10) > rueda ? rueda : fechaCuentas },
       fondos: { ok: !!fondos, asOf: ultima(fondos?.fondos.map((f) => f.fechaVcp) ?? []) },
-      plazosFijos: { ok: !!pf, asOf: pf ? new Date().toISOString() : null },
+      plazosFijos: { ok: !!pf, asOf: pf ? alDia : null },
       cauciones: { ok: !!cau, asOf: cau?.ultimaRueda ?? null },
-      lecaps: { ok: !!lecaps, asOf: lecaps ? new Date().toISOString() : null },
+      lecaps: { ok: !!lecaps, asOf: lecaps ? alDia : null },
     };
     // data912 publica con demora; fuera de horario vale como cierre.
-    const estadoLetras = !lecaps ? "stale" : mercadoAbierto() ? "delayed" : "close";
-    const status = peorEstado([estadoLetras, estadoPeriodico(estados.cuentas.asOf ?? "1970-01-01", 3)]);
+    const estadoLetras = !lecaps ? "stale" : mercadoAbierto(ahora, sinRueda) ? "delayed" : "close";
+    const status = peorEstado([estadoLetras, estadoPeriodico(fechaCuentas ?? "1970-01-01", 3)]);
     return {
       data: {
         opciones,
@@ -666,7 +671,7 @@ export async function cargarPesos() {
         curva: lecaps?.curva ?? { letras: [], ajuste: [], liquidacion: hoy },
         estados,
       },
-      asOf: new Date().toISOString(),
+      asOf: alDia,
       status,
       excluded: excluidas,
     };

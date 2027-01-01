@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { normalizarCedears, ruedaAnterior } from "@/lib/data/servicios/mercados";
+import { ruedaAnterior } from "@/lib/data/freshness";
+import { normalizarCedears } from "@/lib/data/servicios/mercados";
 
 describe("De qué rueda son los precios", () => {
   const feriados = new Set(["2026-11-23"]);

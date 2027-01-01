@@ -3,7 +3,7 @@ import { pais } from "@/config/countries/ar";
 import { fechaLiquidacion, habilesEntre } from "@/lib/calculos/fechas";
 import { diasEspeciales, diasNoHabiles, NO_HABILES_RESPALDO, type Feriado } from "@/lib/calendario/no-habiles";
 import { mercadoAbierto } from "@/lib/data/freshness";
-import { ruedaAnterior } from "@/lib/data/servicios/mercados";
+import { ruedaAnterior } from "@/lib/data/freshness";
 import { diasSinRueda, fechaDeLaRueda, ruedaAbierta } from "../scripts/rueda.mjs";
 
 /**

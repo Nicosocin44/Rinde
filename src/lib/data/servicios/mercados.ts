@@ -5,14 +5,14 @@ import { ACCIONES_GENERAL, CEDEARS, PANEL_LIDER } from "@data/ar/mercados";
 import { fotoDeReferencia } from "@/lib/calculos/curvas";
 import { resolverProveedor } from "@data/ar/proveedores";
 import { especiesEnDolares } from "@/lib/activos/especies";
-import { cronograma, esHabil, fechaLiquidacion, hoyAR, metricasBono, spread, sumarDias } from "@/lib/calculos";
+import { cronograma, fechaLiquidacion, hoyAR, metricasBono, spread } from "@/lib/calculos";
 import * as binance from "../adapters/binance";
 import * as criptoya from "../adapters/criptoya";
 import * as d912 from "../adapters/data912";
 import * as yahoo from "../adapters/yahoo";
 import * as wikidata from "../adapters/wikidata";
 import { conRespaldo } from "../cache";
-import { estadoEnVivo, mercadoAbierto } from "../freshness";
+import { cierreDeRueda, estadoEnVivo, mercadoAbierto, ruedaAnterior } from "../freshness";
 import { FUENTES, type Accion, type BonoUsd, type Cedear, type Cripto, type Excluido, type IndiceEEUU, type ObligacionNegociable } from "../types";
 import { enBanda, mediana } from "../validacion";
 import { cargarDiasNoHabiles } from "./feriados";
@@ -30,19 +30,6 @@ const huboRueda = (panel: Panel) => panel.some((p) => (p.v ?? 0) > 0);
 export const momentoDelPanel = (panel: Panel) => momentoData912(huboRueda(panel));
 
 /**
- * De qué rueda son los precios de data912: null si es la de hoy; si no, el último día hábil anterior. Que haya volumen no
- * alcanza: después de la medianoche y hasta que limpia los datos, data912 sigue trayendo el volumen de la rueda de ayer.
- */
-export function ruedaAnterior(conVolumen: boolean, ahora: Date, sinRueda: ReadonlySet<string>): string | null {
-  const hoy = hoyAR(ahora);
-  const hora = (ahora.getUTCHours() + 24 + pais.utcOffset) % 24;
-  if (conVolumen && esHabil(hoy, sinRueda) && hora >= pais.mercado.abre) return null;
-  let dia = sumarDias(hoy, -1);
-  while (!esHabil(dia, sinRueda)) dia = sumarDias(dia, -1);
-  return dia;
-}
-
-/**
  * Hora y estado de los precios de data912. Si hoy no hubo rueda, lo que muestra es el cierre del último día hábil
  * (no el de hoy): un feriado decía "Cierre del 23 nov" con los precios del viernes 20.
  */
@@ -50,7 +37,7 @@ async function momentoData912(rueda: boolean): Promise<{ asOf: string; status: "
   const { sinRueda } = await cargarDiasNoHabiles();
   const dia = ruedaAnterior(rueda, new Date(), sinRueda);
   if (!dia) return { asOf: new Date().toISOString(), status: estadoData912() };
-  return { asOf: new Date(`${dia}T17:00:00-03:00`).toISOString(), status: "close" };
+  return { asOf: cierreDeRueda(dia), status: "close" };
 }
 const precio = (p: Panel[number] | undefined) => (p && p.c && p.c > 0 ? p.c : null);
 

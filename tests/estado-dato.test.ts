@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { textoEstado } from "@/components/ui/estado-dato";
+
+// La fecha lleva el año solo si no es el actual: se fija el día para que la prueba valga cualquier año.
+beforeAll(() => void vi.useFakeTimers({ now: new Date("2026-12-31T12:00:00-03:00"), toFake: ["Date"] }));
+afterAll(() => void vi.useRealTimers());
 
 describe("estado del dato, en palabras", () => {
   const cierre = "2026-12-30T20:00:00.000Z";

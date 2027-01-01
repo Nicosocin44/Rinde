@@ -3,7 +3,7 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useMemo, useState } from "react";
+import { startTransition, Suspense, useMemo, useState } from "react";
 import { DataTable, type Columna } from "@/components/ui/data-table";
 import { Cifra } from "@/components/ui/cifra";
 import { Delta } from "@/components/ui/delta";
@@ -15,12 +15,18 @@ import type { Accion, Cedear, Cripto } from "@/lib/data/types";
 import { numero, pesos, pesosCompacto, porcentaje } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-function Buscador({ valor, onChange, placeholder }: { valor: string; onChange: (v: string) => void; placeholder: string }) {
+/** Lo que se escribe aparece al instante; la tabla se filtra apenas puede, sin trabar el teclado en un celular lento. */
+function Buscador({ inicial, onChange, placeholder }: { inicial: string; onChange: (v: string) => void; placeholder: string }) {
+  const [texto, setTexto] = useState(inicial);
+  const escribir = (v: string) => {
+    setTexto(v);
+    startTransition(() => onChange(v));
+  };
   return (
     <label className="flex h-10 w-full items-center gap-2 rounded-(--radius-control) border border-border-strong bg-surface-2 px-3 focus-within:border-accent sm:max-w-xs">
       <Search className="size-4 text-text-3" />
       <span className="sr-only">Buscar</span>
-      <input value={valor} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="h-full w-full bg-transparent text-[15px] outline-none placeholder:text-text-3" />
+      <input value={texto} onChange={(e) => escribir(e.target.value)} placeholder={placeholder} className="h-full w-full bg-transparent text-[16px] md:text-[15px] outline-none placeholder:text-text-3" />
     </label>
   );
 }
@@ -109,7 +115,7 @@ function Cedears({ cedears, variaciones, busqueda }: { cedears: Cedear[]; variac
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <Buscador valor={q} onChange={setQ} placeholder="Buscá Apple, NVDA, MELI…" />
+        <Buscador inicial={busqueda} onChange={setQ} placeholder="Buscá Apple, NVDA, MELI…" />
         <div className="carril -mx-4 overflow-x-auto px-1">
           <SegmentedControl etiqueta="Sector" estilo="linea" valor={sector} onChange={setSector} opciones={sectores.map((s) => ({ valor: s, etiqueta: s }))} />
         </div>
@@ -198,7 +204,7 @@ function Acciones({ acciones, variaciones, busqueda }: { acciones: Accion[]; var
             { valor: "general", etiqueta: "Panel general" },
           ]}
         />
-        <Buscador valor={q} onChange={setQ} placeholder="Buscá GGAL, YPF…" />
+        <Buscador inicial={busqueda} onChange={setQ} placeholder="Buscá GGAL, YPF…" />
       </div>
       <DataTable
         etiqueta="Acciones argentinas"

@@ -41,7 +41,7 @@ export function HistorialPrimas({ cadena, v, historial }: { cadena: CadenaOpcion
             <select
               value={simbolo}
               onChange={(e) => setElegida(e.target.value)}
-              className="h-10 rounded-(--radius-control) border border-border-strong bg-surface-2 px-3 text-[15px] focus-visible:border-accent"
+              className="h-10 rounded-(--radius-control) border border-border-strong bg-surface-2 px-3 text-[16px] md:text-[15px] focus-visible:border-accent"
             >
               {opciones.map((o) => (
                 <option key={o.simbolo} value={o.simbolo}>

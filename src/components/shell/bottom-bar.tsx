@@ -36,9 +36,12 @@ export function BottomBar() {
       <nav
         aria-label="Principal"
         className="fixed inset-x-3 bottom-[calc(10px+env(safe-area-inset-bottom))] z-40 lg:hidden"
-        style={{ viewTransitionName: "barra-inferior" }}
       >
-        <ul className="vidrio mx-auto grid h-16 max-w-md grid-cols-5 rounded-full border border-border p-1.5 shadow-(--shadow-overlay)">
+        {/* El nombre de la transición va en el mismo elemento que desenfoca: en el de afuera, lo aísla del fondo y no desenfoca nada. */}
+        <ul
+          style={{ viewTransitionName: "barra-inferior" }}
+          className="vidrio mx-auto grid h-16 max-w-md grid-cols-5 rounded-full border border-border p-1.5 shadow-(--shadow-overlay)"
+        >
           {ITEMS.map(({ href, seccion, label, Icono }) => {
             const activo = rutaActiva(pathname, seccion);
             return (

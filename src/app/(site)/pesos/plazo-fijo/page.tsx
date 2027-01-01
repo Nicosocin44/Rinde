@@ -32,7 +32,7 @@ export default async function PlazoFijo() {
           tna && (
             <>
               Con $ 1.000.000 a 30 días cobrás {pesos(interesPlazoFijo(1_000_000, tna, 30).toNumber())} de intereses.{" "}
-              <Link href="/calculadoras/plazo-fijo" className="text-accent hover:underline">
+              <Link href="/calculadoras/plazo-fijo" className="text-accent underline decoration-1 underline-offset-4">
                 Calculá con tu monto
               </Link>
             </>

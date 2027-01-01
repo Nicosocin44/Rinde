@@ -174,7 +174,7 @@ function FilaResultado({ r, posicion, mejor, textoPeriodo, compacto }: { r: Retu
           <span className="line-clamp-2 lg:truncate">{r.opcion.nombre}</span>
           {mejor && <span className="shrink-0 rounded-(--radius-chip) bg-accent px-1.5 py-px text-[11px] font-semibold text-on-inverse dark:text-bg">Mejor</span>}
         </p>
-        <p className="truncate text-chico text-text-3">
+        <p className="line-clamp-2 text-chico lg:line-clamp-1 text-text-3">
           {TIPO[r.opcion.tipo]} · {r.opcion.plazoDias && r.opcion.tipo !== "lecap" ? `${r.opcion.plazoDias} días` : LIQUIDEZ[r.opcion.liquidez].toLowerCase()}
           {r.superaTope && r.opcion.tope && <span className="text-warn"> · rinde hasta {pesosCompacto(r.opcion.tope)}</span>}
         </p>

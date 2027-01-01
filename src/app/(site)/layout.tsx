@@ -22,6 +22,7 @@ export const revalidate = 3600;
 /**
  * Marco del sitio. Cada isla interactiva va en su propio <Suspense>: React las hidrata por separado y le
  * devuelve el control al navegador entre una y otra (menos bloqueo del hilo principal en celulares).
+ * La barra de arriba y la de pulso llegan un instante después que el contenido: se les guarda el lugar, así nada salta.
  */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const pulso = await obtenerPulso();
@@ -31,10 +32,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-full focus:bg-inverse focus:px-4 focus:py-2 focus:text-on-inverse">
           Saltar al contenido
         </a>
-        <Suspense>
+        <Suspense fallback={<div className="h-17 lg:h-20" />}>
           <TopNav />
         </Suspense>
-        <Suspense>
+        <Suspense fallback={<div className="hidden h-[37px] lg:block" />}>
           <PulseBar inicial={pulso} />
         </Suspense>
         <main id="contenido" className="contenedor min-h-[60vh]">

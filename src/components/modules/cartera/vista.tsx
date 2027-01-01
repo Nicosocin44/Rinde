@@ -409,7 +409,7 @@ function ComoTeFue({ datos, precios, analisis, unidad }: { datos: DatosCartera; 
   );
 }
 
-function EsqueletoCartera() {
+export function EsqueletoCartera() {
   return (
     <div className="flex flex-col gap-5" aria-busy="true" aria-label="Cargando tu cartera">
       {/* Con la misma forma que lo que llega: el aviso del ejemplo (si no cargó la suya), el total con sus cuentas y el gráfico. */}

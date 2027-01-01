@@ -125,8 +125,11 @@ Reemplazan las tablas de arriba, que quedan como referencia histórica.
 | `bg` | `#F4F3EF` | `#0D0D0C` |
 | `text` | `#111110` | `#F4F3EF` |
 | `text-3` | `#66655F` | — |
-| `accent` | `#1766C2` | `#7DC1FF` |
-| `gain` / `loss` / `warn` | — | `#3DDC84` / `#FF5A5F` / `#FFC93C` |
+| `accent` | `#1662BA` | `#7DC1FF` |
+| `gain` / `loss` | `#0A7143` / `#B63237` | `#3DDC84` / `#FF5A5F` |
+| `warn` | — | `#FFC93C` |
+
+El `accent`, el `gain` y el `loss` de Papel se oscurecieron apenas el 01/01/2027: sobre su propio fondo teñido (las tablas) y sobre `accent-soft` no llegaban a 4,5:1.
 
 **Colores plenos de tarjeta** (iguales en los dos temas, siempre con texto en tinta `#111110` vía `.sobre-color`):
 

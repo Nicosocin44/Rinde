@@ -87,10 +87,16 @@ Después de volver, abrir el Inicio, Dólar y `/api/salud` para confirmar. Las m
 
 ### 9. Copias de la base
 - **Automáticas:** el plan Pro de Supabase guarda una por día, de los últimos 7 días (*Database → Backups*). El plan gratis no guarda ninguna.
-- **A mano:** `pnpm db:respaldar` deja un archivo en la carpeta "Respaldos Rinde" del usuario de la compu. Hacer una antes de cada migración. **Tiene datos personales:** nunca va al repositorio ni a un chat.
+- **A mano:** `pnpm db:respaldar` deja un archivo en la carpeta "Respaldos Rinde" del usuario de la compu. Hacer una antes de cada migración. **Tiene datos personales:** nunca va al repositorio ni a un chat. Borrar las que tengan más de 30 días: es lo que dice Privacidad.
 - **Para restaurar una hecha a mano:** en un proyecto **nuevo y vacío** de Supabase, aplicar las migraciones y correr `DESTINO=<dirección de esa base> node scripts/respaldo.mjs restaurar <archivo>`. Si la base de destino tiene algo, no toca nada. `tests/respaldo.test.ts` lo ensaya en cada PR con una base de prueba.
 
-### 10. Antes de anunciarlo
+### 10. Pedidos de arrepentimiento y de baja
+Los dos botones del pie mandan un mail a info@donderinde.com.ar con un código (`ARR-…` o `BAJA-…`) y los pasos a seguir. **Hay que resolverlos y contestar antes de 24 horas,** también los fines de semana: lo pide la [Disposición 954/2025](https://www.boletinoficial.gob.ar/detalleAviso/primera/330827/20250904). No cancelan solos, porque cualquiera podría escribir el mail de otro.
+
+- **Arrepentimiento:** cancelar la suscripción en Mercado Pago y, si se suscribió hace 10 días corridos o menos, devolver el pago entero.
+- **Baja:** cancelar la suscripción. Sigue con Pro hasta el final del mes pagado.
+
+### 11. Antes de anunciarlo
 - [ ] Dominio funcionando con https.
 - [ ] Páginas legales publicadas (términos, privacidad, aviso de afiliados, "no es asesoramiento").
 - [ ] Google Search Console verificado y sitemap enviado.

@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: sábado 02/01/2027, listo para operar y arreglos para el iPhone (rama `etapa-6-operacion`).
+> Escrito para los fundadores. Última actualización: sábado 02/01/2027, textos legales y botones de arrepentimiento y baja (rama `etapa-7-legal`).
 
 ## Cómo verlo
 
@@ -11,6 +11,27 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Textos legales y botones de arrepentimiento y baja (rama `etapa-7-legal`, 02/01/2027)
+
+> Etapa 7, la última de la revisión previa al lanzamiento. **Los textos son borradores nuestros: revisar con un abogado.**
+
+- **Botón de arrepentimiento y botón de baja de servicio,** en el pie de todas las páginas. Los pide la [Disposición 954/2025](https://www.boletinoficial.gob.ar/detalleAviso/primera/330827/20250904) a quien cobra un servicio. No hace falta cuenta: se escribe el mail, aparece un código y nos llega un mail con lo que hay que hacer. **Hay que contestarlos antes de 24 horas** (`docs/DEPLOY.md` §10).
+- **Términos completos,** con las condiciones de Rinde Pro: precio, renovación, baja y 10 días para arrepentirse.
+- **Privacidad:** qué recibe cada proveedor y en qué país, cuánto se guarda, los plazos para pedir, corregir o borrar los datos, y el texto obligatorio de la [Resolución AAIP 14/2018](https://www.argentina.gob.ar/normativa/nacional/norma-307621/texto).
+- **Antes de crear la cuenta y de pagar** se dice qué se acepta, con los enlaces.
+- **El pie** enlaza Términos, Privacidad y Aviso de afiliados por separado.
+
+**Falta un dato de ustedes:** nombre, CUIT y domicilio de quien responde por el sitio (`responsable`, en `src/config/site.ts`). Al completarlo aparece en Legal.
+
+**Decisiones para revisar**
+- El arrepentimiento devuelve el pago entero dentro de los 10 días, aunque la persona haya usado Pro.
+- Para contratar Pro hay que ser mayor de 18.
+- Si cambia el precio, avisamos por mail antes de cobrarlo.
+- Los datos de una cuenta borrada pueden quedar hasta 30 días en las copias de seguridad.
+- La página sigue diciendo que falta la revisión de un abogado, ahora sin nombrar documentos internos.
 
 ---
 

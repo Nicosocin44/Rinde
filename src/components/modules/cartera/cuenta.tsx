@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { BotonGoogle } from "@/components/modules/cuenta/boton-google";
 import { Button } from "@/components/ui/button";
@@ -200,7 +201,19 @@ export function Ingreso({ alEntrar, nota, origen }: { alEntrar: () => void; nota
           {enviando ? "Mandando…" : "Mandarme el código"}
         </Button>
         <p className="text-micro">
-          {nota ?? "Guardamos tu cartera asociada a tu mail para que la veas en cualquier dispositivo. No la compartimos con nadie ni la usamos para otra cosa. Sin cuenta, sigue guardada solo en este navegador."}
+          {nota ?? "Guardamos tu cartera asociada a tu mail para que la veas en cualquier dispositivo. No vendemos tus datos ni los usamos para otra cosa. Sin cuenta, sigue guardada solo en este navegador."}
+        </p>
+        {/* Abren en otra pestaña: lo escrito no se pierde. */}
+        <p className="text-micro">
+          Al seguir aceptás los{" "}
+          <Link href="/legal#terminos" target="_blank" className="underline underline-offset-2 hover:text-text-2">
+            Términos
+          </Link>{" "}
+          y la{" "}
+          <Link href="/legal#privacidad" target="_blank" className="underline underline-offset-2 hover:text-text-2">
+            Política de privacidad
+          </Link>
+          , con tus datos guardados en servidores fuera de la Argentina.
         </p>
       </form>
     );

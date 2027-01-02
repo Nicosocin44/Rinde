@@ -73,7 +73,7 @@ export function PanelCuenta({ abierto, onCambio }: { abierto: boolean; onCambio:
         <Ingreso
           origen="cuenta"
           alEntrar={() => undefined}
-          nota="Con tu cuenta ves tu cartera en el celular y en la compu, y podés tener Rinde Pro. Usamos tu mail solo para eso y no lo compartimos con nadie."
+          nota="Con tu cuenta ves tu cartera en el celular y en la compu, y podés tener Rinde Pro. Usamos tu mail solo para eso y no se lo vendemos a nadie."
         />
       )}
 

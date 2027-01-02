@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "shots": "node scripts/shots.mjs",
     "db:migrar": "node --env-file=.env.local scripts/migrar.mjs",
+    "db:respaldar": "node --env-file=.env.local scripts/respaldo.mjs guardar",
     "pro:codigo": "node --env-file=.env.local scripts/codigo-pro.mjs",
     "entorno:grabar": "node tests/entorno/levantar.mjs grabar",
     "entorno:compilar": "node tests/entorno/levantar.mjs compilar",

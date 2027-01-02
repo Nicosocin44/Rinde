@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TRAMITES, type Tramite } from "./tramites";
 
 /**
  * Formulario de contacto: qué se puede mandar, cómo se valida y cómo llega el mail a Rinde. Puro: lo usan el panel
@@ -38,6 +39,16 @@ export const consultaSchema = z.object({
 });
 
 export type Consulta = z.infer<typeof consultaSchema>;
+
+/** Arrepentimiento o baja: solo qué y el mail, para no pedir ningún otro trámite. */
+export const pedidoSchema = z.object({
+  tramite: z.enum(Object.keys(TRAMITES) as [Tramite, ...Tramite[]]),
+  email: z.string().trim().pipe(z.email().max(LIMITES.email)),
+  /** Campo trampa: invisible para las personas. */
+  sitio: z.string().max(500).optional(),
+});
+
+export type Pedido = z.infer<typeof pedidoSchema>;
 
 /** El primer problema, dicho para la persona que escribe. */
 export function mensajeDeError(error: z.ZodError): string {

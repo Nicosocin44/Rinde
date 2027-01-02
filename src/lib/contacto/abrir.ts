@@ -1,19 +1,24 @@
+import type { Tramite } from "./tramites";
+
 /**
- * Abrir el formulario de contacto desde cualquier lugar (el pie, Legal). El panel se descarga recién cuando alguien lo
- * pide: si se toca "Contacto" antes de que esté listo, el pedido queda anotado acá y se abre apenas se monta.
+ * Abrir desde cualquier lugar (el pie, Legal) el formulario de contacto o el de arrepentimiento y baja. El panel se
+ * descarga recién cuando alguien lo pide: si se toca antes de que esté listo, el pedido queda anotado acá y se abre
+ * apenas se monta.
  */
 export const EVENTO_ABRIR_CONTACTO = "rinde:abrir-contacto";
 
-let pedidoPendiente = false;
+export type Formulario = "consulta" | Tramite;
 
-export function abrirContacto() {
-  pedidoPendiente = true;
+let pedidoPendiente: Formulario | null = null;
+
+export function abrirContacto(formulario: Formulario = "consulta") {
+  pedidoPendiente = formulario;
   window.dispatchEvent(new Event(EVENTO_ABRIR_CONTACTO));
 }
 
-/** Para el anfitrión: si hubo un pedido de abrirlo (y lo da por atendido). */
-export function tomarPedidoContacto(): boolean {
+/** Para el anfitrión: qué se pidió abrir, si se pidió algo (y lo da por atendido). */
+export function tomarPedidoContacto(): Formulario | null {
   const habia = pedidoPendiente;
-  pedidoPendiente = false;
+  pedidoPendiente = null;
   return habia;
 }

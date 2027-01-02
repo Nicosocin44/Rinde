@@ -7,7 +7,7 @@ import { porcentaje } from "@/lib/format";
 export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Grandes inversores: qué tienen y qué compraron",
-  description: "Las carteras de los fondos con más acciones argentinas y de los inversores más conocidos (Buffett, Dalio, Cathie Wood…), con sus últimas compras y ventas, según sus informes a la SEC.",
+  description: "Las carteras de los fondos con más acciones argentinas y de inversores como Buffett o Cathie Wood, con sus últimas compras y ventas según la SEC.",
 };
 
 export default function Inversores() {

@@ -15,5 +15,9 @@ export function useMedia(query: string, porDefecto = false): boolean {
   );
 }
 
+const sinAvisos = () => () => {};
+/** false mientras React compara la página con lo que mandó el servidor, true después. */
+export const useArranco = () => useSyncExternalStore(sinAvisos, () => true, () => false);
+
 export const useEsDesktop = () => useMedia("(min-width: 64rem)", true);
 export const useMovimientoReducido = () => useMedia("(prefers-reduced-motion: reduce)");

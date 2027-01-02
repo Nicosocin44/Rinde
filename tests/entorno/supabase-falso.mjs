@@ -39,7 +39,7 @@ export async function crearBase(carpeta = join(import.meta.dirname, "..", "..", 
   await db.exec(`
     create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
     create schema auth;
-    create table auth.users (id uuid primary key default gen_random_uuid(), email text unique not null, created_at timestamptz not null default now());
+    create table auth.users (id uuid primary key default gen_random_uuid(), email text unique not null, created_at timestamptz not null default now(), email_confirmed_at timestamptz, last_sign_in_at timestamptz);
     create function auth.uid() returns uuid language sql stable as $$ select (nullif(current_setting('request.jwt.claims', true), '')::json->>'sub')::uuid $$;
     grant usage on schema auth, public to anon, authenticated, service_role;
     grant execute on function auth.uid() to anon, authenticated, service_role;
@@ -177,7 +177,7 @@ export async function levantarFalso({ puerto = PUERTO_FALSO } = {}) {
   const conf = { duraSesion: 3600, mailsPorHora: Infinity, demora: 0, base: "bien" };
   const estado = { mailsDeCodigo: [], mails: [], suscripciones: new Map(), pedidosMP: [], ia: [], pedidosIA: [], fallaMP: false };
 
-  const usuarioPublico = (u) => ({ id: u.id, aud: "authenticated", role: "authenticated", email: u.email, created_at: u.created_at, app_metadata: { provider: "email" }, user_metadata: {}, identities: [] });
+  const usuarioPublico = (u) => ({ id: u.id, aud: "authenticated", role: "authenticated", email: u.email, created_at: u.created_at, email_confirmed_at: u.email_confirmed_at, last_sign_in_at: u.last_sign_in_at, app_metadata: { provider: "email" }, user_metadata: {}, identities: [] });
   const sesion = (u) => {
     const ahora = Math.floor(Date.now() / 1000);
     const refresh_token = randomUUID();
@@ -185,6 +185,7 @@ export async function levantarFalso({ puerto = PUERTO_FALSO } = {}) {
     const access_token = jwt({ sub: u.id, email: u.email, role: "authenticated", aud: "authenticated", iat: ahora, exp: ahora + conf.duraSesion, session_id: randomUUID() });
     return { access_token, token_type: "bearer", expires_in: conf.duraSesion, expires_at: ahora + conf.duraSesion, refresh_token, user: usuarioPublico(u) };
   };
+  const ingresar = async (email) => sesion((await db.query(`update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()), last_sign_in_at = now() where email = ${comillas(email)} returning *`)).rows[0]);
   const buscar = async (id) => (await db.query(`select * from auth.users where id = ${comillas(id)}`)).rows[0];
 
   async function auth(req, url, cuerpo, token) {
@@ -203,7 +204,7 @@ export async function levantarFalso({ puerto = PUERTO_FALSO } = {}) {
       const c = codigos.get(email);
       if (!c || c.codigo !== cuerpo.token) return { estado: 403, cuerpo: { code: "otp_expired", message: "Token has expired or is invalid" } };
       codigos.delete(email); // Sirve una sola vez.
-      return { estado: 200, cuerpo: sesion((await db.query(`select * from auth.users where email = ${comillas(email)}`)).rows[0]) };
+      return { estado: 200, cuerpo: await ingresar(email) };
     }
     if (ruta === "/token" && url.searchParams.get("grant_type") === "id_token") {
       // Lo mismo que revisa Supabase: que lo haya firmado Google, que sea para Rinde y que sea de este ingreso.
@@ -212,7 +213,7 @@ export async function levantarFalso({ puerto = PUERTO_FALSO } = {}) {
       if (datos.aud !== ID_GOOGLE_FALSO) return { estado: 400, cuerpo: { code: "validation_failed", message: "Unacceptable audience in id_token" } };
       if (datos.nonce !== createHash("sha256").update(String(cuerpo.nonce ?? "")).digest("hex")) return { estado: 400, cuerpo: { code: "validation_failed", message: "Nonces mismatch" } };
       await db.query(`insert into auth.users (email) values (${comillas(datos.email)}) on conflict (email) do nothing`);
-      return { estado: 200, cuerpo: sesion((await db.query(`select * from auth.users where email = ${comillas(datos.email)}`)).rows[0]) };
+      return { estado: 200, cuerpo: await ingresar(datos.email) };
     }
     if (ruta === "/token") {
       const id = refrescos.get(cuerpo.refresh_token);

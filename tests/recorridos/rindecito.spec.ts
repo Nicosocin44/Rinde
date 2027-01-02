@@ -13,7 +13,11 @@ test("llega desde Google, entiende qué es, se registra y crea su primera meta c
   await page.goto("/calculadoras/metas");
 
   // Sin cuenta: le dice que es de Pro y no pierde lo que escribió.
-  await page.getByRole("textbox", { name: "Tu meta" }).fill(FRASE);
+  // Lo que se escribe antes de que la página arranque se pierde (en WebKit tarda un poco más): prueba hasta que queda.
+  await expect(async () => {
+    await page.getByRole("textbox", { name: "Tu meta" }).fill(FRASE);
+    await expect(page.getByRole("button", { name: "Contársela a Rindecito" })).toBeEnabled({ timeout: 500 });
+  }).toPass();
   await page.getByRole("button", { name: "Contársela a Rindecito" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Rindecito es parte de Rinde Pro" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Tu meta" })).toHaveValue(FRASE);

@@ -5,6 +5,7 @@ import { PRO_ACTIVO } from "@/config/pro";
 import { site } from "@/config/site";
 import { cuentasDisponibles, marcarSesion } from "./config";
 import { supabase } from "./cliente";
+import { contarRegistro } from "@/lib/hitos";
 import { olvidarModo } from "@/lib/preferencias";
 import { olvidarPro } from "@/lib/pro/cliente";
 
@@ -57,8 +58,9 @@ export async function pedirCodigo(email: string): Promise<string | null> {
 export async function verificarCodigo(email: string, codigo: string): Promise<string | null> {
   const sb = supabase();
   if (!sb) return "Las cuentas no están disponibles en este momento.";
-  const { error } = await sb.auth.verifyOtp({ email, token: codigo, type: "email" });
+  const { data, error } = await sb.auth.verifyOtp({ email, token: codigo, type: "email" });
   if (error) return mensajeError(error);
+  contarRegistro(data.user, "mail");
   alIngresar();
   return null;
 }
@@ -67,8 +69,9 @@ export async function verificarCodigo(email: string, codigo: string): Promise<st
 export async function ingresarConGoogle(comprobante: string, nonce: string): Promise<boolean> {
   const sb = supabase();
   if (!sb) return false;
-  const { error } = await sb.auth.signInWithIdToken({ provider: "google", token: comprobante, nonce });
+  const { data, error } = await sb.auth.signInWithIdToken({ provider: "google", token: comprobante, nonce });
   if (error) return false;
+  contarRegistro(data.user, "google");
   alIngresar();
   return true;
 }

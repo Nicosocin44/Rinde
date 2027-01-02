@@ -80,6 +80,10 @@ const secciones: Seccion[] = [
           sos, y solo recibe la página visitada: nunca lo que cargás en la web ni lo que va en la dirección después del “?”.
         </p>
         <p>
+          <strong>También contamos cuántas personas</strong> crean su cuenta, arman su primera meta, le suman plata por primera vez y vuelven después de una semana. Es solo el número: no va quién, ni qué meta, ni cuánta plata. Para no contarte
+          dos veces, tu navegador anota qué ya se contó y el día de tu primera visita; eso no se envía.
+        </p>
+        <p>
           <strong>Si nos escribís desde Contacto,</strong> tu nombre, tu mail, el motivo, tu consulta y la página desde la que escribiste nos llegan por mail. Los envía Resend, nuestro proveedor de mails. No
           los guardamos en la base de datos y los usamos solo para responderte.
         </p>

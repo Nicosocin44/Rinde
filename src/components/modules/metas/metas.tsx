@@ -10,6 +10,7 @@ import { useToast } from "@/components/ui/toast";
 import { construirIndice, hoyAR, nivelEnFecha, sumarMeses, type AporteMeta, type ContextoMeta, type InstrumentoMeta, type Meta } from "@/lib/calculos";
 import { cn } from "@/lib/cn";
 import type { PuntoSerie } from "@/lib/data/types";
+import { contarHito } from "@/lib/hitos";
 import { alCambiarMetas, borrarMeta, cambiarMeta, guardarMeta, listarMetas } from "@/lib/metas/almacen";
 import { mensajeDeAporte } from "@/lib/metas/estado";
 import { evaluarConLugar, type LugarConTasa } from "@/lib/metas/donde";
@@ -56,11 +57,13 @@ function ordenGuardado(): OrdenMetas {
 
 /**
  * Cambia de pantalla transformando la tarjeta de la lista en la del detalle (View Transitions). Sin soporte, o con
- * movimiento reducido, cambia directo.
+ * movimiento reducido, cambia directo. También mientras se cierra una hoja (al guardar una meta nueva): las dos
+ * animaciones juntas cierran la página de golpe en WebKit, el motor de Safari.
  */
 function conTransicion(aplicar: () => void, alTerminar: () => void) {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
-  if (!doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const hojaAbierta = document.querySelector("[role=dialog]") !== null;
+  if (!doc.startViewTransition || hojaAbierta || matchMedia("(prefers-reduced-motion: reduce)").matches) {
     flushSync(aplicar);
     alTerminar();
     return;
@@ -194,6 +197,7 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, lugares, alterna
     try {
       await guardarMeta(m);
       const nuevas = await listarMetas();
+      if (nuevas.length === 1) contarHito("Primera meta");
       guardada.current = true;
       setHoja(null);
       ir(m.id, null, nuevas);
@@ -315,6 +319,7 @@ export function Metas({ referencia, inflacionMensual, ipc, mep, lugares, alterna
                 if (llego) setCelebra(nueva.id);
                 setHoja(null);
                 await cambiarMeta(abierta.meta, conAporte(a));
+                if (a.monto > 0) contarHito("Primer aporte");
                 if (!llego) toast(mensajeDeAporte(abierta.estado, despues, a.monto));
               }}
             />

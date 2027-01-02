@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BotonContacto } from "@/components/modules/contacto/boton";
+import { BotonContacto, BotonTramite } from "@/components/modules/contacto/boton";
+import { PRO_ACTIVO } from "@/config/pro";
 import { navPrincipal, navSecundaria, site } from "@/config/site";
 import { FUENTES } from "@/lib/data/types";
 import { Wordmark } from "./wordmark";
@@ -54,11 +55,18 @@ export function Footer() {
               ))}
             </ul>
           )}
+          {/* Los pide Defensa del Consumidor a quien cobra un servicio: a la vista en todas las páginas y con estos nombres. */}
+          {PRO_ACTIVO && (
+            <div className="flex flex-wrap gap-2">
+              <BotonTramite tramite="arrepentimiento" className={CLASE_TRAMITE} />
+              <BotonTramite tramite="baja" className={CLASE_TRAMITE} />
+            </div>
+          )}
         </div>
         <nav aria-label="Secciones" className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
           <ListaLinks titulo="Mercado" items={navPrincipal.slice(1)} />
           <ListaLinks titulo="Tus herramientas" items={[{ href: "/calculadoras/metas", label: "Mis metas" }, ...navSecundaria.slice(0, 3)]} />
-          <ListaLinks titulo="Confianza" items={[navSecundaria[3]!, navSecundaria[4]!, { href: "/legal#afiliados", label: "Aviso de afiliados" }]} extra={<BotonContacto className={CLASE_LINK} />} />
+          <ListaLinks titulo="Confianza" items={CONFIANZA} extra={<BotonContacto className={CLASE_LINK} />} />
         </nav>
       </div>
       <div className="contenedor flex flex-col gap-3 border-t border-border py-6 text-micro lg:flex-row lg:items-start lg:justify-between">
@@ -101,6 +109,14 @@ export function Footer() {
 }
 
 const CLASE_LINK = "text-chico text-text-2 transition-colors hover:text-text";
+const CLASE_TRAMITE = "inline-flex h-10 items-center rounded-full border border-border-strong px-4 text-[14px] text-text-2 transition-colors hover:text-text";
+
+const CONFIANZA = [
+  { href: "/metodologia", label: "Metodología" },
+  { href: "/legal#terminos", label: "Términos" },
+  { href: "/legal#privacidad", label: "Privacidad" },
+  { href: "/legal#afiliados", label: "Aviso de afiliados" },
+];
 
 /** `extra`: un último renglón que no es un link (Contacto abre el formulario, sin salir de la página). */
 function ListaLinks({ titulo, items, extra }: { titulo: string; items: { href: string; label: string }[]; extra?: ReactNode }) {

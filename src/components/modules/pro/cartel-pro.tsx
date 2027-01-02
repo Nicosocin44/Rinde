@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Check } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Ingreso } from "@/components/modules/cartera/cuenta";
@@ -111,7 +112,7 @@ export function CartelPro({
               <p className="font-medium">{intencion === "pagar" ? "Antes de pagar, ingresá o creá tu cuenta" : "Para canjear el código, ingresá o creá tu cuenta"}</p>
               <p className="text-chico text-text-2">Pro queda en tu cuenta: lo tenés en el celular y en la compu. Es sin contraseña.</p>
             </div>
-            <Ingreso origen="pro" alEntrar={() => toast("Ingresaste a tu cuenta")} nota="Usamos tu mail para tu cuenta y para avisarte de tu suscripción. No lo compartimos con nadie." />
+            <Ingreso origen="pro" alEntrar={() => toast("Ingresaste a tu cuenta")} nota="Usamos tu mail para tu cuenta y para avisarte de tu suscripción. No se lo vendemos a nadie." />
             <button type="button" className="self-start text-chico text-text-2 underline decoration-border-strong underline-offset-4 hover:text-text" onClick={() => setIntencion(null)}>
               Volver
             </button>
@@ -212,6 +213,13 @@ function Pagar({ emailCuenta }: { emailCuenta: string }) {
       </Button>
       <p className="text-micro">
         Es un cobro mensual automático, con tarjeta o dinero en cuenta. Cancelás cuando quieras, desde acá o desde Mercado Pago, y seguís con Pro hasta el final del mes que pagaste.
+      </p>
+      <p className="text-micro">
+        <strong className="font-semibold text-text-2">Tenés 10 días corridos para arrepentirte</strong> y te devolvemos lo que pagaste. Al pagar aceptás las{" "}
+        <Link href="/legal#pro" target="_blank" className="underline underline-offset-2 hover:text-text-2">
+          condiciones de Rinde Pro
+        </Link>
+        .
       </p>
     </form>
   );

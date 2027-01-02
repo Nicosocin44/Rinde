@@ -1,3 +1,5 @@
+import { sinMails } from "@/lib/sin-mails";
+
 /**
  * Envío de mails con Resend (API REST, https://resend.com/docs/api-reference/emails/send-email). La clave va en
  * RESEND_API_KEY. El remitente, en MAIL_REMITENTE (por defecto, info@ del dominio, que ya está verificado en Resend).
@@ -30,7 +32,7 @@ export class ErrorDeEnvio extends Error {
     readonly estado: number,
     detalle: string,
   ) {
-    super(`Resend respondió ${estado}: ${detalle}`);
+    super(`Resend respondió ${estado}: ${sinMails(detalle)}`);
   }
 }
 

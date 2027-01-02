@@ -48,7 +48,9 @@ export async function darPro(email: string) {
 /** Todo lo que la página mostró como error propio: excepciones y errores de consola que no son de red. */
 export function vigilar(page: Page) {
   const errores: string[] = [];
-  page.on("pageerror", (e) => errores.push(`excepción: ${e.message}`));
+  // WebKit avisa como error lo que se estaba descargando cuando se pasa a otra página: son pedidos cancelados, no fallas.
+  const cancelado = page.context().browser()?.browserType().name() === "webkit" ? /due to access control checks|ChunkLoadError/ : null;
+  page.on("pageerror", (e) => !cancelado?.test(e.message) && errores.push(`excepción: ${e.message}`));
   page.on("console", (m) => m.type() === "error" && !/Failed to load resource|_vercel/.test(m.text()) && errores.push(m.text()));
   return errores;
 }

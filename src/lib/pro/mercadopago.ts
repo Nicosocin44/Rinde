@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { pro } from "@/config/pro";
+import { sinMails } from "@/lib/sin-mails";
 import type { Preapproval } from "./estado";
 
 /**
@@ -24,7 +25,7 @@ export class ErrorMercadoPago extends Error {
     public readonly status: number,
     public readonly detalle: string,
   ) {
-    super(`Mercado Pago respondió ${status}: ${detalle}`);
+    super(`Mercado Pago respondió ${status}: ${sinMails(detalle)}`);
     this.name = "ErrorMercadoPago";
   }
 }

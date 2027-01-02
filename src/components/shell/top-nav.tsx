@@ -10,7 +10,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { rutaActiva } from "@/lib/rutas";
 import { useEsconderAlBajar } from "@/lib/use-esconder-al-bajar";
-import { useEsDesktop } from "@/lib/use-media";
+import { useArranco, useEsDesktop } from "@/lib/use-media";
 import { BotonCuenta } from "./boton-cuenta";
 import { ToggleModo, ToggleTema } from "./preferencias-controles";
 import { useShell } from "./shell-context";
@@ -23,7 +23,9 @@ import { Wordmark } from "./wordmark";
  */
 export function TopNav() {
   const pathname = usePathname();
-  const { setPaletaAbierta, tituloCompacto } = useShell();
+  const { setPaletaAbierta, tituloCompacto: tituloDeLaPagina } = useShell();
+  // Si se baja antes de que la barra arranque, el título ya cambió y no coincide con lo que mandó el servidor: espera.
+  const tituloCompacto = useArranco() ? tituloDeLaPagina : null;
   // En mobile no montamos la nav de escritorio ni sus controles: ahorra mediciones de layout en celulares.
   const esDesktop = useEsDesktop();
   const [scrolleado, setScrolleado] = useState(false);

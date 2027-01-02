@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: viernes 01/01/2027, experiencia antes del lanzamiento (rama `etapa-5-experiencia`).
+> Escrito para los fundadores. Última actualización: sábado 02/01/2027, listo para operar y arreglos para el iPhone (rama `etapa-6-operacion`).
 
 ## Cómo verlo
 
@@ -11,6 +11,26 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Listo para operar y arreglos para el iPhone (rama `etapa-6-operacion`, 02/01/2027)
+
+> Etapa 6 de la revisión previa al lanzamiento, y la prueba en WebKit (el motor de Safari) que faltaba de la 5.
+
+**En el iPhone**
+- **Guardar una meta ya no cierra la página.** En WebKit, la animación de cambio de pantalla junto con la hoja que se cierra la tiraba abajo. La meta quedaba guardada. Ahora, al guardar, cambia sin esa animación.
+- **El gráfico de Mi cartera** ya no aparece más ancho que la pantalla.
+- **La barra de arriba** no se dibuja dos veces si se baja enseguida, y **"¿Qué hubiera pasado?"** no cambia el número al abrir una página armada el día anterior.
+
+**Para operar**
+- **`/api/salud`** dice si andan la base y las cuatro fuentes principales. Falta la cuenta que la mira y avisa por mail (`docs/DEPLOY.md` §7).
+- **Cómo volver a la versión anterior,** en `docs/DEPLOY.md` §8.
+- **`pnpm db:respaldar`** guarda una copia de la base en la compu, y `scripts/respaldo.mjs` la restaura en una base vacía. Probado de punta a punta con una base de prueba, no con la real.
+- **Cuatro eventos en Vercel Analytics:** Registro, Primera meta, Primer aporte y Volvió a la semana. Solo el número, sin quién ni montos (`src/lib/hitos.ts`).
+- **Cada PR corre solo** los tipos, el estilo y los tests (`.github/workflows/pruebas.yml`).
+
+**Decisión para revisar:** el texto de Privacidad suma un párrafo sobre esos cuatro eventos.
 
 ---
 

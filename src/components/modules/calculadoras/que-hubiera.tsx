@@ -3,7 +3,6 @@
 import { useMemo, useRef, useState } from "react";
 import { CompartirResultado } from "@/components/ui/compartir";
 import { Delta } from "@/components/ui/delta";
-import { hoyAR } from "@/lib/calculos";
 import { activosDisponibles, cuentaQueHubiera, enFrase, motivoSinActivo, PERIODOS_QH, QUE_HUBIERA, type ActivoQH, type PeriodoQH } from "@/lib/calculadoras/cuentas";
 import type { HistoriaQH } from "@/lib/data/servicios/activos-qh";
 import type { DatosQH, SerieQH } from "@/lib/data/servicios/que-hubiera";
@@ -17,9 +16,10 @@ import { TituloCalculadora } from "./titulo";
 /**
  * "¿Qué hubiera pasado si…?": ponés un monto y una fecha del pasado y ves cuánto tendrías hoy en cada alternativa
  * (quieto, dólar MEP y blue, plazo fijo renovado, el activo que elijas, bitcoin), en pesos y contra la inflación.
+ * `hoy`: el día en que se armó la página, el mismo de los datos.
  * `activos`: los que vienen con la página. El resto se busca, y su historia se pide al elegirlo.
  */
-export function QueHubiera({ datos: inicial, activos }: { datos: DatosQH; activos: ActivoQH[] }) {
+export function QueHubiera({ datos: inicial, activos, hoy }: { datos: DatosQH; activos: ActivoQH[]; hoy: string }) {
   const [monto, setMonto] = useState(QUE_HUBIERA.monto);
   const [periodo, setPeriodo] = useState<PeriodoQH>(QUE_HUBIERA.periodo);
   const disponibles = useMemo(() => activosDisponibles(inicial, activos), [inicial, activos]);
@@ -29,7 +29,6 @@ export function QueHubiera({ datos: inicial, activos }: { datos: DatosQH; activo
   const [trayendo, setTrayendo] = useState<ActivoQH | null>(null);
   const [falla, setFalla] = useState<string | null>(null);
   const ultimo = useRef("");
-  const hoy = useMemo(() => hoyAR(), []);
 
   // Mientras llega la historia queda a la vista la cuenta anterior. Si eligen otro en el medio, vale el último.
   const elegir = async (a: ActivoQH) => {

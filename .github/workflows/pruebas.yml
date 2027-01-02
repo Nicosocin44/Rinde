@@ -1,0 +1,37 @@
+# Las pruebas rápidas, solas, en cada Pull Request y en cada cambio de main: tipos, estilo del código y las cuentas.
+# No usa claves ni sale a las fuentes de datos. Los recorridos completos (pnpm test:recorridos) se corren en la compu:
+# necesitan lo que contestan las fuentes ese día (pnpm entorno:grabar).
+name: Pruebas
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Tipos
+        run: pnpm exec next typegen && pnpm typecheck
+      - name: Estilo del código
+        if: ${{ !cancelled() }}
+        run: pnpm lint
+      - name: Cuentas y reglas
+        if: ${{ !cancelled() }}
+        run: pnpm test

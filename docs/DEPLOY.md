@@ -63,7 +63,34 @@ Los pasos 1 y 2 están hechos (31/12/2026, proyecto `rinde-519403`). Google ya m
 ### 6. Tareas programadas (fase 2)
 - Las alertas y los snapshots diarios de tasas corren con **Vercel Cron** (se configura en el repo). Claude Code lo deja armado.
 
-### 7. Antes de anunciarlo
+### 7. Avisos si algo se cae
+`https://www.donderinde.com.ar/api/salud` contesta **200** si andan la base y las cuatro fuentes principales, y **503** si falla alguna (y dice cuál). Un servicio de afuera la consulta cada 5 minutos y manda un mail cuando falla. Tiene que ser de afuera: si se cae el sitio, el sitio no puede avisar.
+
+1. Crear una cuenta en un servicio de monitoreo. Sirve el plan gratis de UptimeRobot (uptimerobot.com): 50 controles cada 5 minutos.
+2. Agregar dos controles HTTP(s): `https://www.donderinde.com.ar/` y `https://www.donderinde.com.ar/api/salud`.
+3. Poner como contactos los mails de los dos, y confirmar cada uno.
+
+| El aviso dice | Qué pasa | Qué hacer |
+|---|---|---|
+| Falla el Inicio | El sitio está caído | "Si algo sale mal", acá abajo |
+| `"base": false` | No anda Supabase: nadie puede ingresar ni ver su cartera guardada | Mirar status.supabase.com y el panel del proyecto |
+| Una fuente en `false` | Esa fuente no contesta | Nada urgente: la web sigue con el último dato y su hora |
+
+### 8. Si algo sale mal: volver a la versión anterior
+Volver atrás no toca la base de datos ni las variables de entorno: vuelve solo el código.
+
+**Desde Vercel (segundos).** *Project → Deployments* → en la última versión que andaba bien, menú **⋯ → Instant Rollback** → confirmar. Con el plan Pro se puede volver a cualquier versión que haya estado publicada. **Ojo:** después de esto, lo que se una a `main` **no se publica solo**. Cuando esté arreglado, hay que entrar a la versión nueva y tocar **Promote to Production**.
+
+**Desde GitHub (unos 2 minutos).** En el Pull Request que trajo el problema, botón **Revert** → se abre un PR nuevo → unirlo. Vercel publica en 30 a 45 segundos. Sirve para quien no tiene acceso a Vercel. Como dice `COMO_TRABAJAMOS.md`, el otro lo aprueba antes, aunque sea rápido: avisarle por WhatsApp en el momento.
+
+Después de volver, abrir el Inicio, Dólar y `/api/salud` para confirmar. Las migraciones de la base no se deshacen: por eso cada una tiene que andar también con la versión anterior del sitio.
+
+### 9. Copias de la base
+- **Automáticas:** el plan Pro de Supabase guarda una por día, de los últimos 7 días (*Database → Backups*). El plan gratis no guarda ninguna.
+- **A mano:** `pnpm db:respaldar` deja un archivo en la carpeta "Respaldos Rinde" del usuario de la compu. Hacer una antes de cada migración. **Tiene datos personales:** nunca va al repositorio ni a un chat.
+- **Para restaurar una hecha a mano:** en un proyecto **nuevo y vacío** de Supabase, aplicar las migraciones y correr `DESTINO=<dirección de esa base> node scripts/respaldo.mjs restaurar <archivo>`. Si la base de destino tiene algo, no toca nada. `tests/respaldo.test.ts` lo ensaya en cada PR con una base de prueba.
+
+### 10. Antes de anunciarlo
 - [ ] Dominio funcionando con https.
 - [ ] Páginas legales publicadas (términos, privacidad, aviso de afiliados, "no es asesoramiento").
 - [ ] Google Search Console verificado y sitemap enviado.

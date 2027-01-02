@@ -3,6 +3,7 @@ import { QueHubiera } from "@/components/modules/calculadoras/que-hubiera";
 import { TituloCalculadora } from "@/components/modules/calculadoras/titulo";
 import { ErrorState } from "@/components/ui/estados";
 import { SourceNote } from "@/components/ui/frescura";
+import { hoyAR } from "@/lib/calculos";
 import { obtenerQueHubiera } from "@/lib/data";
 import { ACTIVOS_QH } from "@/lib/data/servicios/que-hubiera";
 import { FUENTES } from "@/lib/data/types";
@@ -18,7 +19,7 @@ export default async function Page() {
   return (
     <>
       {r.ok ? (
-        <QueHubiera datos={r.data} activos={ACTIVOS_QH.map((a) => ({ ticker: a.ticker, nombre: a.nombre }))} />
+        <QueHubiera datos={r.data} activos={ACTIVOS_QH.map((a) => ({ ticker: a.ticker, nombre: a.nombre }))} hoy={hoyAR()} />
       ) : (
         <div className="flex flex-col gap-6">
           <TituloCalculadora corto="¿Qué hubiera pasado?">Si hace un tiempo ponías tu plata en algo, ¿cuánto tendrías hoy?</TituloCalculadora>

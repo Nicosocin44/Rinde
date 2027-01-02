@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DatosPesos } from "@/lib/data/servicios/pesos";
 import type { BonoUsd, CotizacionDolar, Envelope, OpcionPesos } from "@/lib/data/types";
 import { dolares, mesAnio, pesos, porcentaje } from "@/lib/format";
@@ -39,6 +39,10 @@ const opcion = (id: string, tea: number, extra: Partial<OpcionPesos> = {}): Opci
   fuenteId: "argentinadatos",
   ...extra,
 });
+
+// La fecha lleva el año solo si no es el actual: se fija el día para que la prueba valga cualquier año.
+beforeAll(() => void vi.useFakeTimers({ now: new Date("2026-12-18T12:00:00-03:00"), toFake: ["Date"] }));
+afterAll(() => void vi.useRealTimers());
 
 describe("Rindecito · reglas", () => {
   it("usa un modelo que no es Opus (pedido de Nico) y tiene topes", () => {

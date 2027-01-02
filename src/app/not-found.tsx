@@ -4,7 +4,7 @@ import SiteLayout from "./(site)/layout";
 
 export const metadata: Metadata = { title: "Página no encontrada", robots: { index: false } };
 
-/** 404 global con el mismo marco del sitio (nav, pulso, footer). */
+/** Una dirección que no existe: con el mismo marco del sitio (nav, pulso, footer). Un activo que no existe usa el de (site), que ya lo tiene. */
 export default function NotFound() {
   return (
     <SiteLayout>

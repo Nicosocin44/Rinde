@@ -48,7 +48,7 @@ export function EscenaMacizo({ monto, tea, nombre, inflacion, informeRem, meses 
               { clave: "maciza", titulo: "Puesta a rendir", detalle: nombre, valor: ultimo.rindeReal },
             ].map((c) => (
               <div key={c.clave} className="flex min-h-0 flex-col">
-                <p className="font-display text-[22px] leading-none font-extrabold tracking-[-0.03em] tabular-nums md:text-[34px]">
+                <p className="font-display text-[22px] leading-none font-extrabold tracking-[-0.03em] tabular-nums lg:text-[34px]">
                   <span {...{ [`data-valor-${c.clave}`]: true }}>{pesos(Math.round(c.valor / 100) * 100, 0)}</span>
                 </p>
                 <div className="relative mt-3 min-h-0 flex-1">

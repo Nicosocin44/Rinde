@@ -47,9 +47,10 @@ export function TopNav() {
         // Escondida: sube fuera de la pantalla (con margen para la sombra) y no se puede tocar.
         oculta && "pointer-events-none -translate-y-[calc(100%+24px)]",
       )}
-      style={{ viewTransitionName: "barra-superior" }}
     >
+      {/* El nombre de la transición va en el mismo elemento que desenfoca: en el de afuera, lo aísla del fondo y no desenfoca nada. */}
       <div
+        style={{ viewTransitionName: "barra-superior" }}
         className={cn(
           "vidrio mx-auto flex max-w-[1240px] items-center justify-between gap-4 rounded-full border border-border pr-2 pl-5 transition-[height,box-shadow,background-color] duration-(--duration-base) ease-(--ease-standard)",
           scrolleado ? "h-14 shadow-(--shadow-overlay)" : "h-14 lg:h-16",

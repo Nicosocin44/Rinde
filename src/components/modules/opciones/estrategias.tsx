@@ -111,7 +111,7 @@ function armar(id: IdEstrategia, v: VencimientoOpciones, precioAccion: number, l
   }
 }
 
-const selectClase = "h-10 w-full rounded-(--radius-control) border border-border-strong bg-surface-2 px-2 text-[15px] focus-visible:border-accent";
+const selectClase = "h-10 w-full rounded-(--radius-control) border border-border-strong bg-surface-2 px-2 text-[16px] md:text-[15px] focus-visible:border-accent";
 
 /** Solapa Estrategias: armás una estrategia con las primas de ahora y ves cuánto ganás o perdés según dónde termine la acción. */
 export function VistaEstrategias({ cadena }: { cadena: CadenaOpciones }) {

@@ -102,7 +102,7 @@ export function GraficoComparado({ lineas, alto = 340, className }: { lineas: Li
         })}
         <li className="text-micro text-text-3">{cursor ? `al ${fechaCorta(cursor.fecha, true)}` : "en el período"}</li>
       </ul>
-      <div ref={contenedor} style={{ height: alto }} className="w-full" role="img" aria-label={`Variación desde el inicio del período: ${lineas.map((l) => `${l.etiqueta} ${delta(l.puntos.at(-1)?.[1] ?? 0, 1)}`).join(", ")}`} />
+      <div ref={contenedor} style={{ height: alto }} className="w-full" role="group" aria-label={`Variación desde el inicio del período: ${lineas.map((l) => `${l.etiqueta} ${delta(l.puntos.at(-1)?.[1] ?? 0, 1)}`).join(", ")}`} />
     </div>
   );
 }

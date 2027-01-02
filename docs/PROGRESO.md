@@ -1,6 +1,6 @@
 # Progreso
 
-> Escrito para los fundadores. Última actualización: jueves 31/12/2026, Mi cartera: dos textos más claros (rama `cartera-textos-claros`).
+> Escrito para los fundadores. Última actualización: viernes 01/01/2027, experiencia antes del lanzamiento (rama `etapa-5-experiencia`).
 
 ## Cómo verlo
 
@@ -11,6 +11,22 @@
 Si la página se recarga sola sin parar: frenar `pnpm dev`, borrar la carpeta `.next/dev` (la caché de desarrollo; se vuelve a armar sola) y arrancarlo de nuevo. Pasó el 19/12/2026 con la caché en 2,9 GB.
 
 Otros comandos: `pnpm test` (cálculos), `pnpm test:e2e` (recorre el sitio con un navegador), `pnpm shots` (capturas de todas las pantallas), `pnpm build` (versión de producción), `pnpm test:live` (prueba contra las fuentes reales).
+
+---
+
+## Experiencia antes del lanzamiento (rama `etapa-5-experiencia`, 01/01/2027)
+
+> Etapa 5 de la revisión previa al lanzamiento: 39 pantallas en cinco anchos, accesibilidad, velocidad y textos.
+
+- **La fecha del cierre estaba mal en Dólar, Pesos y Calculadoras.** Un feriado, un fin de semana o antes de las 11 decía "Cierre del 1 ene" con precios del 30/12, porque DolarAPI le renueva la hora al MEP todos los días. El lunes 4 a las 9 iba a decir "En vivo" o "Cierre del 4 ene". Ahora usa la misma regla que Mercados (`momentoDeMercado`, `src/lib/data/freshness.ts`): el cierre de la última rueda. No cambia ningún precio ni ninguna cuenta.
+- **Nada salta al cargar.** El contenido se corría 68 px cuando llegaba la barra de arriba, y en Mi cartera y Alertas el pie aparecía y se iba. Ahora tienen el lugar guardado.
+- **Las barras de arriba y de abajo desenfocan lo que pasa por detrás,** como estaba diseñado. En Chrome no funcionaba y los textos se pisaban con los de la barra.
+- **El buscador de Mercados no traba el teclado:** en un celular lento tardaba 0,6 segundos por letra; ahora, 0,2.
+- **En el iPhone, tocar un buscador o un selector ya no agranda la pantalla** (Mercados y Opciones).
+- **Un activo que no existe** mostraba dos veces la barra de arriba.
+- **Si falla el marco del sitio,** sale una página nuestra en español y no la de Next en inglés (`src/app/global-error.tsx`).
+- **Contraste:** el azul, el verde y el rojo del tema claro son apenas más oscuros, porque sobre las tablas no llegaban al mínimo. También se puede recorrer con el teclado la tabla de balances.
+- **En el celular,** las descripciones de cada dólar se leen enteras, y en la tablet no se corta más el monto de "La misma plata, dos destinos".
 
 ---
 

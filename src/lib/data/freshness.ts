@@ -1,5 +1,5 @@
 import { pais } from "@/config/countries/ar";
-import { esHabil, hoyAR } from "@/lib/calculos/fechas";
+import { aUTC, esHabil, hoyAR, sumarDias } from "@/lib/calculos/fechas";
 import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
 import type { EstadoDato } from "./types";
 
@@ -35,6 +35,33 @@ export function estadoEnVivo(asOf: string, ahora: Date = new Date(), siempreAbie
   // Fuera de horario: vale el cierre del último día hábil (hasta ~4 días por fines de semana largos).
   if (edadMin <= pais.frescura.demoradoMin) return "live";
   return edadMin <= 4 * 24 * 60 ? "close" : "stale";
+}
+
+/**
+ * De qué rueda son los precios de ahora: null si es la de hoy; si no, el último día hábil anterior (un feriado, un fin de
+ * semana o antes de que abra). Que haya volumen no alcanza: después de la medianoche y hasta que limpia los datos, data912
+ * sigue trayendo el volumen de la rueda de ayer.
+ */
+export function ruedaAnterior(conVolumen: boolean, ahora: Date, sinRueda: ReadonlySet<string>): string | null {
+  const hoy = hoyAR(ahora);
+  const hora = (ahora.getUTCHours() + 24 + pais.utcOffset) % 24;
+  if (conVolumen && esHabil(hoy, sinRueda) && hora >= pais.mercado.abre) return null;
+  let dia = sumarDias(hoy, -1);
+  while (!esHabil(dia, sinRueda)) dia = sumarDias(dia, -1);
+  return dia;
+}
+
+/** La hora en que cerró la rueda de un día. */
+export const cierreDeRueda = (dia: string): string => new Date(aUTC(dia) + (pais.mercado.cierra - pais.utcOffset) * 3_600_000).toISOString();
+
+/**
+ * Hora y estado de un precio del mercado local cuya fuente le renueva la hora todos los días, haya rueda o no (DolarAPI le
+ * pone la de hoy al MEP un feriado). Sin rueda todavía, lo que muestra es el cierre de la última, y así se dice.
+ */
+export function momentoDeMercado(asOf: string, ahora: Date, sinRueda: ReadonlySet<string>): { asOf: string; status: EstadoDato } {
+  const dia = ruedaAnterior(true, ahora, sinRueda);
+  if (!dia || hoyAR(new Date(asOf)) < dia) return { asOf, status: estadoEnVivo(asOf, ahora) };
+  return { asOf: cierreDeRueda(dia), status: "close" };
 }
 
 /** Estado para datos diarios o periódicos (tasas, índices): close si están dentro de `maxDias`, si no stale. */

@@ -195,7 +195,7 @@ function Tabla({ e, anual, moneda, filas, comp }: { e: Estados; anual: boolean; 
   };
   if (visibles.length === 0) return <p className="text-chico text-text-2">La empresa no informó este estado con sus números en formato de datos.</p>;
   return (
-    <div className="relative overflow-x-auto">
+    <div className="relative overflow-x-auto" role="region" aria-label="Estado contable" tabIndex={0}>
       <table className="w-full min-w-[640px] text-[14px]">
         <caption className="sr-only">Estado contable, {anual ? "por ejercicio" : "por trimestre"}, en millones de {simbolo(moneda)}</caption>
         <thead>
@@ -257,7 +257,7 @@ function TablaFormulario({ d, anual, moneda, lineas, comp }: { d: DetalleFormula
   const decimales = Math.max(0, ...montos.map(Math.abs)) < 1e8 ? 1 : 0;
   const ultimo = d.periodos.length - 1;
   return (
-    <div className="relative overflow-x-auto">
+    <div className="relative overflow-x-auto" role="region" aria-label="Estado contable" tabIndex={0}>
       <table className="w-full min-w-[640px] text-[14px]">
         <caption className="sr-only">Estado contable completo, {anual ? "por ejercicio" : "por trimestre"}, en millones de {simbolo(moneda)}</caption>
         <thead>

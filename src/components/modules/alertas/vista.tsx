@@ -4,7 +4,7 @@ import { Bell, Plus, Trash2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { EmptyState, ErrorState } from "@/components/ui/estados";
+import { EmptyState, ErrorState, Skeleton } from "@/components/ui/estados";
 import { MoneyInput, NumberField } from "@/components/ui/money-input";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Sheet } from "@/components/ui/sheet";
@@ -69,6 +69,19 @@ export function FilaAlerta({ alerta, foto, onBorrar, onToggle }: { alerta: Alert
         </button>
       )}
     </li>
+  );
+}
+
+/** Mientras se lee la dirección y lo guardado en el navegador: el mismo lugar que va a ocupar la pantalla. */
+export function EsqueletoAlertas() {
+  return (
+    <div className="flex min-h-[70vh] flex-col gap-10" aria-busy="true" aria-label="Cargando tus alertas">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <Skeleton className="h-19 w-32" />
+        <Skeleton className="h-14 w-full rounded-full sm:w-48" />
+      </div>
+      <Skeleton className="h-46 w-full rounded-(--radius-card) sm:h-40" />
+    </div>
   );
 }
 
@@ -151,11 +164,13 @@ export function AlertasVista() {
 
       {errorLista ? (
         <ErrorState titulo="No pudimos traer tus alertas." detalle="Están guardadas en tu cuenta. Probá de nuevo en un rato: no hace falta crearlas otra vez." />
-      ) : alertas && alertas.length === 0 ? (
+      ) : !alertas ? (
+        <Skeleton className="h-46 w-full rounded-(--radius-card) sm:h-40" />
+      ) : alertas.length === 0 ? (
         <EmptyState titulo="Todavía no tenés alertas." ayuda="Por ejemplo: avisame si el MEP pasa $ 1.650, si una billetera paga más de 25 % o si mi plazo fijo vence en 3 días." />
       ) : (
         <ul className="border-t border-border" data-testid="lista-alertas">
-          {(alertas ?? []).map((a) => (
+          {alertas.map((a) => (
             <FilaAlerta
               key={a.id}
               alerta={a}

@@ -1,16 +1,17 @@
 import { pais } from "@/config/countries/ar";
 import { resolverProveedor } from "@data/ar/proveedores";
 import { brecha, spread } from "@/lib/calculos";
-import { aUTC, esHabil } from "@/lib/calculos/fechas";
+import { esHabil, hoyAR } from "@/lib/calculos/fechas";
 import { NO_HABILES_RESPALDO } from "@/lib/calendario/no-habiles";
 import * as ad from "../adapters/argentinadatos";
 import * as comparadolar from "../adapters/comparadolar";
 import * as criptoya from "../adapters/criptoya";
 import * as dolarapi from "../adapters/dolarapi";
 import { conRespaldo, ultimoDato } from "../cache";
-import { estadoEnVivo, peorEstado } from "../freshness";
+import { cierreDeRueda, estadoEnVivo, momentoDeMercado, peorEstado, ruedaAnterior } from "../freshness";
 import { FUENTES, type ActivoDolar, type CotizacionDolar, type Excluido, type Fuente, type ProveedorDolar, type PuntoSerie, type RankingDolar, type TipoDolar } from "../types";
 import { elegirDolarFinanciero, mediana, type PrecioDolar } from "../validacion";
+import { cargarDiasNoHabiles } from "./feriados";
 import type { z } from "zod";
 import type { comparaDolarSchema, criptoyaDolarSchema, criptoyaExchangesSchema, dolarApiSchema } from "../schemas";
 
@@ -69,7 +70,7 @@ export function financierosDeCriptoYa(r: z.infer<typeof criptoyaDolarSchema>, ah
 function ultimoValido(previa: CotizacionDolar | undefined, historico: HistoricoDolar): PrecioDolar | null {
   const cierre = historico.findLast((p) => p.venta > 0 && esHabil(p.fecha, NO_HABILES_RESPALDO.sinRueda));
   const deCierre: PrecioDolar | null = cierre
-    ? { venta: cierre.venta, compra: cierre.compra && cierre.compra > 0 ? cierre.compra : null, asOf: new Date(aUTC(cierre.fecha) + (pais.mercado.cierra - pais.utcOffset) * 3_600_000).toISOString() }
+    ? { venta: cierre.venta, compra: cierre.compra && cierre.compra > 0 ? cierre.compra : null, asOf: cierreDeRueda(cierre.fecha) }
     : null;
   if (previa && (!deCierre || Date.parse(previa.asOf) > Date.parse(deCierre.asOf))) return { venta: previa.venta, compra: previa.compra, asOf: previa.asOf };
   return deCierre;
@@ -136,7 +137,8 @@ const CLAVE_COTIZACIONES = "dolar:cotizaciones";
 
 export async function cargarCotizaciones() {
   return conRespaldo<CotizacionDolar[]>(CLAVE_COTIZACIONES, [FUENTES.dolarapi, FUENTES.criptoya, FUENTES.argentinadatos], async () => {
-    const [actuales, criptoYa, ...hist] = await Promise.all([
+    const [{ sinRueda }, actuales, criptoYa, ...hist] = await Promise.all([
+      cargarDiasNoHabiles(),
       dolarapi.dolaresActuales(),
       criptoya.dolar().then((r) => financierosDeCriptoYa(r)).catch(() => ({})),
       ...Object.values(CASAS).map((c) => ad.historicoDolar(c.historico).catch(() => [] as HistoricoDolar)),
@@ -145,11 +147,12 @@ export async function cargarCotizaciones() {
     const previas = ultimoDato<CotizacionDolar[]>(CLAVE_COTIZACIONES)?.data;
     const { cotizaciones: data, excluidos } = normalizarCotizaciones(actuales, historicos, { criptoya: criptoYa, previas });
     if (data.length === 0) throw new Error("DolarAPI no devolvió cotizaciones válidas");
-    const asOf = data.map((c) => c.asOf).sort().at(-1)!;
-    // El dólar oficial y el mayorista no se mueven fuera del horario bancario; usamos el estado del MEP como referencia.
+    // El dólar oficial y el mayorista no se mueven fuera del horario bancario, y el cripto no para nunca: la hora y el
+    // estado de la pantalla son los del MEP, que es el que se ve en grande.
     const mep = data.find((c) => c.id === "mep");
     if (mep?.respaldo === "ultimo_valido") return { data, asOf: mep.asOf, status: "stale", excluded: excluidos };
-    return { data, asOf, status: estadoEnVivo(mep?.asOf ?? asOf), excluded: excluidos };
+    const momento = momentoDeMercado(mep?.asOf ?? data.map((c) => c.asOf).sort().at(-1)!, new Date(), sinRueda);
+    return { data, ...momento, excluded: excluidos };
   });
 }
 
@@ -159,13 +162,15 @@ export async function cargarHistorico() {
     "dolar:historico",
     [FUENTES.argentinadatos],
     async () => {
-      const [mep, oficial, blue] = await Promise.all([ad.historicoDolar("bolsa"), ad.historicoDolar("oficial"), ad.historicoDolar("blue")]);
+      const [{ sinRueda }, mep, oficial, blue] = await Promise.all([cargarDiasNoHabiles(), ad.historicoDolar("bolsa"), ad.historicoDolar("oficial"), ad.historicoDolar("blue")]);
       const aSerie = (h: HistoricoDolar) => h.filter((p) => p.venta > 0).map((p) => ({ fecha: p.fecha, valor: p.venta }));
       const oficialPorFecha = new Map(oficial.map((p) => [p.fecha, p.venta]));
       const brechaSerie = mep
         .filter((p) => oficialPorFecha.has(p.fecha) && oficialPorFecha.get(p.fecha)! > 0)
         .map((p) => ({ fecha: p.fecha, valor: p.venta / oficialPorFecha.get(p.fecha)! - 1 }));
-      const ultima = mep.at(-1)?.fecha ?? new Date().toISOString();
+      // La fuente repite el último precio los días sin rueda: el cierre es el del último día que sí tuvo.
+      const tope = ruedaAnterior(true, new Date(), sinRueda) ?? hoyAR();
+      const ultima = mep.findLast((p) => p.fecha <= tope && esHabil(p.fecha, sinRueda))?.fecha ?? new Date().toISOString();
       return { data: { mep: aSerie(mep), oficial: aSerie(oficial), blue: aSerie(blue), brecha: brechaSerie }, asOf: ultima, status: "close" };
     },
   );
